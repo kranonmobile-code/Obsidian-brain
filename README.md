@@ -1,4 +1,4 @@
-# Serhat Second Brain
+# Obsidian Brain — Serhat Second Brain
 
 Private, local-first knowledge repository for Serhat, VEYR and the parked Nachtwinkel project. Obsidian is the human interface; ordinary Markdown and Git are the portable substrate for Codex, Claude Code, OpenCode and future agents.
 
