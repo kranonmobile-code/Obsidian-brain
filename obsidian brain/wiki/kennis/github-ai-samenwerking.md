@@ -10,7 +10,7 @@ type: architecture
 status: current
 confidence: derived-and-locally-tested
 updated: 2026-08-24
-verified_at: 2026-08-24T07:55:00+02:00
+verified_at: 2026-08-24T08:29:49+02:00
 fact_carrier: false
 lookup: true
 owner: Serhat
@@ -197,11 +197,11 @@ Een volledige Ruflo-init blijft bewust buiten scope: zij schrijft eigen Claude-/
 
 ### Fase 0 — portable canon
 
-Gitignore, privacy-audit, cross-agent entrypoints, routertests, CI en één lokale baselinecommit. Dit is de huidige implementatiefase.
+Gitignore, privacy-audit, cross-agent entrypoints, routertests, CI en één lokale baselinecommit. **Afgerond op 24-08-2026.**
 
 ### Fase 1 — veilige samenwerking
 
-Remote geschiedenis authenticeren en reconciliëren; branch protection/PR-flow instellen; hersteltest op een schone clone; eventueel GitHub Issues als execution graph. Geen automatische canonwriteback.
+Remote geschiedenis authenticeren en reconciliëren, PR-flow bewijzen en een hersteltest op een schone clone uitvoeren is **afgerond op 24-08-2026** via PR #1; actuele bewijsdrager: [[github-sync-verification-2026-08-24]]. GitHub branch protection is voor deze private repository op het huidige accountniveau niet beschikbaar (`403`), dus de PR-/groene-CI-gate blijft voorlopig procedureel. Fase 1 blijft alleen open voor Serhats keuze tussen een geschikt GitHub-plan of het bewust aanvaarden van die procedurele handhaving, en eventueel GitHub Issues als execution graph. Geen automatische canonwriteback.
 
 ### Fase 2 — ontbrekende Brand Brain-data
 
