@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-"""Run the deterministic Second Brain checks as one portable command."""
+"""Run the deterministic Second Brain checks as one portable command.
+
+Every stage is Python, so the same gate runs on Windows, Linux, macOS, GitHub
+Actions and remote Claude Code sessions. Before 2026-08-24 the vault-health
+stage shelled out to PowerShell and failed closed wherever PowerShell was
+absent, which made this command unusable outside Windows.
+"""
 
 from __future__ import annotations
 
 import argparse
 import json
-import os
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -96,38 +100,26 @@ def main() -> int:
         if err:
             warnings.append("router stderr was non-empty")
 
-    shell = "powershell.exe" if os.name == "nt" else shutil.which("pwsh")
-    if shell:
-        code, out, err = execute(
-            [
-                shell,
-                "-NoProfile",
-                "-ExecutionPolicy",
-                "Bypass",
-                "-File",
-                "tools/brain-check.ps1",
-                "-Json",
-            ]
-        )
-        try:
-            health = parse_json("brain-check", out)
-            high = [item for item in health.get("alarms", []) if item.get("Sev") == "HOOG"]
-            if code or not health.get("route_ok", False) or high:
-                failures.append(
-                    f"vault health failed (route_ok={health.get('route_ok')}, high_alarms={len(high)})"
-                )
-            else:
-                medium = [item for item in health.get("alarms", []) if item.get("Sev") == "MIDDEL"]
-                print(
-                    f"PASS vault: {health.get('live_notes')} living notes, "
-                    f"route_ok, {len(medium)} review/freshness warnings"
-                )
-        except RuntimeError as exc:
-            failures.append(str(exc))
-            if err:
-                warnings.append("brain-check stderr was non-empty")
-    else:
-        failures.append("PowerShell unavailable; fail-closed vault structural check could not run")
+    code, out, err = execute([sys.executable, "tools/brain-check.py", "--json"])
+    try:
+        health = parse_json("brain-check", out)
+        high = [item for item in health.get("alarms", []) if item.get("Sev") == "HOOG"]
+        if code or not health.get("route_ok", False) or high:
+            failures.append(
+                f"vault health failed (route_ok={health.get('route_ok')}, high_alarms={len(high)})"
+            )
+            for item in high:
+                print(f"ALARM {item.get('T')} {item.get('Msg')}")
+        else:
+            medium = [item for item in health.get("alarms", []) if item.get("Sev") == "MIDDEL"]
+            print(
+                f"PASS vault: {health.get('live_notes')} living notes, "
+                f"route_ok, {len(medium)} review/freshness warnings"
+            )
+    except RuntimeError as exc:
+        failures.append(str(exc))
+        if err:
+            warnings.append("brain-check stderr was non-empty")
 
     audit_command = [sys.executable, "tools/brain-git-audit.py", "--json"]
     if args.tracked:

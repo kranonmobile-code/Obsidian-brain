@@ -1,7 +1,7 @@
 <#
 brain-loops.ps1 - de onderhoudsloops B, C en E uit brein-architectuur.md.
 
-brain-check.ps1 MEET (T1..T8). Dit script STELT VOOR en kan uitvoeren.
+brain-check.py MEET (T1..T8). Dit script STELT VOOR en kan uitvoeren.
 Alles is bestandswerk en regex: nul API-tokens.
 
   B  Compressor      welke log-entries en notities te zwaar zijn geworden
@@ -253,7 +253,7 @@ function Invoke-LoopE {
     }
   }
   Write-Output ("GESNOEID: {0} notities aangepast." -f $gewijzigd)
-  Write-Output "Controleer met tools\brain-check.ps1 of T4 nu onder 20% zit."
+  Write-Output "Controleer met python tools/brain-check.py of T4 nu onder 20% zit."
 }
 
 Write-Output "==================================================================="
@@ -267,7 +267,7 @@ switch ($Loop) {
   'all' { Invoke-LoopB; Invoke-LoopC; Invoke-LoopE }
 }
 
-# Stempel voor T9 in brain-check.ps1: alleen een volledige ronde telt.
+# Stempel voor T9 in brain-check.py: alleen een volledige ronde telt.
 if ($Loop -eq 'all') {
   $stamp = Join-Path $PSScriptRoot '.last-loops'
   Set-Content -LiteralPath $stamp -Value (Get-Date).ToString('s') -Encoding ascii

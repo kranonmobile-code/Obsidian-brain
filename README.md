@@ -26,7 +26,7 @@ For every VEYR task, `wiki/projects/veyr/veyr-merkkern.md` is loaded before task
 
 ## Useful commands
 
-```powershell
+```bash
 # Route a task to a small, authority-aware context pack
 python tools/brain-context.py --query "<task>"
 
@@ -34,18 +34,23 @@ python tools/brain-context.py --query "<task>"
 python tools/brain-context.py --self-test
 
 # Deterministic vault-health report
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/brain-check.ps1 -Json
+python tools/brain-check.py --json
 
 # Full repository preflight: routing, health and Git/privacy audit
 python tools/brain-preflight.py
 
 # Immediately before a commit, audit the exact bytes in the Git index
 python tools/brain-preflight.py --staged
+```
 
-# After installing the skill declared in skills-lock.json, expose it to Claude locally
+```powershell
+# Windows only: after installing the skill declared in skills-lock.json, expose it to Claude locally
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/setup-local-adapters.ps1
 ```
 
+Every gate is Python, so the identical measurement runs on Windows, Linux, macOS, GitHub Actions
+and remote Claude Code sessions; `python` must resolve to Python 3 on `PATH`. `tools/brain-check.ps1`
+remains as a thin wrapper so previously documented PowerShell invocations keep working.
 All checks are local and require no model API. GitHub Actions runs the same preflight on proposed changes.
 The exact `--staged`/`--tracked` modes fail if non-ignored worktree files differ from the index, so an unstaged repair cannot accidentally make an unsafe staged commit look healthy.
 

@@ -53,7 +53,7 @@ Volledige diagnose en meting: [[brein-architectuur]]. De harde regels die daarui
 - **`fact_carrier: false`** in de frontmatter betekent: deze pagina *citeert* feiten als bewijs of waarschuwing en *beweert* ze niet. Diagnoses, bronregisters en tombstones dragen dit veld en tellen niet mee in de driftmeting.
 - **`updated:` is verplicht** op elke feitendragende pagina. Zonder dat veld is de pagina niet citeerbaar als feitenbron.
 - **Voetteksten verdienen een zin.** Een kale wikilink onder "Gerelateerd" zonder uitleg waarom, is ruis. Op 18-08 was 33% van alle graph-edges ceremonieel.
-- **`tools/brain-check.ps1`** meet T1–T10 deterministisch, draait in de SessionStart-hook en kost nul API-tokens. Alarmen zijn geen suggestie: T1 en T2 blokkeren respectievelijk het citeren van een kopie en elke externe wijziging; T10 zegt dat er te lang niets gemáákt is.
+- **`tools/brain-check.py`** meet T1–T10 deterministisch, draait in de SessionStart-hook en kost nul API-tokens. Alarmen zijn geen suggestie: T1 en T2 blokkeren respectievelijk het citeren van een kopie en elke externe wijziging; T10 zegt dat er te lang niets gemáákt is.
 
 > [!bug] Schrijfregel voor élk script dat de vault aanraakt (les 18-08)
 > PowerShell 5.1 leest een bestand **zonder BOM** met de ANSI-codepage. De vaultnotities staan in UTF-8 zonder BOM. `Get-Content` gevolgd door `Set-Content -Encoding utf8` codeert daardoor élk accent, streepje en emoji dubbel — op 18-08 raakte zo in één commando 36 notities beschadigd.

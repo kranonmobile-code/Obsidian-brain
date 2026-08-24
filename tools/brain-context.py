@@ -139,6 +139,24 @@ INTENT_TERMS = {
     "product_copy": {"productbeschrijving", "producttekst", "productcopy", "pdpcopy"},
     "landing_page": {"landingpage", "landingspagina", "webpagina"},
     "packaging": {"verpakking", "packaging", "doos", "unboxing"},
+    "trust_compliance": {
+        "retourbeleid", "retour", "herroeping", "herroepingsrecht", "policy", "policies",
+        "placeholder", "countdown", "urgentie", "korting", "doorstreep", "doorstreepprijs",
+        "compareatprice", "prijsanker", "prijsarchitectuur", "prijsband", "kbo", "btw",
+        "gpsr", "blocker", "blockers", "launchaudit", "launch-audit", "audit", "garantie",
+        "warranty", "vertrouwensladder", "risicoladder", "trust", "juridisch", "levertijd",
+    },
+}
+
+
+# Product and tool names that appear in ordinary task requests. On their own
+# they never mean "this task is about the brain's own architecture".
+# Notes that could not be read this run; surfaced as a WARNING instead of a crash.
+UNREADABLE_NOTES: list[str] = []
+
+
+BRAIN_SYSTEM_AMBIGUOUS = {
+    "claude", "codex", "agent", "agents", "git", "github", "sync", "architectuur",
 }
 
 
@@ -165,6 +183,10 @@ AUTHORITY_BY_INTENT = {
     "product_copy": {"publication-copy-policy", "catalog-product-state", "target-audience"},
     "landing_page": {"store-implementation", "content-functions", "target-audience"},
     "packaging": {"official-logo", "visual-vocabulary", "symbol-hierarchy"},
+    "trust_compliance": {
+        "trust-remediation", "price-architecture", "launch-audit",
+        "trust-ladder", "risk-ladder",
+    },
 }
 
 
@@ -197,6 +219,15 @@ PATHS = {
     "profile": "wiki/profile.md",
     "goals": "wiki/goals-2026.md",
     "catalog": "wiki/projects/veyr/veyr-catalog.md",
+    # The trust/compliance layer was structurally unroutable: none of these notes
+    # was in PATHS and none carried a requestable authority_for, so the router
+    # returned an empty pack for "prijsarchitectuur", "retourbeleid" or
+    # "launchaudit" while the store is publicly open with eight measured blockers.
+    "trust": "wiki/projects/veyr/veyr-trust-remediation.md",
+    "pricing": "wiki/projects/veyr/veyr-prijsarchitectuur.md",
+    "launch_audit": "wiki/projects/veyr/veyr-launch-audit-2026-08-24.md",
+    "trust_ladder": "wiki/projects/veyr/veyr-vertrouwensladder.md",
+    "risk_ladder": "wiki/projects/veyr/veyr-risicoladder.md",
 }
 
 
@@ -393,6 +424,7 @@ def load_notes(include_history: bool, include_raw_sources: bool = False) -> dict
         candidates.extend(source_markdown_paths())
 
     notes: dict[str, Note] = {}
+    UNREADABLE_NOTES.clear()
     for path in sorted(candidates):
         rel = relative_to_vault(path)
         if not include_history and rel == PATHS["log"]:
@@ -400,7 +432,14 @@ def load_notes(include_history: bool, include_raw_sources: bool = False) -> dict
         if not include_history and rel.startswith("archief/"):
             continue
 
-        text = path.read_text(encoding="utf-8-sig")
+        try:
+            text = path.read_text(encoding="utf-8-sig")
+        except (UnicodeDecodeError, OSError):
+            # One unreadable note must not take the whole router down, including
+            # --self-test, which CLAUDE.md rule 11 prescribes. Mirror the
+            # behaviour of brain-check.py: keep going and report the damage.
+            UNREADABLE_NOTES.append(rel)
+            continue
         meta, body = parse_markdown(text)
         status = str(meta.get("status", "")).casefold()
         note_type = str(meta.get("type", "")).casefold()
@@ -500,6 +539,16 @@ def detect_intents(query: str, history: bool) -> set[str]:
         intents.add("brand_brain")
     if re.search(r"\b(nog open|open vragen|wat staat open|wat is open|onbeslist|onopgelost)\b", qnorm):
         intents.add("decision")
+    # A tool name mentioned in passing is not a question about the brain itself.
+    # "Schrijf met Claude een Instagram-caption voor VEYR" used to route
+    # github-ai-samenwerking and brein-architectuur above the real owners and
+    # push veyr-doelgroep and creatieve-regie out of the pack entirely.
+    # Ambiguous terms only carry the intent together with a second signal.
+    if "brain_system" in intents:
+        ambiguous = qtokens & BRAIN_SYSTEM_AMBIGUOUS
+        specific = (qtokens & INTENT_TERMS["brain_system"]) - BRAIN_SYSTEM_AMBIGUOUS
+        if not specific and len(ambiguous) < 2:
+            intents.discard("brain_system")
     identity_specific = {
         "branding", "positionering", "tone", "voice", "toon", "copy", "tagline",
         "slogan", "logo", "embleem", "wordmark", "naam", "lore",
@@ -558,6 +607,18 @@ def route_for(query: str, project: str | None, intents: set[str]) -> tuple[list[
         if "history" in intents:
             require(PATHS["log"], 3400, "history explicitly requested")
         return pinned, priority, reasons
+
+    if project == "veyr" and "trust_compliance" in intents:
+        require(PATHS["launch_audit"], 3500, "most recent measured blocker audit")
+        require(PATHS["trust"], 3300, "trust/compliance remediation owner")
+        if qtokens & {
+            "prijs", "prijzen", "prijsanker", "prijsarchitectuur", "prijsband",
+            "korting", "doorstreep", "doorstreepprijs", "compareatprice", "marge",
+        }:
+            require(PATHS["pricing"], 3400, "price architecture owner")
+        if qtokens & {"vertrouwensladder", "risicoladder", "ladder", "volgorde", "prioriteit"}:
+            require(PATHS["trust_ladder"], 2700, "trust ladder")
+            require(PATHS["risk_ladder"], 2600, "risk ladder")
 
     if project == "veyr" and "audience" in intents:
         require(PATHS["audience"], 2600, "canonical audience owner")
@@ -1022,10 +1083,42 @@ def build_pack(query: str, limit: int, include_history: bool, project_arg: str) 
         "foundational_orientation_tokens": foundational_tokens,
         "cold_total_if_foundation_plus_full_task_notes": foundational_tokens + full_note_tokens,
         "routing_trace": route_reasons,
+        # An empty "Selected task notes" list reads like "nothing is relevant",
+        # which is not the same as "the router found no route". Say which it is.
+        "route_status": (
+            "routed" if selected
+            else ("kernel-only" if pinned else "no-route")
+        ),
+        "unreadable_notes": list(UNREADABLE_NOTES),
     }
 
 
 GOLDEN_CASES = [
+    # Regression: an incidental tool name must not turn a creative task into a
+    # question about the brain's own architecture.
+    {
+        "query": "Schrijf met Claude een Instagram-caption voor VEYR",
+        "pinned": PATHS["kernel"],
+        "required": {PATHS["content"], PATHS["audience"]},
+        "forbidden": {PATHS["brain_architecture"], PATHS["ai_collaboration"], PATHS["log"]},
+    },
+    # ... while a genuine multi-AI/Git question still reaches its owner.
+    {
+        "query": "Hoe werkt de multi-AI harness en de Git-sync?",
+        "required": {PATHS["ai_collaboration"]},
+    },
+    # Regression: the trust/compliance layer must be reachable at all. Before
+    # 2026-08-24 these queries returned an empty pack without any warning.
+    {
+        "query": "Wat is de VEYR prijsarchitectuur?",
+        "required": {PATHS["pricing"]},
+        "forbidden": {PATHS["log"]},
+    },
+    {
+        "query": "Welke blockers staan er live op de VEYR-storefront?",
+        "required": {PATHS["launch_audit"]},
+        "forbidden": {PATHS["log"]},
+    },
     {
         "query": "Hoe moet VEYR voelen?",
         "pinned": PATHS["kernel"],
@@ -1284,6 +1377,13 @@ GOLDEN_CASES = [
 def self_test() -> int:
     failures: list[str] = []
     details: list[dict[str, Any]] = []
+
+    # A renamed or moved note used to disappear from routing without any error:
+    # the PATHS entry simply never matched again. Fail the suite instead.
+    for key, rel in sorted(PATHS.items()):
+        if not (VAULT / rel).is_file():
+            failures.append(f"PATHS[{key!r}] points at a missing file: {rel}")
+
     for case in GOLDEN_CASES:
         pack = build_pack(
             case["query"],
@@ -1375,7 +1475,18 @@ def human_output(pack: dict[str, Any]) -> str:
     lines.append("Pinned kernel:")
     for item in pack["pinned"]:
         lines.append(f"  - {item['file']} [{item['status']}] — {item['reason']}")
+    if pack.get("unreadable_notes"):
+        lines.append(
+            "WARNING — unreadable notes skipped this run: "
+            + ", ".join(pack["unreadable_notes"])
+        )
     lines.append("Selected task notes:")
+    if not pack["selected"]:
+        lines.append(
+            "  (none) — NO ROUTE FOUND for this task. This is not evidence that "
+            "nothing is relevant. Fall back to wiki/index.md and pick the owner by hand, "
+            "then add a route so the next agent does not hit the same hole."
+        )
     for index, item in enumerate(pack["selected"], start=1):
         lines.append(
             f"  {index}. {item['file']} [{item['status']}] score={item['score']} role={item['role']}\n"

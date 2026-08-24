@@ -9,7 +9,7 @@ type: diagnose
 status: current
 confidence: measured
 updated: 2026-08-24
-verified_at: 2026-08-24T07:55:00+02:00
+verified_at: 2026-08-24T10:11:27+02:00
 measured_on: 2026-08-24
 fact_carrier: false
 lookup: true
@@ -44,7 +44,7 @@ Current State + scoped freshness
 
 De kennislaag blijft vendor-neutraal: `AGENTS.md` is het hoofdcontract, `CLAUDE.md` importeert dat contract en OpenCode leest hetzelfde `AGENTS.md`. Git transporteert en versioneert de Markdown; agent memory, execution state en een eventuele retrievalindex blijven afzonderlijke, niet-canonieke graphs. Het volledige collaboration-/harnessbeleid, Parker-clean-roomanalyse en de toolselectie staan in [[github-ai-samenwerking]].
 
-Acceptatietest op 24-08: **37/37 golden queries groen**. De suite dekt kern/gevoel, Nederlandse merktrouwsamenstellingen, doelgroep, creative brief, caption, productcopy, landingpage, verpakking, advertentie, zes-dragerstoepassing, beslist versus open, live staat, materiaalwaarheid versus publicatiebevoegdheid, transcriptprovenance, geschiedenis, RAG/profiel/doelen, multi-AI/Git-routing en VEYR/Nachtwinkel/projectloze isolatie. Zij test ook proposal-status en taakbudget. Draai na router- of metadatawerk:
+Acceptatietest op 24-08: **40/40 golden queries groen** (hermeten met `python tools/brain-context.py --self-test`). De suite dekt kern/gevoel, Nederlandse merktrouwsamenstellingen, doelgroep, creative brief, caption, productcopy, landingpage, verpakking, advertentie, zes-dragerstoepassing, beslist versus open, live staat, materiaalwaarheid versus publicatiebevoegdheid, transcriptprovenance, geschiedenis, RAG/profiel/doelen, multi-AI/Git-routing en VEYR/Nachtwinkel/projectloze isolatie. Zij test ook proposal-status en taakbudget. Draai na router- of metadatawerk:
 
 `python tools/brain-context.py --self-test`
 
@@ -62,9 +62,10 @@ Current State bewaart nu alleen de operationele conclusie; exact pixel-, DOM-, c
 - T2 leest vijf `verified_scopes`; één recente target-themecheck maakt Admin, storefront of catalogus niet vers. `-Scope <naam>` verhoogt een taakrelevant stale scope-alarm naar `HOOG`.
 - R1 controleert kernpad, unieke autoriteit, status, omvang en alle verplichte ingangen.
 - `log.md` roteerde veilig van **83,7 naar 33,6 KB** met alle **100 headers** behouden. 32 volledige entries staan in `log-detail-2026-08-part2`; een SHA-256-identieke `.bak` bewaart de vorige log en het bestaande maandarchief bleef bytegelijk.
-- Alle PowerShell-lezers gebruiken expliciete strikte UTF-8. `fix-encoding.ps1 -Execute` vereist nu een expliciet pad en weigert niet-verliesvrije conversie; voer nooit een globale mojibaketransformatie uit.
+- De meting draait sinds 24-08 in EEN implementatie, `tools/brain-check.py`, op elk platform. De vorige PowerShell-meting hardcodeerde op vijf plaatsen Windows-padscheidingstekens. **Actief defect:** de drie R1-routepaden (`projects\veyr\veyr-merkkern.md`, `projects\veyr\veyr.md`, `.claude\hooks\...`) resolven onder PowerShell 7 op Linux/macOS naar niet-bestaande bestandsnamen mét backslash, dus R1 meldde drie valse route-issues, `route_ok` werd `false` en `brain-preflight` faalde daar altijd. **Latent defect:** de filters `*\archief\*` en `*\.obsidian\*` matchen buiten Windows niets; vandaag onschadelijk omdat `archief/` naast `wiki/` staat en er geen `.md` onder `.obsidian/` ligt, maar een `archief/` map ónder `wiki/` zou daar stil als levend zijn geteld. Netto: de poort kon alleen op Windows slagen en CI moest op een dubbel getarifeerde `windows-latest` runner draaien. `tools/brain-check.ps1` is nu alleen nog een wrapper.
+- Alle bestandslezers gebruiken expliciete strikte UTF-8. `fix-encoding.ps1 -Execute` vereist nu een expliciet pad en weigert niet-verliesvrije conversie; voer nooit een globale mojibaketransformatie uit.
 
-> [!success] Uitgevoerd op 2026-08-18 — de tabel hieronder is de begintoestand
+> [!success] Bevroren historische nulmeting — 2026-08-18, geen actuele waarde
 > | Maat | Voor | Na |
 > |---|---|---|
 > | Alarmen (hoog) | 14 (7) | **3 (1)** |
@@ -77,9 +78,12 @@ Current State bewaart nu alleen de operationele conclusie; exact pixel-, DOM-, c
 >
 > **Wat er misging en is hersteld:** de eerste versie van de linksnoeier las UTF-8 als ANSI en codeerde 36 notities dubbel. Die run is destijds teruggedraaid. De huidige lezers gebruiken strikte UTF-8; `fix-encoding.ps1` schrijft alleen na een expliciet pad en een verliesvrije controle. Bestaande historische mojibake wordt niet blind herschreven. De les staat in [[werkwijze]].
 
-## De meting in één tabel
+## De nulmeting van 18-08 — bevroren, niet actueel
 
-| Maat | Gemeten | Gezond | Oordeel |
+> [!danger] Historisch blok
+> Elk cijfer hieronder is de begintoestand van **2026-08-18** en is sindsdien door gerichte reparaties achterhaald. Citeer hier nooit uit als huidige stand; draai `python tools/brain-check.py`.
+
+| Maat | Gemeten **op 2026-08-18** | Gezond | Oordeel toen |
 |---|---|---|---|
 | Notities | 44 | — | klein genoeg voor index-navigatie |
 | Totale omvang | ~129.000 tokens | — | past niet in één context; selectie is dus verplicht |
@@ -193,20 +197,32 @@ Jamming = het model krijgt gelijktijdig twee even gezaghebbend ogende antwoorden
 
 ## Drempels om drift te stoppen
 
-Een drempel telt alleen als er iets *vuurt*. Deze acht zijn machinaal meetbaar en zitten in `tools/brain-check.ps1`.
+`tools/brain-check.py` meet **dertien** codes: T1..T10, R1, ENC en LINK. Een drempel telt alleen als er iets *vuurt*.
 
-| # | Drempel | Grens | Nu |
+> [!warning] Deze tabel bezit de grens, niet de meetwaarde
+> Er stond hier een kolom "Nu" met de nulmeting van 18-08. Die bleef staan terwijl `verified_at` werd ververst, waardoor deze autoriteitspagina zes dagen oude cijfers presenteerde als meting van vandaag — precies de drift die zij hoort te bewaken. De actuele stand komt uitsluitend uit `python tools/brain-check.py`; de historische nulmeting staat verderop als expliciet bevroren blok.
+
+| # | Drempel | Grens | Ernst |
 |---|---|---|---|
-| T1 | Vluchtig feit in meer dan één *levende* notitie | 1 | 🔴 gem. 8 |
-| T2 | `verified_at` ouder dan 72 u bij een externe wijziging | blokkeren | 🔴 5 dagen oud |
-| T3 | `review_after` verstreken | alarm < 24 u | 🔴 4 notities, 2 dagen over |
-| T4 | Aandeel voettekst-edges | < 20% | 🔴 33% |
-| T5 | `log.md` groter dan 40 KB of entry > 600 tekens | comprimeren | 🔴 93 KB / 1.594 |
-| T6 | Notitie groter dan 4.000 tokens | splitsen of comprimeren | 🔴 5 notities |
-| T7 | Notitie zonder `updated:` | mag niet als feitenbron worden geciteerd | 🔴 17 notities |
-| T8 | Geen inkomende body-link én 30 dagen ongebruikt | archiefkandidaat | 🟢 0 |
-| T9 | Onderhoudsronde (`brain-loops.ps1`) langer dan 7 dagen geleden | draaien | 🟢 gestempeld |
-| **T10** | **Geen enkele `build` in de laatste 3 logregels** | **iets maken** | 🔴 verify, fix, verify |
+| T1 | Vluchtig feit in meer dan één *levende* notitie | 1 | HOOG |
+| T2 | `verified_scope` ouder dan 72 u | MIDDEL; HOOG met `--scope <naam>` of bij een ontbrekende/ongeldige stempel | variabel |
+| T3 | `review_after` verstreken | alarm | MIDDEL |
+| T4 | Aandeel voettekst-edges | < 20% | MIDDEL |
+| T5 | `log.md` groter dan 40 KB, of entry > 600 tekens | comprimeren | MIDDEL / LAAG |
+| T6 | Notitie in het **vaste leespad** (`lookup` afwezig) groter dan 4.000 tokens | splitsen of comprimeren | LAAG |
+| T7 | Notitie zonder `updated:`, of een ongeldige/toekomstige datumwaarde | niet citeerbaar als feitenbron | MIDDEL / HOOG |
+| T8 | Geen inkomende body-link én 30 dagen ongebruikt | archiefkandidaat | LAAG |
+| T9 | Onderhoudsronde (`brain-loops.ps1`) langer dan 7 dagen geleden | draaien | LAAG |
+| **T10** | **Geen enkele `build` in de laatste 3 logregels** | **iets maken** | MIDDEL |
+| R1 | Canonieke VEYR-kernelroute: pad, unieke autoriteit, status, omvang, alle ingangen | 0 issues | HOOG |
+| ENC | Bestand is geen geldige UTF-8 | 0 | HOOG |
+| LINK | Ontbrekende of ambigue wikilink vanuit een levende notitie | 0 | HOOG (bron/archief: MIDDEL) |
+
+> [!info] T6 vrijwaart naslagwerken
+> Een notitie met `lookup: true` mag groot zijn: je opent haar selectief, niet elke sessie. T6 meet wat het **vaste leespad** kost, niet wat groot is.
+
+> [!bug] Wat T1 werkelijk dekt — gemeten 24-08
+> De theme-ID-guard stond op `\b20(1|2)\d{10}\b` en eist dertien cijfers, terwijl elk echt Shopify-theme-ID er twaalf heeft. De guard vond dus **0 van ~100** voorkomens en T1 rapporteerde "0 kopieën = gezond" als meetartefact. De guard leidt de bewaakte ID's nu af uit [[current-state]] zelf, net als de productenteller, en vond meteen één echte driftkopie ([[veyr-design-system]], dat een sinds 22-08 unpublished thema "het geldende thema" noemde). Tweede, nog open beperking: T1 slaat notities met `fact_carrier: false` volledig over, en dat zijn er 45 van de 60 — de vrijstelling is per notitie in plaats van per regel.
 
 > [!danger] T10 is een drempel tegen mijzelf
 > Op 18-08 leverde een volledige werkdag drie logregels op: `verify`, `fix`, `verify`. Nul `build`. Ik had zes notities geschreven over hoe goed het brein werkt en niets gemaakt dat een klant kan zien.

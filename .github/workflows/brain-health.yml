@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   validate:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Check out repository without persisted credentials
@@ -26,10 +26,10 @@ jobs:
           persist-credentials: false
 
       - name: Show Python version
-        run: python --version
+        run: python3 --version
 
       - name: Run deterministic Second Brain preflight
-        run: python tools/brain-preflight.py --tracked
+        run: python3 tools/brain-preflight.py --tracked
 
       - name: Ensure validators did not mutate tracked files
         run: git diff --exit-code

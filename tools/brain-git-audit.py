@@ -21,7 +21,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 GITHUB_OBJECT_LIMIT = 100 * 1024 * 1024
-LARGE_FILE_WARNING = 20 * 1024 * 1024
+# The 14.29 MB AURELIS bundle slipped in under the old 20 MB warning, and a
+# warning never fails the gate anyway. Largest legitimate tracked blob today
+# is 4.1 MB, so 5 MB warns with zero false positives and 10 MB is an error.
+LARGE_FILE_WARNING = 5 * 1024 * 1024
+LARGE_FILE_ERROR = 10 * 1024 * 1024
 
 
 FORBIDDEN_GLOBS = (
@@ -43,6 +47,8 @@ FORBIDDEN_GLOBS = (
     "obsidian brain/.obsidian/plugins/**",
     "cut/**",
     "opt/**",
+    "obsidian brain/assets/**/*.zip",
+    "obsidian brain/assets/backups/**",
     "recept-*.json",
     "obsidian brain/assets/backups/shopify-products-backup-2026-08-12.json",
     "tools/.last-loops",
@@ -59,6 +65,16 @@ SECRET_PATTERNS = (
     ("shopify-token", re.compile(r"\bshp(?:at|ca|pa|ss)_[A-Za-z0-9]{20,}\b", re.IGNORECASE)),
     ("slack-token", re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{20,}\b")),
     ("aws-access-key", re.compile(r"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b")),
+    # The MCP servers this project actually connects to hand out these shapes:
+    # Google/Gmail keys, Supabase anon/service JWTs and Stripe-style keys were
+    # not covered by the patterns above.
+    ("google-api-key", re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b")),
+    ("jwt", re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b")),
+    ("stripe-key", re.compile(r"\b[sr]k_(?:live|test)_[A-Za-z0-9]{20,}\b")),
+    (
+        "bearer-header",
+        re.compile(r"(?i)\bauthorization\s*[:=]\s*[\"']?bearer\s+[A-Za-z0-9._~+/-]{20,}"),
+    ),
     (
         "credential-assignment",
         re.compile(
@@ -268,6 +284,8 @@ def audit(paths: list[Path], base: Path = ROOT) -> dict[str, object]:
 
         if size >= GITHUB_OBJECT_LIMIT:
             errors.append({"rule": "github-object-limit", "file": rel, "line": None})
+        elif size >= LARGE_FILE_ERROR:
+            errors.append({"rule": "oversized-git-object", "file": rel, "line": None})
         elif size >= LARGE_FILE_WARNING:
             warnings.append({"rule": "large-git-object", "file": rel, "line": None})
 
