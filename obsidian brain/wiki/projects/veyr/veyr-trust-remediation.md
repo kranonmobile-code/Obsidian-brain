@@ -12,6 +12,7 @@ confidence: mixed
 fact_carrier: false
 updated: 2026-08-22
 evidence_at: 2026-08-18T23:55Z
+refuted_at: 2026-08-24
 owner: Serhat
 review_after: 2026-08-25
 ---
@@ -22,7 +23,19 @@ review_after: 2026-08-25
 > Begin bij [[current-state]]. De locaties hieronder zijn op `evidence_at` gemeten. Hercontroleer de doeltheme-preview vlak vóór publicatie en de publieke site vlak erna.
 > Verouderde tekst die hieronder wordt geciteerd (zoals `60-day`) staat er als **te verwijderen storefrontstring**, nooit als geldend beleid. De geldende retourtermijn, levertijd en overige actuele waarden staan uitsluitend in [[current-state]].
 
-> [!success] Voortgang gemeten 18-08 — drie van de zeven klassen zijn weg
+> [!danger] Weerlegd op 2026-08-24 — twee groene klassen staan opnieuw live
+> De voortgangstabel hieronder is de meting van 18-08 op het toen live thema. Sinds 22-08 is een ander thema MAIN, en de audit van 24-08 meet twee van die groene klassen opnieuw als klantzichtbaar → [[veyr-launch-audit-2026-08-24]] · [[current-state]]:
+>
+> | Klasse | Status 18-08 | Gemeten 24-08 |
+> |---|---|---|
+> | Retourtermijn tegenstrijdig | 🟢 consistent 14 dagen | 🔴 **`60-day returns` op elke PDP** (`templates/product.json`, themeniveau) naast 14 dagen elders; het retourbeleid zelf is nooit bewerkt en toont live placeholders |
+> | Valse urgentie / countdown | 🟢 niet aangetroffen | 🔴 **countdown resets per pageload** boven kortingscode `ZAEVR`, die aantoonbaar niet bestaat (`codeDiscountNodeByCode` = null) |
+> | Doorstreepte prijs | 🔴 28 van 28 | 🔴 **28/28 producten, 94/94 varianten**, nooit een werkelijk gehanteerde referentieprijs |
+> | Variantnaam `18K Gold` | 🔴 18 producten | 🟠 audit telt **14 producten** als variantnaam en classificeert `high`, geen blocker — open discrepantie, zie [[current-state]] |
+>
+> De zin "beschrijft een probleem dat is opgelost" hieronder geldt daarmee **niet** voor `60-day`. Deze notitie blijft `fact_carrier: false`: de live stand staat uitsluitend in [[current-state]].
+
+> [!success] Voortgang gemeten 18-08 — historische tabel, zie de weerlegging hierboven
 > Hermeting op veyrjewelry.com (het live thema is intussen `202140418382`, een ander dan waarop de kaart hieronder is gemaakt):
 >
 > | Klasse | Status 13-08 | Status 18-08 |

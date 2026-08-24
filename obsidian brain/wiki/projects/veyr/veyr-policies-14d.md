@@ -18,8 +18,10 @@ review_after: 2026-08-25
 
 # VEYR policies — werkdocument retour, verzending, terms en privacy
 
-> [!success] Status 18-08 — de storefront staat al op 14 dagen
-> Hermeting op veyrjewelry.com: `14-day returns on unworn items`, vier keer, consistent. Geen `60-day` meer. Het **beleid** is dus beslist én uitgevoerd.
+> [!danger] Weerlegd op 2026-08-24 — de uitvoering is opnieuw open
+> Op 18-08 mat ik `14-day returns on unworn items` vier keer consistent op het toen live thema, zonder `60-day`. Sinds 22-08 is een ander thema MAIN en meet de audit van 24-08 **`60-day returns` op elke PDP** (`templates/product.json`, themeniveau) naast 14 dagen elders. Het `REFUND_POLICY`-document zelf heeft `updatedAt == createdAt` 2026-03-17 en is dus **nooit bewerkt**: het toont live de placeholders `[jouw e-mailadres]` en `[naam van de collectie invullen]`, zonder herroepingsrecht, modelformulier of retouradres → [[veyr-launch-audit-2026-08-24]] · [[current-state]].
+>
+> Het **beleid** is beslist (de termijn is Serhats verklaring, zie [[current-state]]); de **uitvoering op MAIN is opnieuw open** — consistent met `execution_status: uitvoering-open` in de frontmatter van deze pagina.
 >
 > Wat deze pagina nog moet leveren is de **juridische tekst**: de wettelijke informatieplichten bij afstandsverkoop, wie de retourkosten draagt, waar het pakket fysiek heen gaat, en het modelformulier voor herroeping. Zonder die drie is de termijn wel juist maar het beleid nog niet compleet. Zie [[veyr-vertrouwensladder]] sport 3 — dat is de beslissing die deze pagina blokkeert.
 

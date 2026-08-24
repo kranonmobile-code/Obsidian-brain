@@ -61,10 +61,10 @@ De pagina bewaart dus ontwerpcontext; [[current-state]] en geverifieerde operati
 > Oude waarden zoals reviewscore/-aantal of een verzenddrempel mogen niet uit deze pagina of het externe Design System worden gekopieerd. De geldende retourbeslissing staat uitsluitend in [[current-state]]; de volledige tekst en uitvoering moeten nog door de poort van [[veyr-policies-14d]] en [[veyr-trust-remediation]].
 
 
-## Gemeten typografie — live thema, 2026-08-21
+## Gemeten typografie — gemeten op het toenmalige MAIN-thema, 2026-08-21
 
 > [!success] Dit is measurable external state, geen ontwerpkeuze
-> De kaarten hierboven noemen geen fontnaam. Gemeten in `config/settings_data.json` van het geldende thema (`202140418382`):
+> De kaarten hierboven noemen geen fontnaam. Gemeten op 2026-08-21 in `config/settings_data.json` van het thema dat toen MAIN was. Dat thema is sinds 22-08 UNPUBLISHED; welk thema nu MAIN is staat uitsluitend in [[current-state]]. De fontwaarden hieronder zijn dus een meting van 21-08, geen bewijs van wat een bezoeker vandaag ziet:
 
 | Rol | Waarde |
 |---|---|

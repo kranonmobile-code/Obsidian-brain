@@ -28,11 +28,12 @@ node_modules/
 cut/
 opt/
 nachtwinkel-prototype/dist/
-obsidian brain/assets/veyr-intro-zaevr-2026-08-22.zip
-# Overdrachtsbundel: elke entry is byte-identiek al los getrackt onder
-# assets/visuals/aurelis-carousel/ en is daaruit opnieuw te bouwen.
-obsidian brain/assets/visuals/aurelis-carousel-full-pack-v1.zip
-obsidian brain/assets/backups/shopify-products-backup-2026-08-12.json
+# Overdrachtsbundels en exports zijn altijd herbouwbaar uit de losse assets die
+# er wel in staan. Dit blokkeert het PATROON, niet een gedateerd exemplaar: de
+# 15 MB AURELIS-bundel raakte getrackt omdat alleen de vorige bestandsnaam hier
+# stond, en -v2 zou ongehinderd opnieuw binnenkomen.
+obsidian brain/assets/**/*.zip
+obsidian brain/assets/backups/
 
 # Redundant recovery copies; curated history remains under archief/*.md
 /backups/

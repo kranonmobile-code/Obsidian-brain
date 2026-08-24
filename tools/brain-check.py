@@ -217,11 +217,24 @@ def measure_t1(notes: list[Note], by_name: dict[str, Note], report: Report) -> l
         if m:
             active_rx = r"\b" + re.escape(m.group(1)) + r"\s*(actieve\s*)?producten\b"
 
+    # The theme-ID guard used to be '\b20(1|2)\d{10}\b', which demands thirteen
+    # digits. Every real Shopify theme ID has twelve, so the guard matched zero
+    # of the ~100 IDs in the vault and T1 reported "0 copies = healthy" as a
+    # measurement artefact. Deriving the guarded IDs from Current State, exactly
+    # like the active-product count above, is also more precise than any digit
+    # pattern: it guards the IDs Current State actually owns and leaves dated
+    # records of other draft themes alone.
+    theme_rx = r"\b20\d{10}\b"
+    if cs:
+        owned = sorted(set(re.findall(r"\b20\d{10}\b", cs.raw)))
+        if owned:
+            theme_rx = r"\b(?:" + "|".join(re.escape(t) for t in owned) + r")\b"
+
     volatile = [
         {"Key": "shopify-plan", "Owner": "current-state", "Rx": r"\bAdvanced\b|\bBasic\b", "Ctx": ctx_plan},
         {"Key": "retourtermijn", "Owner": "current-state", "Rx": r"\b(14|60)[- ]?(dag|dagen|day|days)\b"},
         {"Key": "actieve-producten", "Owner": "current-state", "Rx": active_rx},
-        {"Key": "theme-ids", "Owner": "current-state", "Rx": r"\b20(1|2)\d{10}\b"},
+        {"Key": "theme-ids", "Owner": "current-state", "Rx": theme_rx},
         {"Key": "materiaalclaim", "Owner": "veyr-brand", "Rx": r"\b316L\b|\bwaterproof\b|\bimplant[- ]grade\b", "Neg": neg_claim},
         {"Key": "social-proof", "Owner": "current-state", "Rx": r"\b1[.,]200\b|\b4[.,]9\s*/\s*5\b"},
         {"Key": "orders", "Owner": "current-state", "Rx": r"#1001"},
@@ -273,6 +286,10 @@ def read_scope_values(cs: Note | None) -> dict[str, str]:
 
 def measure_t2(cs: Note | None, requested: list[str], today: datetime, now_utc: datetime, report: Report):
     scope_limits = {
+        # git_remote was declared in Current State but checked by nothing, so
+        # `--scope git_remote` passed silently without measuring anything. A Git
+        # remote does not go stale as fast as a storefront, hence a week.
+        "git_remote": 168,
         "target_theme": 72,
         "installed_apps": 72,
         "shopify_admin": 72,
@@ -282,6 +299,15 @@ def measure_t2(cs: Note | None, requested: list[str], today: datetime, now_utc: 
         "discounts": 72,
         "channel_publication": 72,
     }
+    unknown = [name for name in requested if name not in scope_limits]
+    if unknown:
+        report.add(
+            "T2",
+            "HOOG",
+            f"onbekende --scope naam: {', '.join(unknown)}",
+            "bekende scopes: " + ", ".join(scope_limits),
+        )
+
     cs_age: float | None = None
     global_problem: str | None = None
     if cs and cs.verified:

@@ -30,7 +30,7 @@ review_after: 2026-09-15
 
 ## Wat ik gemeten weet (18-08)
 
-- De volledige Shopify-toestand: 28 actieve producten, 1 order, 2 klanten, plan Advanced, live thema `202140418382` — zie [[current-state]].
+- De volledige Shopify-toestand zoals gemeten op 18-08, met de scope-stempel van dat moment — de waarden zelf staan uitsluitend in [[current-state]]; het thema dat toen MAIN was, is dat sinds 22-08 niet meer.
 - Wat een schone bezoeker op veyrjewelry.com leest, inclusief hoe vaak elke claim voorkomt.
 - De inhoud van het BACL-labrapport: negen pagina's, zelf gelezen, cijfer per test — zie [[veyr-materiaalbewijs]].
 - De toestand van dit brein zelf: driftmeting op nul en de actuele notitietelling komen uit `tools/brain-check.py`; die telling hoort daar en niet op deze pagina.

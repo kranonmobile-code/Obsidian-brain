@@ -88,7 +88,7 @@ Er is geen drempel voor contextgebruik in `brain-check.py`, want ik kan mijn eig
 | Hook: `brain-check --brief` | ~120 |
 | **Vast totaal** | **~5.060 tokens per sessie** |
 
-Dat is aanvaardbaar en het is de reden dat [[log]] gesplitst is en dat notities onder 4.000 tokens moeten blijven (T6). Elke notitie die groeit, groeit in de kosten van elke sessie die haar opent.
+Dat is aanvaardbaar en het is de reden dat [[log]] gesplitst is en dat notities in het **vaste leespad** onder 4.000 tokens moeten blijven (T6). Een naslagwerk met `lookup: true` mag groter zijn — dat open je selectief, niet elke sessie; T6 meet wat het vaste leespad kost, niet wat groot is. Elke notitie die groeit, groeit in de kosten van elke sessie die haar opent.
 
 ## Gerelateerd
 
