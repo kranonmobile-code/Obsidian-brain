@@ -8,9 +8,9 @@ type: current-state
 status: current
 confidence: confirmed
 updated: 2026-08-24
-verified_at: 2026-08-24T08:29:49+02:00
+verified_at: 2026-08-24T08:40:47+02:00
 verified_scopes:
-  git_remote: 2026-08-24T08:29:49+02:00
+  git_remote: 2026-08-24T08:40:47+02:00
   target_theme: 2026-08-24
   installed_apps: 2026-08-22
   shopify_admin: 2026-08-18T23:55:00Z
@@ -41,7 +41,7 @@ authority_for:
 | **Doelgroep** | beslist; exacte definitie alleen in [[veyr-doelgroep]] | 2026-08-18 |
 | **Merkbesturing** | iedere VEYR-opdracht via [[veyr-merkkern]] en eerst *how should it feel?*; hoofdgedachte, volume-as en ongemarkeerd product zijn `beslist`; publiek lexicon blijft `voorstel` | 2026-08-22 |
 
-## Private GitHub-repository — `git_remote` · 2026-08-24 08:29+02:00
+## Private GitHub-repository — `git_remote` · 2026-08-24 08:40+02:00
 
 > [!success] Eerste remote synchronisatie live geverifieerd
 > De private repository `kranonmobile-code/Obsidian-brain` heeft `main` als default branch. De oorspronkelijke GitHub-rootcommit en de lokale baseline zijn zonder force-push via pull request samengebracht. Exacte commit-, tree-, API- en clean-clonebewijzen: [[github-sync-verification-2026-08-24]].
@@ -49,7 +49,7 @@ authority_for:
 | Feit | Gemeten waarde | Status |
 |---|---|---|
 | Repository | private · niet gearchiveerd · default branch `main` | `live-geverifieerd` |
-| `main` | `5d1f2f57f1a7c634358342bb9899f3c4b3472666` · PR [#1](https://github.com/kranonmobile-code/Obsidian-brain/pull/1) gemerged; beide eerdere rootgeschiedenissen blijven ancestors | `live-geverifieerd` |
+| Gesynchroniseerde baseline op `main` | mergecommit `5d1f2f57f1a7c634358342bb9899f3c4b3472666` uit PR [#1](https://github.com/kranonmobile-code/Obsidian-brain/pull/1) is een ancestor van de actuele `main`; beide eerdere rootgeschiedenissen blijven eveneens ancestors. De exacte HEAD is bewust geen zelfreferentieel canoniek feit en moet live worden opgevraagd | `live-geverifieerd` |
 | CI en herstel | `Brain health / validate` = `success` op PR-head én mergecommit; een schone remote clone las dezelfde tree en slaagde voor 40/40 routertests, 59 living notes en 437 privacy-geaudite Git-blobs | `live-geverifieerd` |
 | Branch protection | GitHub API gaf `403` met de melding dat deze functie voor de private repository een upgrade vereist; `main` is daarom niet technisch beschermd. PR + groene CI blijven een procedurele gate, geen platformafdwinging | `live-geverifieerd` op meetmoment |
 
