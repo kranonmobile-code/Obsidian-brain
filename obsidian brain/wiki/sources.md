@@ -17,6 +17,7 @@ owner: Serhat
 ## In de vault (`sources/`)
 | Bron | Wat | Verwerkt in |
 |---|---|---|
+| [[github-sync-verification-2026-08-24]] | Gesaneerde immutable receipt van de eerste private-GitHubsync: remote rootinspectie, reconciliatiecommits, PR #1, CI-resultaten, bytegelijke remote tree, clean-clonepreflight en de GitHub-API-respons over branch protection. Geen credentialinhoud opgeslagen | [[current-state]] · [[hot]] · [[github-ai-samenwerking]] |
 | [[ai-brain-repository-audit-2026-08-24]] | Gedateerde receipt van Serhats GitHub/Brand Brain-opdracht, screenshots, Parker-audit, publieke starslijst en officiële Codex/Claude/OpenCode/Git-documentatie. Repositoryclaims blijven bronclaims; Parker is niet geïnstalleerd en er zijn geen Parker-code, prompts of templates overgenomen | [[github-ai-samenwerking]] · [[veyr-brand-brain-map]] · [[brein-architectuur]] |
 | [[karpathy-llm-wiki]] | Karpathy's LLM Wiki-gist — methodologie van dit brein | CLAUDE.md, [[werkwijze]], [[log]], deze pagina |
 | [[zaevr-persona-2026-08-13]] | Personavoorstel “Zaevr” (13-08 door Serhat gedeeld, geschreven door een ander AI-model). **Voorstel, geen beslissing.** | [[veyr-zaevr]] · [[veyr-brand]] · [[veyr-visuals]] |
