@@ -33,7 +33,7 @@ review_after: 2026-09-15
 - De volledige Shopify-toestand: 28 actieve producten, 1 order, 2 klanten, plan Advanced, live thema `202140418382` — zie [[current-state]].
 - Wat een schone bezoeker op veyrjewelry.com leest, inclusief hoe vaak elke claim voorkomt.
 - De inhoud van het BACL-labrapport: negen pagina's, zelf gelezen, cijfer per test — zie [[veyr-materiaalbewijs]].
-- De toestand van dit brein zelf: 38 notities, driftmeting op nul, drempels in `tools/brain-check.ps1`.
+- De toestand van dit brein zelf: driftmeting op nul en de actuele notitietelling komen uit `tools/brain-check.py`; die telling hoort daar en niet op deze pagina.
 
 Een smalle maar harde basis. Alles hierboven is reproduceerbaar; als ik het mis heb, is dat na te meten.
 

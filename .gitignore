@@ -29,6 +29,9 @@ cut/
 opt/
 nachtwinkel-prototype/dist/
 obsidian brain/assets/veyr-intro-zaevr-2026-08-22.zip
+# Overdrachtsbundel: elke entry is byte-identiek al los getrackt onder
+# assets/visuals/aurelis-carousel/ en is daaruit opnieuw te bouwen.
+obsidian brain/assets/visuals/aurelis-carousel-full-pack-v1.zip
 obsidian brain/assets/backups/shopify-products-backup-2026-08-12.json
 
 # Redundant recovery copies; curated history remains under archief/*.md

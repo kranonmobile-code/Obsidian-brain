@@ -205,5 +205,5 @@ if ($finalCount -ne $entries.Count) { Write-Error "post-commit entry count fout;
 
 Write-Output ("backup: {0}" -f $backup)
 Write-Output ("log.md nu: {0} KB, {1} entries, UTF-8 zonder BOM" -f [math]::Round((Get-Item $logFile).Length / 1KB, 1), $finalCount)
-Write-Output 'Controleer met tools\brain-check.ps1 en tools\brain-loops.ps1 -Loop B.'
+Write-Output 'Controleer met python tools/brain-check.py en tools/brain-loops.ps1 -Loop B.'
 exit 0

@@ -60,7 +60,7 @@ Daarom:
 | **AI Creative** | [[veyr-visuals]] · [[productfotografie]] · [[veyr-seedance]] · [[veyr-seedance-recepten]] · [[video-montage]] | Sterk aanwezig. Prompts en outputs erven productfidelity, bronrechten, gekozen status en publicatiepoort. ComfyUI kan later worker zijn, nooit canonwriter. |
 | **Iteration** | [[veyr-concepten]] · [[veyr-shotbibliotheek]] · toekomstige performance receipts | Technieken als hook/angle/format swap zijn zinvol, maar “welke ad verdient iteratie” vereist echte, verse performance-data. |
 | **Quality Gates** | [[creatieve-regie]] · [[veyr-brand]] · [[veyr-materiaalbewijs]] · [[sources]] · [[werkwijze]] | Grounding, voice, brand lens en source receipts zijn aanwezig als beleid. Onafhankelijke reviewerrollen kunnen later boven op dezelfde eigenaars draaien. |
-| **The Brain Runs Itself** | [[brein-architectuur]] · [[github-ai-samenwerking]] · `tools/brain-check.ps1` · `tools/brain-context.py` | Meten/routeren is geautomatiseerd; betekeniswijziging blijft gated. Dream/harvest/self-improve mag voorstellen doen, nooit zelfstandig canon of storefront publiceren. |
+| **The Brain Runs Itself** | [[brein-architectuur]] · [[github-ai-samenwerking]] · `tools/brain-check.py` · `tools/brain-context.py` | Meten/routeren is geautomatiseerd; betekeniswijziging blijft gated. Dream/harvest/self-improve mag voorstellen doen, nooit zelfstandig canon of storefront publiceren. |
 | **The Factory** | [[werkwijze]] · `AGENTS.md` · `.agents/skills/` · templates zodra bewezen | Het vendor-neutrale contract is de factorykern. Multi-brand propagation komt pas nadat één VEYR-workflow herhaalbaar, getest en zonder merkfeiten in het systeemcontract is. |
 
 ## Grootste echte gaten

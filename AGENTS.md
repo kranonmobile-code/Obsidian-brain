@@ -45,7 +45,7 @@ An owner can decide his policy; he cannot declare a supplier’s product propert
 - A volatile fact is asserted in exactly one living note; other pages link to it.
 - `fact_carrier: false` means a page quotes evidence/warnings and cannot prove current state.
 - `updated:` is mandatory on fact-bearing pages.
-- `tools/brain-check.ps1` measures drift, scoped freshness, route integrity and context health without API tokens. Its alarms are binding; diagnosis lives in `wiki/kennis/brein-architectuur.md`.
+- `tools/brain-check.py` measures drift, scoped freshness, route integrity and context health without API tokens. It runs on every platform; `tools/brain-check.ps1` is only a Windows wrapper around it. Its alarms are binding; diagnosis lives in `wiki/kennis/brein-architectuur.md`.
 - Default retrieval excludes Log, archive, raw sources and historical/replaced notes unless the query explicitly asks for history/provenance.
 
 ## Verification and external changes

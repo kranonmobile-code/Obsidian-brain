@@ -74,7 +74,7 @@ Log, archief, ruwe bronnen en historical/replaced notes blijven standaard buiten
 
 ### Waarom nu geen vector-RAG
 
-De vault telt nog slechts tientallen levende notities, zit ruim onder de circa 200-notitietrigger en heeft al een geteste authority-aware router. De actuele telling hoort bij `tools/brain-check.ps1`, niet op deze niet-feitdragende architectuurpagina. Embeddings rangschikken nabijheid, niet besluitstatus, freshness, publicatiebevoegdheid of feitenmonopolie. Een vectorlaag over log, archief en verschillende lifecyclestatussen zou dus vooral zelfverzekerde jamming produceren.
+De vault telt nog slechts tientallen levende notities, zit ruim onder de circa 200-notitietrigger en heeft al een geteste authority-aware router. De actuele telling hoort bij `tools/brain-check.py`, niet op deze niet-feitdragende architectuurpagina. Embeddings rangschikken nabijheid, niet besluitstatus, freshness, publicatiebevoegdheid of feitenmonopolie. Een vectorlaag over log, archief en verschillende lifecyclestatussen zou dus vooral zelfverzekerde jamming produceren.
 
 Herzie retrieval pas wanneer één van deze triggers werkelijk afgaat:
 
@@ -117,7 +117,7 @@ commit → CI/preflight → receipt → merge
 ### Lokale en CI-poorten
 
 - `python tools/brain-context.py --self-test` — golden-query regressie.
-- `powershell -File tools/brain-check.ps1 -Json` — drift, freshness, linkroute en health.
+- `python tools/brain-check.py --json` — drift, freshness, linkroute en health; draait identiek op Windows, Linux, macOS en CI.
 - `python tools/brain-git-audit.py --staged` — leest de exacte Git-indexblobs (niet de veranderlijke worktree) en controleert secrets, absolute machinepaden, ongewenste lokale data en de GitHub-objectlimiet.
 - `python tools/brain-preflight.py --staged` — combineert de drie poorten voor de voorgenomen commit; `--tracked` is de schone-clone/CI-variant.
 - `.github/workflows/brain-health.yml` — draait dezelfde fail-closed checks op iedere push naar main, pull request en merge queue zonder repositorywrite-token.

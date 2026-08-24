@@ -1,6 +1,6 @@
 # Loop G — werkelijkheidsdiff
 
-> Draai deze loop **zodra T2 vuurt** in `brain-check.ps1`, en altijd vóór een externe wijziging.
+> Draai deze loop **zodra T2 vuurt** in `brain-check.py`, en altijd vóór een externe wijziging.
 
 ## Waarom deze loop bestaat
 

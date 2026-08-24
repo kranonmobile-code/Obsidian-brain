@@ -9,7 +9,7 @@ type: diagnose
 status: current
 confidence: measured
 updated: 2026-08-24
-verified_at: 2026-08-24T07:55:00+02:00
+verified_at: 2026-08-24T10:11:27+02:00
 measured_on: 2026-08-24
 fact_carrier: false
 lookup: true
@@ -44,7 +44,7 @@ Current State + scoped freshness
 
 De kennislaag blijft vendor-neutraal: `AGENTS.md` is het hoofdcontract, `CLAUDE.md` importeert dat contract en OpenCode leest hetzelfde `AGENTS.md`. Git transporteert en versioneert de Markdown; agent memory, execution state en een eventuele retrievalindex blijven afzonderlijke, niet-canonieke graphs. Het volledige collaboration-/harnessbeleid, Parker-clean-roomanalyse en de toolselectie staan in [[github-ai-samenwerking]].
 
-Acceptatietest op 24-08: **37/37 golden queries groen**. De suite dekt kern/gevoel, Nederlandse merktrouwsamenstellingen, doelgroep, creative brief, caption, productcopy, landingpage, verpakking, advertentie, zes-dragerstoepassing, beslist versus open, live staat, materiaalwaarheid versus publicatiebevoegdheid, transcriptprovenance, geschiedenis, RAG/profiel/doelen, multi-AI/Git-routing en VEYR/Nachtwinkel/projectloze isolatie. Zij test ook proposal-status en taakbudget. Draai na router- of metadatawerk:
+Acceptatietest op 24-08: **40/40 golden queries groen** (hermeten met `python tools/brain-context.py --self-test`). De suite dekt kern/gevoel, Nederlandse merktrouwsamenstellingen, doelgroep, creative brief, caption, productcopy, landingpage, verpakking, advertentie, zes-dragerstoepassing, beslist versus open, live staat, materiaalwaarheid versus publicatiebevoegdheid, transcriptprovenance, geschiedenis, RAG/profiel/doelen, multi-AI/Git-routing en VEYR/Nachtwinkel/projectloze isolatie. Zij test ook proposal-status en taakbudget. Draai na router- of metadatawerk:
 
 `python tools/brain-context.py --self-test`
 
@@ -62,7 +62,8 @@ Current State bewaart nu alleen de operationele conclusie; exact pixel-, DOM-, c
 - T2 leest vijf `verified_scopes`; één recente target-themecheck maakt Admin, storefront of catalogus niet vers. `-Scope <naam>` verhoogt een taakrelevant stale scope-alarm naar `HOOG`.
 - R1 controleert kernpad, unieke autoriteit, status, omvang en alle verplichte ingangen.
 - `log.md` roteerde veilig van **83,7 naar 33,6 KB** met alle **100 headers** behouden. 32 volledige entries staan in `log-detail-2026-08-part2`; een SHA-256-identieke `.bak` bewaart de vorige log en het bestaande maandarchief bleef bytegelijk.
-- Alle PowerShell-lezers gebruiken expliciete strikte UTF-8. `fix-encoding.ps1 -Execute` vereist nu een expliciet pad en weigert niet-verliesvrije conversie; voer nooit een globale mojibaketransformatie uit.
+- De meting draait sinds 24-08 in EEN implementatie, `tools/brain-check.py`, op elk platform. De vorige PowerShell-meting hardcodeerde Windows-padscheidingstekens (`projects\veyr\...`, `*\archief\*`): onder PowerShell 7 op Linux/macOS classificeerde zij archiefnotities stil als levend en vond zij de canonical kernel niet, waardoor R1 vals alarmeerde. Daardoor kon de poort alleen op Windows kloppen en moest CI op een dubbel getarifeerde `windows-latest` runner draaien. `tools/brain-check.ps1` is nu alleen nog een wrapper.
+- Alle bestandslezers gebruiken expliciete strikte UTF-8. `fix-encoding.ps1 -Execute` vereist nu een expliciet pad en weigert niet-verliesvrije conversie; voer nooit een globale mojibaketransformatie uit.
 
 > [!success] Uitgevoerd op 2026-08-18 — de tabel hieronder is de begintoestand
 > | Maat | Voor | Na |
@@ -193,7 +194,7 @@ Jamming = het model krijgt gelijktijdig twee even gezaghebbend ogende antwoorden
 
 ## Drempels om drift te stoppen
 
-Een drempel telt alleen als er iets *vuurt*. Deze acht zijn machinaal meetbaar en zitten in `tools/brain-check.ps1`.
+Een drempel telt alleen als er iets *vuurt*. Deze acht zijn machinaal meetbaar en zitten in `tools/brain-check.py`.
 
 | # | Drempel | Grens | Nu |
 |---|---|---|---|

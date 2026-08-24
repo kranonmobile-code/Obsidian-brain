@@ -77,7 +77,7 @@ En één die het meest oplevert: **vraag om een tegentoetser.** Een tweede agent
 
 ## Meetbaar maken
 
-Er is geen drempel voor contextgebruik in `brain-check.ps1`, want ik kan mijn eigen venster niet meten. Wat wél kan: de **vaste startkosten** laag houden. Die zijn nu:
+Er is geen drempel voor contextgebruik in `brain-check.py`, want ik kan mijn eigen venster niet meten. Wat wél kan: de **vaste startkosten** laag houden. Die zijn nu:
 
 | Onderdeel | Gemeten 18-08 |
 |---|---|
@@ -85,7 +85,7 @@ Er is geen drempel voor contextgebruik in `brain-check.ps1`, want ik kan mijn ei
 | `AGENTS.md` | ~1.420 |
 | `CLAUDE.local.md` | ~568 |
 | Hook: `current-state` | ~1.337 |
-| Hook: `brain-check -Brief` | ~120 |
+| Hook: `brain-check --brief` | ~120 |
 | **Vast totaal** | **~5.060 tokens per sessie** |
 
 Dat is aanvaardbaar en het is de reden dat [[log]] gesplitst is en dat notities onder 4.000 tokens moeten blijven (T6). Elke notitie die groeit, groeit in de kosten van elke sessie die haar opent.
