@@ -1,0 +1,35 @@
+name: Brain health
+
+on:
+  workflow_dispatch:
+  merge_group:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brain-health-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository without persisted credentials
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Show Python version
+        run: python --version
+
+      - name: Run deterministic Second Brain preflight
+        run: python tools/brain-preflight.py --tracked
+
+      - name: Ensure validators did not mutate tracked files
+        run: git diff --exit-code

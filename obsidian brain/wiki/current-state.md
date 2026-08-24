@@ -1,0 +1,115 @@
+---
+tags:
+  - core
+  - current-state
+project_id: serhat-second-brain
+knowledge_id: core-current-state
+type: current-state
+status: current
+confidence: confirmed
+updated: 2026-08-24
+verified_at: 2026-08-24
+verified_scopes:
+  target_theme: 2026-08-24
+  installed_apps: 2026-08-22
+  shopify_admin: 2026-08-18T23:55:00Z
+  public_storefront: 2026-08-24
+  catalog: 2026-08-24
+  policies: 2026-08-24
+  discounts: 2026-08-24
+  channel_publication: 2026-08-24
+owner: Serhat
+review_after: 2026-08-25
+authority_for:
+  - operational-snapshot
+  - live-store-state
+---
+
+# 📍 CURRENT STATE — wat er nú echt is
+
+> [!danger] Feiten, geen plan
+> Lees dit vóór [[hot]]. `verified_at` is alleen de **nieuwste meting ergens** in deze notitie; vertrouw voor een taak op de relevante `verified_scope`. Detailbewijs, checksums en historische vergelijkingen: [[veyr-state-verificatie-2026-08-18-22]].
+
+## Door Serhat verklaard
+
+| Feit | Waarde | Verklaard |
+|---|---|---|
+| **Retourtermijn** | **14 dagen** | 2026-08-18 |
+| **Levertijd** | **maximaal 7 dagen** | 2026-08-18 |
+| **Prijsband** | **€20–40** reguliere collectie | 2026-08-18 |
+| **Doelgroep** | beslist; exacte definitie alleen in [[veyr-doelgroep]] | 2026-08-18 |
+| **Merkbesturing** | iedere VEYR-opdracht via [[veyr-merkkern]] en eerst *how should it feel?*; hoofdgedachte, volume-as en ongemarkeerd product zijn `beslist`; publiek lexicon blijft `voorstel` | 2026-08-22 |
+
+## Shopify Admin — `shopify_admin` · 2026-08-18 23:55Z
+
+| Feit | Gemeten waarde | Status |
+|---|---|---|
+| Winkel / plan | **veyrjewelry.com** (`nbiae0-3d.myshopify.com`) · EUR · Europe/Brussels · **Advanced** | `live-geverifieerd` op meetmoment |
+| Orders / klanten | **1 / 2** | `live-geverifieerd` op meetmoment |
+| **Actieve producten** | **28** | `live-geverifieerd` op meetmoment |
+| Drafts | **1** | `live-geverifieerd` op meetmoment |
+| MAIN-theme | **`202626138446` “Kopie van VEYR scroll-intro draft 21-08”** is sinds 2026-08-22 19:27:06Z MAIN; oud MAIN `202140418382` staat UNPUBLISHED (themelijst hermeten 23-08 19:59Z; publicatie niet door Claude-sessies uitgevoerd) | `gepubliceerd`; live bereikbaarheid en geselecteerde storefront-/policy-/PDP-blockers zijn op 24-08 hermeten, maar volledige visuele, cart- en checkout-live-QA ontbreekt |
+
+## Doeldraft — `target_theme` · quick-add 2026-08-23 19:59Z; statement-only hero 2026-08-24
+
+> [!warning] MAIN en doeldraft verschillen
+> MAIN `202626138446` bevat de oudere Market Takeover/lower-third-hero. Draft `202653794638` bevat inmiddels **zowel** de quick-add-bestsellersectie als de op 24-08 byte-exact teruggelezen statement-only hero. De eerdere fork “hero alleen in MAIN / quick-add alleen in `…638`” is daarmee voor deze twee doelwijzigingen vervangen. Open blijven een volledige remote diff, de expliciete publicatiekeuze en live QA na een eventuele publicatie → [[open-questions]].
+
+| Feit | Gemeten conclusie | Status |
+|---|---|---|
+| Actuele werkdraft | **`202653794638` “Kopie van Kopie van VEYR scroll-intro draft 21-08”** · `UNPUBLISHED` · `processing: false` · `processingFailed: false` | `in-draft` |
+| Bestsellers/quick-add | Vier curated kaarten (Curb Chain 1.8 · Bold Curb 5 · Polished Serpentine Bracelet 1.8 · Diamond Link Bracelet 11) met claimregels uit het owner-register, aparte variantcue, sectie-scoped bottom sheet op de theme-eigen cartflow; `SAVE %`/doorstreepprijs/roterende labels verwijderd; byte-exact teruggelezen, QA op 320/390/768/1280 zonder console-errors | `in-draft` |
+| Hero in deze draft | **statement-only (24-08)**: film + uitsluitend `WE'RE TAKING OVER.` (Instrument Serif) en `THE STRONGEST PRESENCE IN THE GAME.` (gespatieerd), onderaan verankerd. Overlay/scrim, eyebrow, SHOP VEYR-CTA, VEYR PROMISE-bar, wordmark en trust strip zijn verwijderd op eigenaarsinstructie | `in-draft` |
+| Hero/loader in MAIN `202626138446` | Desktop Market Takeover + Promise Pop-up Bar; mobiel uitsluitend lower-third-reveal; Voltage Bloom + Thinking Orb | `gepubliceerd`; MAIN en live bereikbaarheid zijn bevestigd, maar hero en loader zijn niet volledig visueel live-geverifieerd |
+| Open bewijs | volledige remote diff tussen MAIN en draft `202653794638`; fysieke iPhone-Safari-gevoelstest; screenshots van hero en quick-add; expliciete publicatiekeuze; na eventuele publicatie een schone homepage/PDP/cart/checkout-verificatie | open |
+
+Checksums en QA-detail: [[veyr-state-verificatie-2026-08-18-22]]. Er is door Claude-sessies niets gepubliceerd; de publicatie van `202626138446` gebeurde buiten deze sessies om.
+
+## 🚨 Launch-audit — `public_storefront` · `policies` · `discounts` · `channel_publication` · 2026-08-24
+
+> [!danger] De winkel is niet pre-launch, hij is publiek
+> `onlineStore.passwordProtection.enabled: false` en `GET https://veyrjewelry.com/` geeft HTTP 200 met de volledige storefront. Alles hieronder is **nu klantzichtbaar**. 35-agent audit met onafhankelijke herverificatie per bevinding; volledige bewijsketen in [[veyr-launch-audit-2026-08-24]].
+
+| # | Gemeten blocker | Bewijs (24-08) | Eigenaarbeslissing |
+|---|---|---|---|
+| 1 | **Retourbeleid onbruikbaar**: `[jouw e-mailadres]` en `[naam van de collectie invullen]` renderen live; geen herroepingsrecht, geen modelformulier, geen retouradres; voorwaarden "ongebruikt/originele verpakking/wij mogen weigeren" | `shopPolicies.REFUND_POLICY`, `updatedAt == createdAt` 2026-03-17 (nooit bewerkt); live pagina bevestigd | ja |
+| 2 | **Geen bedrijfsidentificatie**: geen adres, KBO, btw-nummer of support-e-mail op de storefront; `LEGAL_NOTICE` is sjabloon met `[straat en huisnummer]` en staat niet in de footer | zelfde policyquery; footer uit MAIN-themebron | ja |
+| 3 | **Countdown reset per pageload + code `ZAEVR` bestaat niet**: `codeDiscountNodes` = leeg, `codeDiscountNodeByCode("ZAEVR")` = null; sectie draait op `countdown_hours/minutes/seconds` | `veyr_bracelet_promo_H6btjx` in MAIN `templates/index.json` | nee |
+| 4 | **Permanente doorstreepprijs op 28/28 producten, 94/94 varianten**; nooit een werkelijk gehanteerde referentieprijs | `products(status:active)`, elke variant `compareAtPrice > price` | ja |
+| 5 | **PDP belooft 60-day returns** naast 14 dagen elders; staat pal naast de koopknop | `templates/product.json` MAIN, themeniveau (alle PDP's) | nee |
+| 6 | **`Lifelong warranty on every piece`** in de scroll-intro zonder enige garantievoorwaarde | `veyr_scroll_intro.fact_text` in MAIN | nee |
+| 7 | **9 van 28 producten niet op het Webshop-kanaal**, wel op het Copilot-kanaal; Chains is bovendien een handmatige collectie | `publishedAt: null` / `onlineStoreUrl: null` | nee |
+| 8 | **Levertijdbelofte ≠ realiteit**: vier verschillende beloftes live; de enige echte order werd vanuit China gefulfild | `shopPolicies.SHIPPING_POLICY` + orderhistoriek | ja |
+
+Weerlegd door herverificatie (niet als probleem registreren): de **cookiebanner bestaat wél** en is voor de EER geconfigureerd; de btw-conclusie "int nul btw" hield geen stand (`taxesIncluded: true`) — de echte openstaande vraag is KBO-/btw-registratie zelf; `18K Gold` als variantnaam op 14 producten is `high`, geen blocker; dubbele SKU en zonesindeling zijn `medium`/`low`.
+
+Deze meting dekt storefront, policies, kortingen en kanaalpublicatie op 24-08. Zij zegt niets over betaal-/checkoutinstellingen of `shopify_admin`-tellingen; die blijven op hun oudere scope staan.
+
+## Apps — `installed_apps` · 2026-08-22
+
+**NeuroViz Jewelry AI Retouching** is geïnstalleerd met brede lees-/schrijfrechten voor producten en Shopify Admin, maar niet voor orders, klanten of betalingen. Saldo: **160 credits**; uitgegeven: **€0**. Eén testoutput staat alleen in de app; niets is naar een product geschreven. Beoordeling: [[productfotografie]].
+
+## Publieke storefront — `public_storefront` · 2026-08-18
+
+| Klantzichtbare staat | Oordeel op meetmoment |
+|---|---|
+| Geen reviews, sterren, verified-buyerclaim, countdown of valse timer | eerdere fake social proof en urgentie verwijderd |
+| Retourtekst overal 14 dagen | consistent met eigenaarverklaring |
+| Gratis verzending vanaf €30; levering door Europa | maximale levertijd niet zichtbaar |
+| `316L`, water- en corrosieweerstand | **`unverified`** → [[veyr-materiaalbewijs]] |
+| `18K Gold` op 18 producten | **`contradicted`**; copytoestemming is geen productbewijs en wijzigde niets live |
+
+## Catalogus — `catalog` · 2026-08-18
+
+28/28 producten hadden een hogere `compareAtPrice`; 7 producten stonden `taxable: false`; voorraadtracking stond uit op 9; alle varianten waren verkoopbaar; alt-tekst ontbrak bij AURELIS en Curb Chain 1.8 MM. Dit zijn meetmomentfeiten, geen actuele voorraad- of referentieprijsbewijzen.
+
+**AURELIS Tennis Bracelet — 4 MM:** 12 varianten, SKU overal `null`, `taxable: true`; koppeling tussen het BACL-rapport en deze SKU bleef onbevestigd. Risico geaccepteerd betekent niet opgelost.
+
+**Deelmeting 2026-08-23 (kanaalpublicatie):** 9 van 28 actieve producten hebben `publishedAt: null` op het Online Store-kanaal en zijn dus storefront-onzichtbaar met dode PDP's: Round Box Chain 2.5, Paperclip Chain 2, Bar Pendant Chain 58, Curb Bracelet 10, Franco Bracelet 8, Rope Bracelet 6, Gunmetal Box Bracelet 7, Paperclip Bracelet 2 en Hammered Cuff 6. De overige catalogusregels hierboven blijven de 18-08-snapshot.
+
+## Routes
+
+- Exact meetbewijs: [[veyr-state-verificatie-2026-08-18-22]]
+- Herstel/publicatie: [[veyr-trust-remediation]]
+- Bewijsstatus: [[veyr-materiaalbewijs]]
+- Onopgeloste feiten: [[open-questions]]

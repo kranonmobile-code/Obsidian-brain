@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0e">
+<link rel="icon" type="image/png" href="assets/gen/appicon-64.png">
+<link rel="apple-touch-icon" href="assets/gen/appicon-180.png">
+<title>Nachtwinkel Herentals — prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <div id="app-bg"></div>
+
+  <!-- ======= HEADER / HUD ======= -->
+  <header id="topbar">
+    <div class="logo" id="logo-home">
+      <img id="logo-img" src="assets/prev-app/img00.png" alt="Nachtwinkel Herentals">
+    </div>
+    <div class="topbar-right">
+      <button class="pill pill-sc" id="sc-pill" title="ShopCash (virtueel gamegeld)">
+        <span class="pill-ico" id="sc-pill-ico">💵</span>
+        <span class="pill-val" id="sc-pill-val">0</span>
+      </button>
+      <button class="pill pill-nc" id="nc-chip" title="NightCoins (gesimuleerd)">
+        <span class="pill-ico" id="nc-pill-ico">🌙</span>
+        <span class="pill-val" id="nc-balance">0</span>
+      </button>
+      <button class="pill cart-chip" id="cart-btn" aria-label="Winkelmand">
+        🛒<span class="cart-badge" id="cart-badge" hidden>0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- open-uren ticker (patroon uit vorige app; uren nog te bevestigen) -->
+  <div id="marquee"><div class="mq-track">
+    <span>🌙 OPEN VAN <strong>18:00 — 02:00</strong> <em>(te bevestigen)</em></span><span class="mq-sep">✦</span>
+    <span>🚚 GRATIS LEVERING IN HERENTALS VANAF <strong>€30</strong></span><span class="mq-sep">✦</span>
+    <span>🎁 SPAAR NIGHTCOINS &amp; WISSEL IN VOOR ECHTE DEALS</span><span class="mq-sep">✦</span>
+    <span>🌙 OPEN VAN <strong>18:00 — 02:00</strong> <em>(te bevestigen)</em></span><span class="mq-sep">✦</span>
+    <span>🚚 GRATIS LEVERING IN HERENTALS VANAF <strong>€30</strong></span><span class="mq-sep">✦</span>
+    <span>🎁 SPAAR NIGHTCOINS &amp; WISSEL IN VOOR ECHTE DEALS</span><span class="mq-sep">✦</span>
+  </div></div>
+
+  <div id="demo-banner">
+    <span>⚠️ <strong>Demo</strong> — punten, coupons &amp; bestellingen gesimuleerd; productie = server-side.</span>
+    <button id="demo-banner-close" aria-label="Sluiten">✕</button>
+  </div>
+
+  <!-- ======= VIEWS ======= -->
+  <main id="views">
+
+    <!-- HOME -->
+    <section class="view" id="view-home">
+      <div class="hero" id="hero-deal">
+        <div class="hero-tag">⚡ Deal van de Week</div>
+        <div class="hero-body" id="hero-body"><!-- js --></div>
+        <div class="hero-shine"></div>
+      </div>
+      <div class="card promo-banner" id="promo-banner"><!-- js --></div>
+      <h2 class="section-title">Categorieën</h2>
+      <div class="cat-row" id="home-cats"><!-- js --></div>
+      <div class="game-teaser" id="game-teaser"><!-- js --></div>
+      <div class="card store-info-mini">
+        <div class="row-between">
+          <div>
+            <strong>📍 Fraikinstraat 16, Herentals</strong>
+            <div class="muted small">Uren: 18:00–02:00 <em>(nog te bevestigen)</em></div>
+          </div>
+          <button class="btn btn-ghost small" data-nav="profile">Info</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHOP -->
+    <section class="view" id="view-shop" hidden>
+      <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input id="shop-search" placeholder="Zoek in de nachtwinkel…" autocomplete="off">
+      </div>
+      <div class="cat-chips" id="cat-chips"><!-- js --></div>
+      <div class="product-grid" id="product-grid"><!-- js --></div>
+    </section>
+
+    <!-- GAME -->
+    <section class="view view-game" id="view-game" hidden>
+      <div id="game-root">
+
+        <div id="game-closed" hidden>
+          <div class="closed-inner">
+            <img class="closed-art" src="assets/gen/ic-closed.png" alt="" onerror="this.hidden=true">
+            <p>De winkel is donker…</p>
+            <p class="closed-cta">Tik om <strong>Nachtwinkel Herentals</strong> te openen</p>
+          </div>
+        </div>
+
+        <!-- spelerstrip -->
+        <div id="player-strip">
+          <div class="avatar-ring" id="avatar-ring">
+            <img id="avatar-img" alt="" src="">
+            <span class="avatar-fallback">🌙</span>
+          </div>
+          <div class="player-mid">
+            <div class="player-name-row">
+              <strong id="player-name">NW Boss</strong>
+              <span class="lvl-badge">⭐ LVL <b id="g-level">1</b></span>
+            </div>
+            <div class="xp-bar"><i id="xp-fill"></i></div>
+            <div class="xp-label" id="xp-label"><!-- js --></div>
+          </div>
+          <div class="income-chip">
+            <span class="income-val" id="g-ps">0/s</span>
+            <span class="income-sub">passief</span>
+          </div>
+        </div>
+
+        <div id="event-banner" hidden><!-- js --></div>
+
+        <!-- winkelvloer: gegenereerde scène = tap-zone -->
+        <div id="shopfloor" title="Tik om te verkopen">
+          <div class="neon-sign" id="floor-neon"><span>NACHTWINKEL</span><span class="neon-sub">HERENTALS</span></div>
+          <div class="scene-overlay"></div>
+          <div class="tap-hint" id="tap-hint">👆 Tik om te verkopen</div>
+          <button id="surprise-box" hidden title="Verrassingslevering!"><img src="" alt="📦" id="surprise-img"></button>
+        </div>
+
+        <!-- eigendommen-strip -->
+        <div id="owned-strip"><!-- js --></div>
+
+        <!-- COLLECT -->
+        <div id="collect-bar">
+          <div class="collect-side">
+            <span class="collect-side-val" id="tap-power">+1</span>
+            <span class="collect-side-sub">per tik</span>
+          </div>
+          <button id="collect-btn" class="collect-idle">
+            <span class="collect-label" id="collect-label">ALLES GECLAIMD</span>
+            <span class="collect-amount" id="collect-amount">✓</span>
+            <span class="btn-shine"></span>
+          </button>
+          <div class="collect-side">
+            <span class="collect-side-val" id="boost-val">×1</span>
+            <span class="collect-side-sub" id="boost-sub">boost</span>
+          </div>
+        </div>
+
+        <!-- game subnav als kaarten -->
+        <nav id="game-subnav">
+          <button class="gtab active" data-gtab="upgrades"><span class="gtab-ico"><em>⬆️</em><img src="assets/gen/sub-upgrades.png" alt="" onerror="this.remove()"></span><span class="gtab-name">Upgrades</span></button>
+          <button class="gtab" data-gtab="missies"><span class="gtab-ico"><em>🎯</em><img src="assets/gen/ic-missies.png" alt="" onerror="this.remove()"></span><span class="gtab-name">Missies</span><span class="gtab-badge" id="badge-missies" hidden>!</span></button>
+          <button class="gtab" data-gtab="album"><span class="gtab-ico"><em>📒</em><img src="assets/gen/sub-album.png" alt="" onerror="this.remove()"></span><span class="gtab-name">Album</span></button>
+          <button class="gtab" data-gtab="reborn"><span class="gtab-ico"><em>🌗</em><img src="assets/gen/ic-reborn.png" alt="" onerror="this.remove()"></span><span class="gtab-name">Reborn</span><span class="gtab-badge" id="badge-reborn" hidden>!</span></button>
+        </nav>
+
+        <div class="gpanel" id="gpanel-upgrades">
+          <div class="buy-mode-row">
+            <span class="muted small">Koop:</span>
+            <button class="buy-mode active" data-mode="1">×1</button>
+            <button class="buy-mode" data-mode="10">×10</button>
+            <button class="buy-mode" data-mode="max">MAX</button>
+          </div>
+          <div id="upgrade-list" class="upgrade-grid"><!-- js --></div>
+        </div>
+
+        <div class="gpanel" id="gpanel-missies" hidden>
+          <div class="nc-cap-info" id="nc-cap-info"><!-- js --></div>
+          <h3 class="panel-title">Dagelijkse missies</h3>
+          <div id="daily-missions"><!-- js --></div>
+          <h3 class="panel-title">Wekelijkse challenge</h3>
+          <div id="weekly-mission"><!-- js --></div>
+          <h3 class="panel-title">Streak</h3>
+          <div class="card" id="streak-card"><!-- js --></div>
+        </div>
+
+        <div class="gpanel" id="gpanel-album" hidden>
+          <p class="muted small">Verzamel kaarten via verrassingsleveringen 📦 op de winkelvloer. Beloningen zijn virtueel.</p>
+          <div id="album-sets"><!-- js --></div>
+        </div>
+
+        <div class="gpanel" id="gpanel-reborn" hidden>
+          <div id="reborn-panel"><!-- js --></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- REWARDS -->
+    <section class="view" id="view-rewards" hidden>
+      <div class="card nc-wallet">
+        <div class="nc-wallet-balance"><img id="nc-wallet-img" src="" alt="🌙"><span id="nc-balance-big">0</span><span class="nc-label">NightCoins</span></div>
+        <div class="muted small">Gesimuleerd saldo — in productie server-side met ledger.</div>
+        <button class="btn btn-gold" id="checkin-btn"><span class="btn-shine"></span>📷 Demo: QR-check-in aan de kassa (+15 NC, 1×/dag)</button>
+      </div>
+      <h2 class="section-title">Rewards inwisselen</h2>
+      <div id="reward-list"><!-- js --></div>
+      <h2 class="section-title">Mijn coupons</h2>
+      <div id="coupon-list"><!-- js --></div>
+    </section>
+
+    <!-- PROFIEL -->
+    <section class="view" id="view-profile" hidden>
+      <div class="card profile-head">
+        <div class="avatar-ring big"><img id="profile-avatar" src="" alt=""><span class="avatar-fallback">🌙</span></div>
+        <div style="flex:1">
+          <input id="profile-name" maxlength="24" spellcheck="false">
+          <div class="muted small" id="profile-sub"><!-- js --></div>
+        </div>
+      </div>
+      <h2 class="section-title">Badges</h2>
+      <div id="badge-row" class="badge-row"><!-- js --></div>
+      <h2 class="section-title">Bestellingen (demo)</h2>
+      <div id="order-list"><!-- js --></div>
+      <h2 class="section-title">Winkel</h2>
+      <div class="card">
+        <p><strong>Nachtwinkel Herentals</strong><br>Fraikinstraat 16, 2200 Herentals</p>
+        <p class="muted">Uren: 18:00–02:00 <em>(nog te bevestigen — de echte app toont altijd de officieel bevestigde uren)</em></p>
+        <p class="muted small">Gratis levering in Herentals vanaf €30 (werkbaseline, commercieel te bevestigen).</p>
+      </div>
+      <h2 class="section-title">Demo</h2>
+      <div class="card">
+        <button class="btn btn-ghost" id="about-btn">ℹ️ Over deze demo &amp; aannames</button>
+        <button class="btn btn-danger" id="reset-btn">🗑 Demo-voortgang wissen</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======= BOTTOM NAV ======= -->
+  <nav id="bottomnav">
+    <button class="nav-btn active" data-nav="home"><span class="nav-ico"><em>🏠</em><img src="assets/gen/nav-home.png" alt="" onerror="this.remove()"></span><span>Home</span></button>
+    <button class="nav-btn" data-nav="shop"><span class="nav-ico"><em>🛍️</em><img src="assets/gen/nav-shop.png" alt="" onerror="this.remove()"></span><span>Shop</span></button>
+    <button class="nav-btn nav-game" data-nav="game"><span class="nav-ico"><em>🕹️</em><img src="assets/gen/nav-game.png" alt="" onerror="this.remove()"></span><span>Game</span><span class="nav-badge" id="nav-game-badge" hidden></span></button>
+    <button class="nav-btn" data-nav="rewards"><span class="nav-ico"><em>🎁</em><img src="assets/gen/nav-rewards.png" alt="" onerror="this.remove()"></span><span>Rewards</span></button>
+    <button class="nav-btn" data-nav="profile"><span class="nav-ico"><em>👤</em><img src="assets/gen/nav-profile.png" alt="" onerror="this.remove()"></span><span>Profiel</span></button>
+  </nav>
+
+  <!-- ======= CART DRAWER ======= -->
+  <div id="cart-overlay" hidden>
+    <div id="cart-drawer">
+      <div class="drawer-head">
+        <h2>Winkelmand</h2>
+        <button class="icon-btn" id="cart-close" aria-label="Sluiten">✕</button>
+      </div>
+      <div id="cart-items"><!-- js --></div>
+      <div id="cart-footer"><!-- js --></div>
+    </div>
+  </div>
+
+  <!-- ======= MODAL ======= -->
+  <div id="modal-overlay" hidden>
+    <div id="modal-box">
+      <button class="icon-btn" id="modal-close" aria-label="Sluiten">✕</button>
+      <div id="modal-content"><!-- js --></div>
+    </div>
+  </div>
+
+  <div id="popup-layer"></div>
+  <div id="toast-wrap"></div>
+
+</div>
+<script src="app.js"></script>
+</body>
+</html>

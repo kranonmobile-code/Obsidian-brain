@@ -1,0 +1,72 @@
+4:5 portrait, 14-second reference-to-video luxury jewelry carousel, one continuous photorealistic shot, fixed camera, no cuts.
+
+MODULE 1 — REFERENCE LAYER
+
+@Image 1 defines the exact full-stage WHITE / SILVER center keyframe: camera, crop, spotlight, floor, haze, ball positions, bracelet drape, shadows and depth of field.
+@Image 2 defines the exact full-stage EMERALD GREEN center keyframe with the same scene and camera.
+@Image 3 defines the exact full-stage CYAN / LIGHT BLUE center keyframe with the same scene and camera.
+@Image 4 defines the exact full-stage RUBY RED center keyframe with the same scene and camera.
+@Image 5 defines the exact full-stage CHARCOAL BLACK center keyframe with the same scene and camera.
+@Image 6 defines the exact full-stage ROYAL BLUE center keyframe with the same scene and camera.
+@Image 7 defines the exact full-stage CHAMPAGNE GOLD center keyframe with the same scene and camera.
+
+@Image 8 defines only the exact clear-stone silver-tone bracelet geometry for the white state: identical round stones, prongs, link rhythm, metal color, proportions and clasp.
+@Image 9 defines only the exact emerald-green-stone silver-tone bracelet geometry for the green state: identical round stones, prongs, link rhythm, metal color, proportions and clasp.
+@Image 10 defines only the exact cyan/light-blue-stone silver-tone bracelet geometry for the cyan state: identical round stones, prongs, link rhythm, metal color, proportions and clasp.
+@Image 11 defines only the exact ruby-red-stone silver-tone bracelet geometry for the red state: identical round stones, prongs, link rhythm, metal color, proportions and clasp.
+@Image 12 defines only the exact opaque-black-stone silver-tone bracelet geometry for the black state: identical round stones, prongs, link rhythm, metal color, proportions and clasp.
+@Image 13 defines only the exact royal-blue-stone silver-tone bracelet geometry for the royal-blue state: identical round stones, prongs, link rhythm, metal color, proportions and clasp.
+@Image 14 defines only the exact gold-metal, colorless-clear-stone bracelet geometry for the gold state: every basket, prong, link and clasp is warm yellow gold while the stones remain colorless and clear.
+
+@Image 15 defines the exact official VEYR hand-emblem geometry and its two small red accents. When any keyframe differs, @Image 15 always wins for emblem geometry. Use it only as a small print on the tennis-ball felt. Never place it on the bracelet, clasp, stones, floor, background or as a floating graphic.
+
+@Image 1, @Image 2, @Image 3, @Image 4, @Image 5, @Image 6 and @Image 7 are seven consecutive states of the SAME physical set and the SAME continuous carousel row. They are not seven separate scenes. Use them in this exact chronological order: white/silver → emerald green → cyan/light blue → ruby red → charcoal black → royal blue → champagne gold.
+
+Exactly seven tennis balls and exactly seven corresponding bracelet variants exist continuously in the physical row, including the portions outside the frame. Each bracelet stays with its own matching ball. At any moment, exactly one ball-and-bracelet pair is fully featured in the center; the immediate previous and next balls remain partially visible at the edges or in the background. Never spawn, delete, duplicate, recolor, swap or merge a ball or bracelet.
+
+MODULE 2 — GLOBAL SETTINGS / ANTI-COLLAPSE LOCK
+
+Visual world: a deep matte-black theatre-like studio with a tactile charcoal stage floor, one overhead white spotlight cone, a clean circular pool of light, controlled subtle haze, deep shadows with visible texture, polished-metal highlights and believable contact shadows. Photorealistic million-dollar jewelry campaign photography, real camera optics, natural film grain, tactile tennis felt and physically plausible articulated jewelry. It must look captured in-camera, never like CGI, a 3D render, an illustration or a game cinematic.
+
+THE CAMERA NEVER MOVES. The 4:5 crop, low three-quarter 70–85 mm macro perspective, camera height, horizon, focal length, framing, exposure and focus plane are BOLTED IN PLACE for the entire 14 seconds. No pan, tilt, dolly, push-in, zoom, orbit, roll, handheld shake, reframing, lens breathing or focus drift. The center plane stays sharp; side balls fall naturally out of focus. All visual motion comes from the physical carousel row, not from the camera.
+
+THE SET NEVER MOVES. The floor texture, light cone, circular light pool, upper black negative space and background are BOLTED IN PLACE and stay compositionally identical to @Image 1. The spotlight remains fixed in world space while the balls pass through it. Shadows and reflections change only as required by the moving physical objects. The existing haze may drift almost imperceptibly upward, but it never thickens, forms new clouds, changes scale or hides the jewelry.
+
+Carousel physics: the entire horizontal row translates from right to left by exactly one ball spacing per transition. Every ball rolls around its horizontal axis without slipping; travel distance and rotation agree. White seams and printed VEYR emblems remain attached to their own felt surfaces and rotate with the balls. Neighboring and background balls roll at the same ground speed with physically correct parallax. No ball slides, skates, teleports, bounces, floats, changes size or passes through another ball. Each transition has a controlled ease-in, smooth middle travel, gentle ease-out and a clean settled end state.
+
+Bracelet physics and fidelity: each bracelet remains one continuous mechanically plausible object. It stays naturally draped over its own ball and in contact with the ball and floor. Links articulate subtly under gravity as the ball rolls; the bracelet never stretches like rubber, flies loose, sinks into the felt, clips through the ball or floor, becomes a second strand, or transfers to another ball. Lock every variant to its individually assigned product reference: identical round-stone size, identical four-prong setting, identical link density, identical thickness, identical metal color, identical clasp construction and identical proportions. The clasp stays recognizable and physically connected. Improving light and material response is allowed; redesigning the product is forbidden.
+
+Color lock: white state = clear stones with silver-tone metal on a pearl-white ball. Green state = emerald-green stones with silver-tone metal on an emerald ball. Cyan state = cyan/light-blue stones with silver-tone metal on a cyan ball. Red state = deep ruby-red stones with silver-tone metal on a rich red ball. Black state = opaque glossy black stones with silver-tone metal on a charcoal-black ball, with readable silver rim highlights. Royal state = deep royal/sapphire-blue stones with silver-tone metal on a royal-blue ball. Gold state = colorless clear stones with warm yellow-gold metal on a muted ochre/champagne-gold ball; never yellow stones and never silver metal.
+
+Brand lock: the official VEYR emblem from @Image 15 is printed small on the front-lower-right quadrant of every ball when that ball reaches center. The emblem follows the felt texture and sphere curvature and rotates with the ball. Preserve its exact geometry and two red accents; no morphing, simplification, extra lines, duplicated marks or invented wordmark. The bracelet itself remains completely unmarked.
+
+Audio: no audio. No dialogue, no music, no background music, no foley.
+
+Forbidden: no subtitles, no captions, no letters, no product names, no price, no UI, no arrows, no color swatches, no watermarks and no AI interface. No people, hands, rackets, nets, podiums, floating jewelry, added props, extra gems, lens-flare stars, neon cyberpunk, gothic, occult, horror or game feeling. No hard cuts, fades, dissolves, flashes, scene changes, color morphs or objects appearing from nowhere. No crushed blacks, blown gemstone highlights, plastic felt, melted links, changing clasp, duplicated bracelet or distorted logo.
+
+MODULE 3 — TIMESTAMP STORYBOARD
+
+0–2 seconds — WHITE / SILVER → EMERALD GREEN
+Open exactly on @Image 1. The white/silver ball-and-bracelet pair is centered and fully readable. The entire row then rolls smoothly from right to left by one ball spacing. The white pair exits toward the left edge while remaining physically present; the green pair enters from the right. By exactly 2 seconds, the row settles into @Image 2: green centered at exactly the same coordinates, scale and perspective, white partially visible on the left and cyan partially visible on the right.
+
+2–4 seconds — EMERALD GREEN → CYAN / LIGHT BLUE
+Continue the same uninterrupted leftward roll by exactly one ball spacing. Green exits left, cyan enters from the right, and every background ball rolls with the row. By exactly 4 seconds, settle cleanly into @Image 3 with cyan centered, green partially visible left and red partially visible right.
+
+4–6 seconds — CYAN / LIGHT BLUE → RUBY RED
+Continue the same real rolling motion and fixed-camera physics. Cyan exits left and red enters right. By exactly 6 seconds, settle into @Image 4 with red centered, cyan partially visible left and charcoal black partially visible right.
+
+6–8 seconds — RUBY RED → CHARCOAL BLACK
+Continue one ball spacing left. Red exits left and the charcoal-black pair enters the fixed spotlight. Preserve readable black stones through narrow silver specular edges without changing their opaque black color. By exactly 8 seconds, settle into @Image 5 with black centered, red partially visible left and royal blue partially visible right.
+
+8–10 seconds — CHARCOAL BLACK → ROYAL BLUE
+Continue one ball spacing left. Black exits left and royal blue enters right. By exactly 10 seconds, settle into @Image 6 with royal blue centered, black partially visible left and champagne gold partially visible right.
+
+10–12 seconds — ROYAL BLUE → CHAMPAGNE GOLD
+Continue one final ball spacing left. Royal blue exits left and champagne gold enters right. Keep the final bracelet's stones neutral and colorless while every metal component remains warm yellow gold. By exactly 12 seconds, settle into @Image 7 with gold centered, royal blue partially visible left and pearl white partially visible right, making the physical sequence visibly ready to reverse.
+
+12–14 seconds — GOLD HOLD / CLEAN UI LANDING
+Hold the entire carousel row perfectly still in the exact @Image 7 composition. No camera movement and no product motion. Only microscopic diamond scintillation, minute metal reflections and an almost imperceptible upward haze drift remain. End on a clean, stable gold keyframe suitable for freezing in the website interface.
+
+FINAL CONTINUITY COMMAND
+
+One continuous take, fixed camera, fixed theatre, one physical horizontal row. Every named keyframe must be reached as a visible end state at its whole-second timestamp. Movement is always real rolling plus horizontal translation; color never changes in place. Product geometry, clasp, ball count, bracelet count, official emblem, lighting direction and camera geometry remain stable for the complete video.

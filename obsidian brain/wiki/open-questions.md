@@ -1,0 +1,121 @@
+---
+tags:
+  - core
+  - questions
+project_id: serhat-second-brain
+knowledge_id: core-open-questions
+type: open-questions
+status: current
+updated: 2026-08-22
+fact_carrier: false
+owner: Serhat
+review_after: 2026-08-25
+---
+
+# ❓ Open vragen
+
+> [!info] Alleen echte gaten
+> Check deze pagina vóór je een aanname doet. Zodra een antwoord is geverifieerd: verwerk het in de juiste duurzame pagina, voeg zo nodig een beslissing toe en verwijder de vraag hier. Oude beantwoorde formuleringen blijven via [[log]], [[decisions]] en de back-up bewaard.
+
+> [!warning] Deze pagina stelt vragen, ze beweert geen feiten
+> Een vraag hier is nooit bewijs dat het bevraagde feit waar of onwaar is. De geldende waarden staan uitsluitend in [[current-state]], [[veyr-brand]] en [[veyr-doelgroep]]. Een vraag die beantwoord is, hoort niet meer in de vragenlijsten hieronder maar in [[#Beantwoord — uit de lijst gehaald op 2026-08-18]].
+
+## Serhat en werkcapaciteit
+
+- Wat ging er mis met Codex/ChatGPT waardoor Serhat overstapte, zodat dat gedrag vermeden wordt?
+- Sterktes en zwaktes in Serhats eigen woorden; interviewronde 3 is nooit afgemaakt → [[profile]].
+- Hoeveel uur per week kan Serhat deze maand realistisch aan VEYR besteden?
+
+## VEYR — merk en positionering
+
+- ~~Wordt `PRESENCE IS CHOSEN` beslist, herschreven of vervangen?~~ **GESLOTEN 22-08:** de canon is `LAST THING ON. FIRST THING FELT.`; `presence is chosen` blijft intern mechanisme → [[veyr-merkkern]] · [[decisions]].
+- ~~Gaat het officiële teken op product, sluiting of gravure leven?~~ **GESLOTEN 22-08:** nee. Het juweel blijft ongemarkeerd; het teken leeft in beeld, als patroon/overlay, op verpakking en als handgebaar → [[veyr-brand]].
+- **Welke kerntermen worden publiek** — `LAST THING ON. FIRST THING FELT.`, `THE MARK` — en welke blijven interne redactietaal? Advies: niets publiek maken vóór de storefront live geverifieerd is. → [[veyr-merkkern]]
+- ~~Blijft `THE STRONGEST PRESENCE IN THE GAME.` in de hero?~~ **GESLOTEN 22-08 voor de huidige doeldrafthero:** ja; Serhat liet de regel exact behouden in de mobiele lower-third. Zij blijft een scoped eigenaaruitzondering die met de stille volume-as schuurt, geen bewezen marktfeit en geen publicatiebesluit → [[veyr-brand]] · [[veyr-store]] · [[decisions]].
+- **Hoe wordt het handgebaar concreet in beeld gebracht** zodat het overneembaar wordt, zonder AI-reconstructie van de logo-geometrie? Echte opname is de veilige route → [[veyr-brand]] · [[veyr-visuals]].
+- Blijft de gewikkelde figuur naamloos, of krijgt VEYR één benoemde hoofdfiguur? Als hij benoemd wordt: Character A of B, en blijft “Iedereen kan hem zijn” dan bestaan? → [[veyr-zaevr]].
+- Als “Zaevr” blijft: alleen interne redactienorm/wereldnaam of publiek merkpersonage?
+- Welke permanente keuze wint: luxury restraint of voortdurende kortingspositionering? De kortingsmagnitude die deze vraag oproept (−40/−54%, meting 2026-08-13) is historisch bewijs; de actuele prijs en `compareAtPrice` staan in [[current-state]] → [[veyr-store]].
+- Wat is de definitieve wordmark? → [[veyr-brand]].
+- Wat zijn de definitieve merkhexen per visuele wereld? → [[veyr-visuals]].
+- Bestaat een vectorbestand van het nieuwe embleem, of alleen raster? Nodig voor gravure en drukwerk.
+- LinkedIn: wat wordt na de launch gepubliceerd, wanneer en onder welke naam? → [[veyr-zaevr]].
+- Wat is de juiste URL van de Kosso-referentie?
+- Welke homepagehero is werkelijk gekozen voor publicatie: Serhats aangeleverde foto, de Butterfly-loop of de huidige luipaarddraft? Vervangt die keuze expliciet de beslissing van 07-08 “geen fantasiedieren op de site”? Tot dit beslist is, blijft elke hero `in-draft` → [[decisions]], [[veyr-store]].
+
+## VEYR — supplier, product en samples
+
+- Catalogusvaluta: is USD bevestigd?
+- Wat zijn MOQ, sampleproces, verzendkosten en **inkooplevertijd van leverancier naar België/EU**? (Dit is de leverancierszijde; de belofte richting de klant is geen open vraag meer → [[current-state]].)
+- Wat is het basismetaal per SKU; is 316L aantoonbaar en is “18K bonded gold” technisch juist?
+- Zijn de picture-only rijen echte producten met ontbrekende specificaties?
+- Is private label/eigen verpakking mogelijk?
+- Welke supplier-SKU, echte voorraad en kost horen bij AURELIS?
+- Is een tweede supplier nodig voor plain 3–5 mm chains die niet in catalog-25 zitten? → [[veyr-catalog]].
+- Kettinglengtes: leverancier geeft 55/58 cm, terwijl de brief 51/56/61 cm vraagt. Aanbod herframen of tweede leverancier?
+- Ringmaten: hoe tonen we EU-conversie en lossen we het beperkte US 7–9-aanbod op?
+- Welke producten worden de sample-geverifieerde launchsubset?
+- **Welke ketting toont het échte product bij de Fractured Serpentine in goud?** Op gelijke ringgrootte naast elkaar gelegd tonen de **live PDP-foto** en de **16K desktop-renderset** van dezelfde SKU een zichtbaar verschillende ketting: op de PDP-foto oogt de buis breder en vlakker, op de renders slanker en ronder. Zonder fysiek sample is niet vast te stellen welke van de twee klopt — en dus ook niet of de klant op de PDP het product ziet dat hij krijgt. Vastgesteld 2026-08-15 tijdens de TikTok-productie ([[veyr-seedance]]); werkregel intussen: alle shots van één film uit één bronset. Raakt de trustpoort → [[veyr-trust-remediation]].
+
+## VEYR — store, betaling en fulfilment
+
+- Hoe stroomde order #1001 exact naar Fullfiz: wie deed wat, wanneer en met welke tracking?
+- Welke betaalprovider verwerkt de checkout, en is de uitbetaling volledig ingesteld?
+- Welk Shopify-plan wordt werkelijk gefactureerd? De besliste plankeuze en de laatst gemeten planwaarde spreken elkaar tegen; beide staan met bron en datum in [[current-state]] en [[decisions]]. Wat ontbreekt is een factuur- of facturatiebewijs dat het conflict beslecht.
+- Is source-ID `veyr-theme-workspace` synchroon met het huidige live theme, en welke richting is leidend?
+- Welke “Best sellers”-collectie blijft: `best-sellers` of `best-sellers-1`?
+- Welke retour- en verzendfeiten zijn operationeel nog onbevestigd: dekking, kosten/drempel, verwerkingstijd, tracking, retouradres en antwoordtermijn? Retourtermijn en levertijd horen hier niet meer thuis — die zijn vastgelegd → [[current-state]], [[veyr-trust-remediation]].
+
+## VEYR — legal en compliance
+
+- Bestaat een KBO-/ondernemingsnummer en is VEYR btw-plichtig? Welke gegevens moeten en mogen publiek staan?
+- Zijn privacy policy, terms, herroepingsinformatie en wettelijke kennisgeving definitief en nagekeken?
+- Welke cookie-/consentoplossing staat vóór Meta-, TikTok- of andere marketingpixels?
+- Voldoen sampleproducten aan de EU REACH-nikkellimiet?
+- Hoe lopen IOSS, btw en invoerrechten bij CN→EU-zendingen; wie betaalt en wat ziet de klant?
+- Mag het privéadres publiek gebruikt worden of komt er een zakelijk/KBO-adres?
+- ~~Waar staat de pre-redactieversie van de policyteksten?~~ **Beantwoord 18-08:** de back-up was diezelfde dag verplaatst van de projectroot naar `obsidian-brain-backups\` om de zoekpadvervuiling weg te nemen; `CLAUDE.local.md` wijst nu naar het nieuwe pad. → [[veyr-policies-14d]].
+- Blijft de contentserie **"STEEL TEST"** als creatieve serienaam bestaan? Serhat staat `STAINLESS STEEL`/`316L` sinds 22-08 als exacte risicocopy toe, maar het labrapport verifieert de legering nog steeds niet ([[veyr-materiaalbewijs]]). Als de naam blijft, mag zij dus niet als lab-/bewijsstatus worden uitgelegd; alternatieven blijven bv. "PROOF" of "SHINE TEST" → [[veyr-growth]].
+
+## Nachtwinkel — geparkeerd
+
+- Is het Serhats eigen winkel, familiebedrijf of klantproject; wat zijn huidige omzet en vaste klanten?
+- Hoe ver staat de bestaande basis-app en hoe verhoudt die zich tot de mastercontext?
+- Welke concrete KPI-targets horen bij de bestaande KPI-lijst?
+- Welk POS/kassasysteem moet integreren?
+- De 14 productbeslissingen uit de mastercontext blijven open: genre, navigatie, NightCoins-denominatie, gamecaps, couponvaliditeit, mascotte, uren/leverzone, social en overige §15-keuzes → [[nachtwinkel]].
+
+## Beantwoord — uit de lijst gehaald op 2026-08-18
+
+Serhat heeft deze punten op 2026-08-18 zelf verklaard. Ze zijn daarmee geen open vraag meer en ook geen aanname. De waarden staan alleen bij de eigenaar; hieronder staat wat er ná het antwoord nog te doen valt.
+
+| Beantwoorde vraag | Waarde staat bij | Wat resteert |
+|---|---|---|
+| Wat is de geldende retourtermijn? | [[current-state]] | De storefront toont op meerdere plaatsen nog de oude, langere termijn. Dat is een **uitvoeringsfout**, geen open beleidsvraag → [[veyr-trust-remediation]] |
+| Welke levertijd beloven we de klant? | [[current-state]] | Operationeel waarmaken en met tracking aantoonbaar maken; leverancierszijde blijft open (zie supplier-sectie) |
+| Binnen welke prijsband ligt de reguliere collectie? | [[current-state]] | Het prijsanker/de referentieprijs per SKU is nog wél een beslissing → [[hot]], [[veyr-store]] |
+| Wie is de doelgroep? | Enige eigenaar: [[veyr-doelgroep]], door Serhat verklaard op 18-08 | Doorvertaling naar copy, prijszetting en content; de status staat correct op `beslist` |
+| Mag VEYR materiaal-, dagelijkse-draag- en kwaliteitscopy zonder nieuw per-SKU-bewijs gebruiken? | [[veyr-brand]] · gedateerde keuze in [[decisions]] | **Beantwoord 22-08:** Serhat koos expliciet risico-optie (b) en gaf een staande exacte claimlijst vrij. Alleen de copyvraag is gesloten; basismetaal, 316L, water-/verkleurbestendigheid en technische juistheid van `18K` blijven derdenfeitvragen in de suppliersectie hierboven |
+
+> [!warning] Beslist is niet live-geverifieerd
+> Dat een termijn vastligt, bewijst niet dat de winkel hem toont. Publicatie en live-verificatie blijven aparte stappen.
+
+
+## Theme en kanaal - toegevoegd 2026-08-23
+
+| Vraag | Eigenaar/route | Status |
+|---|---|---|
+| Wordt draft `202653794638` — nu met quick-add én de statement-only hero — als geheel de publicatiekandidaat, of worden de gewenste onderdelen selectief naar MAIN `202626138446` overgebracht? Eerst ontbreekt nog een volledige remote diff tussen beide themes. | Serhat kiest; uitvoeringsdetail in [[veyr-state-verificatie-2026-08-18-22]] | open |
+| Is de publicatie van `202626138446` (22-08 19:27Z, buiten de sessies om) bedoeld, en wanneer volgen de nog ontbrekende cart-/checkout- en fysieke toestelcontroles? De launchaudit van 24-08 heeft de publieke staat en zichtbare inhoud al gedeeltelijk geverifieerd. | [[hot]] publicatiepoort | open |
+| Moeten de 9 actieve maar niet naar het Online Store-kanaal gepubliceerde producten (o.a. Rope Bracelet 6, Hammered Cuff 6, Paperclip-lijn) online komen of bewust offline blijven? | catalogusbeslissing Serhat; meting in [[current-state]] | open |
+
+## Launchaudit 24-08 - eigenaarsbeslissingen
+
+| Vraag | Route | Status |
+|---|---|---|
+| De winkel staat **publiek open** (geen wachtwoordpoort, MAIN live sinds 22-08 19:27Z) terwijl acht gemeten blockers klantzichtbaar zijn. Wachtwoordpoort nu aanzetten tot het opgelost is, of blootstelling accepteren en vandaag repareren? | [[veyr-launch-audit-2026-08-24]] · [[hot]] | open, urgent |
+| Publieke bedrijfsidentiteit: is VEYR KBO-geregistreerd en btw-plichtig, en welk adres mag publiek (thuisadres of ander)? Zonder dit kan geen enkele policy correct worden ingevuld. | [[veyr-trust-remediation]] | open, blokkeert 2 andere fixes |
+| Prijsanker: doorstreepprijzen op alle 94 varianten wissen, of een echte gedateerde promotie opzetten met 30 dagen voorgeschiedenis? | [[veyr-prijsarchitectuur]] | open |
+| Welke ene levertijd wordt overal getoond, gemeten aan echte Fulfiz-doorlooptijd (nu vier tegenstrijdige beloftes, echte order kwam uit China)? | [[veyr-trust-remediation]] | open |
+| Blijft de ZAEVR-promotie bestaan (dan een echte code met vaste einddatum) of verdwijnt de sectie? | [[veyr-launch-audit-2026-08-24]] | open |
+| Moeten de 9 niet-gepubliceerde producten op het Webshop-kanaal, en moeten drie ketens handmatig in de Chains-collectie? | [[current-state]] | open |

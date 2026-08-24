@@ -1,0 +1,450 @@
+---
+tags: [core, log]
+project_id: serhat-second-brain
+knowledge_id: project-log
+type: log
+status: current
+updated: 2026-08-24
+owner: Serhat
+fact_carrier: false
+lookup: true
+authority_for:
+  - append-only-history
+sensitivity: internal
+---
+
+# Log — chronologisch, append-only
+
+> Elke sessie: significante acties hier bijschrijven, nieuwste onderaan. Vast formaat `## [YYYY-MM-DD] type | titel` (types: setup, build, ingest, verify, decision, fix) — zo blijft het greppbaar. Geschiedenis leeft hier; [[hot]] is alleen voor NU.
+
+## [2026-08-02] setup | Obsidian-MCP-verbinding gefixt
+Desktop-config accepteerde alleen stdio â†’ `mcp-remote`-bridge op poort 27123 (HTTP). Details in [[decisions]].
+
+## [2026-08-03] build | Tweede brein opgezet
+CLAUDE.md (projectroot, auto-load) + volledige wiki-structuur: hot, index, profile, goals-2026, decisions, open-questions, veyr-hub + 6 subpagina's, nachtwinkel (geparkeerd), assets.
+
+## [2026-08-03] verify | Verificatieronde 1 â€” 15 bevindingen gefixt
+Grootste: SKU-telling was 3,5Ã— te hoog (lege rijen meegeteld â†’ echte telling 158+48 sets); hero-chain conflict tussen red-v2- en Seedance-filmprompts ontdekt; supplier-blocker vastgelegd.
+
+## [2026-08-03] ingest | Shopify MCP verbonden
+Feiten binnen: 0 orders ooit, 8 actieve producten, Advanced-plan (Â±$399/m). Maatlabel-fout gevonden Ã©n gefixt (7.5"â€“8.5" â†’ 15/18/20 CM), 6 titels genormaliseerd.
+
+## [2026-08-03] build | Rebranding voorbereid
+Ã‰cht embleem gevonden (`Downloads\logo.jpg`), transparante versie gemaakt, header van theme-kopie bijgewerkt; oude V gearchiveerd. Incident: eerst per ongeluk de oude V geÃ¼pload als "embleem" â€” door verificatieronde 2 gevangen en dezelfde dag volledig hersteld.
+
+## [2026-08-03] build | Groeistrategie + kennisbank
+[[veyr-growth]] (5 contentseries, platform-playbook, paid-opbouw) en [[ecom-playbook]] toegevoegd. Verificatieronde 2: 13 bevindingen gefixt. Beslissingen: reviews blijven (Serhat), Fullfiz = supplier, intro wordt Higgsfield-video.
+
+## [2026-08-06] build | Collectie-uitbreiding: 10 drafts
+80/20-selectie uit Fullfiz-catalogus als concepten in Shopify: statement chain, 3 bracelets, cuff, 3 ringen, 2 sets â€” SKU-gemapt, prijsankers (â‚¬17,99â€“34,99). VACIER-gravure op supplier-setfoto ontdekt â†’ supplier-foto's nooit publiek.
+
+## [2026-08-06] build | 20 burgundy-productfoto's
+Higgsfield verbonden (Ultra). Nano Banana Pro, 2K, image-to-image met exact vormbehoud; Ã©lke kleurvariant eigen beeld; 20/20 door QC; supplier-placeholders volledig uit Shopify verwijderd. Stijl + prompt vastgelegd in [[veyr-visuals]]. Beslissing: burgundy vervangt grafiet voor PDP's.
+
+## [2026-08-06] ingest | Karpathy's LLM Wiki-patroon
+Bron: `sources/karpathy-llm-wiki.md` (gist, Â± nov 2025). Toegepast: dit logboek aangemaakt, [[sources]]-register toegevoegd, ingest/query/lint-werkwijze vastgelegd in CLAUDE.md, [[hot]] afgeslankt tot alleen-NU.
+
+## [2026-08-06] decision | LLM Wiki-patroon = vaste werkwijze, altijd
+Serhat's staande opdracht: "vanaf nu altijd werken met zijn manier." Verankerd als Hard Rule 7 in CLAUDE.md + rij in [[decisions]].
+
+## [2026-08-06] ingest | Nachtwinkel-mastercontext (v3 aug 2026)
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-06] verify | Lint-ronde na mastercontext-ingest â€” 6 fixes
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-06] build | Nachtwinkel Fase 0-prototype â€” complete demo-app
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-06] build | Prototype v2 â€” gamified UI met Higgsfield-assets
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-06] verify | Prototype-review â€” 11 fixes (20 subagents)
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-07] build | Prototype v3 â€” volledige asset-dekking via sprite-sheets
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-07] fix | Prototype v3.1 â€” transparante iconen (0 credits)
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-07] build | Prototype v3.2 â€” single-file bundel voor gsm
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-07] verify | Store-audit live site â€” trust-gaten + dopamine-plan
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-07] build | P0-trustfixes + P1-dopaminelaag uitgevoerd (theme-kopie + productdata)
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-07] build | P2: veyr-why + veyr-lookbook secties met 8 nieuwe campagne-beelden
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-07] build | Hero-videoloop "Liquid Silver" + split-hero (P2 afgerond)
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-07] fix | Slang-hero afgekeurd â†’ volledige rollback + parfum-ad keyframes ter keuze
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-09] ingest | Shopify-check: ðŸŽ‰ EERSTE ORDER + theme gepubliceerd
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-09] build | Vault-herstructurering + kepano/obsidian-skills geÃ¯nstalleerd
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-09] build | VEYR-dag deel 1: drafts live, retour 14d, collectie-fixes
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-09] build | Naadloze 10s-loop "Butterfly Landing" uit 2 aangeleverde keyframes
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-09] build | VEYR Design System opgezet in Claude Design
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-10] build | "Butterfly Landing" opnieuw in Seedance 2.0 4K â€” seamless loop na 4 pogingen
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-10] build | Butterfly-loop klaargezet als hero-achtergrondvideo (tekst/lay-out ongewijzigd)
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-10] build | Hero-loop effectief doorgevoerd in draft-thema "Project 1"
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-11] setup | ui-ux-pro-max skill-pakket geÃ¯nstalleerd (user-level) + Python 3.13
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-11] build | Live Bar 2.0 â€” draaiende ringen (Higgsfield) + worldwide-globe + 14-dagen-fix, doorgevoerd in Project 1
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-12] fix | Hero-loop pauzeerde â€” herstart-vangnet in veyr-hero.liquid (Project 1)
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-12] build | Categorie-sectie herbouwd: "Choose your piece" op rode glaspanelen (Project 1)
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-12] fix | Volledige catalogus-optimalisatie + SEO (18 producten, alles geverifieerd)
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-12] verify | Catalogus-fotoscan â†’ Fractured-SKU's gevonden + Rubycrab-spec gecorrigeerd
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-12] build | Collectie-uitbreiding: 10 nieuwe concepten met eigen GPT-Image-2-productfoto's
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-12] build | Fotografie-standaard geleerd + volledige reeks opnieuw (leisteen, sluitingen, hoeken, lifestyle)
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-13] setup | Video-zien: yt-dlp + ffmpeg skills geÃ¯nstalleerd
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-13] build | 16 actieve producten opnieuw gefotografeerd + twee adversariÃ«le QC-rondes
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-13] fix | Spraak + audio erbij, en twee kritieke video-bugs gevonden
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-13] ingest | Seedance 2.5 doorgrond â€” twee officiÃ«le ByteDance-docs + VEYR-receptenboek
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-13] ingest | Zaevr-personavoorstel getoetst â€” kernconflict gevonden
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-13] decision | Creatieve soevereiniteit â€” de productvorm is de Ã©nige lock
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-13] build | Hero-achtergrond vervangen door de luipaardloop + trust strip Ã­n de hero
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-13] build | Reviews V2 + chromen VEYR-wordmark in nieuwste unpublished theme
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-13] verify | Externe heraudit getoetst â€” drie claims weerlegd, Ã©Ã©n erger dan gemeld, canonical-truth-laag aangelegd
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-13] fix | VEYR-wordmark transparant + gulden-snede linksboven in dezelfde hero
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-13] fix | Retour + policies opgepakt â€” kaart van alle acht 60-dagen-plekken, 14-dagen-teksten klaar, rollback gezet
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-14] build | LANDING â„– 1 â€” de eerste VEYR-brand-film, volledig geproduceerd
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-14] fix | Canonieke kennisarchitectuur, automatische Claude-oriÃ«ntatie en leesbare graph
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-14] fix | Regressieronde â€” oude uitvoeringsmacht en privÃ©waarden verwijderd
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-14] audit+fix | Productpagina's beoordeeld; alleen hoofdbeeldzoom in unpublished doeltheme
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-14] build | LANDING â„– 1 v2 â€” drie regiecorrecties, Ã©Ã©n nieuwe clip, 39 credits
+
+Volledige tekst: [[log-detail-2026-08]]
+
+## [2026-08-15] build | TikTok-cutfilm Fractured Serpentine goud â€” 5 shots, 13 knippen, 75 credits
+
+Volledige tekst: [[log-detail-2026-08-part2]]
+
+## [2026-08-15] fix | SluitscÃ¨ne TikTok-film hersteld â€” camerabeweging was de vormbreker
+
+Volledige tekst: [[log-detail-2026-08-part2]]
+
+## [2026-08-15] fix | LANDING â„– 1 v3 â€” achtergrond in de wandelclip vastgezet
+
+Volledige tekst: [[log-detail-2026-08-part2]]
+
+## [2026-08-15] build | Lokale videomontage geleerd â€” skill `video-edit`
+
+Volledige tekst: [[log-detail-2026-08-part2]]
+
+## [2026-08-15] fix | SluitscÃ¨ne ronde-buisdoorsnede â€” 4K uit de 16K-bron, camera boogt zonder herschaling
+
+Volledige tekst: [[log-detail-2026-08-part2]]
+
+## [2026-08-18] verify | Brein doorgemeten, schijf opgeruimd, doelgroep beslecht
+
+Volledige tekst: [[log-detail-2026-08-part2]]
+
+## [2026-08-18] fix | Feitenmonopolie doorgevoerd, brein van 14 naar 3 alarmen
+
+Volledige tekst: [[log-detail-2026-08-part2]]
+
+## [2026-08-18] verify | Werkelijkheidscheck + onderzoeksronde; Ã©Ã©n eigen fout gecorrigeerd
+
+Volledige tekst: [[log-detail-2026-08-part2]]
+
+## [2026-08-18] build | Shotinventaris + drempel tegen mijn eigen analysebias
+
+Volledige tekst: [[log-detail-2026-08-part2]]
+
+## [2026-08-18] verify | Eerst zelf naar VEYR-beeld gekeken, en meteen een eigen fout gemaakt
+
+Volledige tekst: [[log-detail-2026-08-part2]]
+
+## [2026-08-18] ingest | Onderzoek bereik, video-vakmanschap en prijsarchitectuur verwerkt
+
+Volledige tekst: [[log-detail-2026-08-part2]]
+
+## [2026-08-18] build | Videofabriek gebouwd: recept naar afgewerkte cut in onder 3 minuten
+
+Volledige tekst: [[log-detail-2026-08-part2]]
+
+## [2026-08-18] build | Contextdiscipline: methode vastgelegd, T6 herontworpen, zwaarste notitie gesplitst
+
+Volledige tekst: [[log-detail-2026-08-part2]]
+
+## [2026-08-19] ingest | Video-vakkennis gesplitst in vier notities en ingehangen
+
+Volledige tekst: [[log-detail-2026-08-part2]]
+
+## [2026-08-19] build | Hero-loop "Zaevr & de tijger" â€” 24s-brief, twee runs, naadloze 20s-loop opgeleverd
+
+Volledige tekst: [[log-detail-2026-08-part2]]
+
+## [2026-08-19] build | Zaevr-tijgerloop op het draftthema â€” preview desktop + mobiel geverifieerd
+
+Volledige tekst: [[log-detail-2026-08-part2]]
+
+## [2026-08-19] fix | Hero-naad mobiel: wit uit de announcement bar en de dode zwarte band weg
+
+Volledige tekst: [[log-detail-2026-08-part2]]
+
+## [2026-08-19] fix | Obsidian-MCP viel weg in Cowork- en Code-sessies â€” oorzaak gevonden, eigen brug gebouwd
+
+Volledige tekst: [[log-detail-2026-08-part2]]
+
+## [2026-08-19] fix | Draftthema: paginagewicht gehalveerd en live-bar herschreven
+
+Volledige tekst: [[log-detail-2026-08-part2]]
+
+## [2026-08-19] build | Draftthema afgemaakt: ticker, badges en footer in de elektrische merkstem
+
+Volledige tekst: [[log-detail-2026-08-part2]]
+
+## [2026-08-20] build | Live bar herontworpen als Volt-element + witte naad structureel gedicht
+
+Volledige tekst: [[log-detail-2026-08-part2]]
+
+## [2026-08-20] build | Kettingstrip vervangen door Serhats bling-referentie + drie live-bar-teksten verrijkt
+
+Volledige tekst: [[log-detail-2026-08-part2]]
+
+## [2026-08-21] build | Scroll-intro VEYR — gescrubde video, gemeten regie, echt embleem
+
+Volledige tekst: [[log-detail-2026-08-part2]]
+
+## [2026-08-21] build | Scroll-intro in themakopie — draft 202546741582
+
+Volledige tekst: [[log-detail-2026-08-part2]]
+
+## [2026-08-21] fix | Intro omgebouwd naar onboarding-overlay — hero hersteld
+
+Volledige tekst: [[log-detail-2026-08-part2]]
+
+## [2026-08-21] fix | Intro 30% trager in de opening + sectie opgesplitst
+
+Volledige tekst: [[log-detail-2026-08-part2]]
+
+## [2026-08-21] build | Intro: eigen copy, echt woordmerk, veeg-indicator + countdown zichtbaar gezet
+
+Volledige tekst: [[log-detail-2026-08-part2]]
+
+## [2026-08-21] build | Leespoorten, opvallender veeg-hint, nieuw woordmerk, zachte gradients
+
+Volledige tekst: [[log-detail-2026-08-part2]]
+
+## [2026-08-21] fix | Tussenstukken korter, veeg-instructie sterker
+
+Volledige tekst: [[log-detail-2026-08-part2]]
+
+## [2026-08-21] fix | Gelijkmatig veeggevoel, cue laag, einde knop-only
+
+Volledige tekst: [[log-detail-2026-08-part2]]
+
+## [2026-08-21] fix | Elke tekst is nu een checkpoint per gebaar
+
+Volledige tekst: [[log-detail-2026-08-part2]]
+
+## [2026-08-22] build | NeuroViz als Shopify-app geïnstalleerd en één keer echt getest
+
+Volledige tekst: [[log-detail-2026-08-part3]]
+
+## [2026-08-21] fix | Intro omgezet naar snap-navigatie: een veeg = een scene
+
+Volledige tekst: [[log-detail-2026-08-part2]]
+
+## [2026-08-22] design | Productovergang “Voltage Bloom” (`in-draft`)
+
+Volledige tekst: [[log-detail-2026-08-part3]]
+
+## [2026-08-22] design | Brede “Voltage Bloom”-companion (`in-draft`)
+
+Omdat de loader ook op desktop zonder agressieve crop moet werken, is een tweede, echte 16:9-versie gemaakt: `assets/site/veyr-voltage-bloom-loader-desktop.webp` (1672×941, 303 KB). De centrale lege cirkel blijft op breed scherm volledig intact voor de thinking orb; het staande bestand blijft de mobiele variant. Beide WebP-bestanden zijn visueel gecontroleerd na compressie. Geen storefrontwijziging uitgevoerd.
+
+## [2026-08-22] build | Responsive loader-assets klaar voor theme-integratie (`in-draft`)
+
+De mobiele en desktop-WebP zijn daadwerkelijk weggeschreven in `assets/site/`, geoptimaliseerd en geopend voor visuele QA. Implementatie in het Shopify-theme, de plaatsing van de open-source orb en publicatie blijven afzonderlijke stappen en zijn niet uitgevoerd.
+
+## [2026-08-22] build | Thinking Orb + Pulse Inner ENTER-beam in nieuwste draft (`in-draft`)
+
+Volledige tekst: [[log-detail-2026-08-part3]]
+
+## [2026-08-22] fix | Witte outside-beam gecorrigeerd naar donkere Pulse Inner + TAP ME (`in-draft`)
+
+Volledige tekst: [[log-detail-2026-08-part3]]
+
+## [2026-08-22] design | Lege homepage-strook herkadert als geanimeerde trust relay (`voorstel`)
+
+Volledige tekst: [[log-detail-2026-08-part3]]
+
+## [2026-08-22] build | Volledige hero-copy vervangen door VEYR Promise Relay (`in-draft`)
+
+Volledige tekst: [[log-detail-2026-08-part3]]
+
+## [2026-08-22] redesign | Promise Relay V1 vervangen door Electric Editorial L (`in-draft`)
+
+Volledige tekst: [[log-detail-2026-08-part3]]
+
+## [2026-08-22] fix | Thinking Orb-freeze en navigatierace gehard (`in-draft`)
+
+Volledige tekst: [[log-detail-2026-08-part3]]
+
+## [2026-08-22] build | Electric Editorial L vervangen door Market Takeover-pop-upbar (`in-draft`)
+
+Volledige tekst: [[log-detail-2026-08-part3]]
+
+## [2026-08-22] plan | Vier homepagekaarten naar claimveilige quick add (`voorstel`)
+
+Volledige tekst: [[log-detail-2026-08-part3]]
+
+## [2026-08-22] decision | Exacte materiaal-/kwaliteitscopy staand toegestaan als risico
+
+Volledige tekst: [[log-detail-2026-08-part3]]
+
+## [2026-08-22] build | VEYR-merkkern en authority-aware retrievalarchitectuur
+
+Transcript en feeling-first beeld immutable ingelezen; [[veyr-merkkern]], [[merkbinding]] en [[veyr-merkdoctrine]] scheiden kern, methode en uitwerking. De router staat op 36/36 goldens, Claude injecteert state + kern, het verplichte contextpad kromp 58,5% en `log.md` van 83,7 naar 15,9 KB met alle historie behouden. Exacte doctrine blijft `voorstel` voor Claude/Serhat; niets extern gepubliceerd. Zie [[brein-architectuur]].
+
+## [2026-08-22] decision | Merkkern beslecht: LAST THING ON. FIRST THING FELT.
+
+Claude-review liet de werkhypothese van eerder die dag botsen; Serhat besliste. `LAST THING ON. FIRST THING FELT.` is canon, `presence is chosen` zakt naar intern mechanisme. Volume-as *luid in beeld, stil in bewering* `vervangt` quiet command en de tijdelijke-launchmodus-constructie. Gravure op de sluiting afgewezen: het juweel blijft ongemarkeerd, en die afwezigheid is zelf het merkargument; het handteken leeft in beeld en als na te maken gebaar. Kapotte norm herzien naar `FILLER OR FLEX`; grens 1 kreeg de gedateerde claimuitzondering. Bijgewerkt: [[veyr-merkkern]], [[veyr-merkdoctrine]], [[veyr-brand]], [[decisions]], [[open-questions]], [[current-state]], [[hot]] en twee goldens in `tools/brain-context.py` (36/36). Publiek lexicon en de hero-superlatief blijven open; niets extern gepubliceerd.
+
+## [2026-08-22] build | Mobiele hero teruggebracht tot drie regels (`in-draft`)
+
+Op Serhats opdracht toont de mobiele hero van unpublished theme `202626138446` nu uitsluitend `VEYR / THE NEXT ERA`, `WE'RE TAKING OVER.` en `THE STRONGEST PRESENCE IN THE GAME.` als brede, kort geanimeerde lower-third; CTA, Promise Pop-up Bar en signature-scrim zijn mobiel volledig weg. Alleen `sections/veyr-hero.liquid` wijzigde (checksum `85442eedff3163315f0d7cc1b0379284`); `templates/index.json`, loaderassets, chain/trust strip, desktophero en overige homepage bleven aantoonbaar gelijk. Preview-QA slaagde op 320/360/390/430 en 1440 px zonder consolefouten; theme bleef `UNPUBLISHED`. De behouden superlatief is vastgelegd als scoped owner-copy, niet als bewezen marktfeit; niets gepubliceerd.
+
+## [2026-08-22] design | 15s site-intro “Zaevr — The Last Ride” als keyframepakket (`in-draft`)
+
+Serhat koos Foto 3–7 als canon en gaf de boog: uitgeput vallen → vlinder aanraken → reuzenpanter sleurt Zaevr éénarmig mee → op de rug/derde-persoonsavontuur → alles het zwarte gat in → bestaand `REMEMBER US / VEYR / juwelen omhoog`-slot. De vlinder werd het dubbele mechanisme: aanraking zet rood om in elektrisch blauw; dichtvouwen maakt later het zwarte gat. Acht nieuwe stills zijn met de ingebouwde beeldgenerator gemaakt en samen met Foto 3–5 plus een zwart kaartje tot 12 chronologische 1080×1920-keyframes verwerkt; Foto 6–7 blijven identiteitreferenties. `assets/veyr-intro-zaevr-2026-08-22/README.md` bevat de volledige en compacte Seedance 2.5-prompt, uploadvolgorde, timings, montage- en QC-regels. Alleen beeld/regie is klaar: geen video, theme-inzet of publicatie uitgevoerd.
+
+
+## 2026-08-23 - Quick-add bestsellersectie volledig uitgevoerd op draft 202653794638
+
+Het plan [[veyr-most-worn-quick-add-plan]] is vanaf Stap 0 uitgevoerd op de meest recente UNPUBLISHED draft `202653794638` (lineage byte-identiek aan `202626138446` op kopiemoment), volledig vanuit remote waarheid. Sectie herbouwd met vier curated productblokken (Curb Chain 1.8 / Bold Curb 5 / Polished Serpentine Bracelet 1.8 / Diamond Link Bracelet 11), claimregels lettergelijk uit Serhats register van 22-08 met gescheiden interne evidence_status, aparte brongetrouwe variantcue, sectie-scoped bottom sheet (`veyr-quick-add-sheet.liquid` + `veyr-bestsellers-quick-add.js`) op de theme-eigen product-form-flow; SAVE-badge, doorstreepprijs en roterende labels verwijderd. Vooraf 13-agent adversariele review (7 bevestigde defecten gefixt), daarna byte-exacte upload en readback (checksums in [[veyr-state-verificatie-2026-08-18-22]]) en DOM-QA op 320/390/768/1280 met werkende direct-add-, sheet-, fit-kritische en focusflows, nul console-errors. Niet gepubliceerd; status `in-draft`. Nieuw gemeten: 9 actieve producten staan niet op het Online Store-kanaal, en `202626138446` is 22-08 19:27Z buiten de sessies om MAIN geworden waardoor hero (MAIN) en quick-add (`638`) nu geforkt zijn; live-verificatie en mergekeuze staan open in [[hot]].
+
+## 2026-08-24 - Bestsellersectie: witruimte weggehaald op eigenaarsinstructie
+
+Serhat: te veel lege ruimte tussen producttitel en de groene USP-regel, en tussen `THE DAILY ROTATION` en `Most worn pieces`; zo weinig mogelijk spacing zodat alles sneller gezien wordt. Oorzaak was mijn eigen uitlijningsreservering: een vaste tweeregelige titelhoogte, min-heights op de claim-/variantregel en `margin-top: auto` op de prijs. Alle drie verwijderd, marges verkleind, lege claim/cue collabeert nu volledig. Gemeten op 390 px: eyebrow-titel 10 naar 2 px, titel-USP circa 19 naar 2 px, CTA-baseline rij 1 van 904 naar 848 en rij 2 van 1262 naar 1180. CTA's blijven per rij uitgelijnd via margin-top:auto op de actiezone; geen truncatie, geen overflow, nul console-errors op 320/390/1280. Sectie byte-exact op draft `202653794638` (`269f32f69f045bdbf3a2e5176ea49e5d`); niets gepubliceerd.
+
+## 2026-08-24 - Hero teruggebracht tot het statement
+
+Serhat: alleen `WE'RE TAKING OVER.` en `THE STRONGEST PRESENCE IN THE GAME.` op de hero, geen overlay, onderaan, mooier gezet, al het andere weg. Uitgevoerd op draft `202653794638`: de dekkende overlay- en scrimgradients, de eyebrow VEYR / THE NEXT ERA, de SHOP VEYR-CTA, de roterende VEYR PROMISE-bar, de wordmark en de trust strip zijn uit de sectie gehaald; sectie ging van 35.687 naar 10.271 bytes en bevat nog exact twee tekstknopen. Typografie: Instrument Serif 34-76 px voor regel 1, gespatieerde Instrument Sans voor regel 2, onderaan verankerd, eenmalige rustige reveal die uit staat bij reduced motion. Legibiliteit zonder overlay komt uit plaatsing: de tekst staat in het zwarte veld van de sectie (desktop links naast het 4:3-filmvenster, mobiel eronder), contrast circa 19:1 en 7,9:1. Ook 16 ongebruikte hero-settings uit index.json verwijderd, waaronder de eyebrow 316L stainless steel en trust-item Waterproof 316L steel. Gemeten op 320/390/990/1280/1440: geen overlap met de film (krapst 35 px), geen overflow, nul console-errors. Byte-exact teruggelezen (`cdff06c08b9419d7d61c45265e746c9d` en `0d464f6020c6803fcc3872167410ef50`); niets gepubliceerd.
+
+## [2026-08-24] build | Portable multi-AI-brein en Git-harness
+
+De outer root is als private-GitHubwerkmap ingericht met één canonieke Markdown-vault, Codex/Claude/OpenCode-entrypoints, privacy-/size-audit, gecombineerde preflight en read-only CI. Parker en de publieke stars zijn alleen geanalyseerd; vier graphs, toolpoorten en Brand Brain-gaten staan in [[github-ai-samenwerking]] en [[veyr-brand-brain-map]]. Remote synchronisatie wacht op GitHub-auth en reconciliatie van de bestaande remote commit; niets extern geïnstalleerd of gepusht.
+
+
+## 2026-08-24 - Launchaudit: winkel blijkt al publiek, acht blockers live
+
+35-agent audit over vijf lenzen (legal, commerce, catalog, storefront, ops) met per bevinding een onafhankelijke hermeting die mocht verwerpen. Kaderomslag: de vault behandelde dit als pre-launch achter een publicatiepoort, maar `passwordProtection.enabled` is false en de storefront geeft HTTP 200 - MAIN staat publiek sinds 22-08. Acht blockers overleefden de hermeting: onbruikbaar retourbeleid met live placeholders en geen herroepingsrecht (verlengt de termijn naar 12 maanden), geen bedrijfsidentificatie, resettende countdown boven de niet-bestaande code ZAEVR, permanente doorstreepprijs op 94/94 varianten, 60-day returns op elke PDP, Lifelong warranty in de scroll-intro, 9 producten alleen op het Copilot-kanaal, en vier tegenstrijdige leverbeloftes tegenover fulfilment uit China. Weerlegd: de cookiebanner bestaat wel en de btw-conclusie hield geen stand. Detailbewijs in [[veyr-launch-audit-2026-08-24]]; eigenaarskeuzes in [[open-questions]]. Er is niets aan de winkel gewijzigd op basis van deze audit.
+
+## [2026-08-24] design | AURELIS “Ball Court” kleurselector als keyframepakket (`in-draft`)
+
+Op Serhats opdracht is de rechter visuele helft van een nieuwe horizontale productselector uitgewerkt: één vaste theaterspot, zeven bijpassende tennisbal/braceletparen en zichtbare zij-/achtergrondballen die als één fysieke rij meedraaien. Vanuit Foto 2–8 zijn zeven opeenvolgende 4:5-stills (1122×1402) gemaakt in de volgorde wit/zilver → emerald → cyan → ruby → zwart → royal blue → champagne gold; Foto 1 leverde alleen de drape-inspiratie en Foto 10 alleen het theatermechanisme. `assets/visuals/aurelis-carousel/` bevat losse beelden, contact sheet, immutable bronbeelden, uploadvolgorde, 14s Seedance 2.5-prompt en site-timecodes; `assets/visuals/aurelis-carousel-full-pack-v1.zip` is de zelfdragende overdrachtsbundel. De officiële mark blijft op bal/communicatie en nooit op metaal; voor definitieve motion moet het transparante officiële bestand als tracked overlay de generatieve previewmarkering vervangen. Alleen stills/regie zijn klaar: geen Seedance-video, sectiecode, theme-inzet, publicatie of live-verificatie uitgevoerd.

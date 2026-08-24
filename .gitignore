@@ -1,0 +1,41 @@
+# Machine-local AI state and credentials
+CLAUDE.local.md
+.claude/settings.local.json
+.claude/launch.json
+.claude/skills/open-edit/
+.agents/skills/open-edit/
+.codex-tmp/
+.env
+.env.*
+!.env.example
+recept-*.json
+
+# Obsidian UI state and locally installed plugin code/configuration
+obsidian brain/.obsidian/workspace.json
+obsidian brain/.obsidian/workspace-mobile.json
+obsidian brain/.obsidian/cache/
+obsidian brain/.obsidian/plugins/
+
+# Generated caches and local measurements
+**/__pycache__/
+*.py[cod]
+tools/.last-loops
+tools/classified.csv
+tools/stage-cleanup.ps1
+node_modules/
+
+# Rebuildable media/render outputs; canonical references stay in the vault
+cut/
+opt/
+nachtwinkel-prototype/dist/
+obsidian brain/assets/veyr-intro-zaevr-2026-08-22.zip
+obsidian brain/assets/backups/shopify-products-backup-2026-08-12.json
+
+# Redundant recovery copies; curated history remains under archief/*.md
+/backups/
+obsidian brain/archief/*.bak
+
+# Operating-system noise
+.DS_Store
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "skills": {
+    "open-edit": {
+      "source": "veedstudio/open-edit",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/open-edit/SKILL.md",
+      "computedHash": "f1ac7bad9a7ae9e443766bae41564af9706183b786178e161615d81030817858"
+    }
+  }
+}
