@@ -59,6 +59,16 @@ SECRET_PATTERNS = (
     ("shopify-token", re.compile(r"\bshp(?:at|ca|pa|ss)_[A-Za-z0-9]{20,}\b", re.IGNORECASE)),
     ("slack-token", re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{20,}\b")),
     ("aws-access-key", re.compile(r"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b")),
+    # The MCP servers this project actually connects to hand out these shapes:
+    # Google/Gmail keys, Supabase anon/service JWTs and Stripe-style keys were
+    # not covered by the patterns above.
+    ("google-api-key", re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b")),
+    ("jwt", re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b")),
+    ("stripe-key", re.compile(r"\b[sr]k_(?:live|test)_[A-Za-z0-9]{20,}\b")),
+    (
+        "bearer-header",
+        re.compile(r"(?i)\bauthorization\s*[:=]\s*[\"']?bearer\s+[A-Za-z0-9._~+/-]{20,}"),
+    ),
     (
         "credential-assignment",
         re.compile(
