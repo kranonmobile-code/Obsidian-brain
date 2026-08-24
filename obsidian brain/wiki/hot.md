@@ -1,0 +1,53 @@
+---
+tags:
+  - core
+  - hot
+project_id: serhat-second-brain
+knowledge_id: core-hot
+type: active-plan
+status: current
+updated: 2026-08-24
+fact_carrier: false
+owner: Serhat
+review_after: 2026-08-25
+---
+
+# 🔥 HOT — wat nu speelt
+
+> [!danger] Plan, geen live bewijs
+> VEYR is primair. Feiten en scoped freshness: [[current-state]]; merkbesturing: [[veyr-merkkern]]; voorgeschiedenis: [[hot-2026-08-22-pre-merkkern-overhaul]] en [[log]].
+
+## Volgende vijf uitkomsten
+
+1. **Merkkern is beslecht (22-08).** `THE STRONGEST PRESENCE IN THE GAME.` blijft op Serhats keuze als scoped uitzondering in de huidige doeldrafthero; rest: publiek lexicon en uiteindelijke publicatiecopy bepalen → [[veyr-merkkern]] · [[veyr-brand]] · [[open-questions]].
+2. **Trust en operatie sluiten:** bewijs/bevoegdheid, prijsanker, retour/levering/support, leverancier/SKU/sample en bedrijf/betaling/belasting in die volgorde → [[veyr-trust-remediation]] · [[veyr-materiaalbewijs]] · [[veyr-prijsarchitectuur]].
+3. **De samengebrachte doeldraft beoordelen en de publicatiekeuze sluiten:** draft `202653794638` bevat nu zowel de QA-geverifieerde quick-add-bestsellersectie als de op 24-08 byte-exact teruggelezen statement-only hero; hij blijft `UNPUBLISHED`. MAIN `202626138446` toont nog de oudere Market Takeover/lower-third-richting. Nodig: (a) een volledige remote diff tussen MAIN en `…638`, (b) screenshots en een fysieke iPhone-Safari-gevoelstest, (c) Serhats expliciete publicatiekeuze en bevoegdheid, en (d) na eventuele publicatie een schone homepage/PDP/cart/checkout-verificatie → [[veyr-store]] · [[veyr-state-verificatie-2026-08-18-22]].
+4. **Nieuwe 15s site-intro naar film brengen:** het 12-keyframepakket (9:16, 1080×1920), de Seedance 2.5-prompt, timings en het zwarte aansluitframe zijn klaar. Volgende poort: Serhat beoordeelt eerst de stills; daarna pas genereren in CapCut, op het eerste volledig zwarte frame knippen en het bestaande `REMEMBER US → VEYR → juwelen omhoog`-slot terugplaatsen. Er is nog geen video, theme-inzet of publicatie → [[veyr-visuals]] · [[creatieve-regie]].
+5. **AURELIS “Ball Court” kleurselector beoordelen vóór motion:** zeven 4:5-keyframes, de 14s Seedance 2.5-masterprompt, uploadvolgorde, tijdmapping en overdrachtszip staan klaar in `assets/visuals/aurelis-carousel/`. Volgende poort: Serhat beoordeelt eerst productvorm, kleurvolgorde, theatergevoel en zichtbaarheid van de zijballen; daarna pas Seedance genereren. De officiële mark moet in de definitieve video als exact motion-tracked overlay worden vastgezet. Er is nog geen video, sectiecode, theme-inzet of publicatie → [[veyr-visuals]].
+
+## Beslissingen die Serhat nog bezit
+
+| Keuze | Route |
+|---|---|
+| Welke kerntermen publiek worden en wanneer | [[veyr-merkkern]] · [[open-questions]] |
+| Geldig prijsanker houden of vervangen | [[veyr-prijsarchitectuur]] |
+| Publicatiehero kiezen en expliciet oudere richting vervangen | [[decisions]] · [[open-questions]] |
+| Retourroute en publiek bedrijfsadres | [[veyr-trust-remediation]] · [[open-questions]] |
+
+## Blockers
+
+- 🚨 **De winkel staat publiek open en acht gemeten blockers zijn klantzichtbaar** (audit 24-08): onbruikbaar retourbeleid met live placeholders en zonder herroepingsrecht, geen bedrijfsidentificatie, resettende countdown boven de niet-bestaande code `ZAEVR`, doorstreepprijs op 94/94 varianten, `60-day returns` op elke PDP, `Lifelong warranty` in de intro, 9 producten alleen op het Copilot-kanaal, en vier tegenstrijdige leverbeloftes. **Eerste keuze: wachtwoordpoort aan of vandaag repareren** → [[veyr-launch-audit-2026-08-24]] · [[open-questions]].
+- **`202626138446` staat sinds 22-08 19:27Z live als MAIN.** De launchaudit van 24-08 heeft live bereikbaarheid en geselecteerde homepage-, policy- en PDP-blockers bevestigd; volledige visuele, cart- en checkout-live-QA ontbreekt nog. De publicatiepoort is buiten deze sessies om gepasseerd.
+- **Theme-divergentie:** MAIN bevat de oudere live hero; draft `202653794638` bevat zowel de nieuwe statement-only hero als quick-add. Open blijven de volledige remote diff, Serhats publicatiekeuze en live QA — niet langer een merge om hero en quick-add samen te brengen.
+- **9 actieve producten niet op het Online Store-kanaal gepubliceerd** (o.a. Rope Bracelet, Hammered Cuff, Paperclip-lijn): dode PDP's; publiceren of bewust laten is een catalogusbeslissing → [[current-state]].
+- `shopify_admin` blijft de oudere 18-08-snapshot. De launchaudit heeft op 24-08 `public_storefront`, policies, kortingen, kanaalpublicatie en delen van de catalogus hermeten, maar niet checkout-/betaalinstellingen of de volledige Admin-tellingen. Hermeet alleen de scope waarop een volgende taak werkelijk steunt.
+- Levering, retourroute, bedrijfsidentiteit, privacy/cookies, IOSS/btw, betaalsetup en leverancier-/materiaalbewijs zijn operationeel niet gesloten.
+- AURELIS zonder leveranciers-SKU is een geaccepteerd risico; de uiteindelijke publicatiehero blijft een open keuze, geen uitvoeringsfeit.
+
+## Publicatiepoort
+
+Theme-publicatie vereist afzonderlijk expliciet akkoord. Daarna volgt een schone live controle van homepage, policies, PDP, cart en checkout; pas die meting mag [[current-state]] als `live-geverifieerd` bijwerken.
+
+## Brein-synchronisatie
+
+De outer root en het portable Git-/multi-AI-harness zijn lokaal aangemaakt → [[github-ai-samenwerking]]. **Blocker:** de private GitHub-remote bevat volgens Serhats screenshot al één commit, maar deze machine/GitHub App heeft nog geen repositorycredential/toegang. Eerst authenticeren, dan fetch + inhoudelijk reconciliëren; nooit force-pushen. Tot die stap is de kennis lokaal geversioneerd maar niet remote gesynchroniseerd.

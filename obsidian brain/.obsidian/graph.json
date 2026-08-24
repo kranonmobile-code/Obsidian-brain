@@ -1,0 +1,79 @@
+{
+  "collapse-filter": true,
+  "search": "-path:\"archief\" -path:\"assets\" -path:\"wiki/log.md\" -path:\"wiki/index.md\" -[status:superseded OR historical]",
+  "showTags": false,
+  "showAttachments": false,
+  "hideUnresolved": true,
+  "showOrphans": false,
+  "collapse-color-groups": false,
+  "colorGroups": [
+    {
+      "query": "file:\"current-state\" OR file:\"hot\" OR file:\"decisions\" OR file:\"open-questions\"",
+      "color": {
+        "a": 1,
+        "rgb": 16765286
+      }
+    },
+    {
+      "query": "path:\"wiki/projects/veyr\"",
+      "color": {
+        "a": 1,
+        "rgb": 14964566
+      }
+    },
+    {
+      "query": "path:\"wiki/projects/nachtwinkel\"",
+      "color": {
+        "a": 1,
+        "rgb": 5155038
+      }
+    },
+    {
+      "query": "path:\"wiki/kennis\"",
+      "color": {
+        "a": 1,
+        "rgb": 10980346
+      }
+    },
+    {
+      "query": "path:\"sources\"",
+      "color": {
+        "a": 1,
+        "rgb": 5025667
+      }
+    },
+    {
+      "query": "tag:#core",
+      "color": {
+        "a": 1,
+        "rgb": 13358561
+      }
+    },
+    {
+      "query": "path:\"archief\"",
+      "color": {
+        "a": 1,
+        "rgb": 6583435
+      }
+    },
+    {
+      "query": "path:\"assets\"",
+      "color": {
+        "a": 1,
+        "rgb": 9741240
+      }
+    }
+  ],
+  "collapse-display": false,
+  "showArrow": false,
+  "textFadeMultiplier": -3,
+  "nodeSizeMultiplier": 1.3897756097561,
+  "lineSizeMultiplier": 0.777873170731707,
+  "collapse-forces": true,
+  "centerStrength": 0.569170731707317,
+  "repelStrength": 13.4700540761147,
+  "linkStrength": 0.556682926829268,
+  "linkDistance": 298,
+  "scale": 0.41115656794794114,
+  "close": true
+}
