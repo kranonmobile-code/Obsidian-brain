@@ -89,6 +89,11 @@ INTENT_TERMS = {
         "foto", "fotografie", "tiktok", "reels", "film", "story", "verhaal",
         "edit", "montage", "muziek", "sound", "shot", "homepagevideo", "hero",
         "advertentie", "advertising", "advertorial", "ad",
+        # A video script is creative work. Without these terms
+        # "Maak een videoscript voor VEYR" fell back to intent=general
+        # and returned an empty pack.
+        "script", "videoscript", "scripts", "storyboard", "scenario", "draaiboek",
+        "shotlist", "shotlijst", "voiceover", "voice-over",
     },
     "store": {
         "shopify", "store", "storefront", "theme", "thema", "checkout", "cart",
@@ -544,6 +549,12 @@ def detect_intents(query: str, history: bool) -> set[str]:
     # github-ai-samenwerking and brein-architectuur above the real owners and
     # push veyr-doelgroep and creatieve-regie out of the pack entirely.
     # Ambiguous terms only carry the intent together with a second signal.
+    # "plan" is both the Shopify plan and any ordinary plan. On its own, beside a
+    # creative request, it must not turn the task into an operations lookup:
+    # "Maak een videoscript-plan voor VEYR" used to return Current State only.
+    if "operations" in intents and "creative" in intents:
+        if (qtokens & INTENT_TERMS["operations"]) <= {"plan"}:
+            intents.discard("operations")
     if "brain_system" in intents:
         ambiguous = qtokens & BRAIN_SYSTEM_AMBIGUOUS
         specific = (qtokens & INTENT_TERMS["brain_system"]) - BRAIN_SYSTEM_AMBIGUOUS
@@ -1106,6 +1117,21 @@ GOLDEN_CASES = [
     {
         "query": "Hoe werkt de multi-AI harness en de Git-sync?",
         "required": {PATHS["ai_collaboration"]},
+    },
+    # Regression: a video script is creative work, and the generic word "plan"
+    # must not turn it into an operations lookup. Both phrasings used to fail:
+    # "videoscript" was in no term list, and "plan" pulled intent=operations.
+    {
+        "query": "Maak een videoscript voor VEYR",
+        "pinned": PATHS["kernel"],
+        "required": {PATHS["creative"], PATHS["content"]},
+        "forbidden": {PATHS["log"]},
+    },
+    {
+        "query": "Maak een volledig uitgewerkt videoscript-plan voor VEYR",
+        "pinned": PATHS["kernel"],
+        "required": {PATHS["creative"], PATHS["visuals"]},
+        "forbidden": {PATHS["log"]},
     },
     # Regression: the trust/compliance layer must be reachable at all. Before
     # 2026-08-24 these queries returned an empty pack without any warning.

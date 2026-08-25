@@ -7,7 +7,7 @@ project_id: serhat-second-brain
 knowledge_id: veyr-concepts
 type: conceptenbank
 status: current
-updated: 2026-08-22
+updated: 2026-08-24
 fact_carrier: false
 lookup: true
 owner: Serhat
@@ -27,7 +27,7 @@ inherits_from:
 > [!success] LANDING № 1 — Cubed Serpentine Bracelet: **eerste film geproduceerd op 2026-08-13/14**
 > Serhat koos Landing + gaf het duo-idee (figuur + grote kat die de vlinder zien landen). Uitvoering: 8 GPT Image 2-keyframes (geketend, adversariële QC-ronde met 11 agents → 6 gerichte regens → handverificatie), 4 Seedance 2.5-clips à 6 s via de Higgsfield-webUI (unlimited, gratis), ffmpeg-montage met logo-eindkaart *"Where it lands, it stays."* Volledige receptuur en lessen: [[veyr-visuals]] + [[log]] 2026-08-14.
 
-## 1. "Last Thing On" — de sluiting zet de wereld aan · `voorstel`
+## 1. "Last Thing On" — de sluiting zet de wereld aan · `voorstel`, uitgewerkt tot draaiboek 24-08
 
 **Mechanisme:** de klik van de sluiting is een schakelaar voor beeld én geluid.
 
@@ -39,6 +39,44 @@ Vóór de klik: kamergeluid, gedempt, krappe kaders, één lamp, geen gezicht �
 - **Productie:** het geluid moet **écht opgenomen** zijn — Serhat's telefoon, tien seconden werk, beter dan elk gegenereerd geluid en volledig eerlijk. Beeld: Seedance 2.5 via de gekozen Higgsfield-webroute met Unlimited mode, of gewoon echte opnames; verifieer de accountmodus vóór generatie.
 - **Productlock-moment:** de sluitingsmacro. Meteen ook het sterkste productmoment volgens de fotografie-standaard (sluiting in beeld).
 - **Risico:** vijf afleveringen op dezelfde locatie = saai. Wissel de wereld, nooit de structuur.
+
+### Draaiboek aflevering 1 — Curb Chain 1.8 MM · uitgewerkt 2026-08-24
+
+> [!warning] Niets gegenereerd, niets opgenomen, niets gepubliceerd
+> Dit is regie op papier. De keyframepoort uit [[decisions]] (2026-08-07) geldt: Serhat beoordeelt eerst de stills. Er staan al twee onbeoordeelde keyframepakketten open in [[hot]]; dit pakket hoort dáárachter, niet ervoor.
+
+**SKU:** Curb Chain 1.8 MM — zilverkleurig, lobsterclasp, gepubliceerd op het Webshop-kanaal. Bewust geen goudvariant zolang de `18K Gold`-telling open staat ([[current-state]]).
+
+**Drempel aflevering 1:** dienstgang achter een zaal, één flikkerende TL, branddeur aan het eind. Achter de deur: publiek, rood licht, bas. De wereld staat letterlijk uit tot de klik.
+
+**Toevoeging op de pitch (stap 3 uit [[creatieve-regie]]):** de wereld reageert één beat vóór hij beweegt. In de weerspiegeling van de metalen duwstang slaat het rode licht aan vóórdat hij de deur raakt. De klik deed het, niet de deur. Dat is meteen de tweede-keer-test.
+
+| Tijd | Beat | Beeld | Camera | Geluid |
+|---|---|---|---|---|
+| 0,0–2,0 | hook | macro: open lobsterclasp in een handpalm, één warm scherend licht van opzij, gang onscherp erachter | statisch macro, ondiepe scherptediepte | bas door een muur, **mono en gedempt** |
+| 2,0–4,5 | spanning | ketting komt omhoog, curb-schakels glijden over knokkels | handheld microdrift, volgt omhoog | kettinggeluid droog en dichtbij; ambient blijft dof |
+| 4,5–6,0 | spanning | nek van achter, twee handen brengen de sluiting samen — nog niet dicht | trage push-in | kamertoon dunt uit, bijna stilte |
+| **6,0–6,4** | **de klik** | sluiting sluit; één contactframe | vaste macro, geen beweging | **de klik: droog, luid, centraal** |
+| 6,4–7,8 | reactie | weerspiegeling in de duwstang: rood licht gaat aan. Hij heeft niets gedaan | statisch op de stang | bas bloeit open van mono naar breed stereo |
+| 7,8–10,3 | reveal | hij duwt de deur; rood overspoelt de gang; ketting exact in beeld | steadicam van achter, over de schouder | publiek, ruimte, volle breedte |
+| 10,3–12,8 | payoff | driekwart voor; gezichten draaien naar hem; hij reageert niet | trage boog om hem heen | muziek houdt, publiek eronder |
+| 12,8–13,4 | eindframe | harde snede naar zwart op zijn stap | — | **de klik herhaalt één keer, alleen, in het zwart** |
+
+**Bouwwijze — waarom niet één generatie.** Beeld en geluid moeten op hetzelfde frame kantelen. Dat is in één clip niet betrouwbaar te sturen. Daarom drie delen en de snede in de montage, precies de route die bij LANDING № 1 wél werkte: clip A (0,0–6,0), het contactframe als still, clip B (6,4–13,4); `ffmpeg` snijdt op het klikframe. Hard snijden op licht, nooit morphen ([[veyr-visuals]]).
+
+**Acht keyframes, 9:16 1080×1920** — 1 clasp open in palm · 2 ketting over knokkels · 3 nek met sluiting nog open · 4 contactframe sluiting dicht · 5 duwstang met rood in de weerspiegeling · 6 deur open, rood, over de schouder · 7 driekwart voor, gezichten gedraaid · 8 zwart met dun merkteken. Productlock geldt op 1, 2, 3, 4, 6 en 7.
+
+**Geluid is de hoofdrol, niet de dressing.** De klik moet **echt opgenomen** zijn — tien seconden telefoonwerk, en eerlijker dan elk gegenereerd geluid. Exacte specificaties horen bij [[geluid]]. Dit is ook de reden dat dit concept nú niet in productie hoort: van de bestaande 22 clips heeft er nul een audiospoor.
+
+**Copy: aflevering 1 gaat woordloos.** `The last thing you put on.` blijft een voorstel zolang [[veyr-merkkern]] het publieke lexicon op `voorstel` houdt. Woordloos voldoet bovendien aan de volume-as: luid in beeld, stil in bewering. Geen countdown, geen urgentie, geen materiaal- of garantieclaim.
+
+**Serie — 5 drempels × 4 bestsellers = 20 afleveringen.** Drempels bijgesteld op de doelgroep van 18-08 (mannen 22–30 met eigen inkomen, [[veyr-doelgroep]]): eerste dag nieuwe job · nachtshift · date · bruiloft · vrijdagavond uit. De oorspronkelijke pitch noemde nog `examen`; dat hoort bij de vervangen tienerdefinitie en vervalt. SKU's: Curb Chain 1.8 · Bold Curb 5 · Polished Serpentine Bracelet 1,8 · Diamond Link Bracelet 11. Structuur blijft identiek, wereld wisselt — dat is de serietest.
+
+**Weggegooid vóór dit idee** (kill-test): *spiegel loopt achter* (juweel is versiering, geen mechanisme) · *de ketting als sleutel* (maakt een claimvormige belofte over het object) · *laatste tien seconden aftellen* (een countdown is precies blocker 3 die nú live staat — creatief mechanisme mag nooit een gemeten trustblocker imiteren).
+
+**Poorten vóór productie:** (a) Serhat beoordeelt de stills; (b) er is een audioroute; (c) er is een kanaalaccount om op te publiceren. **Niet als betaalde advertentie inzetten** zolang blockers 1, 2 en 8 live staan ([[veyr-launch-audit-2026-08-24]]) — betaald verkeer naar een winkel met een onbruikbaar retourbeleid vergroot alleen de schade.
+
+**Kosten:** 8 stills à 7 credits (GPT Image 2, 2K) ≈ **56 credits**; Seedance 2.5-clips via de Higgsfield-webroute in Unlimited mode; montage met `ffmpeg`. Verifieer de accountmodus vóór generatie.
 
 ---
 
