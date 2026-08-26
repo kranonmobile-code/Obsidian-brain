@@ -10,11 +10,11 @@ type: procedure
 status: active
 confidence: mixed
 fact_carrier: false
-updated: 2026-08-22
+updated: 2026-08-24
 evidence_at: 2026-08-18T23:55Z
 refuted_at: 2026-08-24
 owner: Serhat
-review_after: 2026-08-25
+review_after: 2026-09-08
 ---
 
 # 🛡️ VEYR — trust- en publicatieherstel

@@ -13,7 +13,7 @@ decision_ref: "2026-08-09 — retourtermijn vastgelegd; de termijn zelf staat in
 supersedes: veyr-policies-fix
 do_not_publish: true
 sensitivity: internal
-review_after: 2026-08-25
+review_after: 2026-09-08
 ---
 
 # VEYR policies — werkdocument retour, verzending, terms en privacy
