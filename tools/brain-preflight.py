@@ -40,6 +40,42 @@ def parse_json(label: str, output: str) -> dict[str, object]:
         raise RuntimeError(f"{label} returned invalid JSON: {exc}") from exc
 
 
+# The default branch takes changes only through a reviewed pull request. Branch
+# protection is unavailable on this account tier (GitHub answers 403), so the
+# rule lived only in prose and was broken by an agent on 2026-08-25. A rule that
+# depends on every agent's diligence is not a gate; this makes it mechanical.
+DEFAULT_BRANCHES = {"main", "master"}
+
+
+def default_branch_violation() -> str | None:
+    code, out, _ = execute(["git", "symbolic-ref", "--short", "-q", "HEAD"])
+    branch = out.strip()
+    if code or not branch or branch not in DEFAULT_BRANCHES:
+        return None
+
+    code, _, _ = execute(["git", "diff", "--cached", "--quiet", "--exit-code", "HEAD"])
+    staged = code == 1
+
+    ahead = 0
+    code, out, _ = execute(["git", "rev-list", "--count", f"origin/{branch}..HEAD"])
+    if code == 0 and out.strip().isdigit():
+        ahead = int(out.strip())
+
+    if not staged and not ahead:
+        return None
+
+    found = []
+    if staged:
+        found.append("staged changes")
+    if ahead:
+        found.append(f"{ahead} local commit(s) not on origin/{branch}")
+    return (
+        f"you are on the default branch '{branch}' with " + " and ".join(found) + ". "
+        f"The default branch takes changes only through a reviewed pull request. "
+        f"Move the work to a task branch: git switch -c <topic-branch>"
+    )
+
+
 def index_tree() -> tuple[str | None, str | None]:
     code, out, err = execute(["git", "write-tree"])
     if code:
@@ -72,6 +108,11 @@ def main() -> int:
     warnings: list[str] = []
     guarded_index = args.tracked or args.staged
     tree_before: str | None = None
+
+    violation = default_branch_violation()
+    if violation:
+        print(f"FAIL {violation}")
+        return 1
 
     if guarded_index:
         tree_before, error = index_tree()
