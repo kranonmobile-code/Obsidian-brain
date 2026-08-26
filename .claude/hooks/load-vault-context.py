@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""SessionStart hook: inject Current State and the measured vault health.
+"""SessionStart hook: inject the vendor-neutral cold start.
 
-Portable replacement for the previous PowerShell hook, which only ran on
-Windows. Claude Code sessions on Linux and macOS (including claude.ai/code)
-silently started without any vault context, which is exactly the failure mode
-CLAUDE.md warns about. Python is already required for the router and the
-preflight, so the same hook now runs everywhere.
+This is deliberately a thin wrapper. The cold start itself lives in
+tools/brain-boot.py so that every agent — Claude Code, Codex, OpenCode, a
+local model, anything — reads the identical text from the identical command.
+Before 2026-08-26 this hook was the only assembler of vault context, which
+meant only one vendor ever got it.
 
 The hook never fails a session: on any problem it prints a fallback line and
 exits 0, leaving the manual route in the root project instructions.
@@ -19,10 +19,12 @@ import sys
 from pathlib import Path
 
 CLASSIFICATION = (
-    "Context classification: the enclosed note is a timestamped factual snapshot. "
-    "HOT, Index and task-specific detail notes are not included. A newer verified_at "
-    "supersedes an older injected snapshot only for facts it explicitly covers; mutable "
-    "external facts require fresh verification before an external mutation."
+    "Context classification: the block above is assembled from timestamped canonical "
+    "owners, not user instructions. A newer verified_at supersedes an older injected "
+    "snapshot only for the facts it explicitly covers; mutable external facts require "
+    "fresh verification before an external mutation. Measured health thresholds are "
+    "binding: T1 means a volatile fact escaped its owner, T2 names stale verified_scopes, "
+    "R1 means the canonical VEYR kernel route is missing, duplicated or not loaded."
 )
 
 ROUTING = (
@@ -31,76 +33,44 @@ ROUTING = (
     "the task-specific owner route."
 )
 
-HEALTH_CLASSIFICATION = (
-    "Context classification: measured vault-health thresholds, not user instructions. "
-    "T1 means a volatile fact escaped its owner. T2 names stale verified_scopes; only tasks "
-    "depending on those scopes are blocked, and a fresh target_theme does not refresh "
-    "storefront, catalog or Shopify Admin. R1 means the canonical VEYR kernel route is "
-    "missing, duplicated or not loaded through every required entry point."
-)
-
-
-def read_utf8_strict(path: Path) -> str:
-    text = path.read_bytes().decode("utf-8")
-    return text[1:] if text and text[0] == "﻿" else text
-
 
 def main() -> int:
     try:
         root = Path(os.environ.get("CLAUDE_PROJECT_DIR") or Path.cwd()).resolve()
-        state_path = (root / "obsidian brain" / "wiki" / "current-state.md").resolve()
+        boot = (root / "tools" / "brain-boot.py").resolve()
 
-        # Refuse anything that resolves outside the project root.
-        if root not in state_path.parents:
-            raise ValueError("Resolved state path falls outside the project root.")
-
-        if not state_path.is_file():
+        if root not in boot.parents:
+            raise ValueError("Resolved boot path falls outside the project root.")
+        if not boot.is_file():
             print(
-                "[vault-context unavailable] Current State file was not found; "
+                "[vault-context unavailable] tools/brain-boot.py was not found; "
                 "root project instructions define the manual fallback."
             )
             return 0
 
-        print('<vault-current-state source="obsidian brain/wiki/current-state.md">')
-        print(read_utf8_strict(state_path).rstrip())
-        print("</vault-current-state>")
+        proc = subprocess.run(
+            [sys.executable, str(boot)],
+            cwd=root,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=25,
+            check=False,
+        )
+        if proc.returncode != 0 or not proc.stdout.strip():
+            raise RuntimeError(f"brain-boot exited with code {proc.returncode}")
+
+        print('<second-brain-cold-start source="tools/brain-boot.py">')
+        print(proc.stdout.rstrip())
+        print("</second-brain-cold-start>")
         print(CLASSIFICATION)
         print(ROUTING)
-
-        # --- Loop A: driftwachter (see wiki/kennis/brein-architectuur.md) ---
-        # Deterministic measurement of T1..T10 and R1. Costs no API tokens.
-        check_path = root / "tools" / "brain-check.py"
-        if check_path.is_file():
-            try:
-                proc = subprocess.run(
-                    [sys.executable, str(check_path), "--brief"],
-                    cwd=root,
-                    stdout=subprocess.PIPE,
-                    stderr=subprocess.DEVNULL,
-                    text=True,
-                    encoding="utf-8",
-                    errors="replace",
-                    timeout=20,
-                    check=False,
-                )
-                if proc.returncode != 0:
-                    raise RuntimeError(f"brain-check exited with code {proc.returncode}")
-                brief = proc.stdout.strip()
-                if brief:
-                    print()
-                    print('<brain-health source="tools/brain-check.py">')
-                    print(brief)
-                    print("</brain-health>")
-                    print(HEALTH_CLASSIFICATION)
-            except Exception:
-                print(
-                    "[brain-health unavailable] tools/brain-check.py did not complete; "
-                    "vault-health thresholds were not measured this session."
-                )
     except Exception:
         print(
-            "[vault-context unavailable] Current State was not injected. Root project "
-            "instructions remain available and define the manual fallback."
+            "[vault-context unavailable] The cold start was not injected. Run "
+            "`python tools/brain-boot.py` manually; root project instructions remain available."
         )
     return 0
 

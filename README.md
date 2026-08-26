@@ -6,6 +6,17 @@ This repository deliberately does **not** depend on a paid memory MCP, a vector 
 
 ## Start here
 
+Any agent, any vendor, first contact — one command:
+
+```bash
+python tools/brain-boot.py
+```
+
+It assembles the operating contract, the canonical owner paths, the measured
+facts, the active plan and the health thresholds from their owners. Nothing in
+its output is authored there, so it cannot drift.
+
+
 | Reader | Entry point |
 |---|---|
 | Human in Obsidian | Open `obsidian brain/` as the vault, then open [[Project Home]] or `wiki/index.md` |
