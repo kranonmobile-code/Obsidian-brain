@@ -14,6 +14,20 @@
 - Source registry: `obsidian brain/wiki/sources.md`.
 <!-- second-brain-contract:end -->
 
+## Start here — one command, any agent
+
+```bash
+python tools/brain-boot.py
+```
+
+Run this first, every time, whatever tool you are. It assembles the contract,
+the canonical owner paths, the measured facts, the active plan and the current
+health thresholds from the files that own them, so it can never be a stale copy.
+`--compact` prints the header only; `--json` is machine readable.
+
+Only one harness ever injected this automatically. If your tool did not, that is
+expected: run the command yourself before you read or change anything.
+
 ## Mandatory orientation
 
 1. Read Current State first and inspect the **relevant `verified_scope`**; global `verified_at` is only the newest measurement anywhere in that note.
