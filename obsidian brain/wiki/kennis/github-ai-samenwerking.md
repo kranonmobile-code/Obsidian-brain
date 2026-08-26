@@ -9,7 +9,7 @@ knowledge_id: knowledge-github-ai-collaboration
 type: architecture
 status: current
 confidence: derived-and-locally-tested
-updated: 2026-08-24
+updated: 2026-08-25
 verified_at: 2026-08-24T08:29:49+02:00
 fact_carrier: false
 lookup: true
@@ -133,7 +133,7 @@ De buitenste projectmap is de Git-root, zodat het contract, adapters, tools, ski
 
 Werkregels:
 
-- `main` bevat alleen gereviewde, reproduceerbare kennis en code;
+- `main` bevat alleen gereviewde, reproduceerbare kennis en code, en neemt wijzigingen **uitsluitend via een pull request** aan. Deze regel stond tot 25-08 alleen hier en in [[hot]] — twee plaatsen die een agent bij een content- of codeopdracht nooit opent. Zij staat nu ook in `AGENTS.md` onder *Change safety*, het enige bestand dat élke agent leest, en `tools/brain-preflight.py` weigert mechanisch op de default branch. Deze pagina blijft eigenaar van de rationale, niet van de bindende formulering;
 - iedere betekenisvolle wijziging krijgt een kleine branch/commit en een beschrijvende receipt;
 - eerst pull/fetch en conflicts inhoudelijk oplossen; nooit blind force-pushen;
 - machinepaden en credentials staan uitsluitend in genegeerde lokale bestanden;

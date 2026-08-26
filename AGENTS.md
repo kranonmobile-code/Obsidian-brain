@@ -69,6 +69,37 @@ An owner can decide his policy; he cannot declare a supplier’s product propert
 
 Use meaningful wikilinks, not decorative graph density.
 
+## Change safety — Git and the gates
+
+This section is binding for **every** agent, not only the one whose entry file
+you happen to be reading. Rationale and the wider harness policy live in
+`wiki/kennis/github-ai-samenwerking.md`; the rules themselves live here because
+that is the file all agents read.
+
+- **The default branch takes changes only through a reviewed pull request.**
+  Never commit or push to `main` directly. Create a small task branch, open a
+  pull request, and let the checks run. This is not a preference: branch
+  protection is unavailable on the current account tier, so the gate is
+  procedural and depends on you honouring it. `tools/brain-preflight.py` refuses
+  to pass on the default branch as a mechanical backstop, but the backstop is
+  not the rule — you are.
+- **Run the gate before you commit:** `python tools/brain-preflight.py --staged`.
+  It audits the exact bytes in the Git index, not the mutable worktree. Use
+  `--tracked` for a clean-clone or CI check. A green run is required; a red one
+  is binding.
+- **One coherent change per commit**, with a message that says what changed and
+  what evidence supports it. Never rewrite history on a branch someone else may
+  have checked out: no rebase, amend or force-push there.
+- **Never use a destructive command to clean up after yourself.** `git reset
+  --hard`, `git checkout -- .` and `git clean` discard uncommitted work that may
+  not be yours. Commit first, then experiment.
+- `python` must resolve to Python 3 on `PATH`; every tool in `tools/` is Python
+  and runs on Windows, Linux and macOS alike.
+
+A merge is transport, not proof. Green checks say the repository version passes
+its own checks — never that a fact is current, that a decision is approved, or
+that an external change is live.
+
 ## Collaboration and privacy
 
 - One writer per note. Reread immediately before patching if another agent/app may have written.
