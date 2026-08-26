@@ -8,19 +8,19 @@ type: current-state
 status: current
 confidence: confirmed
 updated: 2026-08-24
-verified_at: 2026-08-24T08:40:47+02:00
+verified_at: 2026-08-27T01:24:02+02:00
 verified_scopes:
   git_remote: 2026-08-24T08:40:47+02:00
   target_theme: 2026-08-24
   installed_apps: 2026-08-22
-  shopify_admin: 2026-08-18T23:55:00Z
+  shopify_admin: 2026-08-26T23:24:02Z
   public_storefront: 2026-08-24
   catalog: 2026-08-24
   policies: 2026-08-24
   discounts: 2026-08-24
   channel_publication: 2026-08-24
 owner: Serhat
-review_after: 2026-08-25
+review_after: 2026-08-29
 authority_for:
   - operational-snapshot
   - live-store-state
@@ -53,15 +53,24 @@ authority_for:
 | CI en herstel | `Brain health / validate` = `success` op PR-head én mergecommit; een schone remote clone las dezelfde tree en slaagde voor 40/40 routertests, 59 living notes en 437 privacy-geaudite Git-blobs | `live-geverifieerd` |
 | Branch protection | GitHub API gaf `403` met de melding dat deze functie voor de private repository een upgrade vereist; `main` is daarom niet technisch beschermd. PR + groene CI blijven een procedurele gate, geen platformafdwinging | `live-geverifieerd` op meetmoment |
 
-## Shopify Admin — `shopify_admin` · 2026-08-18 23:55Z
+## Shopify Admin — `shopify_admin` · hermeten 2026-08-26 23:24Z
 
 | Feit | Gemeten waarde | Status |
 |---|---|---|
-| Winkel / plan | **veyrjewelry.com** (`nbiae0-3d.myshopify.com`) · EUR · Europe/Brussels · **Advanced** | `live-geverifieerd` op meetmoment |
-| Orders / klanten | **1 / 2** | `live-geverifieerd` op meetmoment |
-| **Actieve producten** | **28** | `live-geverifieerd` op meetmoment |
-| Drafts | **1** | `live-geverifieerd` op meetmoment |
+| Winkel / plan | **veyrjewelry.com** (`nbiae0-3d.myshopify.com`) · EUR · Europe/Brussels · **Advanced** (`shopifyPlus: false`, `partnerDevelopment: false`) | `live-geverifieerd` 26-08 23:24Z |
+| Orders / klanten | **1 / 2** | `live-geverifieerd` 26-08 23:24Z |
+| **Actieve producten** | **28** | `live-geverifieerd` 26-08 23:24Z |
+| Drafts / gearchiveerd | **1 / 0** | `live-geverifieerd` 26-08 23:24Z |
 | MAIN-theme | **`202626138446` “Kopie van VEYR scroll-intro draft 21-08”** is sinds 2026-08-22 19:27:06Z MAIN; oud MAIN `202140418382` staat UNPUBLISHED (themelijst hermeten 23-08 19:59Z; publicatie niet door Claude-sessies uitgevoerd) | `gepubliceerd`; live bereikbaarheid en geselecteerde storefront-/policy-/PDP-blockers zijn op 24-08 hermeten, maar volledige visuele, cart- en checkout-live-QA ontbreekt |
+
+> [!success] Hermeting 2026-08-26 23:24Z — elke Admin-waarde ongewijzigd sinds 18-08
+> Eén `productsCount`/`ordersCount`/`customersCount`/`shop`-query tegen de Admin API. Plan, valuta, tijdzone, 28 actieve producten, 1 draft, 0 gearchiveerd, 1 order en 2 klanten zijn identiek aan de 18-08-snapshot. De cijfers zijn dus niet gedrift; ze dragen nu alleen een verse stempel.
+
+> [!danger] Het plan staat na 17 dagen nog steeds op Advanced
+> [[decisions]] legt op 2026-08-09 vast dat het plan naar het goedkopere niveau moest. De hermeting van 26-08 toont **Advanced**, net als op 12-08, 13-08 en 18-08. Dit is een besluit dat al vier metingen lang niet is uitgevoerd, op een maandbudget van circa €1.000. Alleen Serhat kan dit in Shopify Billing omzetten.
+
+> [!warning] `installed_apps` is **niet** hermeten — geen toegang
+> `appInstallations` gaf `access denied` op de huidige MCP-token, dus de app-scope blijft bewust op de meting van 22-08 staan en het T2-alarm daarvoor blijft terecht rood. Dit is een toegangsgrens, geen meting. Alleen de Shopify Admin-UI of een token met de juiste scope kan dit sluiten.
 
 ## Doeldraft — `target_theme` · quick-add 2026-08-23 19:59Z; statement-only hero 2026-08-24
 
