@@ -31,7 +31,11 @@ authority_for:
 > [!danger] Feiten, geen plan
 > Lees dit vóór [[hot]]. `verified_at` is alleen de **nieuwste meting ergens** in deze notitie; vertrouw voor een taak op de relevante `verified_scope`. Detailbewijs, checksums en historische vergelijkingen: [[veyr-state-verificatie-2026-08-18-22]].
 
-> [!danger] Hermeting 2026-09-02 — verzonnen social proof staat live op elke productpagina
+> [!success] Doeldraft gerepareerd 2026-09-02 15:11Z — MAIN nog niet
+> Op Serhats expliciete opdracht (punt 1 en 2) is `sections/veyr-product-main.liquid` op **draft `202653794638`** herschreven: het volledige ratingblok is **verwijderd**, niet verborgen, en elke `60-day` is `14-day` geworden. Teruggelezen van de API: MD5 `6fa211dd…`, 58.570 bytes, en **nul** treffers op `1,200`, `4.9/5`, `verified customers`, `60-day`, `Lifetime quality` en `no questions asked`. Meegenomen omdat ze in dezelfde regels stonden en de nieuwe policytekst zouden tegenspreken: `Lifetime quality` en `no questions asked` uit de schema-defaults. `templates/product.json` op de draft volgt met `14-day returns` en `14-day right of withdrawal`. **MAIN `202626138446` is niet aangeraakt** (MD5 `c971f359…` ongewijzigd) — Shopify blokkeert schrijven naar het live thema, en dat is hier de gewenste uitkomst.
+> Nog niet aangeraakt in de draft, wacht op Serhats besluit: `surgical-grade` ×3, `medical implants` ×3, `Shower, swim, sweat`, `Limited offer while stock lasts`, `Skin-safe`.
+
+> [!danger] Hermeting 2026-09-02 — verzonnen social proof staat nog steeds live op elke productpagina van MAIN
 > `sections/veyr-product-main.liquid` (MD5 `c971f359…`, **identiek op MAIN `202626138446` én doeldraft `202653794638`**) bevat een **ongevoorwaardelijk** hardgecodeerd blok: *"Rated 4.9 out of 5 by more than 1,200 verified customers"*, vijf sterren en avatars — zonder enige `{% if %}`. Live geverifieerd op `veyrjewelry.com/products/curb-chain-1-8-mm` op 02-09 12:21Z: `1,200` ×2, `4.9/5` ×1, `verified customers` ×2. De winkel heeft **2 klanten**. Dezelfde sectie hardcodeert `60-day returns` (×3), `Limited offer while stock lasts` (toont bij elke doorstreepprijs, dus op 94/94 varianten), `surgical-grade` en `medical implant` (×2, verboden bewijsversterking per [[veyr-brand]]) en *"Shower, swim, sweat"* (uitbreiding buiten de toegestane exacte string `WATERPROOF`).
 > De 18-08-meting "geen reviews, sterren, verified-buyerclaim" was waar op het tóen live thema `202140418382`; de themawissel van 22-08 naar `202626138446` bracht dit blok terug en de launchaudit van 24-08 heeft het gemist. Verzonnen consumentenreviews staan op de EU-zwarte lijst (UCPD/Omnibus; [[decisions]] 18-08): dit is geen accepteerbaar risico maar een per-se verbod, en het weegt zwaarder dan de acht blockers hieronder. Wachtwoordpoort blijft `enabled: false`.
 
@@ -72,6 +76,9 @@ authority_for:
 
 > [!success] Plan omgezet — hermeting 02-09 12:18Z toont **Basic**
 > De beslissing van 09-08 stond op 12-08, 13-08, 18-08 en 26-08 nog onuitgevoerd op Advanced; tussen 26-08 en 02-09 is zij door Serhat uitgevoerd. Gesloten.
+
+> [!warning] Policies konden **niet** worden bijgewerkt — geen schrijfrecht
+> `shopPolicyUpdate` gaf op 02-09 `Access denied … Required access: write_legal_policies`. Retour- en verzendbeleid blijven daarom onveranderd op de sjabloontekst van 17-03 met alle placeholders live. De volledige vervangteksten zijn opgesteld en aan Serhat geleverd (retour: herroepingsrecht, modelformulier, terugbetaling binnen 14 dagen, waardeverminderingsregel, wettelijke garantie; verzending: maximaal 7 dagen, gratis vanaf €30, risico bij VEYR tot ontvangst) — nul placeholders. Alleen Serhat kan ze in Admin → Settings → Policies opslaan. **Nog steeds ontbrekend en alleen door Serhat te leveren:** postadres, KBO- en btw-nummer, en het fysieke retouradres.
 
 > [!warning] `installed_apps` is **niet** hermeten — geen toegang
 > `appInstallations` gaf `access denied` op de huidige MCP-token, dus de app-scope blijft bewust op de meting van 22-08 staan en het T2-alarm daarvoor blijft terecht rood. Dit is een toegangsgrens, geen meting. Alleen de Shopify Admin-UI of een token met de juiste scope kan dit sluiten.

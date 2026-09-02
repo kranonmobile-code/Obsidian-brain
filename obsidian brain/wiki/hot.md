@@ -36,7 +36,7 @@ review_after: 2026-09-05
 
 ## Blockers
 
-- 🚨🚨 **Verzonnen social proof staat live op elke PDP** (hermeten 02-09): *4.9/5 from 1,200+ verified customers* zit hardgecodeerd en ongevoorwaardelijk in `sections/veyr-product-main.liquid`, identiek op MAIN en doeldraft, bij 2 echte klanten. Per-se verboden (EU-zwarte lijst), zwaarder dan alle blockers hieronder. **Eerste handeling: dat blok uit de sectie, in de draft én op MAIN** → [[current-state]] · [[decisions]] 18-08.
+- 🚨🚨 **Verzonnen social proof staat live op elke PDP van MAIN** — in de doeldraft is het op 02-09 verwijderd, op MAIN nog niet. Zolang `202626138446` MAIN is, ziet elke bezoeker het. Sluiten kan alleen door de gerepareerde draft te publiceren (aparte bevoegdheid) of het blok in MAIN te laten verwijderen. Oorspronkelijke meting: *4.9/5 from 1,200+ verified customers* zit hardgecodeerd en ongevoorwaardelijk in `sections/veyr-product-main.liquid`, identiek op MAIN en doeldraft, bij 2 echte klanten. Per-se verboden (EU-zwarte lijst), zwaarder dan alle blockers hieronder. **Eerste handeling: dat blok uit de sectie, in de draft én op MAIN** → [[current-state]] · [[decisions]] 18-08.
 - 🚨 **De winkel staat publiek open en acht gemeten blockers zijn klantzichtbaar** (audit 24-08, hermeten 02-09: shop-niveau ongewijzigd; draft `…638` heeft countdown en lifelong warranty al verwijderd): onbruikbaar retourbeleid met live placeholders en zonder herroepingsrecht, geen bedrijfsidentificatie, resettende countdown boven de niet-bestaande code `ZAEVR`, doorstreepprijs op 94/94 varianten, `60-day returns` op elke PDP, `Lifelong warranty` in de intro, 9 producten alleen op het Copilot-kanaal, en vier tegenstrijdige leverbeloftes. **Eerste keuze: wachtwoordpoort aan of vandaag repareren** → [[veyr-launch-audit-2026-08-24]] · [[open-questions]].
 - **`202626138446` staat sinds 22-08 19:27Z live als MAIN.** De launchaudit van 24-08 heeft live bereikbaarheid en geselecteerde homepage-, policy- en PDP-blockers bevestigd; volledige visuele, cart- en checkout-live-QA ontbreekt nog. De publicatiepoort is buiten deze sessies om gepasseerd.
 - **Theme-divergentie:** MAIN bevat de oudere live hero; draft `202653794638` bevat zowel de nieuwe statement-only hero als quick-add. Open blijven de volledige remote diff, Serhats publicatiekeuze en live QA — niet langer een merge om hero en quick-add samen te brengen.
@@ -44,6 +44,10 @@ review_after: 2026-09-05
 - `shopify_admin` blijft de oudere 18-08-snapshot. De launchaudit heeft op 24-08 `public_storefront`, policies, kortingen, kanaalpublicatie en delen van de catalogus hermeten, maar niet checkout-/betaalinstellingen of de volledige Admin-tellingen. Hermeet alleen de scope waarop een volgende taak werkelijk steunt.
 - Levering, retourroute, bedrijfsidentiteit, privacy/cookies, IOSS/btw, betaalsetup en leverancier-/materiaalbewijs zijn operationeel niet gesloten.
 - AURELIS zonder leveranciers-SKU is een geaccepteerd risico; de uiteindelijke publicatiehero blijft een open keuze, geen uitvoeringsfeit.
+
+## Wat op de doeldraft klaar staat (02-09)
+
+Uitgevoerd op draft `202653794638`, teruggelezen van de API: ratingblok verwijderd, `60-day` → `14-day`, `Lifetime quality` en `no questions asked` weg. Klaar maar **niet opgeslagen** wegens ontbrekend `write_legal_policies`: het volledige retour- en verzendbeleid. Bewust niet aangeraakt, wacht op Serhat: `surgical-grade`/`medical implants`, `Shower, swim, sweat`, `Limited offer while stock lasts`, de live-bar-salemelding en de doorstreepprijs.
 
 ## Publicatiepoort
 
