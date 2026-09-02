@@ -8,19 +8,19 @@ type: current-state
 status: current
 confidence: confirmed
 updated: 2026-08-24
-verified_at: 2026-08-27T01:24:02+02:00
+verified_at: 2026-09-02T14:21:00+02:00
 verified_scopes:
   git_remote: 2026-08-24T08:40:47+02:00
-  target_theme: 2026-08-24
+  target_theme: 2026-09-02T12:18:00Z
   installed_apps: 2026-08-22
-  shopify_admin: 2026-08-26T23:24:02Z
-  public_storefront: 2026-08-24
-  catalog: 2026-08-24
-  policies: 2026-08-24
-  discounts: 2026-08-24
-  channel_publication: 2026-08-24
+  shopify_admin: 2026-09-02T12:18:00Z
+  public_storefront: 2026-09-02T12:21:00Z
+  catalog: 2026-09-02T12:20:00Z
+  policies: 2026-09-02T12:19:00Z
+  discounts: 2026-09-02T12:19:00Z
+  channel_publication: 2026-09-02T12:20:00Z
 owner: Serhat
-review_after: 2026-08-29
+review_after: 2026-09-05
 authority_for:
   - operational-snapshot
   - live-store-state
@@ -30,6 +30,10 @@ authority_for:
 
 > [!danger] Feiten, geen plan
 > Lees dit vóór [[hot]]. `verified_at` is alleen de **nieuwste meting ergens** in deze notitie; vertrouw voor een taak op de relevante `verified_scope`. Detailbewijs, checksums en historische vergelijkingen: [[veyr-state-verificatie-2026-08-18-22]].
+
+> [!danger] Hermeting 2026-09-02 — verzonnen social proof staat live op elke productpagina
+> `sections/veyr-product-main.liquid` (MD5 `c971f359…`, **identiek op MAIN `202626138446` én doeldraft `202653794638`**) bevat een **ongevoorwaardelijk** hardgecodeerd blok: *"Rated 4.9 out of 5 by more than 1,200 verified customers"*, vijf sterren en avatars — zonder enige `{% if %}`. Live geverifieerd op `veyrjewelry.com/products/curb-chain-1-8-mm` op 02-09 12:21Z: `1,200` ×2, `4.9/5` ×1, `verified customers` ×2. De winkel heeft **2 klanten**. Dezelfde sectie hardcodeert `60-day returns` (×3), `Limited offer while stock lasts` (toont bij elke doorstreepprijs, dus op 94/94 varianten), `surgical-grade` en `medical implant` (×2, verboden bewijsversterking per [[veyr-brand]]) en *"Shower, swim, sweat"* (uitbreiding buiten de toegestane exacte string `WATERPROOF`).
+> De 18-08-meting "geen reviews, sterren, verified-buyerclaim" was waar op het tóen live thema `202140418382`; de themawissel van 22-08 naar `202626138446` bracht dit blok terug en de launchaudit van 24-08 heeft het gemist. Verzonnen consumentenreviews staan op de EU-zwarte lijst (UCPD/Omnibus; [[decisions]] 18-08): dit is geen accepteerbaar risico maar een per-se verbod, en het weegt zwaarder dan de acht blockers hieronder. Wachtwoordpoort blijft `enabled: false`.
 
 ## Door Serhat verklaard
 
@@ -53,11 +57,11 @@ authority_for:
 | CI en herstel | `Brain health / validate` = `success` op PR-head én mergecommit; een schone remote clone las dezelfde tree en slaagde voor 40/40 routertests, 59 living notes en 437 privacy-geaudite Git-blobs | `live-geverifieerd` |
 | Branch protection | GitHub API gaf `403` met de melding dat deze functie voor de private repository een upgrade vereist; `main` is daarom niet technisch beschermd. PR + groene CI blijven een procedurele gate, geen platformafdwinging | `live-geverifieerd` op meetmoment |
 
-## Shopify Admin — `shopify_admin` · hermeten 2026-08-26 23:24Z
+## Shopify Admin — `shopify_admin` · hermeten 2026-09-02 12:18Z
 
 | Feit | Gemeten waarde | Status |
 |---|---|---|
-| Winkel / plan | **veyrjewelry.com** (`nbiae0-3d.myshopify.com`) · EUR · Europe/Brussels · **Advanced** (`shopifyPlus: false`, `partnerDevelopment: false`) | `live-geverifieerd` 26-08 23:24Z |
+| Winkel / plan | **veyrjewelry.com** (`nbiae0-3d.myshopify.com`) · EUR · Europe/Brussels · **Basic** — de beslissing van 09-08 is tussen 26-08 en 02-09 uitgevoerd | `live-geverifieerd` 02-09 12:18Z |
 | Orders / klanten | **1 / 2** | `live-geverifieerd` 26-08 23:24Z |
 | **Actieve producten** | **28** | `live-geverifieerd` 26-08 23:24Z |
 | Drafts / gearchiveerd | **1 / 0** | `live-geverifieerd` 26-08 23:24Z |
@@ -66,8 +70,8 @@ authority_for:
 > [!success] Hermeting 2026-08-26 23:24Z — elke Admin-waarde ongewijzigd sinds 18-08
 > Eén `productsCount`/`ordersCount`/`customersCount`/`shop`-query tegen de Admin API. Plan, valuta, tijdzone, 28 actieve producten, 1 draft, 0 gearchiveerd, 1 order en 2 klanten zijn identiek aan de 18-08-snapshot. De cijfers zijn dus niet gedrift; ze dragen nu alleen een verse stempel.
 
-> [!danger] Het plan staat na 17 dagen nog steeds op Advanced
-> [[decisions]] legt op 2026-08-09 vast dat het plan naar het goedkopere niveau moest. De hermeting van 26-08 toont **Advanced**, net als op 12-08, 13-08 en 18-08. Dit is een besluit dat al vier metingen lang niet is uitgevoerd, op een maandbudget van circa €1.000. Alleen Serhat kan dit in Shopify Billing omzetten.
+> [!success] Plan omgezet — hermeting 02-09 12:18Z toont **Basic**
+> De beslissing van 09-08 stond op 12-08, 13-08, 18-08 en 26-08 nog onuitgevoerd op Advanced; tussen 26-08 en 02-09 is zij door Serhat uitgevoerd. Gesloten.
 
 > [!warning] `installed_apps` is **niet** hermeten — geen toegang
 > `appInstallations` gaf `access denied` op de huidige MCP-token, dus de app-scope blijft bewust op de meting van 22-08 staan en het T2-alarm daarvoor blijft terecht rood. Dit is een toegangsgrens, geen meting. Alleen de Shopify Admin-UI of een token met de juiste scope kan dit sluiten.
@@ -88,6 +92,9 @@ authority_for:
 Checksums en QA-detail: [[veyr-state-verificatie-2026-08-18-22]]. Er is door Claude-sessies niets gepubliceerd; de publicatie van `202626138446` gebeurde buiten deze sessies om.
 
 ## 🚨 Launch-audit — `public_storefront` · `policies` · `discounts` · `channel_publication` · 2026-08-24
+
+> [!info] Hermeting 02-09 — acht blockers: shop-niveau ongewijzigd, draft `…638` heeft er twee opgelost
+> Alle zes policies dragen nog `updatedAt == createdAt` 2026-03-17 met live placeholders (`[jouw e-mailadres]` ×5, `[naam van de collectie invullen]`, `[bedrag invullen]`, `[straat en huisnummer]`); `CONTACT_INFORMATION` heeft geen telefoon, btw- of ondernemingsnummer; shippingpolicy zegt 5–10 werkdagen tegen de verklaarde maximaal 7. `codeDiscountNodes` leeg, `ZAEVR` null. 9 van 28 producten nog `publishedAt: null`; 94/94 varianten nog `compareAtPrice > price`. **In draft `202653794638` (bewerkt 28-08 17:54Z, niet door Claude-sessies):** countdownsectie `veyr_bracelet_promo_H6btjx` staat `disabled: true` (blocker 3 weg in draft) en `veyr_scroll_intro.fact_text` is leeg (blocker 6 weg in draft); `templates/product.json` is **byte-identiek** aan MAIN, dus blocker 5 (`60-day`) staat ook in de draft. Nieuw in de draft: sectie `veyr_aurelis_ball_court` met forward/reverse-video's op de CDN — de AURELIS-motion is dus gegenereerd en gebouwd tussen 24-08 en 28-08.
 
 > [!danger] De winkel is niet pre-launch, hij is publiek
 > `onlineStore.passwordProtection.enabled: false` en `GET https://veyrjewelry.com/` geeft HTTP 200 met de volledige storefront. Alles hieronder is **nu klantzichtbaar**. 35-agent audit met onafhankelijke herverificatie per bevinding; volledige bewijsketen in [[veyr-launch-audit-2026-08-24]].

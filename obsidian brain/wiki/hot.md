@@ -6,10 +6,10 @@ project_id: serhat-second-brain
 knowledge_id: core-hot
 type: active-plan
 status: current
-updated: 2026-08-24
+updated: 2026-09-02
 fact_carrier: false
 owner: Serhat
-review_after: 2026-08-25
+review_after: 2026-09-05
 ---
 
 # 🔥 HOT — wat nu speelt
@@ -23,7 +23,7 @@ review_after: 2026-08-25
 2. **Trust en operatie sluiten:** bewijs/bevoegdheid, prijsanker, retour/levering/support, leverancier/SKU/sample en bedrijf/betaling/belasting in die volgorde → [[veyr-trust-remediation]] · [[veyr-materiaalbewijs]] · [[veyr-prijsarchitectuur]].
 3. **De samengebrachte doeldraft beoordelen en de publicatiekeuze sluiten:** draft `202653794638` bevat nu zowel de QA-geverifieerde quick-add-bestsellersectie als de op 24-08 byte-exact teruggelezen statement-only hero; hij blijft `UNPUBLISHED`. MAIN `202626138446` toont nog de oudere Market Takeover/lower-third-richting. Nodig: (a) een volledige remote diff tussen MAIN en `…638`, (b) screenshots en een fysieke iPhone-Safari-gevoelstest, (c) Serhats expliciete publicatiekeuze en bevoegdheid, en (d) na eventuele publicatie een schone homepage/PDP/cart/checkout-verificatie → [[veyr-store]] · [[veyr-state-verificatie-2026-08-18-22]].
 4. **Nieuwe 15s site-intro naar film brengen:** het 12-keyframepakket (9:16, 1080×1920), de Seedance 2.5-prompt, timings en het zwarte aansluitframe zijn klaar. Volgende poort: Serhat beoordeelt eerst de stills; daarna pas genereren in CapCut, op het eerste volledig zwarte frame knippen en het bestaande `REMEMBER US → VEYR → juwelen omhoog`-slot terugplaatsen. Er is nog geen video, theme-inzet of publicatie → [[veyr-visuals]] · [[creatieve-regie]].
-5. **AURELIS “Ball Court” kleurselector beoordelen vóór motion:** zeven 4:5-keyframes, de 14s Seedance 2.5-masterprompt, uploadvolgorde, tijdmapping en overdrachtszip staan klaar in `assets/visuals/aurelis-carousel/`. Volgende poort: Serhat beoordeelt eerst productvorm, kleurvolgorde, theatergevoel en zichtbaarheid van de zijballen; daarna pas Seedance genereren. De officiële mark moet in de definitieve video als exact motion-tracked overlay worden vastgezet. Er is nog geen video, sectiecode, theme-inzet of publicatie → [[veyr-visuals]].
+5. **AURELIS “Ball Court” is intussen gebouwd (gemeten 02-09):** draft `…638` bevat sectie `veyr_aurelis_ball_court` met forward/reverse-video's (12,45 s, 1:1, desktop + mobiel) op de CDN — tussen 24-08 en 28-08 buiten Claude-sessies om gegenereerd en ingezet. Status `in-draft`; visuele QA, productlock-controle en Serhats oordeel zijn niet vastgelegd. De oorspronkelijke stap hieronder is daarmee ingehaald: zeven 4:5-keyframes, de 14s Seedance 2.5-masterprompt, uploadvolgorde, tijdmapping en overdrachtszip staan klaar in `assets/visuals/aurelis-carousel/`. Volgende poort: Serhat beoordeelt eerst productvorm, kleurvolgorde, theatergevoel en zichtbaarheid van de zijballen; daarna pas Seedance genereren. De officiële mark moet in de definitieve video als exact motion-tracked overlay worden vastgezet. Er is nog geen video, sectiecode, theme-inzet of publicatie → [[veyr-visuals]].
 
 ## Beslissingen die Serhat nog bezit
 
@@ -36,7 +36,8 @@ review_after: 2026-08-25
 
 ## Blockers
 
-- 🚨 **De winkel staat publiek open en acht gemeten blockers zijn klantzichtbaar** (audit 24-08): onbruikbaar retourbeleid met live placeholders en zonder herroepingsrecht, geen bedrijfsidentificatie, resettende countdown boven de niet-bestaande code `ZAEVR`, doorstreepprijs op 94/94 varianten, `60-day returns` op elke PDP, `Lifelong warranty` in de intro, 9 producten alleen op het Copilot-kanaal, en vier tegenstrijdige leverbeloftes. **Eerste keuze: wachtwoordpoort aan of vandaag repareren** → [[veyr-launch-audit-2026-08-24]] · [[open-questions]].
+- 🚨🚨 **Verzonnen social proof staat live op elke PDP** (hermeten 02-09): *4.9/5 from 1,200+ verified customers* zit hardgecodeerd en ongevoorwaardelijk in `sections/veyr-product-main.liquid`, identiek op MAIN en doeldraft, bij 2 echte klanten. Per-se verboden (EU-zwarte lijst), zwaarder dan alle blockers hieronder. **Eerste handeling: dat blok uit de sectie, in de draft én op MAIN** → [[current-state]] · [[decisions]] 18-08.
+- 🚨 **De winkel staat publiek open en acht gemeten blockers zijn klantzichtbaar** (audit 24-08, hermeten 02-09: shop-niveau ongewijzigd; draft `…638` heeft countdown en lifelong warranty al verwijderd): onbruikbaar retourbeleid met live placeholders en zonder herroepingsrecht, geen bedrijfsidentificatie, resettende countdown boven de niet-bestaande code `ZAEVR`, doorstreepprijs op 94/94 varianten, `60-day returns` op elke PDP, `Lifelong warranty` in de intro, 9 producten alleen op het Copilot-kanaal, en vier tegenstrijdige leverbeloftes. **Eerste keuze: wachtwoordpoort aan of vandaag repareren** → [[veyr-launch-audit-2026-08-24]] · [[open-questions]].
 - **`202626138446` staat sinds 22-08 19:27Z live als MAIN.** De launchaudit van 24-08 heeft live bereikbaarheid en geselecteerde homepage-, policy- en PDP-blockers bevestigd; volledige visuele, cart- en checkout-live-QA ontbreekt nog. De publicatiepoort is buiten deze sessies om gepasseerd.
 - **Theme-divergentie:** MAIN bevat de oudere live hero; draft `202653794638` bevat zowel de nieuwe statement-only hero als quick-add. Open blijven de volledige remote diff, Serhats publicatiekeuze en live QA — niet langer een merge om hero en quick-add samen te brengen.
 - **9 actieve producten niet op het Online Store-kanaal gepubliceerd** (o.a. Rope Bracelet, Hammered Cuff, Paperclip-lijn): dode PDP's; publiceren of bewust laten is een catalogusbeslissing → [[current-state]].
