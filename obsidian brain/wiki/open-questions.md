@@ -6,7 +6,7 @@ project_id: serhat-second-brain
 knowledge_id: core-open-questions
 type: open-questions
 status: current
-updated: 2026-08-22
+updated: 2026-09-02
 fact_carrier: false
 owner: Serhat
 review_after: 2026-08-25
@@ -74,6 +74,7 @@ review_after: 2026-08-25
 - Voldoen sampleproducten aan de EU REACH-nikkellimiet?
 - Hoe lopen IOSS, btw en invoerrechten bij CN→EU-zendingen; wie betaalt en wat ziet de klant?
 - Mag het privéadres publiek gebruikt worden of komt er een zakelijk/KBO-adres?
+- **Toegevoegd 02-09:** de op 02-09 verklaarde levertijd van *maximaal 10 dagen* — zijn dat 10 **kalenderdagen** of 10 **werkdagen**? Ik heb de verklaring als kalenderdagen vastgelegd, omdat een consument een onbepaalde "dagen" zo leest en dat de striktste lezing is. Bedoelt Serhat werkdagen (circa 14 kalenderdagen), dan is dat één woord in [[current-state]] en in de geleverde verzendtekst. De waarde zelf is een eigenaarsverklaring en staat niet ter discussie → [[current-state]] · [[veyr-trust-remediation]].
 - ~~Waar staat de pre-redactieversie van de policyteksten?~~ **Beantwoord 18-08:** de back-up was diezelfde dag verplaatst van de projectroot naar `obsidian-brain-backups\` om de zoekpadvervuiling weg te nemen; `CLAUDE.local.md` wijst nu naar het nieuwe pad. → [[veyr-policies-14d]].
 - Blijft de contentserie **"STEEL TEST"** als creatieve serienaam bestaan? Serhat staat `STAINLESS STEEL`/`316L` sinds 22-08 als exacte risicocopy toe, maar het labrapport verifieert de legering nog steeds niet ([[veyr-materiaalbewijs]]). Als de naam blijft, mag zij dus niet als lab-/bewijsstatus worden uitgelegd; alternatieven blijven bv. "PROOF" of "SHINE TEST" → [[veyr-growth]].
 

@@ -7,11 +7,11 @@ knowledge_id: core-current-state
 type: current-state
 status: current
 confidence: confirmed
-updated: 2026-08-24
-verified_at: 2026-09-02T14:21:00+02:00
+updated: 2026-09-02
+verified_at: 2026-09-02T17:36:00+02:00
 verified_scopes:
   git_remote: 2026-08-24T08:40:47+02:00
-  target_theme: 2026-09-02T12:18:00Z
+  target_theme: 2026-09-02T15:36:00Z
   installed_apps: 2026-08-22
   shopify_admin: 2026-09-02T12:18:00Z
   public_storefront: 2026-09-02T12:21:00Z
@@ -33,6 +33,7 @@ authority_for:
 
 > [!success] Doeldraft gerepareerd 2026-09-02 15:11Z — MAIN nog niet
 > Op Serhats expliciete opdracht (punt 1 en 2) is `sections/veyr-product-main.liquid` op **draft `202653794638`** herschreven: het volledige ratingblok is **verwijderd**, niet verborgen, en elke `60-day` is `14-day` geworden. Teruggelezen van de API: MD5 `6fa211dd…`, 58.570 bytes, en **nul** treffers op `1,200`, `4.9/5`, `verified customers`, `60-day`, `Lifetime quality` en `no questions asked`. Meegenomen omdat ze in dezelfde regels stonden en de nieuwe policytekst zouden tegenspreken: `Lifetime quality` en `no questions asked` uit de schema-defaults. `templates/product.json` op de draft volgt met `14-day returns` en `14-day right of withdrawal`. **MAIN `202626138446` is niet aangeraakt** (MD5 `c971f359…` ongewijzigd) — Shopify blokkeert schrijven naar het live thema, en dat is hier de gewenste uitkomst.
+> Op punt 5 is daarna `templates/index.json` op dezelfde draft herschreven: het blok `lb_sale` (*Sale live on selected chains & bracelets* / *No code needed at checkout*) is **volledig uit `blocks` en `block_order` verwijderd**. Belangrijk voor de feitelijkheid: dat blok stond al vóór deze sessie op `disabled: true` — het was dus niet zichtbaar, en het verwijderen haalt alleen weg dat één editor-toggle een niet-bestaande sale terug live zet. De Live Bar houdt vier berichten: rings, worn, shipping, returns. Teruggelezen van de API: MD5 `440658c7…`, 21.973 bytes, nul treffers op `lb_sale`, `Sale live` en `No code needed`; de sectievolgorde en alle overige secties zijn ongewijzigd. `templates/index.json` op MAIN (12.882 bytes, MD5 `f384ef10…`) is een ander bestand en is niet aangeraakt.
 > Nog niet aangeraakt in de draft, wacht op Serhats besluit: `surgical-grade` ×3, `medical implants` ×3, `Shower, swim, sweat`, `Limited offer while stock lasts`, `Skin-safe`.
 
 > [!danger] Hermeting 2026-09-02 — verzonnen social proof staat nog steeds live op elke productpagina van MAIN
@@ -44,7 +45,7 @@ authority_for:
 | Feit | Waarde | Verklaard |
 |---|---|---|
 | **Retourtermijn** | **14 dagen** | 2026-08-18 |
-| **Levertijd** | **maximaal 7 dagen** | 2026-08-18 |
+| **Levertijd** | **maximaal 10 dagen** | 2026-09-02 |
 | **Prijsband** | **€20–40** reguliere collectie | 2026-08-18 |
 | **Doelgroep** | beslist; exacte definitie alleen in [[veyr-doelgroep]] | 2026-08-18 |
 | **Merkbesturing** | iedere VEYR-opdracht via [[veyr-merkkern]] en eerst *how should it feel?*; hoofdgedachte, volume-as en ongemarkeerd product zijn `beslist`; publiek lexicon blijft `voorstel` | 2026-08-22 |
@@ -78,7 +79,7 @@ authority_for:
 > De beslissing van 09-08 stond op 12-08, 13-08, 18-08 en 26-08 nog onuitgevoerd op Advanced; tussen 26-08 en 02-09 is zij door Serhat uitgevoerd. Gesloten.
 
 > [!warning] Policies konden **niet** worden bijgewerkt — geen schrijfrecht
-> `shopPolicyUpdate` gaf op 02-09 `Access denied … Required access: write_legal_policies`. Retour- en verzendbeleid blijven daarom onveranderd op de sjabloontekst van 17-03 met alle placeholders live. De volledige vervangteksten zijn opgesteld en aan Serhat geleverd (retour: herroepingsrecht, modelformulier, terugbetaling binnen 14 dagen, waardeverminderingsregel, wettelijke garantie; verzending: maximaal 7 dagen, gratis vanaf €30, risico bij VEYR tot ontvangst) — nul placeholders. Alleen Serhat kan ze in Admin → Settings → Policies opslaan. **Nog steeds ontbrekend en alleen door Serhat te leveren:** postadres, KBO- en btw-nummer, en het fysieke retouradres.
+> `shopPolicyUpdate` gaf op 02-09 `Access denied … Required access: write_legal_policies`. Retour- en verzendbeleid blijven daarom onveranderd op de sjabloontekst van 17-03 met alle placeholders live. De volledige vervangteksten zijn opgesteld en aan Serhat geleverd (retour: herroepingsrecht, modelformulier, terugbetaling binnen 14 dagen, waardeverminderingsregel, wettelijke garantie; verzending: maximaal 10 dagen, gratis vanaf €30, risico bij VEYR tot ontvangst) — nul placeholders. De verzendtekst is op 02-09 opnieuw geleverd nadat Serhat de levertijd van 7 naar 10 dagen verklaarde. Alleen Serhat kan ze in Admin → Settings → Policies opslaan. **Nog steeds ontbrekend en alleen door Serhat te leveren:** postadres, KBO- en btw-nummer, en het fysieke retouradres.
 
 > [!warning] `installed_apps` is **niet** hermeten — geen toegang
 > `appInstallations` gaf `access denied` op de huidige MCP-token, dus de app-scope blijft bewust op de meting van 22-08 staan en het T2-alarm daarvoor blijft terecht rood. Dit is een toegangsgrens, geen meting. Alleen de Shopify Admin-UI of een token met de juiste scope kan dit sluiten.
@@ -101,7 +102,7 @@ Checksums en QA-detail: [[veyr-state-verificatie-2026-08-18-22]]. Er is door Cla
 ## 🚨 Launch-audit — `public_storefront` · `policies` · `discounts` · `channel_publication` · 2026-08-24
 
 > [!info] Hermeting 02-09 — acht blockers: shop-niveau ongewijzigd, draft `…638` heeft er twee opgelost
-> Alle zes policies dragen nog `updatedAt == createdAt` 2026-03-17 met live placeholders (`[jouw e-mailadres]` ×5, `[naam van de collectie invullen]`, `[bedrag invullen]`, `[straat en huisnummer]`); `CONTACT_INFORMATION` heeft geen telefoon, btw- of ondernemingsnummer; shippingpolicy zegt 5–10 werkdagen tegen de verklaarde maximaal 7. `codeDiscountNodes` leeg, `ZAEVR` null. 9 van 28 producten nog `publishedAt: null`; 94/94 varianten nog `compareAtPrice > price`. **In draft `202653794638` (bewerkt 28-08 17:54Z, niet door Claude-sessies):** countdownsectie `veyr_bracelet_promo_H6btjx` staat `disabled: true` (blocker 3 weg in draft) en `veyr_scroll_intro.fact_text` is leeg (blocker 6 weg in draft); `templates/product.json` is **byte-identiek** aan MAIN, dus blocker 5 (`60-day`) staat ook in de draft. Nieuw in de draft: sectie `veyr_aurelis_ball_court` met forward/reverse-video's op de CDN — de AURELIS-motion is dus gegenereerd en gebouwd tussen 24-08 en 28-08.
+> Alle zes policies dragen nog `updatedAt == createdAt` 2026-03-17 met live placeholders (`[jouw e-mailadres]` ×5, `[naam van de collectie invullen]`, `[bedrag invullen]`, `[straat en huisnummer]`); `CONTACT_INFORMATION` heeft geen telefoon, btw- of ondernemingsnummer; shippingpolicy zegt 5–10 werkdagen tegen de verklaarde maximaal 10 dagen. `codeDiscountNodes` leeg, `ZAEVR` null. 9 van 28 producten nog `publishedAt: null`; 94/94 varianten nog `compareAtPrice > price`. **In draft `202653794638` (bewerkt 28-08 17:54Z, niet door Claude-sessies):** countdownsectie `veyr_bracelet_promo_H6btjx` staat `disabled: true` (blocker 3 weg in draft) en `veyr_scroll_intro.fact_text` is leeg (blocker 6 weg in draft); `templates/product.json` is **byte-identiek** aan MAIN, dus blocker 5 (`60-day`) staat ook in de draft. Nieuw in de draft: sectie `veyr_aurelis_ball_court` met forward/reverse-video's op de CDN — de AURELIS-motion is dus gegenereerd en gebouwd tussen 24-08 en 28-08.
 
 > [!danger] De winkel is niet pre-launch, hij is publiek
 > `onlineStore.passwordProtection.enabled: false` en `GET https://veyrjewelry.com/` geeft HTTP 200 met de volledige storefront. Alles hieronder is **nu klantzichtbaar**. 35-agent audit met onafhankelijke herverificatie per bevinding; volledige bewijsketen in [[veyr-launch-audit-2026-08-24]].
