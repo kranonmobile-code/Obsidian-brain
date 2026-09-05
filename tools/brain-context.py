@@ -112,6 +112,12 @@ INTENT_TERMS = {
         "werkelijk", "echt", "waar", "bewezen", "verified", "true", "really",
         "certified", "samenstelling", "gehalte",
     },
+    "persuasion": {
+        "overtuigen", "overtuiging", "overtuigend", "overtuigende", "overtuigingskader",
+        "persuasion", "persuasive", "wiebe", "wiifm", "copywriting", "verkooptekst",
+        "verkoopcopy", "frictie", "identiteitslijn", "identiteitslijnen", "moneywords",
+        "headline", "subline",
+    },
     "operations": {
         "retour", "retourtermijn", "return", "levering", "levertijd", "delivery",
         "verzending", "verzendtermijn", "shipping", "plan",
@@ -173,7 +179,7 @@ AUTHORITY_BY_INTENT = {
     "audience": {"target-audience", "audience"},
     "creative": {"visual-vocabulary", "visual-production-rules", "content-functions", "storytelling-skeletons"},
     "store": {"live-store-state", "store-implementation"},
-    "claims": {"publication-copy-policy", "material-evidence", "product-claims"},
+    "claims": {"publication-copy-policy", "material-evidence", "product-claims", "material-class-knowledge"},
     "operations": {"live-store-state", "operational-snapshot"},
     "decision": {"decision-record", "open-questions"},
     "source": {"source-register"},
@@ -192,6 +198,7 @@ AUTHORITY_BY_INTENT = {
         "trust-remediation", "price-architecture", "launch-audit",
         "trust-ladder", "risk-ladder",
     },
+    "persuasion": {"persuasion-framework", "tone-of-voice", "target-audience"},
 }
 
 
@@ -233,6 +240,13 @@ PATHS = {
     "launch_audit": "wiki/projects/veyr/veyr-launch-audit-2026-08-24.md",
     "trust_ladder": "wiki/projects/veyr/veyr-vertrouwensladder.md",
     "risk_ladder": "wiki/projects/veyr/veyr-risicoladder.md",
+    # 2026-09-05: two synthesis notes that had no route. Material-class knowledge
+    # (what 316L, PVD, sterling and plated brass are, with external sources) and
+    # the VEYR persuasion framework (Wiebe's five levels graded against
+    # consument-psychologie). Neither owns product evidence or copy permission;
+    # both sit below those owners in weight.
+    "material_knowledge": "wiki/kennis/materiaalkennis-316l.md",
+    "persuasion": "wiki/projects/veyr/veyr-overtuigingskader.md",
 }
 
 
@@ -526,7 +540,7 @@ def detect_project(query: str, requested: str, intents: set[str]) -> str | None:
     project_intents = {
         "brand_core", "brand_identity", "brand_brain", "belonging", "audience", "creative",
         "store", "claims", "operations", "decision", "social_copy", "product_copy",
-        "landing_page", "packaging",
+        "landing_page", "packaging", "persuasion",
     }
     return "veyr" if intents & project_intents else None
 
@@ -679,6 +693,18 @@ def route_for(query: str, project: str | None, intents: set[str]) -> tuple[list[
         else:
             require(PATHS["evidence"], 2650, "material/product-truth owner")
             require(PATHS["brand"], 2550, "publication authority/copy policy owner")
+        # Material-class questions (what the alloy or coating *is*) get the sourced
+        # knowledge note below the evidence and permission owners, never above.
+        if qtokens & {
+            "316l", "pvd", "legering", "staal", "steel", "zilver", "silver", "sterling",
+            "verguld", "plated", "plating", "coating", "materiaalklasse", "hardheid",
+            "nikkelafgifte", "roestvrij", "roestvast", "rhodineren", "chirurgisch",
+        }:
+            require(PATHS["material_knowledge"], 2300, "material-class knowledge with external sources")
+
+    if project == "veyr" and "persuasion" in intents:
+        require(PATHS["persuasion"], 2500, "VEYR persuasion framework (Wiebe levels graded)")
+        require(PATHS["audience"], 2150, "persuasive copy must inherit the audience owner")
 
     if "decision" in intents:
         require(PATHS["questions"], 2450, "unresolved-choice owner")
@@ -1396,6 +1422,23 @@ GOLDEN_CASES = [
         "primary": PATHS["questions"],
         "required": {PATHS["nachtwinkel"]},
         "forbidden": {PATHS["kernel"]},
+    },
+    # 2026-09-05: material-CLASS knowledge (what 316L/PVD are, with external
+    # sources) routes to the kennis note, but never above the two claim owners:
+    # product evidence and copy permission must accompany it.
+    {
+        "query": "Wat is 316L precies en mag ik PVD op de site zeggen?",
+        "pinned": PATHS["kernel"],
+        "required": {PATHS["material_knowledge"], PATHS["brand"], PATHS["evidence"]},
+        "forbidden": {PATHS["log"]},
+    },
+    # Persuasive copy work routes to the graded persuasion framework and must
+    # inherit the audience owner; it never reaches raw sources or the log.
+    {
+        "query": "Schrijf overtuigende copy voor de nieuwe materiaalsectie op de homepage",
+        "pinned": PATHS["kernel"],
+        "required": {PATHS["persuasion"], PATHS["audience"], PATHS["brand"]},
+        "forbidden": {PATHS["log"]},
     },
 ]
 
