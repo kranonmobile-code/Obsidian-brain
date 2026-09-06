@@ -8,11 +8,11 @@ type: current-state
 status: current
 confidence: confirmed
 updated: 2026-09-06
-verified_at: 2026-09-06T12:58:00+02:00
+verified_at: 2026-09-06T17:40:00+02:00
 verified_scopes:
   git_remote: 2026-08-24T08:40:47+02:00
   target_theme: 2026-09-02T15:36:00Z
-  fable_theme: 2026-09-06T10:58:00Z
+  fable_theme: 2026-09-06T15:40:00Z
   installed_apps: 2026-08-22
   shopify_admin: 2026-09-02T12:18:00Z
   public_storefront: 2026-09-02T12:21:00Z
@@ -100,7 +100,7 @@ authority_for:
 
 Checksums en QA-detail: [[veyr-state-verificatie-2026-08-18-22]]. Er is door Claude-sessies niets gepubliceerd; de publicatie van `202626138446` gebeurde buiten deze sessies om.
 
-## FABLE-draft — `fable_theme` · bestanden 2026-09-06 10:53Z · preview 10:58Z
+## FABLE-draft — `fable_theme` · bestanden 2026-09-06 15:32Z · preview 15:40Z
 
 > [!info] Een tweede, nieuwere draft naast `202653794638`
 > `202653794638` blijft de doeldraft van de trust-reparaties (02-09). **FABLE `203734876494`** is een aparte, op 04-09 20:54Z gemaakte kopie waarop de opdracht van 04-09 (materiaal- en waardepropositiesectie, kwaliteitspagina, 3D-kettingbar) is gebouwd. De twee drafts zijn **niet** samengevoegd; welke van beide publicatiekandidaat wordt is een open eigenaarskeuze → [[open-questions]].
@@ -116,13 +116,17 @@ Checksums en QA-detail: [[veyr-state-verificatie-2026-08-18-22]]. Er is door Cla
 | Bestand | Bytes | MD5 | Geschreven |
 |---|---|---|---|
 | `sections/veyr-material.liquid` | 32.963 | `ee4fbe6fcaaa3c07ecea5ffbbc2c4095` | 2026-09-05T23:55:05Z |
-| `sections/veyr-manifesto.liquid` | 37.585 | `81ac9a1c4fe6b49825d1c8f05e5722cc` | 2026-09-06T08:34:06Z |
+| `sections/veyr-manifesto.liquid` | 59.406 | `90303ce0bf1f3e81d76afeac4916773f` | 2026-09-06T15:32:05Z |
 | `sections/veyr-quality-page.liquid` | 29.241 | `e2157a3c4863b08ed5ba808669c710f5` | 2026-09-06T08:36:46Z |
 | `snippets/veyr-trust-strip.liquid` | 18.441 | `709d0282310ef7e0074ff3887f030c9f` | 2026-09-06T10:53:41Z |
 | `templates/index.json` | 22.245 | `60a500294344d9fbabec2170cb845ed7` | 2026-09-06T08:36:47Z |
 | `templates/page.quality.json` | 7.828 | `5d1b734112ebe0e0fff8e555c743a816` | 2026-09-05T23:55:08Z |
 
 **Gemeten in de preview (10:58Z), niet alleen in de bron.** De 3D-drum draait: zeven items op één `veyrStripOrbit`-keyframe van 34 s, het middelste item het grootst en helderst, de buren kleiner en gedimd. Bij `prefers-reduced-motion: reduce` staat de animatie uit, zijn alle zeven items volledig zichtbaar en is de rij horizontaal scrollbaar (`overflow-x: auto`, gemeten scrollbaar op 390 en 1440 px); de scrollregio krijgt dan `tabindex="0"` + `role="group"` en is toetsenbordfocusbaar — bij bewegende drum niet, want daar valt er niets te scrollen. In `veyr_material` en `veyr_manifesto` staat na een volledige doorscroll geen enkel tekstelement meer op `opacity: 0`.
+
+**Bewegingspas op `veyr_manifesto` (06-09 15:32Z, opdracht van Serhat).** De sectie ging van 37.585 naar 59.406 bytes. Zichtbare copy, links en claimregister zijn ongewijzigd; wat erbij kwam is beweging en besturing. Zes losse reveal-groepen (beeld, kop, introzin, manifestblokken, bewijsrijen, actieknop) met elk een eigen IntersectionObserver-ingang, zodat een groep pas beweegt wanneer díe groep in beeld komt en niet wanneer de sectie dat doet — op 390 px is de sectie circa 1800 px hoog, dus één sectietrigger zou de hele aankomst ver onder de vouw opbranden. Verder: een Ken Burns van 1,0 naar 1,06 over 12 s die één keer loopt, een onderrand die het beeld in de sectiegrond laat oplossen, de introzin woord voor woord in de serif (26 tot 40 px), een 2 px linkerrand die naar het manifestblok het dichtst bij het schermmidden springt (IntersectionObserver op 0,6; altijd precies één), tellende cijfers 00 naar 01/02/03 en een groter cijferformaat (48 px mobiel, 52 px desktop). 61 instellingen: elke kleur, elke timing en vier schakelaars staan in het schema.
+
+**Gemeten op de draft zelf (15:40Z), op 390, 768 en 1280 px.** Zes van zes groepen komen binnen, nul elementen blijven op `opacity: 0`, nul Liquid-fouten, geen horizontale overflow, en de accentrand volgt op alle drie de breedtes het blok dat werkelijk het dichtst bij het midden staat. **CLS uit de animaties is nul**: gemeten 0 op 390 px en 2,6·10⁻⁷ en 9,5·10⁻⁷ op 768 en 1280 px, en 0 onder `prefers-reduced-motion: reduce` — waar per definitie geen enkele animatie draait, wat bevestigt dat de resterende ruis van webfont-swap komt en niet van de beweging. Bij reduced motion staat de Ken Burns uit (`transform: none`), zijn alle woorden en rijen zichtbaar en tonen de cijfers meteen hun eindwaarde.
 
 > [!warning] Gemeten claimafwijking op FABLE die ik niet heb aangeraakt
 > Het navigatiepaneel van `sections/veyr-header_5.liquid` toont **`Waterproof 316L`**. `WATERPROOF` en `316L` staan los in de door Serhat vrijgegeven exacte lijst, maar deze samentrekking staat er niet in en is per [[veyr-brand]] geen toegestane variant. Het staat buiten de opdracht van 04-09 en is een eigenaarskeuze → [[open-questions]].

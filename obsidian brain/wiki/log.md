@@ -498,3 +498,9 @@ Drie dingen uit de briefing heb ik bewust níét gebouwd, met de reden gedateerd
 Twee eigen fouten rechtgezet. Een stille `themeFilesUpsert`-weigering kwam van een `default` op een `url`-setting; les: alleen de teruggelezen checksum bewijst een schrijfactie, de lege echo van de mutatie niet. En de platgeslagen bar bij reduced motion was scrollbaar maar niet toetsenbordbereikbaar; er staat nu een stop op, alleen wanneer de rij echt kan scrollen.
 
 Niets gepubliceerd. Twee losse drafts, publicatiekandidaat nog te kiezen; drie onschadelijk gemaakte diagnosebestanden kan alleen Serhat in Admin verwijderen → [[open-questions]].
+
+## [2026-09-06] build | Bewegingspas op de manifestsectie van FABLE
+
+Serhats bewegingsbriefing uitgevoerd op `sections/veyr-manifesto.liquid` (draft `203734876494`). Zichtbare copy, links en claimregister niet aangeraakt. Meting en checksum: [[current-state]]; de twee keuzes die van mij zijn: [[decisions]].
+
+Drie fouten die de meting opleverde en die ik heb hersteld: de Ken Burns schaalde omláág naar 0,57 doordat de factor als percentage in `calc()` belandde; de accentrand bleef hangen omdat op een hoog scherm alle vier de blokken boven de drempel 0,6 blijven en de observer dan nooit meer vuurt, dus komt de keuze nu uit een scroll-listener; en de introzin was op 768 px even groot als de kop. CLS uit de animaties is nul. Eén openstaande waarschuwing: 51 instellingen tegen een aanbevolen 40, direct gevolg van de eis dat elke kleur en timing instelbaar moet zijn. Niets gepubliceerd.
