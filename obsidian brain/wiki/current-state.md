@@ -7,11 +7,12 @@ knowledge_id: core-current-state
 type: current-state
 status: current
 confidence: confirmed
-updated: 2026-09-02
-verified_at: 2026-09-02T17:36:00+02:00
+updated: 2026-09-06
+verified_at: 2026-09-06T12:58:00+02:00
 verified_scopes:
   git_remote: 2026-08-24T08:40:47+02:00
   target_theme: 2026-09-02T15:36:00Z
+  fable_theme: 2026-09-06T10:58:00Z
   installed_apps: 2026-08-22
   shopify_admin: 2026-09-02T12:18:00Z
   public_storefront: 2026-09-02T12:21:00Z
@@ -20,7 +21,7 @@ verified_scopes:
   discounts: 2026-09-02T12:19:00Z
   channel_publication: 2026-09-02T12:20:00Z
 owner: Serhat
-review_after: 2026-09-05
+review_after: 2026-09-13
 authority_for:
   - operational-snapshot
   - live-store-state
@@ -98,6 +99,36 @@ authority_for:
 | Open bewijs | volledige remote diff tussen MAIN en draft `202653794638`; fysieke iPhone-Safari-gevoelstest; screenshots van hero en quick-add; expliciete publicatiekeuze; na eventuele publicatie een schone homepage/PDP/cart/checkout-verificatie | open |
 
 Checksums en QA-detail: [[veyr-state-verificatie-2026-08-18-22]]. Er is door Claude-sessies niets gepubliceerd; de publicatie van `202626138446` gebeurde buiten deze sessies om.
+
+## FABLE-draft — `fable_theme` · bestanden 2026-09-06 10:53Z · preview 10:58Z
+
+> [!info] Een tweede, nieuwere draft naast `202653794638`
+> `202653794638` blijft de doeldraft van de trust-reparaties (02-09). **FABLE `203734876494`** is een aparte, op 04-09 20:54Z gemaakte kopie waarop de opdracht van 04-09 (materiaal- en waardepropositiesectie, kwaliteitspagina, 3D-kettingbar) is gebouwd. De twee drafts zijn **niet** samengevoegd; welke van beide publicatiekandidaat wordt is een open eigenaarskeuze → [[open-questions]].
+
+| Feit | Gemeten conclusie | Status |
+|---|---|---|
+| Thema | **`gid://shopify/OnlineStoreTheme/203734876494` — naam `Fable ` (met spatie), Tinker 3.4.0** · `UNPUBLISHED` | `in-draft` |
+| Gewijzigde bestanden | zes, alle byte-exact teruggelezen van de API (zie tabel hieronder) | `in-draft` |
+| Onaangeraakt | `sections/veyr-hero.liquid` en `sections/veyr-product-main.liquid` staan nog op de kopieerstempel `2026-09-04T20:54:55Z`; álle overige themabestanden ook | gemeten |
+| Homepagevolgorde | `veyr_live_bar` → `veyr_hero` → `veyr_aurelis_ball_court` → `veyr_bestsellers` → **`veyr_material`** → **`veyr_manifesto`** → `veyr_categories` → `veyr_scroll_intro` · gerenderd opgehaald onder `?preview_theme_id=203734876494`, **nul Liquid-fouten** | `in-draft` |
+| Kwaliteitspagina | `gid://shopify/Page/748041470286`, handle `quality`, `templateSuffix: quality`, **`isPublished: false`**, aangemaakt 2026-09-06T08:47:31Z. Daarom geeft `/pages/quality` nu **404** — verwacht gedrag, geen defect. De D1-link *What has been tested — and what hasn't →* wijst er wel al naartoe, dus pagina en thema moeten samen live gaan | `in-draft` |
+
+| Bestand | Bytes | MD5 | Geschreven |
+|---|---|---|---|
+| `sections/veyr-material.liquid` | 32.963 | `ee4fbe6fcaaa3c07ecea5ffbbc2c4095` | 2026-09-05T23:55:05Z |
+| `sections/veyr-manifesto.liquid` | 37.585 | `81ac9a1c4fe6b49825d1c8f05e5722cc` | 2026-09-06T08:34:06Z |
+| `sections/veyr-quality-page.liquid` | 29.241 | `e2157a3c4863b08ed5ba808669c710f5` | 2026-09-06T08:36:46Z |
+| `snippets/veyr-trust-strip.liquid` | 18.441 | `709d0282310ef7e0074ff3887f030c9f` | 2026-09-06T10:53:41Z |
+| `templates/index.json` | 22.245 | `60a500294344d9fbabec2170cb845ed7` | 2026-09-06T08:36:47Z |
+| `templates/page.quality.json` | 7.828 | `5d1b734112ebe0e0fff8e555c743a816` | 2026-09-05T23:55:08Z |
+
+**Gemeten in de preview (10:58Z), niet alleen in de bron.** De 3D-drum draait: zeven items op één `veyrStripOrbit`-keyframe van 34 s, het middelste item het grootst en helderst, de buren kleiner en gedimd. Bij `prefers-reduced-motion: reduce` staat de animatie uit, zijn alle zeven items volledig zichtbaar en is de rij horizontaal scrollbaar (`overflow-x: auto`, gemeten scrollbaar op 390 en 1440 px); de scrollregio krijgt dan `tabindex="0"` + `role="group"` en is toetsenbordfocusbaar — bij bewegende drum niet, want daar valt er niets te scrollen. In `veyr_material` en `veyr_manifesto` staat na een volledige doorscroll geen enkel tekstelement meer op `opacity: 0`.
+
+> [!warning] Gemeten claimafwijking op FABLE die ik niet heb aangeraakt
+> Het navigatiepaneel van `sections/veyr-header_5.liquid` toont **`Waterproof 316L`**. `WATERPROOF` en `316L` staan los in de door Serhat vrijgegeven exacte lijst, maar deze samentrekking staat er niet in en is per [[veyr-brand]] geen toegestane variant. Het staat buiten de opdracht van 04-09 en is een eigenaarskeuze → [[open-questions]].
+
+> [!note] Drie diagnosebestanden staan nog op FABLE
+> Tijdens het uitzoeken van een stille `themeFilesUpsert`-weigering zijn `sections/veyr-mf-v3.liquid` (447 B), `snippets/veyr-mf-probe2.liquid` (110 B) en `snippets/veyr-upsert-probe.liquid` (110 B) geüpload. Ze zijn **onschadelijk gemaakt** — inhoud vervangen door een commentaarregel en bij de sectie ook schema én preset gestript, zodat hij niet meer uit de theme-editor toe te voegen is. `themeFilesDelete` is door het MCP-veiligheidsbeleid geblokkeerd, dus alleen Serhat kan ze in Admin verwijderen. (`snippets/veyr-write-probe.liquid` en `assets/veyr-abc-probe.txt` dateren van vóór deze sessie.)
 
 ## 🚨 Launch-audit — `public_storefront` · `policies` · `discounts` · `channel_publication` · 2026-08-24
 

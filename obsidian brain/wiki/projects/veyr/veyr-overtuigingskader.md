@@ -13,7 +13,7 @@ knowledge_id: veyr-persuasion-framework
 type: werkkader
 status: current
 confidence: graded
-updated: 2026-09-05
+updated: 2026-09-06
 fact_carrier: false
 owner: Serhat
 review_after: 2026-11-05
@@ -173,6 +173,18 @@ Owner declaration over richting, 04-09 (bron, verbatim): *"We zijn de beste in d
 | "levenslange garantie dankzij wetenschap" | niets, tot er een garantiepagina met voorwaarden is | een wetenschapsbron bestaat in de vault niet |
 
 Beslissing aan Serhat: superlatieven publiek = expliciete kernwijziging van de volume-as én een bewijsvraag; anders de stille vorm → [[open-questions]]. Niets hiervan is hier beslist.
+
+## 7b. Wat er op 05–06-09 mee gebouwd is
+
+Het kader is toegepast op drie plekken op draft FABLE `203734876494`. De bestanden, checksums en de gemeten preview horen bij [[current-state]]; hier staat alleen de copyredenering.
+
+| Plek | Niveau uit §1 | Wat er staat | Status van de copy |
+|---|---|---|---|
+| `veyr_material` | bezwaar-eerst | *Does it go green?* — de vraag die de bezoeker al heeft, met 316L als **materiaalklasse** (EN 1.4404, zelfherstellende chroomoxidefilm, molybdeen tegen putcorrosie) en een eerlijke verzorgingsregel over zout en chloor | klassenfeiten `beslist` 05-09 in [[decisions]]; bron en gradering bij [[materiaalkennis-316l]] |
+| `veyr_manifesto` | identiteit — *voor wie, wat het voor hen doet* | eyebrow `Noticed, not loud.`, kop *No name on the metal. No face on the figure.*, vier regels *We believe / We make / We refuse / We're building*, prijsband €20–40 en de wettelijke garantie | de identiteitslijn is een **`voorstel` van mij**, geen eigenaarsverklaring; de vault had geen exacte Engelse regel voor *"valt op maar schreeuwt niet"* → [[open-questions]] |
+| `veyr-quality-page` | bewijs en verlies | zeven hoofdstukken met bronvermelding; prijsvergelijking in **klassen** in plaats van met naam genoemde concurrenten; het hoofdstuk *Our own guarantee* staat op `disabled: true` | de vergelijkings- en garantiekeuze staan gedateerd in [[decisions]] |
+
+De blinddoek uit Serhats briefing is niet als uitleg gebruikt maar als spiegel van de productregel: *No name on the metal. No face on the figure. Both on purpose.* — het merk laat zijn naam weg, de figuur zijn gezicht; de drager is wat opvalt. De superlatieven uit §7 zijn niet gebouwd en blijven een openstaande eigenaarskeuze.
 
 ## 8. Gerelateerd
 

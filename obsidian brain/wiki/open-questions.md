@@ -6,10 +6,10 @@ project_id: serhat-second-brain
 knowledge_id: core-open-questions
 type: open-questions
 status: current
-updated: 2026-09-02
+updated: 2026-09-06
 fact_carrier: false
 owner: Serhat
-review_after: 2026-08-25
+review_after: 2026-09-20
 ---
 
 # ❓ Open vragen
@@ -109,6 +109,19 @@ Serhat heeft deze punten op 2026-08-18 zelf verklaard. Ze zijn daarmee geen open
 | Wordt draft `202653794638` — nu met quick-add én de statement-only hero — als geheel de publicatiekandidaat, of worden de gewenste onderdelen selectief naar MAIN `202626138446` overgebracht? Eerst ontbreekt nog een volledige remote diff tussen beide themes. | Serhat kiest; uitvoeringsdetail in [[veyr-state-verificatie-2026-08-18-22]] | open |
 | Is de publicatie van `202626138446` (22-08 19:27Z, buiten de sessies om) bedoeld, en wanneer volgen de nog ontbrekende cart-/checkout- en fysieke toestelcontroles? De launchaudit van 24-08 heeft de publieke staat en zichtbare inhoud al gedeeltelijk geverifieerd. | [[hot]] publicatiepoort | open |
 | Moeten de 9 actieve maar niet naar het Online Store-kanaal gepubliceerde producten (o.a. Rope Bracelet 6, Hammered Cuff 6, Paperclip-lijn) online komen of bewust offline blijven? | catalogusbeslissing Serhat; meting in [[current-state]] | open |
+
+## FABLE-draft en de opdracht van 04-09 - toegevoegd 2026-09-06
+
+| Vraag | Eigenaar/route | Status |
+|---|---|---|
+| Welke draft wordt de publicatiekandidaat: `202653794638` (trustreparaties 02-09) of FABLE `203734876494` (secties, kwaliteitspagina en 3D-bar 04–06-09)? Ze zijn niet samengevoegd; publiceren van de één laat het werk in de ander achter. | Serhat kiest; meting in [[current-state]] | open |
+| De identiteitslijn **`Noticed, not loud.`** staat als eyebrow op FABLE. In de vault bestond geen exacte Engelse regel voor *"valt op maar schreeuwt niet"*; deze is door mij voorgesteld, niet door Serhat verklaard. Wordt hij de vaste identiteitslijn, dan hoort hij in [[veyr-merkkern]]. | Serhat beslist; redenering in [[veyr-overtuigingskader]] | `voorstel` |
+| Serhats briefing van 04-09 vraagt superlatieven ("de beste in de markt", "top top top kwaliteit", "highest proven quality on the market"). Die botsen met de **beslissen** volume-as van [[veyr-merkkern]] en zijn bovendien niet te bewijzen. Ik heb ze niet gebouwd. Wint de volume-as, of wijzigt Serhat de merkkern expliciet? | Serhat; [[veyr-merkkern]] · [[veyr-overtuigingskader]] | open |
+| De levenslange garantie: wat is de reikwijdte (welke gebreken, welke uitsluitingen, overdraagbaar of niet) en welke juridische naam en welk adres van de garant komen in de verklaring? Zonder die twee velden kan art. 17 Richtlijn 2019/771 niet worden gehaald en blijft hoofdstuk *Our own guarantee* uitgeschakeld. | Serhat; concepttekst is geleverd | open, blokkeert publicatie van dat hoofdstuk |
+| Het navigatiepaneel toont **`Waterproof 316L`** — een samentrekking die niet in de vrijgegeven exacte claimlijst staat. Verwijderen, splitsen in twee losse strings, of expliciet toevoegen aan de lijst? | Serhat; lijst in [[veyr-brand]] | open |
+| Mag het BACL-testrapport als geredigeerde PDF publiek op de kwaliteitspagina, of blijft het "kopie op aanvraag"? Nu staat de mildere formulering er. | Serhat; [[veyr-materiaalbewijs]] | open |
+| Is de AURELIS-leverancier dezelfde partij als die van het BACL-rapport? Zolang dat niet bevestigd is, mag de kwaliteitspagina het rapport niet aan een eigen artikel koppelen. | Serhat; derdenfeit | open |
+| De drie onschadelijk gemaakte diagnosebestanden op FABLE (`sections/veyr-mf-v3.liquid`, `snippets/veyr-mf-probe2.liquid`, `snippets/veyr-upsert-probe.liquid`) kunnen alleen in Admin verwijderd worden. Nu opruimen of laten staan tot de publicatiekeuze? | Serhat in Admin; meting in [[current-state]] | open |
 
 ## Launchaudit 24-08 - eigenaarsbeslissingen
 
