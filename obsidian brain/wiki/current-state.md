@@ -8,11 +8,11 @@ type: current-state
 status: current
 confidence: confirmed
 updated: 2026-09-07
-verified_at: 2026-09-07T20:15:00+02:00
+verified_at: 2026-09-07T23:42:00Z
 verified_scopes:
   git_remote: 2026-08-24T08:40:47+02:00
   target_theme: 2026-09-02T15:36:00Z
-  fable_theme: 2026-09-07T18:15:00Z
+  fable_theme: 2026-09-07T23:42:00Z
   installed_apps: 2026-08-22
   shopify_admin: 2026-09-02T12:18:00Z
   public_storefront: 2026-09-02T12:21:00Z
@@ -133,6 +133,54 @@ Checksums en QA-detail: [[veyr-state-verificatie-2026-08-18-22]]. Er is door Cla
 Vier ingrepen, allemaal presentatie — **geen letter copy gewijzigd**. (1) Elke uitspraak wordt typografisch gesplitst op het leesteken dat er al staat, een kastlijntje of dubbele punt: de clausule die het punt draagt staat groot, de nuance eronder op leesgrootte. (2) De regel gaat naar 69px op 1280 en 37px op 390. (3) Escalatie van 6% per beat, zodat de act opbouwt en het einde het gewicht kan dragen dat peak-end hem geeft; de laatste uitspraak staat op 82px, dus boven de thema-H1. (4) De foto krijgt een portretvormig gebied dat van rand tot rand bloedt in plaats van een afgeronde kaart met dode ruimte eromheen, en komt mee omhoog met de act. Resultaat gemeten: tekst van 13,0 naar **17,2%** (1280) en van 12,1 naar **19,3%** (390); dode zwarte ruimte weg; kettingrail van 0,2 naar 0,42% en op mobiel naar 2,34%.
 
 Contrast van de witte tekst op het helderste punt van de foto, gemeten op de slechtste pixel: **6,9:1** op 390 en **18,7:1** op 1280 — ruim boven de 3:1 die grote tekst nodig heeft. Opnieuw gemeten tegen de echte themastylesheets op 390, 768 en 1280: podium pint 25/25, hooguit één uitspraak scherp tegelijk, rail 1-2-3-4, sluiting dicht, nul console-errors, geen horizontale overflow, en bij reduced motion een gewone gestapelde lijst zonder animatie. 40 instellingen, theme-check schoon.
+
+## FABLE — tweede reparatieronde · 2026-09-07 23:26–23:42Z
+
+> [!success] Zeven bestanden gerepareerd, elk byte-exact teruggelezen
+> Aanleiding: Serhat meldde dat de link *"What has been tested"* nergens heen ging, dat de FAQ lelijk was en dat de vragen zwart werden bij aanraken, en vroeg een kritische analyse van de productpagina's.
+>
+> | Bestand | bytes | MD5 na schrijven |
+> |---|---|---|
+> | `sections/veyr-product-main.liquid` | 60.231 | `db02cc7a816aae7a7ba7c7f19a072110` |
+> | `sections/veyr-seo-faq.liquid` | 10.132 | `daf792fa36a355cf687ca6a5e400f54f` |
+> | `sections/veyr-material.liquid` | 33.481 | `0bd69fe43ada98de0f096e4e7bb62351` |
+> | `snippets/veyr-cart-conversion-stack.liquid` | 6.080 | `8f7f2123710dac5d5506269b4ec770e7` |
+> | `templates/product.json` | 11.931 | `a991b63b60ed5777b8c3736eb5747f7d` |
+> | `templates/index.json` | 12.129 | `6214be9373a4d4054e978a004dc979fc` |
+> | `templates/page.json` | 1.725 | `c3b7492134586b353428cd8a796c17aa` |
+
+> [!danger] Waarom de FAQ-titels zwart werden — gemeten oorzaak
+> `base.css` van het thema bevat één regel: `summary:hover { color: var(--color-primary-hover) }`. In `scheme-2` staat `primary_hover` op `#000000`. Elke `<summary>` werd dus zwart-op-zwart bij hover, en op iOS blijft die hoverstaat na een tik plakken — daarom verdween juist de geopende vraag. De sectie is herbouwd met **eigen kleuren in elke staat** (`:hover`, `:focus`, `:active`, `[open]`), plus genummerde rijen, een plus/min-indicator, `focus-visible`-ring en één-tegelijk-open via `name=`. Geen enkele kleur komt nog uit het themaschema.
+
+> [!warning] Het witte vlak was geen incident maar een systeemfout — vier plekken
+> `scheme-1` is in `config/settings_data.json` `#ffffff` op `#000000` tekst, en Horizon zet `body, .color-scheme-1 … .color-scheme-8 { background-color: var(--color-background) }`. Op een volledig zwarte site rendert alles dat op `scheme-1` valt dus wit. Gevonden en gerepareerd: de FAQ-sectie (eerder vandaag), **`/pages/faq`** (`templates/page.json`, `main-page` had een leeg schema en viel terug op de default) en de sectie *Shop The Full Collection* op elke PDP (`templates/product.json`). Nog niet gerepareerd: de knop *Continue shopping* op de lege winkelwagen staat op `scheme-1` en is daardoor saliegroen `#c3cca6` op zwart — zichtbaar, maar niet VEYR.
+>
+> **Twee latente defecten in dezelfde configuratie, niet aangeraakt:** `scheme-2` heeft `primary_button_text: #000000` op `primary_button_background: #000000` én `input_text_color: #000000` op `input_background: #000000` — zwarte knoptekst op een zwarte knop, zwarte invoertekst op een zwart invoerveld. De winkelwagenlade, quick-add en popovers draaien alle drie op `scheme-2` (`drawer_color_scheme`, `quick_add_color_scheme`, `popover_color_scheme`). Daarnaast verwijzen de productkaarten naar kleurschema `scheme-e1e09ff5-6396-47cd-ad7a-c05470cf2a2e`, dat **niet bestaat** in `settings_data.json`. Beide zijn eigenaarskeuzes in de theme-editor, geen codewijziging.
+
+**Gerepareerd op de productpagina (`veyr-product-main.liquid` + `product.json`):**
+
+| Was | Is | Waarom |
+|---|---|---|
+| `Ready to ship` | `Ships in 1–3 working days` | Voorraad is een placeholder (9999 op elke variant) en fulfilment loopt via China; 1–3 werkdagen is de verwerkingstijd uit het **opgeslagen** verzendbeleid. Levertijd is verplichte precontractuele informatie |
+| `14-day returns` | `Free 14-day returns` | 14 dagen is het wettelijk herroepingsrecht (art. VI.47 WER); een wettelijk recht als eigen voordeel presenteren staat op de EU-zwarte lijst (UCPD bijlage I punt 10). Gratis retourzending ís het extra en staat in het opgeslagen beleid |
+| Statische PNG met zes betaallogo's | `shop.enabled_payment_types` | Een afbeelding kan niet weten welke methoden aanstaan. De render toont er nu **13** — de PNG loog dus in beide richtingen. Ook doorgevoerd in de winkelwagen |
+| `7.5 in snug fit - 8 in regular fit - 8.5 in relaxed fit` | verwijderd | Polsmaten in inches renderden onder élke Size/Length-optie, ook onder een halsketting van 55 CM. Klopte voor geen enkel product en was alleen met `custom_css` verborgen |
+| `Machine-polished to a mirror edge, hand-inspected before it ships.` | verwijderd | Operationele belofte over een derde partij zonder enig bewijs; `Mirror-polished` als Finish stond bovendien op alle 28 producten, ook op de matzwarte variant |
+| `Free shipping over €30` | `Free shipping from €30` | Het opgeslagen beleid en de JSON-LD zeggen *vanaf*; dit was de vierde variant van dezelfde belofte |
+| *see our refund policy* als platte tekst | echte links naar refund- en shippingpolicy | Het herroepingsrecht moet bereikbaar zijn |
+| Twee `secure`-badges boven elkaar | één | De betaalstrip eronder zei het al |
+| Details toonde template-rijen | de eigen `<ul>` van het product | Breedte, lengte, finish en draagadvies stonden dichtgeklapt onderaan de pagina terwijl Details generieke, voor alle 28 producten identieke tekst toonde |
+| — | eerste zin van de beschrijving als subtitel onder de H1 | *"The classic, cut thin."* Sterkste en meest controleerbare copy die de pagina bezit; degradeert stil als de eerste alinea langer is dan 140 tekens (AURELIS) |
+| `LENGTH: 55 CM` met één knop | statische regel | Een keuze met één optie is frictie zonder informatie. `selectedOpts` wordt al uit de huidige variant geïnitialiseerd, dus het formulier blijft correct |
+| Betaalstrip boven de prijs | onder de koopknop | 13 iconen in drie rijen duwden de koopknop naar 969 px op een scherm van 844. Nu 836 px |
+
+> [!note] Twee eigen fouten die de meting ving
+> **Eén:** de sticky koopbalk stond bij eerste weergave al aan en bedekte de hoeveelheidsknop. Mijn eerste correctie gebruikte `IntersectionObserver` — dezelfde val als bij de manifestsectie op 06-09: de knop begint ónder de vouw, dus eraan voorbij scrollen is een *niet-snijdend → niet-snijdend* overgang en de callback vuurt nooit. Vervangen door een op één frame afgeknepen scroll-uitlezing. Gemeten: verborgen bij eerste weergave (`aria-hidden: true`), zichtbaar na scrollen (`aria-hidden: false`). **Twee:** het weghalen van de knoppenrij bij een enkelvoudige optie liet `LENGTH: 55 CM` tegen `QUANTITY` plakken; opgelost met een marge op een label dat laatste kind is.
+
+> [!note] Checksumconventie voor `config/settings_data.json`
+> De API meldt voor dat bestand `size: 21406` en `checksumMd5: 8960a6b9…`, terwijl `body.content` 29.893 bytes teruggeeft. Bewezen: Shopify berekent size en checksum over een **compacte** serialisatie met ge-escapete forward slashes — die reproductie geeft exact 21.406 bytes en exact dezelfde MD5. Voor `templates/*.json` klopt de bytevergelijking wél één-op-één. Een byte-exacte lokale kopie van `settings_data.json` matcht dus nooit de gemelde checksum; dat is geen fout in de kopie.
+
+**Theme-check op een lokale spiegel:** nul nieuwe overtredingen; de `MissingAsset` voor `veyr-payment-methods.png` verdween met de PNG. Gerenderd geverifieerd op PDP (Curb Chain én AURELIS), `/pages/faq`, homepage en winkelwagen: nul Liquid-fouten. Thema blijft `UNPUBLISHED`, kwaliteitspagina `isPublished: false`, MAIN onaangeraakt.
 
 ## FABLE — meting van de hele draft · 2026-09-07 13:19–13:25Z
 
