@@ -8,11 +8,11 @@ type: current-state
 status: current
 confidence: confirmed
 updated: 2026-09-06
-verified_at: 2026-09-06T23:15:00+02:00
+verified_at: 2026-09-07T15:00:00+02:00
 verified_scopes:
   git_remote: 2026-08-24T08:40:47+02:00
   target_theme: 2026-09-02T15:36:00Z
-  fable_theme: 2026-09-06T21:15:00Z
+  fable_theme: 2026-09-07T13:00:00Z
   installed_apps: 2026-08-22
   shopify_admin: 2026-09-02T12:18:00Z
   public_storefront: 2026-09-02T12:21:00Z
@@ -100,7 +100,7 @@ authority_for:
 
 Checksums en QA-detail: [[veyr-state-verificatie-2026-08-18-22]]. Er is door Claude-sessies niets gepubliceerd; de publicatie van `202626138446` gebeurde buiten deze sessies om.
 
-## FABLE-draft — `fable_theme` · bestanden 2026-09-06 21:11Z · preview 21:15Z
+## FABLE-draft — `fable_theme` · bestanden 2026-09-07 12:56Z · preview 13:00Z
 
 > [!info] Een tweede, nieuwere draft naast `202653794638`
 > `202653794638` blijft de doeldraft van de trust-reparaties (02-09). **FABLE `203734876494`** is een aparte, op 04-09 20:54Z gemaakte kopie waarop de opdracht van 04-09 (materiaal- en waardepropositiesectie, kwaliteitspagina, 3D-kettingbar) is gebouwd. De twee drafts zijn **niet** samengevoegd; welke van beide publicatiekandidaat wordt is een open eigenaarskeuze → [[open-questions]].
@@ -116,7 +116,7 @@ Checksums en QA-detail: [[veyr-state-verificatie-2026-08-18-22]]. Er is door Cla
 | Bestand | Bytes | MD5 | Geschreven |
 |---|---|---|---|
 | `sections/veyr-material.liquid` | 32.963 | `ee4fbe6fcaaa3c07ecea5ffbbc2c4095` | 2026-09-05T23:55:05Z |
-| `sections/veyr-manifesto.liquid` | 55.044 | `a5eefe083b800712011e4b5ab0ba3aa6` | 2026-09-06T21:11:23Z |
+| `sections/veyr-manifesto.liquid` | 59.427 | `15c7de0ad28387bd510356e71bc12457` | 2026-09-07T12:56:38Z |
 | `sections/veyr-quality-page.liquid` | 29.241 | `e2157a3c4863b08ed5ba808669c710f5` | 2026-09-06T08:36:46Z |
 | `snippets/veyr-trust-strip.liquid` | 18.441 | `709d0282310ef7e0074ff3887f030c9f` | 2026-09-06T10:53:41Z |
 | `templates/index.json` | 22.245 | `60a500294344d9fbabec2170cb845ed7` | 2026-09-06T08:36:47Z |
@@ -127,6 +127,12 @@ Checksums en QA-detail: [[veyr-state-verificatie-2026-08-18-22]]. Er is door Cla
 **Structurele herbouw van `veyr_manifesto` (06-09 21:11Z, opdracht van Serhat).** De bewegingspas van 15:32Z is `vervangen`: Serhat wees hem af omdat er beweging op dezelfde lijstlayout was geplakt in plaats van een structuur. De sectie is nu drie bedrijven, gebouwd op de boog uit [[veyr-merkkern]] en het verhaalskelet uit [[veyr-overtuigingskader]] §3. Bedrijf 1 is de opening in normale flow. Bedrijf 2 is een `position: sticky`-podium in een hoge track: het scherm blijft staan terwijl de vier uitspraken één voor één binnenkomen, groeien tot volle grootte en daarna omhoog wegdrijven, en een kettingrail sluit per uitspraak een schakel; bij de laatste gaat de sluiting dicht. Bedrijf 3 is de kalme landing met de drie bewijsrijen en de enige CTA — peak-end is `MATIG` in [[consument-psychologie]], dus het einde draagt gewicht. Geen scroll-hijack: native scrollen blijft onaangeraakt, dus het vecht niet met de scroll-intro van het thema. Zichtbare copy, links en claimregister zijn ongewijzigd; volume zit in schaal en enscenering, nooit in een bewering. 40 instellingen, waarmee de theme-check-waarschuwing van 51 verdwenen is.
 
 **Gemeten (21:15Z) op 390, 768 en 1280 px, met de sectie zoals de draft hem rendert, in de echte themastylesheets.** Het podium pint in 25 van de 25 meetpunten, er is altijd hooguit **één** uitspraak scherp tegelijk, de rail loopt 1-2-3-4 en de sluiting gaat dicht. Nul console-errors, geen horizontale overflow, en bij `prefers-reduced-motion: reduce` valt alles terug op een gewone gestapelde lijst met alle vier de uitspraken zichtbaar en geen enkele animatie. CLS ligt op 0,005-0,014; dezelfde waarde verschijnt in de reduced-motion-meting waar géén animatie draait, dus het is webfont-swap en niet de choreografie.
+
+**Impactpas op `veyr_manifesto` (07-09 12:56Z).** Serhat vroeg een toets tegen het brein en de dopaminepsychologie; die toets viel negatief uit en is met cijfers vastgelegd. Gemeten op de vorige versie: de uitspraak besloeg **13,0%** van het scherm op 1280 en **12,1%** op 390, met **59,4%** dode zwarte ruimte op desktop, terwijl de regel op 51,8px stond — kleiner dan de H1 van 72px die [[veyr-design-system]] op het thema mat. Dat botst met de volume-as in [[veyr-merkkern]] (*"volume mag maximaal zijn in beeld, schaal, spektakel"*), met Hard Rule 3 (één dominant focuspunt) en met de anticipation loop uit [[ecom-playbook]]: vier identiek behandelde beats hebben geen tease, geen opbouw en geen payoff.
+
+Vier ingrepen, allemaal presentatie — **geen letter copy gewijzigd**. (1) Elke uitspraak wordt typografisch gesplitst op het leesteken dat er al staat, een kastlijntje of dubbele punt: de clausule die het punt draagt staat groot, de nuance eronder op leesgrootte. (2) De regel gaat naar 69px op 1280 en 37px op 390. (3) Escalatie van 6% per beat, zodat de act opbouwt en het einde het gewicht kan dragen dat peak-end hem geeft; de laatste uitspraak staat op 82px, dus boven de thema-H1. (4) De foto krijgt een portretvormig gebied dat van rand tot rand bloedt in plaats van een afgeronde kaart met dode ruimte eromheen, en komt mee omhoog met de act. Resultaat gemeten: tekst van 13,0 naar **17,2%** (1280) en van 12,1 naar **19,3%** (390); dode zwarte ruimte weg; kettingrail van 0,2 naar 0,42% en op mobiel naar 2,34%.
+
+Contrast van de witte tekst op het helderste punt van de foto, gemeten op de slechtste pixel: **6,9:1** op 390 en **18,7:1** op 1280 — ruim boven de 3:1 die grote tekst nodig heeft. Opnieuw gemeten tegen de echte themastylesheets op 390, 768 en 1280: podium pint 25/25, hooguit één uitspraak scherp tegelijk, rail 1-2-3-4, sluiting dicht, nul console-errors, geen horizontale overflow, en bij reduced motion een gewone gestapelde lijst zonder animatie. 40 instellingen, theme-check schoon.
 
 > [!warning] Wat op de draft zelf nog niet is uitgeoefend
 > De scroll van bedrijf 2 is niet in de volledige homepage van de draft doorlopen. De scroll-intro van het thema zet `overflow: hidden` op `html` en `body` en geeft dat pas vrij als zijn eigen script klaar is; in een offline kopie voltooit dat script niet, dus het scrollen blijft daar geblokkeerd. Wat wél op de draft is geverifieerd: rendert zonder Liquid-fouten, vier beats met de juiste indices, de juiste CSS-variabelen (`--veyr-mf-track-h: 415svh`) en nul console-errors. De pinning en de rail zijn geverifieerd tegen de echte themastylesheets. **Een test op een echt toestel via de preview blijft open** en hoort bij de al openstaande iPhone-Safari-gevoelstest.
