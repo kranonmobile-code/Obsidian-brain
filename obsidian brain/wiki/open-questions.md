@@ -6,7 +6,7 @@ project_id: serhat-second-brain
 knowledge_id: core-open-questions
 type: open-questions
 status: current
-updated: 2026-09-06
+updated: 2026-09-07
 fact_carrier: false
 owner: Serhat
 review_after: 2026-09-20
@@ -122,6 +122,10 @@ Serhat heeft deze punten op 2026-08-18 zelf verklaard. Ze zijn daarmee geen open
 | Mag het BACL-testrapport als geredigeerde PDF publiek op de kwaliteitspagina, of blijft het "kopie op aanvraag"? Nu staat de mildere formulering er. | Serhat; [[veyr-materiaalbewijs]] | open |
 | Is de AURELIS-leverancier dezelfde partij als die van het BACL-rapport? Zolang dat niet bevestigd is, mag de kwaliteitspagina het rapport niet aan een eigen artikel koppelen. | Serhat; derdenfeit | open |
 | De drie onschadelijk gemaakte diagnosebestanden op FABLE (`sections/veyr-mf-v3.liquid`, `snippets/veyr-mf-probe2.liquid`, `snippets/veyr-upsert-probe.liquid`) kunnen alleen in Admin verwijderd worden. Nu opruimen of laten staan tot de publicatiekeuze? | Serhat in Admin; meting in [[current-state]] | open |
+| Blijft de intro-hindernisbaan bij het eerste bezoek (orb → store-intro met scroll-lock → scroll-intro *Tap me / Swipe up*)? Drie overlays vóór de eerste sectie; scrollen geblokkeerd tot de intro klaar is. Meting: [[current-state]]. | Serhat; [[veyr-merkkern]] grens 2 | open, weegt zwaar |
+| De FAQ-sectie van 07-09 rendert wit op een zwarte site (`scheme-1`) en zet *"men 22–30 in BE/NL"* en `18K gold finish` in publieke copy en JSON-LD. Kleurschema omzetten, doelgroep uit de copy, exacte string `18K Gold`? | Serhat; [[veyr-brand]] | open |
+| Bestaat de mailbox `support@veyrjewelry.com` die FAQ, JSON-LD en footer nu noemen, en wordt hij gelezen? | Serhat; derdenfeit (DNS/mailbox) | open, blokkeert de FAQ-belofte |
+| Header: `Reviews` linkt naar een niet-bestaand anker en `Bracelet sale` naar een collectie zonder gedateerde sale. Menu-items schrappen of hernoemen? | Serhat; menu in Admin | open |
 
 ## Launchaudit 24-08 - eigenaarsbeslissingen
 

@@ -8,17 +8,17 @@ type: current-state
 status: current
 confidence: confirmed
 updated: 2026-09-06
-verified_at: 2026-09-07T15:00:00+02:00
+verified_at: 2026-09-07T15:45:00+02:00
 verified_scopes:
   git_remote: 2026-08-24T08:40:47+02:00
   target_theme: 2026-09-02T15:36:00Z
-  fable_theme: 2026-09-07T13:00:00Z
+  fable_theme: 2026-09-07T13:40:00Z
   installed_apps: 2026-08-22
   shopify_admin: 2026-09-02T12:18:00Z
   public_storefront: 2026-09-02T12:21:00Z
   catalog: 2026-09-02T12:20:00Z
-  policies: 2026-09-02T12:19:00Z
-  discounts: 2026-09-02T12:19:00Z
+  policies: 2026-09-07T13:19:00Z
+  discounts: 2026-09-07T13:40:00Z
   channel_publication: 2026-09-02T12:20:00Z
 owner: Serhat
 review_after: 2026-09-13
@@ -133,6 +133,31 @@ Checksums en QA-detail: [[veyr-state-verificatie-2026-08-18-22]]. Er is door Cla
 Vier ingrepen, allemaal presentatie — **geen letter copy gewijzigd**. (1) Elke uitspraak wordt typografisch gesplitst op het leesteken dat er al staat, een kastlijntje of dubbele punt: de clausule die het punt draagt staat groot, de nuance eronder op leesgrootte. (2) De regel gaat naar 69px op 1280 en 37px op 390. (3) Escalatie van 6% per beat, zodat de act opbouwt en het einde het gewicht kan dragen dat peak-end hem geeft; de laatste uitspraak staat op 82px, dus boven de thema-H1. (4) De foto krijgt een portretvormig gebied dat van rand tot rand bloedt in plaats van een afgeronde kaart met dode ruimte eromheen, en komt mee omhoog met de act. Resultaat gemeten: tekst van 13,0 naar **17,2%** (1280) en van 12,1 naar **19,3%** (390); dode zwarte ruimte weg; kettingrail van 0,2 naar 0,42% en op mobiel naar 2,34%.
 
 Contrast van de witte tekst op het helderste punt van de foto, gemeten op de slechtste pixel: **6,9:1** op 390 en **18,7:1** op 1280 — ruim boven de 3:1 die grote tekst nodig heeft. Opnieuw gemeten tegen de echte themastylesheets op 390, 768 en 1280: podium pint 25/25, hooguit één uitspraak scherp tegelijk, rail 1-2-3-4, sluiting dicht, nul console-errors, geen horizontale overflow, en bij reduced motion een gewone gestapelde lijst zonder animatie. 40 instellingen, theme-check schoon.
+
+## FABLE — meting van de hele draft · 2026-09-07 13:19–13:40Z
+
+> [!success] FABLE bevat de reparaties van 02-09
+> `sections/veyr-product-main.liquid` op FABLE heeft MD5 `6fa211dd…` — exact de op 02-09 gerepareerde versie (ratingblok weg, `60-day` → `14-day`), en `lb_sale` ontbreekt in `templates/index.json`. FABLE is dus voor die reparaties een **superset** van `202653794638`; de keuze "welke draft" gaat alleen nog over wat op FABLE zelf gebouwd is.
+
+**Vandaag door Serhat in de editor gewijzigd (niet door Claude):** `sections/veyr-seo-faq.liquid` en `snippets/veyr-json-ld.liquid` nieuw (13:01:39Z), `layout/theme.liquid` (12:55:40Z, rendert de JSON-LD) en `templates/index.json` (13:01:53Z, sectie `veyr_seo_faq` als voorlaatste). De JSON-LD is schoon: `Organization`, `WebSite`, `FAQPage`, op PDP `Product`+`Offer` — **geen `aggregateRating`, geen adres, geen KBO**. Wel: FAQ en JSON-LD zeggen `18K gold finish` (variant van de exacte string; bewijsstatus `contradicted`), noemen `support@veyrjewelry.com` (mailbox niet geverifieerd) en zetten "men 22–30 in BE/NL" in publieke copy. De FAQ-sectie rendert op `scheme-1`: **wit vlak op een verder zwarte site**.
+
+**Policies, opnieuw gelezen op de draft (13:19Z):** shippingpolicy in het Nederlands — verwerking 1–3 werkdagen, levering **5 tot 10 werkdagen**, gratis verzending vanaf €30; refundpolicy — **14 dagen** na ontvangst, **gratis retourzending**, geen herbevoorradingskosten, geen placeholders meer gevonden. De €30-drempel die de site op zeven plekken belooft is daarmee gedekt. Open: 10 kalender- of werkdagen ([[open-questions]]).
+
+**Kortingen (13:40Z):** één automatische korting, `10% korting als 60€`, status ACTIVE sinds 2026-07-07T09:52Z, drempel €60, 10%. Geen kortingscodes; `ZAEVR` bestaat niet. De winkelwagentekst *"Reach €60 for 10% extra off"* is dus **waar**.
+
+| Gemeten op FABLE | Waar | Status |
+|---|---|---|
+| **`60-day returns`** | winkelwagen: `sections/veyr-cart-trust.liquid`, `snippets/veyr-cart-conversion-stack.liquid`, `snippets/veyr-cart-empty-trust.liquid` — laatste stap vóór betalen, tegenover de opgeslagen 14 dagen | 🚨 tegenstrijdig, niet gerepareerd |
+| **`Limited offer while stock lasts`** | elke PDP met doorstreepprijs (Curb Chain, AURELIS: `€89,99 → €39,99 Save €50,00`) | 🚨 per-se verboden schaarste (zwarte lijst), ongewijzigd sinds 02-09 |
+| **Doorstreepprijs + `Save 28–55%`** | collectie-overzichten (23× op `/collections/all`), PDP, winkelwagen-aanbevelingen, zoekmodal | 🚨 referentieprijs zonder 30-dagenhistorie, ongewijzigd |
+| `surgical-grade` ×3 · `medical implants` ×2 · `Skin-safe` · `Shower, swim, sweat` · `Waterproof 316L` | PDP-copy in `veyr-product-main.liquid` (het op 02-09 bewust niet-aangeraakte blok) | wacht op Serhat |
+| `Waterproof 316L` · `Premium stainless steel` · `Bracelet sale` · `Reviews` | header (`veyr-header_5`): twee samentrekkingen buiten de exacte lijst; `Reviews` linkt naar `/#veyr-reviews`, een anker dat niet bestaat; `/pages/reviews` geeft 404 | claimvariant + dode link |
+| *"Sale is live … while the bracelet drop is active"* | lege winkelwagen (`veyr-cart-trust`, `veyr-cart-empty-trust`) | sale zonder gedateerde promotie |
+| Footerlogo | `b322d44b…-removebg-preview.png` geeft **404** op de CDN; de footer toont alt-tekst | kapot |
+| Negen uitgeschakelde secties | o.a. `veyr_bracelet_promo` (countdown `6:44:17`, *first 100 people!*, code ZAEVR −25%), `veyr_why`, `veyr_daily_wear_test` (*Showerproof*), `veyr_316l_education_premium_5` (*waterproof, tarnish resistant and built for daily wear*) | één editor-toggle van live — zelfde klasse als `lb_sale` |
+| Geen verzonnen reviews, sterren, klantaantallen, countdown of `1,200` | nergens gerenderd op homepage, PDP, collecties, winkelwagen | ✅ |
+
+**Structuur en gewicht (1280×800):** header 89 · live bar 42 · hero 464 · ball court 792 · bestsellers 588 · material 752 · **manifesto 4621 (52,5%)** · categories 519 · FAQ 501 · footer 427 = 8.795 px, 11 viewports. Homepage-HTML 397 KB met 96 scripttags, 17 stijlblokken (169 KB inline) en 4 video's; `/collections/all` 684 KB. **Eerste bezoek:** page-transition-orb → store-intro (`localStorage veyr:intro:seen:v2`, zet `veyr-intro-lock` + `veyr-oi-lock` op `html` met `overflow: hidden`, timeout 6 s) → scroll-intro-sectie (*Tap me / Swipe up / one swipe per scene*, `once_per_visitor`); scrollen is geblokkeerd tot de intro klaar is (gemeten: `maxScrollY` 0 zolang de lockklassen staan). *"Free shipping over €30"* staat zeven keer op de homepage, *14-day returns* vijf keer.
 
 > [!warning] Wat op de draft zelf nog niet is uitgeoefend
 > De scroll van bedrijf 2 is niet in de volledige homepage van de draft doorlopen. De scroll-intro van het thema zet `overflow: hidden` op `html` en `body` en geeft dat pas vrij als zijn eigen script klaar is; in een offline kopie voltooit dat script niet, dus het scrollen blijft daar geblokkeerd. Wat wél op de draft is geverifieerd: rendert zonder Liquid-fouten, vier beats met de juiste indices, de juiste CSS-variabelen (`--veyr-mf-track-h: 415svh`) en nul console-errors. De pinning en de rail zijn geverifieerd tegen de echte themastylesheets. **Een test op een echt toestel via de preview blijft open** en hoort bij de al openstaande iPhone-Safari-gevoelstest.
