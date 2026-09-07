@@ -8,13 +8,13 @@ knowledge_id: knowledge-brain-architecture
 type: diagnose
 status: current
 confidence: measured
-updated: 2026-08-24
+updated: 2026-09-07
 verified_at: 2026-08-24T10:11:27+02:00
 measured_on: 2026-08-24
 fact_carrier: false
 lookup: true
 owner: Serhat
-review_after: 2026-09-01
+review_after: 2026-10-05
 authority_for:
   - retrieval-architecture
   - brain-health
@@ -62,6 +62,8 @@ Current State bewaart nu alleen de operationele conclusie; exact pixel-, DOM-, c
 - T2 leest vijf `verified_scopes`; één recente target-themecheck maakt Admin, storefront of catalogus niet vers. `-Scope <naam>` verhoogt een taakrelevant stale scope-alarm naar `HOOG`.
 - R1 controleert kernpad, unieke autoriteit, status, omvang en alle verplichte ingangen.
 - `log.md` roteerde veilig van **83,7 naar 33,6 KB** met alle **100 headers** behouden. 32 volledige entries staan in `log-detail-2026-08-part2`; een SHA-256-identieke `.bak` bewaart de vorige log en het bestaande maandarchief bleef bytegelijk.
+- **Tweede rotatie 07-09: 45,1 → 21,9 KB, alle 122 headers behouden.** 17 lange entries verhuisden naar `log-detail-2026-08-part4` en `log-detail-2026-09`. Achteraf mechanisch gecontroleerd: alle 122 originele entries komen letterlijk terug in de nieuwe log óf in een archiefdeel — nul verlies. Entries van vandaag blijven bewust volledig in de actieve log staan.
+- **De rotatie draait sinds 07-09 in EEN implementatie, `tools/split-log.py`, op elk platform.** De oude `split-log.ps1` was Windows-only, terwijl T5 een bindend alarm is: elke Linux- of macOS-sessie zag het alarm wel en kon het niet oplossen, dus bleef het staan tot iemand toevallig op Windows werkte. Zij schreef bovendien hard CRLF, wat op een LF-checkout elke regel van `log.md` zou herschrijven en de werkelijke wijziging zou begraven; de Python-versie volgt het regeleinde dat het bestand al heeft. `tools/split-log.ps1` is nu alleen nog een wrapper. **Hetzelfde defect staat nog open voor `tools/brain-loops.ps1`** — loops B, C en E zijn eveneens Windows-only, en dat is precies waarom T9 nog altijd meldt dat de onderhoudsronde nooit heeft gedraaid.
 - De meting draait sinds 24-08 in EEN implementatie, `tools/brain-check.py`, op elk platform. De vorige PowerShell-meting hardcodeerde op vijf plaatsen Windows-padscheidingstekens. **Actief defect:** de drie R1-routepaden (`projects\veyr\veyr-merkkern.md`, `projects\veyr\veyr.md`, `.claude\hooks\...`) resolven onder PowerShell 7 op Linux/macOS naar niet-bestaande bestandsnamen mét backslash, dus R1 meldde drie valse route-issues, `route_ok` werd `false` en `brain-preflight` faalde daar altijd. **Latent defect:** de filters `*\archief\*` en `*\.obsidian\*` matchen buiten Windows niets; vandaag onschadelijk omdat `archief/` naast `wiki/` staat en er geen `.md` onder `.obsidian/` ligt, maar een `archief/` map ónder `wiki/` zou daar stil als levend zijn geteld. Netto: de poort kon alleen op Windows slagen en CI moest op een dubbel getarifeerde `windows-latest` runner draaien. `tools/brain-check.ps1` is nu alleen nog een wrapper.
 - Alle bestandslezers gebruiken expliciete strikte UTF-8. `fix-encoding.ps1 -Execute` vereist nu een expliciet pad en weigert niet-verliesvrije conversie; voer nooit een globale mojibaketransformatie uit.
 
