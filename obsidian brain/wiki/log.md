@@ -520,3 +520,11 @@ De ingrepen zijn presentatie, geen copy: splitsen op het leesteken dat de zin al
 ## [2026-09-07] verify | Hele FABLE-draft gemeten: homepage, PDP, collecties, winkelwagen, policies, kortingen
 
 Op Serhats vraag "wat vind je ervan" eerst gemeten, daarna geoordeeld. Feiten en tabel: [[current-state]]. Drie dingen die de weging veranderen: FABLE bevat de PDP-reparatie van 02-09 en is dus een superset van de andere draft; de policies staan opgeslagen en consistent (14 dagen, €30, 5–10 werkdagen); en de €60-korting die de winkelwagen belooft bestaat echt (ACTIVE sinds 07-07) — bijna als fout opgeschreven, gemeten voordat ik dat deed. Nieuw gevonden: `60-day returns` in drie winkelwagenbestanden, een 404-footerlogo, een dode `Reviews`-link, en dat Serhat vandaag zelf een FAQ-sectie en schone JSON-LD toevoegde. Oordeel en volgorde van herstel: [[hot]]. Niets gewijzigd op het thema in deze beurt.
+
+## [2026-09-07] build | Acht bestanden op FABLE gerepareerd, negen uitgeschakelde secties verwijderd
+
+Serhat: *"fix heel je plan, alles wat je kan doen."* Uitgevoerd wat van mij was; wat van hem is, is blijven staan. Bestanden, checksums en de gerenderde verificatie: [[current-state]]; de drie eigen keuzes: [[decisions]]; wat nu nog blokkeert: [[hot]].
+
+Weg zijn: `60-day returns` in alle drie de winkelwagenbestanden, de saletekst in de lege winkelwagen, vijf claimsamentrekkingen in header en winkelwagen, de dode `Reviews`-link, het 404-footerlogo, het witte FAQ-vlak op de zwarte site, de doelgroepregel uit publieke copy en JSON-LD, en de negen uitgeschakelde secties inclusief de countdown-promo met *first 100 people!*. Blijft staan omdat het van Serhat is: de doorstreepprijzen en de schaarsteregel die eraan vastzit, en het PDP-claimblok.
+
+Werkwijze die ik hier vasthoud: elk bestand eerst byte-exact opgehaald (lokale MD5 == `checksumMd5`), daarna gepatcht met een script dat per bewerking het verwachte aantal treffers eist en anders afbreekt, en pas geschreven na een schone theme-check. `themeFilesUpsert` gaf opnieuw een lege `upsertedThemeFiles` bij lege `userErrors` — die respons bewijst niets, alleen de teruglezing wel. Eén subagent meldde een checksummatch die er niet was; de meting won van de melding. Niets gepubliceerd.

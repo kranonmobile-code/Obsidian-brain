@@ -7,12 +7,12 @@ knowledge_id: core-current-state
 type: current-state
 status: current
 confidence: confirmed
-updated: 2026-09-06
-verified_at: 2026-09-07T15:25:00+02:00
+updated: 2026-09-07
+verified_at: 2026-09-07T20:15:00+02:00
 verified_scopes:
   git_remote: 2026-08-24T08:40:47+02:00
   target_theme: 2026-09-02T15:36:00Z
-  fable_theme: 2026-09-07T13:25:00Z
+  fable_theme: 2026-09-07T18:15:00Z
   installed_apps: 2026-08-22
   shopify_admin: 2026-09-02T12:18:00Z
   public_storefront: 2026-09-02T12:21:00Z
@@ -136,10 +136,33 @@ Contrast van de witte tekst op het helderste punt van de foto, gemeten op de sle
 
 ## FABLE — meting van de hele draft · 2026-09-07 13:19–13:25Z
 
+> [!success] Acht bestanden gerepareerd op FABLE · 2026-09-07 18:14:07Z
+> Uitgevoerd op `203734876494`, elk bestand byte-exact opgehaald vóór de bewerking (lokale MD5 == `checksumMd5` van de API) en na het schrijven byte-exact teruggelezen. `themeFilesUpsert` gaf een **lege** `upsertedThemeFiles` bij lege `userErrors` — die respons bewijst niets; de teruglezing wel.
+>
+> | Bestand | bytes | MD5 na schrijven |
+> |---|---|---|
+> | `sections/veyr-cart-trust.liquid` | 5.911 | `c5c8a8db1233e737d5dc722163062673` |
+> | `snippets/veyr-cart-conversion-stack.liquid` | 5.874 | `a24274acc882838d2e4dd452b2f06bb7` |
+> | `snippets/veyr-cart-empty-trust.liquid` | 1.084 | `ae560a2f8f741be97f25b88072a01f4d` |
+> | `sections/veyr-header_5.liquid` | 20.507 | `c52a027025d7e1ebdd30f5b0341946d1` |
+> | `sections/veyr-seo-faq.liquid` | 2.280 | `7a93a4f295580210b2fd3de9fcf9cbdd` |
+> | `snippets/veyr-json-ld.liquid` | 5.378 | `5d383805bd7780f72dad458911a25c61` |
+> | `sections/footer-group.json` | 12.542 | `96cf4f5a21f5501a883418e5370dec72` |
+> | `templates/index.json` | 12.165 (was 23.335) | `bd4901dbfe33c01818083704c0954e79` |
+>
+> **Wat is gerepareerd.** `60-day returns` → `14-day returns` in alle drie de winkelwagenbestanden. De lege winkelwagen zegt niet langer *"Sale is live … while the bracelet drop is active"* maar *"Your cart is empty"* met de exacte strings; de CTA gaat naar `/collections/all` in plaats van naar een "bracelet sale" die niet bestaat. Claimsamentrekkingen gesplitst of vervangen door exacte strings: `Waterproof 316L` → `Waterproof` · `316L stainless steel`, `Premium stainless steel` → `316L stainless steel`, `Made for everyday wear` → `Made for daily wear`, `Waterproof daily wear` → *"Waterproof. Made for daily wear."*, en `Premium silver essentials built for everyday wear` → *"Silver-tone 316L stainless steel. Made for daily wear."* (het woord *silver* suggereerde zilver als metaal). De dode `Reviews`-link is uit beide navigaties én uit de anker-JS verwijderd; `Sale`/`Bracelet sale` linkten naar dezelfde collectie als `Bracelets` zonder gedateerde promotie en zijn weg. Het footerlogo wijst nu naar `veyr-logo-emblem-transparent.png` (HTTP 200, 153 KB) — het oude `b322d44b…-removebg-preview.png` bestaat niet meer in Shopify Files, vandaar de 404. De FAQ-sectie staat op `scheme-2` in plaats van `scheme-1`; de themastylesheet zet `body, .color-scheme-1 … .color-scheme-8 { background-color: var(--color-background) }` en `scheme-2` is `rgb(0 0 0)` op `rgb(255 255 255)`, dus het witte vlak is weg. De doelgroepregel *"for men 22–30 in BE/NL"* is uit de zichtbare FAQ **en** uit de JSON-LD gehaald: interne segmentatie hoort niet in publieke copy, en ze sprak de rest van de winkel tegen (*Shipping across Europe*, *free EU shipping*).
+>
+> **De negen uitgeschakelde secties zijn uit `templates/index.json` verwijderd**, inclusief `veyr_bracelet_promo_H6btjx` (countdown 6:44:17, *first 100 people!*, code ZAEVR −25%). Elke verwijdering was mechanisch gepoort op `disabled: true`; het script weigert een actieve sectie te verwijderen. De volledige JSON van alle negen staat onveranderd in de onveranderlijke bron `veyr-fable-verwijderde-secties-2026-09-07.json`, dus niets is verloren en alles is terug te zetten. `order` en `sections` houden nu negen ingangen en zijn consistent. Merk op: de `.liquid`-bestanden zelf staan nog in het thema — `themeFilesDelete` blijft geblokkeerd — maar ze zijn alleen nog bewust toe te voegen, niet meer met één toggle.
+>
+> **Gerenderd geverifieerd** onder `?preview_theme_id=203734876494` op homepage, winkelwagen, PDP, `/collections/all` en `/pages/faq`: nul Liquid-fouten, nul treffers op alle bovenstaande verwijderde strings, drie geldige JSON-LD-blokken, en alle overgebleven secties renderen nog (manifesto, material, bestsellers, ball court, categories, FAQ, footer). Theme-check op een lokale spiegel: **nul nieuwe overtredingen**; zes `JSONMissingSection`-fouten verdwenen mee met de verwijderde secties.
+>
+> Het thema blijft `UNPUBLISHED` en de kwaliteitspagina `isPublished: false`. Dit is `in-draft`, geen publicatie.
+
+
 > [!success] FABLE bevat de reparaties van 02-09
 > `sections/veyr-product-main.liquid` op FABLE heeft MD5 `6fa211dd…` — exact de op 02-09 gerepareerde versie (ratingblok weg, `60-day` → `14-day`), en `lb_sale` ontbreekt in `templates/index.json`. FABLE is dus voor die reparaties een **superset** van `202653794638`; de keuze "welke draft" gaat alleen nog over wat op FABLE zelf gebouwd is.
 
-**Vandaag door Serhat in de editor gewijzigd (niet door Claude):** `sections/veyr-seo-faq.liquid` en `snippets/veyr-json-ld.liquid` nieuw (13:01:39Z), `layout/theme.liquid` (12:55:40Z, rendert de JSON-LD) en `templates/index.json` (13:01:53Z, sectie `veyr_seo_faq` als voorlaatste). De JSON-LD is schoon: `Organization`, `WebSite`, `FAQPage`, op PDP `Product`+`Offer` — **geen `aggregateRating`, geen adres, geen KBO**. Wel: FAQ en JSON-LD zeggen `18K gold finish` (variant van de exacte string; bewijsstatus `contradicted`), noemen `support@veyrjewelry.com` (mailbox niet geverifieerd) en zetten "men 22–30 in BE/NL" in publieke copy. De FAQ-sectie rendert op `scheme-1`: **wit vlak op een verder zwarte site**.
+**Vandaag door Serhat in de editor gewijzigd (niet door Claude):** `sections/veyr-seo-faq.liquid` en `snippets/veyr-json-ld.liquid` nieuw (13:01:39Z), `layout/theme.liquid` (12:55:40Z, rendert de JSON-LD) en `templates/index.json` (13:01:53Z, sectie `veyr_seo_faq` als voorlaatste). De JSON-LD is schoon: `Organization`, `WebSite`, `FAQPage`, op PDP `Product`+`Offer` — **geen `aggregateRating`, geen adres, geen KBO**. Wel: FAQ en JSON-LD zeggen `18K gold finish` (variant van de exacte string; bewijsstatus `contradicted`) en noemen `support@veyrjewelry.com` (mailbox niet geverifieerd). **Om 18:14Z gerepareerd:** de doelgroepregel "men 22–30 in BE/NL" is uit zichtbare copy én JSON-LD verwijderd, en de sectie staat op `scheme-2` in plaats van `scheme-1` — het witte vlak op de zwarte site is weg. `18K gold finish` is **bewust blijven staan**: het is een variant van de exacte string, maar een verzwakkende variant (een finish is minder dan massief 18 karaat), en terugbrengen naar de kale string `18K Gold` zou de claim juist versterken tegen een `contradicted` bewijsstand in.
 
 **Policies, opnieuw gelezen op de draft (13:19Z):** shippingpolicy in het Nederlands — verwerking 1–3 werkdagen, levering **5 tot 10 werkdagen**, gratis verzending vanaf €30; refundpolicy — **14 dagen** na ontvangst, **gratis retourzending**, geen herbevoorradingskosten, geen placeholders meer gevonden. De €30-drempel die de site op zeven plekken belooft is daarmee gedekt. Open: 10 kalender- of werkdagen ([[open-questions]]).
 
@@ -147,14 +170,14 @@ Contrast van de witte tekst op het helderste punt van de foto, gemeten op de sle
 
 | Gemeten op FABLE | Waar | Status |
 |---|---|---|
-| **`60-day returns`** | winkelwagen: `sections/veyr-cart-trust.liquid`, `snippets/veyr-cart-conversion-stack.liquid`, `snippets/veyr-cart-empty-trust.liquid` — laatste stap vóór betalen, tegenover de opgeslagen 14 dagen | 🚨 tegenstrijdig, niet gerepareerd |
+| ~~`60-day returns`~~ | winkelwagen: alle drie de bestanden staan sinds 18:14Z op `14-day returns`; gerenderd nul treffers op `60-day` | ✅ gerepareerd 07-09 |
 | **`Limited offer while stock lasts`** | elke PDP met doorstreepprijs (Curb Chain, AURELIS: `€89,99 → €39,99 Save €50,00`) | 🚨 per-se verboden schaarste (zwarte lijst), ongewijzigd sinds 02-09 |
 | **Doorstreepprijs + `Save 28–55%`** | collectie-overzichten (23× op `/collections/all`), PDP, winkelwagen-aanbevelingen, zoekmodal | 🚨 referentieprijs zonder 30-dagenhistorie, ongewijzigd |
 | `surgical-grade` ×3 · `medical implants` ×2 · `Skin-safe` · `Shower, swim, sweat` · `Waterproof 316L` | PDP-copy in `veyr-product-main.liquid` (het op 02-09 bewust niet-aangeraakte blok); geen van deze strings staat in de exacte lijst | wacht op Serhat |
-| `Waterproof 316L` · `Premium stainless steel` · `Bracelet sale` · `Reviews` | header (`veyr-header_5`): twee samentrekkingen die níét in de exacte lijst staan; `Reviews` linkt naar `/#veyr-reviews`, een anker dat niet bestaat; `/pages/reviews` geeft 404 | claimvariant + dode link |
-| *"Sale is live … while the bracelet drop is active"* | lege winkelwagen (`veyr-cart-trust`, `veyr-cart-empty-trust`) | sale zonder gedateerde promotie |
-| Footerlogo | `b322d44b…-removebg-preview.png` geeft **404** op de CDN; de footer toont alt-tekst | kapot |
-| Negen uitgeschakelde secties | o.a. `veyr_bracelet_promo` (countdown `6:44:17`, *first 100 people!*, code ZAEVR −25%), `veyr_why`, `veyr_daily_wear_test` (*Showerproof*), `veyr_316l_education_premium_5` (*waterproof, tarnish resistant and built for daily wear*) | één editor-toggle van live: verboden schaarste en claimsamentrekkingen, zelfde klasse als `lb_sale` |
+| ~~`Waterproof 316L` · `Premium stainless steel` · `Bracelet sale` · `Reviews`~~ | header (`veyr-header_5`): twee samentrekkingen die geen toegestane variant zijn en die dus niet als claim mochten blijven staan, zijn gesplitst naar de losse exacte strings; de dode `Reviews`-link is uit beide navigaties én uit de anker-JS, en de `Sale`-links zonder gedateerde promotie zijn geschrapt. Claimruimte is nergens vergroot. Bewijsstand ongewijzigd `unverified` → [[veyr-brand]] | ✅ gerepareerd 07-09 |
+| ~~*"Sale is live … while the bracelet drop is active"*~~ | lege winkelwagen zegt nu *"Your cart is empty"* met de exacte materiaalstrings; CTA naar `/collections/all` | ✅ gerepareerd 07-09 |
+| ~~Footerlogo~~ | wijst nu naar `veyr-logo-emblem-transparent.png` (HTTP 200, 153 KB), hetzelfde bestand als de header; het oude bestand staat niet meer in Shopify Files | ✅ gerepareerd 07-09 |
+| ~~Negen uitgeschakelde secties~~ | alle negen uit `templates/index.json` verwijderd (23.335 → 12.165 bytes), gepoort op `disabled: true`; volledige JSON bewaard in de onveranderlijke bron `veyr-fable-verwijderde-secties-2026-09-07.json` | ✅ verwijderd 07-09 |
 | Geen verzonnen reviews, sterren, klantaantallen, countdown of `1,200` | nergens gerenderd op homepage, PDP, collecties, winkelwagen | ✅ |
 
 **Structuur en gewicht (1280×800):** header 89 · live bar 42 · hero 464 · ball court 792 · bestsellers 588 · material 752 · **manifesto 4621 (52,5%)** · categories 519 · FAQ 501 · footer 427 = 8.795 px, 11 viewports. Homepage-HTML 397 KB met 96 scripttags, 17 stijlblokken (169 KB inline) en 4 video's; `/collections/all` 684 KB. **Eerste bezoek:** page-transition-orb → store-intro (`localStorage veyr:intro:seen:v2`, zet `veyr-intro-lock` + `veyr-oi-lock` op `html` met `overflow: hidden`, timeout 6 s) → scroll-intro-sectie (*Tap me / Swipe up / one swipe per scene*, `once_per_visitor`); scrollen is geblokkeerd tot de intro klaar is (gemeten: `maxScrollY` 0 zolang de lockklassen staan). *"Free shipping over €30"* staat zeven keer op de homepage, *14-day returns* vijf keer.
@@ -162,8 +185,8 @@ Contrast van de witte tekst op het helderste punt van de foto, gemeten op de sle
 > [!warning] Wat op de draft zelf nog niet is uitgeoefend
 > De scroll van bedrijf 2 is niet in de volledige homepage van de draft doorlopen. De scroll-intro van het thema zet `overflow: hidden` op `html` en `body` en geeft dat pas vrij als zijn eigen script klaar is; in een offline kopie voltooit dat script niet, dus het scrollen blijft daar geblokkeerd. Wat wél op de draft is geverifieerd: rendert zonder Liquid-fouten, vier beats met de juiste indices, de juiste CSS-variabelen (`--veyr-mf-track-h: 415svh`) en nul console-errors. De pinning en de rail zijn geverifieerd tegen de echte themastylesheets. **Een test op een echt toestel via de preview blijft open** en hoort bij de al openstaande iPhone-Safari-gevoelstest.
 
-> [!warning] Gemeten claimafwijking op FABLE die ik niet heb aangeraakt
-> Het navigatiepaneel van `sections/veyr-header_5.liquid` toont **`Waterproof 316L`**. `WATERPROOF` en `316L` staan los in de door Serhat vrijgegeven exacte lijst, maar deze samentrekking staat er niet in en is per [[veyr-brand]] geen toegestane variant. Het staat buiten de opdracht van 04-09 en is een eigenaarskeuze → [[open-questions]].
+> [!success] De headersamentrekking is op 07-09 18:14Z opgelost
+> Het navigatiepaneel toonde **`Waterproof 316L`** — `WATERPROOF` en `316L` staan los in de door Serhat vrijgegeven exacte lijst, maar de samentrekking stond er niet in en is per [[veyr-brand]] geen toegestane variant. Het paneel toont nu `Waterproof` · `316L stainless steel` · `Made for daily wear`, alle drie exacte strings. Hetzelfde geldt voor `Premium stainless steel` in de topbar. Wat **nog wel** buiten de exacte lijst valt en een eigenaarskeuze blijft, is het PDP-claimblok in `veyr-product-main.liquid` → [[open-questions]].
 
 > [!note] Drie diagnosebestanden staan nog op FABLE
 > Tijdens het uitzoeken van een stille `themeFilesUpsert`-weigering zijn `sections/veyr-mf-v3.liquid` (447 B), `snippets/veyr-mf-probe2.liquid` (110 B) en `snippets/veyr-upsert-probe.liquid` (110 B) geüpload. Ze zijn **onschadelijk gemaakt** — inhoud vervangen door een commentaarregel en bij de sectie ook schema én preset gestript, zodat hij niet meer uit de theme-editor toe te voegen is. `themeFilesDelete` is door het MCP-veiligheidsbeleid geblokkeerd, dus alleen Serhat kan ze in Admin verwijderen. (`snippets/veyr-write-probe.liquid` en `assets/veyr-abc-probe.txt` dateren van vóór deze sessie.)
