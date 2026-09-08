@@ -7,10 +7,10 @@ knowledge_id: core-current-state
 type: current-state
 status: current
 confidence: confirmed
-updated: 2026-08-24
-verified_at: 2026-08-24
+updated: 2026-09-08
+verified_at: 2026-09-08
 verified_scopes:
-  target_theme: 2026-08-24
+  target_theme: 2026-09-08
   installed_apps: 2026-08-22
   shopify_admin: 2026-08-18T23:55:00Z
   public_storefront: 2026-08-24
@@ -50,7 +50,20 @@ authority_for:
 | Drafts | **1** | `live-geverifieerd` op meetmoment |
 | MAIN-theme | **`202626138446` “Kopie van VEYR scroll-intro draft 21-08”** is sinds 2026-08-22 19:27:06Z MAIN; oud MAIN `202140418382` staat UNPUBLISHED (themelijst hermeten 23-08 19:59Z; publicatie niet door Claude-sessies uitgevoerd) | `gepubliceerd`; live bereikbaarheid en geselecteerde storefront-/policy-/PDP-blockers zijn op 24-08 hermeten, maar volledige visuele, cart- en checkout-live-QA ontbreekt |
 
-## Doeldraft — `target_theme` · quick-add 2026-08-23 19:59Z; statement-only hero 2026-08-24
+## Doeldraft — `target_theme` · themelijst hermeten 2026-09-08 13:19Z
+
+> [!warning] De werkdraft is verschoven naar `203734876494` "Fable "
+> De blokken hieronder over `202653794638` blijven gelden als meting van 23/24-08, maar dat is **niet langer de nieuwste draft**. Op 08-09 telt de themelijst negen themes; MAIN is nog steeds `202626138446`. De nieuwste werkdraft is **`203734876494` "Fable "** (`UNPUBLISHED`, aangemaakt 2026-09-04, laatst gewijzigd 2026-09-07 23:42:44Z vóór deze sessie), met daarnaast een kopie `203891933518` "Kopie van Fable " (`UNPUBLISHED`, 2026-09-07 15:31Z). De Fable-lijn stond tot deze sessie **volledig niet in de vault**: alles wat sinds 04-09 in die draft is gebouwd is ongedocumenteerd, en deze meting dekt uitsluitend de themelijst en de bestanden die hieronder met naam staan.
+
+| Fable-draft `203734876494` | Gemeten conclusie 2026-09-08 | Status |
+|---|---|---|
+| Sectievolgorde `templates/index.json` | live-bar → hero → AURELIS ball court → bestsellers → **material** → manifesto → categorieën → SEO-FAQ → scroll-intro | `in-draft` |
+| `sections/veyr-material.liquid` | **herontworpen v2 en byte-exact weggeschreven** op 08-09: 38.264 bytes, `md5 36299ba98ef9f7be6ed1db19f98909db`, teruggelezen en gelijk aan de bronkopie in `assets/site/theme-secties/` | `in-draft` |
+| `veyr_material`-settings in `index.json` | leeg (`{}`) — de sectie draait dus volledig op de schema-defaults | gemeten |
+| Restanten van deze sessie | `snippets/veyr-write-test.liquid` (inerte schrijfprobe) staat nog in de draft; theme-bestanden verwijderen is via de MCP-poort geblokkeerd | open |
+| Niet gemeten | alle overige Fable-bestanden, een diff tegen MAIN of tegen `202653794638`, en elke live- of previewcontrole | open |
+
+## Doeldraft `202653794638` — meting 2026-08-23/24 (niet langer de nieuwste draft)
 
 > [!warning] MAIN en doeldraft verschillen
 > MAIN `202626138446` bevat de oudere Market Takeover/lower-third-hero. Draft `202653794638` bevat inmiddels **zowel** de quick-add-bestsellersectie als de op 24-08 byte-exact teruggelezen statement-only hero. De eerdere fork “hero alleen in MAIN / quick-add alleen in `…638`” is daarmee voor deze twee doelwijzigingen vervangen. Open blijven een volledige remote diff, de expliciete publicatiekeuze en live QA na een eventuele publicatie → [[open-questions]].

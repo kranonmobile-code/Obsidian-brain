@@ -1,0 +1,1075 @@
+{%- comment -%}
+  VEYR Material — "AFTER THE CLICK" v2 (homepage material / quality section).
+  Redesign 2026-09-08 · status after build: in-draft
+  (nothing here is published or live-verified; replaces the role of veyr_why — never run both).
+
+  Why v2 replaces v1: v1 put a 4:5 photo card beside a five-column text column. The card read as a
+  picture parked next to copy, its coral glow and the render's own flare/smoke made the whole block
+  look cheap, and seven near-equal grey text blocks left no hierarchy after the heading.
+
+  v2 direction — one column, one event, one accent:
+  · One centred column at every width. No 7/5 split, no reflow that changes reading order.
+  · The photograph is no longer a card but a FULL-BLEED HORIZONTAL BAND with no radius, no shadow,
+    no glow. It is hard-cropped to a slice, desaturated and dissolved into the page on all four
+    edges, so the render's flare, smoke and prop fall outside the frame. With no image it degrades
+    to a pure-CSS brushed-steel band — the section is never broken and the photo can be switched off.
+  · Red appears EXACTLY ONCE (the ember square). The eyebrow, the CTA and the media glow lost it.
+  · The CTA is a hairline ghost pill, not a red gradient blob.
+
+  Mechanism (one sentence): one decisive clasp click answers "does it go green?" — a hairline closes
+  from both edges onto the metal band, snaps shut on an ember square, the two exact strings hard-cut
+  in on the click, and everything after it is calm.
+
+  Copy status: every material string is one of the nine owner-authorized strings of 2026-08-22;
+  evidence_status unverified. No paraphrase, no combination, no promotion to tested/certified.
+  Class-fact lines are material-class knowledge (sources on /pages/quality), never "our product is…".
+  The two proof strings come from `select` settings restricted to the authorized list
+  (18K Gold excluded — never on a silver-tone view); the editor cannot type a synonym.
+
+  Build: every CSS rule scoped to #VeyrMaterial-<section.id>, keyframes suffixed with the section id,
+  inline observer script guarded by a dataset flag, reveal once per page view (never a loop),
+  full prefers-reduced-motion fallback, Shopify.designMode bypass, no external assets, no sound.
+  Fully legible without JavaScript: the pre-reveal state exists only under .veyr-mat--js.
+{%- endcomment -%}
+
+{%- comment -%}
+VEYR Material — internal claim register (never render; never copy to metafields, SEO or feeds)
+Two axes per string: publication_authority | evidence_status. The first never overwrites the second.
+
+STRING / LINE                                   | publication_authority          | evidence_status | scope / note
+------------------------------------------------|--------------------------------|-----------------|--------------------------------------------
+"316L" (proof_1)                                | owner_authorized_2026_08_22    | unverified      | supplier statement; no alloy certificate (veyr-materiaalbewijs). Exact string only.
+"NO GREEN MARKS" (proof_2)                      | owner_authorized_2026_08_22    | unverified      | not tested. Exact string only; never paraphrase as "doesn't go green".
+fact_line_1 (316L = stainless with Cr + Mo)     | director_2026_09_05 (class-fact pool §D-1, §D-2, §D-3) | verified (class) | material-CLASS fact: Sandmeyer 316/316L spec sheet; worldstainless "The Safe Choice". Says nothing about what the supplier ships.
+care_line (rinse after sea/pool; salt & chlorine wear on any steel) | director_2026_09_05 (pool §D-13) | verified (class, relative wording) | Sandmeyer; Nickel Institute IGN 4-25-02 (snippet). Narrows WATERPROOF (shown on bestsellers); never widens it.
+subline ("you've probably owned one that did")  | brand_voice (persuasion §1.2 honest form) | n/a — reader's own memory | no brand, no jeweller, no category fact.
+ritual_line (clasp click)                       | merkkern ritual = voorstel as customer habit | n/a — no claim | regie mechanism; identity copy.
+eyebrow, heading ("Does it go green?")          | brand_voice (money word, veyr-doelgroep)   | n/a — question   | WIIFM opening; not a claim.
+honesty_label → /pages/quality                  | director §9 (D3)               | n/a             | link target must exist as an unpublished page before this section is enabled on a published theme.
+cta_label → /collections/all                    | n/a                            | n/a             | service copy absent by design (strip/quality page own it).
+
+REMOVED FROM THE DEFAULT COPY ON 2026-09-08 — "EN 1.4404".
+The designation itself is sound class knowledge (Metalcor 1.4404 = 316L). It is out of the rendered
+default for two reasons that point the same way: (a) product-level "316L" here is owner_authorized /
+evidence_status unverified, and setting a standard number straight after it makes an untested product
+read as standard-certified — the evidence-strengthening veyr-brand forbids; (b) merkkern volume axis:
+volume belongs in the image, never in a bewering. The `fact_line_1` field stays editable, so the line
+can be restored the day an alloy certificate exists — then it is evidence, not decoration.
+
+Not in this section, on purpose: BACL 2602R48448E (no SKU link), any number (µg, %, years, norm
+designations), "hypoallergenic/nickel-free/skin-safe/lead-free", "surgical/medical",
+"lab-tested/certified", "waterproof" as a new sentence, "lifetime/warranty/guarantee", PVD, prices,
+reviews, stars, badges, urgency, competitor names.
+Superlatives: none. "Here's ours" is a pointer, not a comparison.
+{%- endcomment -%}
+
+{%- liquid
+  assign vm_eyebrow = section.settings.eyebrow | default: 'Your first question' | escape
+  assign vm_heading = section.settings.heading | default: 'Does it go green?' | escape
+  assign vm_subline = section.settings.subline | default: "Fair question — you've probably owned one that did. Here's ours, in as few words as we can manage:" | escape
+  assign vm_proof_1 = section.settings.proof_1 | escape
+  assign vm_proof_2 = section.settings.proof_2 | escape
+  assign vm_fact_1 = section.settings.fact_line_1 | default: "316L is stainless steel with chromium and molybdenum in it — chromium for the invisible film that closes again where it's scratched, molybdenum for standing up to sweat and salt." | escape
+  assign vm_fact_2 = section.settings.fact_line_2 | escape
+  assign vm_ritual = section.settings.ritual_line | default: 'Put it on last. Close the clasp — one click — and get on with your day.' | escape
+  assign vm_care = section.settings.care_line | default: 'One thing we do ask: after sea or pool water, rinse it and pat it dry. Salt and chlorine wear on any steel, given time.' | escape
+  assign vm_honest_label = section.settings.honesty_label | default: "What has been tested — and what hasn't →" | escape
+  assign vm_honest_url = section.settings.honesty_url | default: '/pages/quality'
+  assign vm_cta_label = section.settings.cta_label | default: 'See the pieces →' | escape
+  assign vm_cta_url = section.settings.cta_url | default: '/collections/all'
+  assign vm_image = section.settings.image_url | default: 'https://cdn.shopify.com/s/files/1/1017/4706/5166/files/hf_20260807_081530_5c9b17a2-4998-4b5b-96f2-39c4d3e8c025.png?v=1786090778' | strip | escape
+  assign vm_alt = section.settings.image_alt | default: 'A polished chain, cropped to a single band of metal.' | escape
+  assign vm_focus = section.settings.image_focus | default: 78
+  assign vm_band_h = section.settings.band_height | default: 150
+  assign vm_accent = section.settings.accent_color | default: '#d9452e'
+  assign vm_pt = section.settings.padding_top | default: 96
+  assign vm_pb = section.settings.padding_bottom | default: 96
+
+  assign vm_show_image = true
+  if section.settings.show_image == false or vm_image == blank
+    assign vm_show_image = false
+  endif
+  assign vm_show_facts = true
+  if section.settings.show_fact_lines == false
+    assign vm_show_facts = false
+  endif
+  assign vm_show_care = true
+  if section.settings.show_care_line == false
+    assign vm_show_care = false
+  endif
+  assign vm_show_honest = true
+  if section.settings.show_honesty_link == false
+    assign vm_show_honest = false
+  endif
+  comment
+    The honesty link must never dangle. Until the target page is published the
+    storefront resolves it to an empty page, so hide the link rather than 404.
+  endcomment
+  if vm_show_honest and vm_honest_url contains '/pages/'
+    assign vm_honest_handle = vm_honest_url | split: '/pages/' | last | split: '?' | first | split: '#' | first
+    assign vm_honest_page = pages[vm_honest_handle]
+    if vm_honest_page == empty or vm_honest_page.url == blank
+      assign vm_show_honest = false
+    endif
+  endif
+  assign vm_reveal = true
+  if section.settings.reveal_motion == false
+    assign vm_reveal = false
+  endif
+
+  assign vm_srcset = false
+  assign vm_join = '?'
+  if vm_image contains 'cdn.shopify.com'
+    assign vm_srcset = true
+    if vm_image contains '?'
+      assign vm_join = '&amp;'
+    endif
+  endif
+-%}
+
+<section
+  id="VeyrMaterial-{{ section.id }}"
+  class="veyr-mat"
+  data-section-id="{{ section.id }}"
+  aria-labelledby="veyr-material-heading-{{ section.id }}"
+  style="--veyr-mat-pt: {{ vm_pt }}px; --veyr-mat-pb: {{ vm_pb }}px; --veyr-mat-accent: {{ vm_accent }}; --veyr-mat-band-h: {{ vm_band_h }}px; --veyr-mat-focus: {{ vm_focus }}%;"
+>
+  <div class="veyr-mat__ask">
+    {%- if vm_eyebrow != blank -%}
+      <p class="veyr-mat__eyebrow">{{ vm_eyebrow }}</p>
+    {%- endif -%}
+
+    {%- if vm_heading != blank -%}
+      <h2 class="veyr-mat__title" id="veyr-material-heading-{{ section.id }}">{{ vm_heading }}</h2>
+    {%- endif -%}
+
+    {%- if vm_subline != blank -%}
+      <p class="veyr-mat__sub">{{ vm_subline }}</p>
+    {%- endif -%}
+  </div>
+
+  {%- comment -%} The one visual event: a full-bleed band of metal, dissolved into the page on every edge. {%- endcomment -%}
+  <div class="veyr-mat__band{% unless vm_show_image %} veyr-mat__band--steel{% endunless %}">
+    {%- if vm_show_image -%}
+      <img
+        class="veyr-mat__img"
+        src="{{ vm_image }}"
+        {%- if vm_srcset %}
+        srcset="{{ vm_image }}{{ vm_join }}width=800 800w, {{ vm_image }}{{ vm_join }}width=1200 1200w, {{ vm_image }}{{ vm_join }}width=1600 1600w, {{ vm_image }}{{ vm_join }}width=2000 2000w"
+        sizes="100vw"
+        {%- endif %}
+        alt="{{ vm_alt }}"
+        width="2048"
+        height="2048"
+        loading="lazy"
+        decoding="async"
+      >
+    {%- endif -%}
+    <span class="veyr-mat__band-fade" aria-hidden="true"></span>
+  </div>
+
+  <div class="veyr-mat__answer">
+    <div class="veyr-mat__rule" aria-hidden="true">
+      <span class="veyr-mat__rule-dot"></span>
+    </div>
+
+    {%- if vm_proof_1 != blank or vm_proof_2 != blank -%}
+      <ul class="veyr-mat__proof" role="list">
+        {%- if vm_proof_1 != blank -%}
+          <li class="veyr-mat__proof-item">{{ vm_proof_1 }}</li>
+        {%- endif -%}
+        {%- if vm_proof_2 != blank -%}
+          <li class="veyr-mat__proof-item">{{ vm_proof_2 }}</li>
+        {%- endif -%}
+      </ul>
+    {%- endif -%}
+
+    {%- if vm_show_facts -%}
+      {%- if vm_fact_1 != blank -%}
+        <p class="veyr-mat__fact">{{ vm_fact_1 }}</p>
+      {%- endif -%}
+      {%- if vm_fact_2 != blank -%}
+        <p class="veyr-mat__fact">{{ vm_fact_2 }}</p>
+      {%- endif -%}
+    {%- endif -%}
+
+    {%- if vm_ritual != blank -%}
+      <p class="veyr-mat__ritual">{{ vm_ritual }}</p>
+    {%- endif -%}
+
+    {%- if vm_show_care and vm_care != blank -%}
+      <p class="veyr-mat__care">{{ vm_care }}</p>
+    {%- endif -%}
+
+    {%- if vm_cta_label != blank -%}
+      <a class="veyr-mat__cta" href="{{ vm_cta_url }}">{{ vm_cta_label }}</a>
+    {%- endif -%}
+
+    {%- if vm_show_honest and vm_honest_label != blank -%}
+      <a class="veyr-mat__honest" href="{{ vm_honest_url }}">{{ vm_honest_label }}</a>
+    {%- endif -%}
+  </div>
+</section>
+
+<style>
+  #shopify-section-{{ section.id }} {
+    margin: 0;
+    padding: 0;
+  }
+
+  #VeyrMaterial-{{ section.id }} {
+    display: block;
+    position: relative;
+    background: #050505;
+    color: #f5f5f5;
+    margin: 0 0 -1px;
+    padding: var(--veyr-mat-pt, 96px) 0 var(--veyr-mat-pb, 96px);
+    overflow: hidden;
+    font-family: var(--font-body--family, "Instrument Sans", Helvetica, Arial, sans-serif);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #VeyrMaterial-{{ section.id }},
+  #VeyrMaterial-{{ section.id }} * {
+    box-sizing: border-box;
+  }
+
+  /* One centred column at every width. Nothing reorders, nothing splits. */
+  #VeyrMaterial-{{ section.id }} .veyr-mat__ask,
+  #VeyrMaterial-{{ section.id }} .veyr-mat__answer {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 24px;
+    text-align: center;
+  }
+
+  #VeyrMaterial-{{ section.id }} .veyr-mat__eyebrow {
+    margin: 0 0 20px;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.52);
+  }
+
+  #VeyrMaterial-{{ section.id }} .veyr-mat__title {
+    margin: 0 0 22px;
+    font-family: var(--font-heading--family, "Instrument Serif", Georgia, serif);
+    font-weight: 400;
+    font-size: clamp(46px, 8.4vw, 86px);
+    line-height: 0.94;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+    color: #f6f5f3;
+  }
+
+  #VeyrMaterial-{{ section.id }} .veyr-mat__sub {
+    max-width: 38ch;
+    margin: 0 auto;
+    font-size: 15.5px;
+    line-height: 1.62;
+    color: rgba(255, 255, 255, 0.56);
+    text-wrap: pretty;
+  }
+
+  /* --- The band ---
+     Full-bleed, no radius, no shadow, no glow. A hard horizontal slice of the
+     photograph, desaturated and dissolved into #050505 on all four edges, so
+     the source render's flare, smoke and prop sit outside the frame. */
+  #VeyrMaterial-{{ section.id }} .veyr-mat__band {
+    --veyr-mat-zoom: 1;
+    position: relative;
+    width: 100%;
+    height: var(--veyr-mat-band-h, 150px);
+    margin: 48px 0 0;
+    overflow: hidden;
+    background: #050505;
+  }
+
+  #VeyrMaterial-{{ section.id }} .veyr-mat__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center var(--veyr-mat-focus, 78%);
+    transform: scale(var(--veyr-mat-zoom, 1));
+    transform-origin: center var(--veyr-mat-focus, 78%);
+    /* saturate(0.1) is deliberate: the source render carries a burgundy rim light
+       and a smoke gradient that read as "AI render" the moment any colour survives. */
+    filter: saturate(0.1) contrast(1.1) brightness(0.84);
+  }
+
+  /* No photograph → a brushed-steel band, so the section is never broken. */
+  #VeyrMaterial-{{ section.id }} .veyr-mat__band--steel {
+    background:
+      linear-gradient(
+        90deg,
+        #050505 0%,
+        #1a1a1c 22%,
+        #6e7075 44%,
+        #c3c6ca 50%,
+        #6e7075 56%,
+        #1a1a1c 78%,
+        #050505 100%
+      );
+  }
+
+  #VeyrMaterial-{{ section.id }} .veyr-mat__band--steel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.05) 0 1px,
+      rgba(0, 0, 0, 0.05) 1px 3px
+    );
+  }
+
+  #VeyrMaterial-{{ section.id }} .veyr-mat__band-fade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(
+        90deg,
+        #050505 0%,
+        rgba(5, 5, 5, 0) 22%,
+        rgba(5, 5, 5, 0) 78%,
+        #050505 100%
+      ),
+      linear-gradient(
+        180deg,
+        #050505 0%,
+        rgba(5, 5, 5, 0) 30%,
+        rgba(5, 5, 5, 0) 58%,
+        rgba(5, 5, 5, 0.94) 100%
+      );
+  }
+
+  /* --- The click ---
+     Two hairline halves close from the outer edges onto an ember square,
+     directly under the metal. This is the only red in the section. */
+  #VeyrMaterial-{{ section.id }} .veyr-mat__rule {
+    position: relative;
+    width: min(360px, 78%);
+    height: 7px;
+    margin: 0 auto 30px;
+  }
+
+  #VeyrMaterial-{{ section.id }} .veyr-mat__rule::before,
+  #VeyrMaterial-{{ section.id }} .veyr-mat__rule::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    width: 50%;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.26) 100%);
+  }
+
+  #VeyrMaterial-{{ section.id }} .veyr-mat__rule::before {
+    left: 0;
+    transform-origin: left center;
+  }
+
+  #VeyrMaterial-{{ section.id }} .veyr-mat__rule::after {
+    right: 0;
+    transform-origin: right center;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0) 100%);
+  }
+
+  #VeyrMaterial-{{ section.id }} .veyr-mat__rule-dot {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    margin-left: -3.5px;
+    background: var(--veyr-mat-accent, #d9452e);
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  }
+
+  /* The answer: an inscription, not a badge strip. Restrained on purpose —
+     these two strings are owner-authorized, not tested; volume belongs in the
+     image, never in a claim. */
+  #VeyrMaterial-{{ section.id }} .veyr-mat__proof {
+    list-style: none;
+    margin: 0 0 30px;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px 18px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    line-height: 1.3;
+    color: #ffffff;
+  }
+
+  #VeyrMaterial-{{ section.id }} .veyr-mat__proof-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  #VeyrMaterial-{{ section.id }} .veyr-mat__proof-item + .veyr-mat__proof-item::before {
+    content: "";
+    flex: 0 0 auto;
+    width: 4px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.34);
+    transform: rotate(45deg);
+  }
+
+  #VeyrMaterial-{{ section.id }} .veyr-mat__fact {
+    max-width: 52ch;
+    margin: 0 auto 34px;
+    font-size: 14px;
+    line-height: 1.78;
+    color: rgba(255, 255, 255, 0.5);
+    text-wrap: pretty;
+  }
+
+  #VeyrMaterial-{{ section.id }} .veyr-mat__fact + .veyr-mat__fact {
+    margin-top: -20px;
+  }
+
+  #VeyrMaterial-{{ section.id }} .veyr-mat__ritual {
+    max-width: 24ch;
+    margin: 0 auto 34px;
+    font-family: var(--font-heading--family, "Instrument Serif", Georgia, serif);
+    font-weight: 400;
+    font-size: clamp(23px, 3vw, 29px);
+    line-height: 1.24;
+    letter-spacing: -0.015em;
+    color: #f0e9df;
+    text-wrap: balance;
+  }
+
+  #VeyrMaterial-{{ section.id }} .veyr-mat__care {
+    max-width: 46ch;
+    margin: 0 auto 36px;
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.46);
+    text-wrap: pretty;
+  }
+
+  #VeyrMaterial-{{ section.id }} .veyr-mat__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 30px;
+    border: 1px solid rgba(255, 255, 255, 0.38);
+    border-radius: 999px;
+    background: transparent;
+    color: #f6f5f3;
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    line-height: 1;
+    transition: border-color 200ms ease, background-color 200ms ease;
+  }
+
+  #VeyrMaterial-{{ section.id }} .veyr-mat__cta:hover {
+    border-color: rgba(255, 255, 255, 0.72);
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  #VeyrMaterial-{{ section.id }} .veyr-mat__cta:focus-visible,
+  #VeyrMaterial-{{ section.id }} .veyr-mat__honest:focus-visible {
+    outline: 2px solid var(--veyr-mat-accent, #d9452e);
+    outline-offset: 3px;
+  }
+
+  #VeyrMaterial-{{ section.id }} .veyr-mat__honest {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    width: max-content;
+    max-width: 100%;
+    margin: 12px auto 0;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.5);
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.22);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    transition: color 200ms ease, text-decoration-color 200ms ease;
+  }
+
+  #VeyrMaterial-{{ section.id }} .veyr-mat__honest:hover {
+    color: #f0e9df;
+    text-decoration-color: rgba(255, 255, 255, 0.5);
+  }
+
+  /* --- Reveal, once per page view ---
+     Pre-reveal state only under .veyr-mat--js, so a script failure never hides copy. */
+  @media (prefers-reduced-motion: no-preference) {
+    #VeyrMaterial-{{ section.id }}.veyr-mat--js .veyr-mat__eyebrow,
+    #VeyrMaterial-{{ section.id }}.veyr-mat--js .veyr-mat__title,
+    #VeyrMaterial-{{ section.id }}.veyr-mat--js .veyr-mat__sub {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+
+    #VeyrMaterial-{{ section.id }}.veyr-mat--js .veyr-mat__band {
+      opacity: 0;
+    }
+
+    #VeyrMaterial-{{ section.id }}.veyr-mat--js .veyr-mat__img {
+      transform: scale(calc(var(--veyr-mat-zoom, 1) * 1.06));
+    }
+
+    #VeyrMaterial-{{ section.id }}.veyr-mat--js .veyr-mat__rule::before,
+    #VeyrMaterial-{{ section.id }}.veyr-mat--js .veyr-mat__rule::after {
+      transform: scaleX(0);
+    }
+
+    #VeyrMaterial-{{ section.id }}.veyr-mat--js .veyr-mat__rule-dot {
+      transform: scale(0);
+    }
+
+    #VeyrMaterial-{{ section.id }}.veyr-mat--js .veyr-mat__proof {
+      opacity: 0;
+    }
+
+    #VeyrMaterial-{{ section.id }}.veyr-mat--js .veyr-mat__fact,
+    #VeyrMaterial-{{ section.id }}.veyr-mat--js .veyr-mat__ritual,
+    #VeyrMaterial-{{ section.id }}.veyr-mat--js .veyr-mat__care,
+    #VeyrMaterial-{{ section.id }}.veyr-mat--js .veyr-mat__cta,
+    #VeyrMaterial-{{ section.id }}.veyr-mat--js .veyr-mat__honest {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    /* 1. the question */
+    #VeyrMaterial-{{ section.id }}.veyr-mat--js.is-inview .veyr-mat__eyebrow {
+      animation: veyr-mat-rise-{{ section.id }} 600ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
+    }
+
+    #VeyrMaterial-{{ section.id }}.veyr-mat--js.is-inview .veyr-mat__title {
+      animation: veyr-mat-rise-{{ section.id }} 600ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+    }
+
+    #VeyrMaterial-{{ section.id }}.veyr-mat--js.is-inview .veyr-mat__sub {
+      animation: veyr-mat-rise-{{ section.id }} 600ms cubic-bezier(0.22, 1, 0.36, 1) 160ms both;
+    }
+
+    /* 2. the metal arrives */
+    #VeyrMaterial-{{ section.id }}.veyr-mat--js.is-inview .veyr-mat__band {
+      animation: veyr-mat-fade-{{ section.id }} 900ms cubic-bezier(0.22, 1, 0.36, 1) 240ms both;
+    }
+
+    #VeyrMaterial-{{ section.id }}.veyr-mat--js.is-inview .veyr-mat__img {
+      animation: veyr-mat-settle-img-{{ section.id }} 1400ms cubic-bezier(0.22, 1, 0.36, 1) 240ms both;
+    }
+
+    /* 3. the click — halves close from the outer edges, the square snaps in where they meet */
+    #VeyrMaterial-{{ section.id }}.veyr-mat--js.is-inview .veyr-mat__rule::before,
+    #VeyrMaterial-{{ section.id }}.veyr-mat--js.is-inview .veyr-mat__rule::after {
+      animation: veyr-mat-close-{{ section.id }} 520ms cubic-bezier(0.16, 1, 0.3, 1) 620ms both;
+    }
+
+    #VeyrMaterial-{{ section.id }}.veyr-mat--js.is-inview .veyr-mat__rule-dot {
+      animation: veyr-mat-snap-{{ section.id }} 160ms cubic-bezier(0.22, 1, 0.36, 1) 1100ms both;
+    }
+
+    /* 4. proof pair — hard cut on the click, then a one-pixel settle.
+       One keyframe set on purpose: the earlier two-animation shorthand filled at
+       opacity 0 in Chromium and the pair never appeared. */
+    #VeyrMaterial-{{ section.id }}.veyr-mat--js.is-inview .veyr-mat__proof {
+      animation: veyr-mat-cut-{{ section.id }} 130ms linear 1120ms both;
+    }
+
+    /* 5. calm completion — stagger 90 ms */
+    #VeyrMaterial-{{ section.id }}.veyr-mat--js.is-inview .veyr-mat__fact {
+      animation: veyr-mat-rise-sm-{{ section.id }} 520ms cubic-bezier(0.22, 1, 0.36, 1) 1200ms both;
+    }
+
+    #VeyrMaterial-{{ section.id }}.veyr-mat--js.is-inview .veyr-mat__fact + .veyr-mat__fact {
+      animation-delay: 1290ms;
+    }
+
+    #VeyrMaterial-{{ section.id }}.veyr-mat--js.is-inview .veyr-mat__ritual {
+      animation: veyr-mat-rise-sm-{{ section.id }} 520ms cubic-bezier(0.22, 1, 0.36, 1) 1380ms both;
+    }
+
+    #VeyrMaterial-{{ section.id }}.veyr-mat--js.is-inview .veyr-mat__care {
+      animation: veyr-mat-rise-sm-{{ section.id }} 520ms cubic-bezier(0.22, 1, 0.36, 1) 1470ms both;
+    }
+
+    #VeyrMaterial-{{ section.id }}.veyr-mat--js.is-inview .veyr-mat__cta {
+      animation: veyr-mat-rise-sm-{{ section.id }} 520ms cubic-bezier(0.22, 1, 0.36, 1) 1560ms both;
+    }
+
+    #VeyrMaterial-{{ section.id }}.veyr-mat--js.is-inview .veyr-mat__honest {
+      animation: veyr-mat-rise-sm-{{ section.id }} 520ms cubic-bezier(0.22, 1, 0.36, 1) 1650ms both;
+    }
+  }
+
+  @keyframes veyr-mat-fade-{{ section.id }} {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes veyr-mat-settle-img-{{ section.id }} {
+    from { transform: scale(calc(var(--veyr-mat-zoom, 1) * 1.06)); }
+    to { transform: scale(var(--veyr-mat-zoom, 1)); }
+  }
+
+  @keyframes veyr-mat-rise-{{ section.id }} {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @keyframes veyr-mat-rise-sm-{{ section.id }} {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @keyframes veyr-mat-close-{{ section.id }} {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
+  @keyframes veyr-mat-snap-{{ section.id }} {
+    0% { transform: scale(0); }
+    60% { transform: scale(1.25); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes veyr-mat-cut-{{ section.id }} {
+    0% { opacity: 0; transform: translateY(1px); }
+    1% { opacity: 1; transform: translateY(1px); }
+    100% { opacity: 1; transform: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #VeyrMaterial-{{ section.id }} .veyr-mat__band,
+    #VeyrMaterial-{{ section.id }} .veyr-mat__img,
+    #VeyrMaterial-{{ section.id }} .veyr-mat__eyebrow,
+    #VeyrMaterial-{{ section.id }} .veyr-mat__title,
+    #VeyrMaterial-{{ section.id }} .veyr-mat__sub,
+    #VeyrMaterial-{{ section.id }} .veyr-mat__rule::before,
+    #VeyrMaterial-{{ section.id }} .veyr-mat__rule::after,
+    #VeyrMaterial-{{ section.id }} .veyr-mat__rule-dot,
+    #VeyrMaterial-{{ section.id }} .veyr-mat__proof,
+    #VeyrMaterial-{{ section.id }} .veyr-mat__fact,
+    #VeyrMaterial-{{ section.id }} .veyr-mat__ritual,
+    #VeyrMaterial-{{ section.id }} .veyr-mat__care,
+    #VeyrMaterial-{{ section.id }} .veyr-mat__cta,
+    #VeyrMaterial-{{ section.id }} .veyr-mat__honest {
+      animation: none !important;
+      transition-duration: 0.01ms !important;
+      opacity: 1 !important;
+    }
+
+    #VeyrMaterial-{{ section.id }} .veyr-mat__img {
+      transform: scale(var(--veyr-mat-zoom, 1)) !important;
+    }
+
+    #VeyrMaterial-{{ section.id }} .veyr-mat__eyebrow,
+    #VeyrMaterial-{{ section.id }} .veyr-mat__title,
+    #VeyrMaterial-{{ section.id }} .veyr-mat__sub,
+    #VeyrMaterial-{{ section.id }} .veyr-mat__rule::before,
+    #VeyrMaterial-{{ section.id }} .veyr-mat__rule-dot,
+    #VeyrMaterial-{{ section.id }} .veyr-mat__proof,
+    #VeyrMaterial-{{ section.id }} .veyr-mat__fact,
+    #VeyrMaterial-{{ section.id }} .veyr-mat__ritual,
+    #VeyrMaterial-{{ section.id }} .veyr-mat__care,
+    #VeyrMaterial-{{ section.id }} .veyr-mat__cta,
+    #VeyrMaterial-{{ section.id }} .veyr-mat__honest {
+      transform: none !important;
+    }
+  }
+
+  @media screen and (max-width: 989px) {
+    #VeyrMaterial-{{ section.id }} {
+      padding: calc(var(--veyr-mat-pt, 96px) * 0.8) 0 calc(var(--veyr-mat-pb, 96px) * 0.8);
+    }
+
+    #VeyrMaterial-{{ section.id }} .veyr-mat__band {
+      --veyr-mat-zoom: 1.25;
+      height: calc(var(--veyr-mat-band-h, 150px) * 0.86);
+      margin-top: 42px;
+    }
+
+    #VeyrMaterial-{{ section.id }} .veyr-mat__img {
+      object-position: center calc(var(--veyr-mat-focus, 78%) - 3%);
+      transform-origin: center calc(var(--veyr-mat-focus, 78%) - 3%);
+    }
+  }
+
+  /* Mobile: the question, the metal and the answer inside one thumb-scroll. */
+  @media screen and (max-width: 640px) {
+    #VeyrMaterial-{{ section.id }} {
+      padding: calc(var(--veyr-mat-pt, 96px) * 0.66) 0 calc(var(--veyr-mat-pb, 96px) * 0.66);
+    }
+
+    #VeyrMaterial-{{ section.id }} .veyr-mat__ask,
+    #VeyrMaterial-{{ section.id }} .veyr-mat__answer {
+      padding: 0 22px;
+    }
+
+    #VeyrMaterial-{{ section.id }} .veyr-mat__eyebrow {
+      margin-bottom: 16px;
+      letter-spacing: 0.26em;
+    }
+
+    #VeyrMaterial-{{ section.id }} .veyr-mat__title {
+      font-size: clamp(40px, 12vw, 56px);
+      margin-bottom: 18px;
+    }
+
+    #VeyrMaterial-{{ section.id }} .veyr-mat__sub {
+      font-size: 15px;
+      max-width: 34ch;
+    }
+
+    #VeyrMaterial-{{ section.id }} .veyr-mat__band {
+      --veyr-mat-zoom: 1.6;
+      height: calc(var(--veyr-mat-band-h, 150px) * 0.76);
+      margin-top: 34px;
+    }
+
+    #VeyrMaterial-{{ section.id }} .veyr-mat__img {
+      object-position: center calc(var(--veyr-mat-focus, 78%) - 6%);
+      transform-origin: center calc(var(--veyr-mat-focus, 78%) - 6%);
+    }
+
+    #VeyrMaterial-{{ section.id }} .veyr-mat__rule {
+      margin-bottom: 26px;
+    }
+
+    #VeyrMaterial-{{ section.id }} .veyr-mat__proof {
+      gap: 8px 14px;
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      margin-bottom: 26px;
+    }
+
+    #VeyrMaterial-{{ section.id }} .veyr-mat__proof-item {
+      gap: 14px;
+    }
+
+    #VeyrMaterial-{{ section.id }} .veyr-mat__fact {
+      font-size: 13.5px;
+      margin-bottom: 30px;
+    }
+
+    #VeyrMaterial-{{ section.id }} .veyr-mat__ritual {
+      max-width: 20ch;
+      margin-bottom: 30px;
+    }
+
+    #VeyrMaterial-{{ section.id }} .veyr-mat__care {
+      margin-bottom: 32px;
+    }
+
+    #VeyrMaterial-{{ section.id }} .veyr-mat__cta {
+      width: 100%;
+    }
+  }
+</style>
+
+{%- if vm_reveal -%}
+<script>
+  (function () {
+    var root = document.getElementById('VeyrMaterial-{{ section.id }}');
+    if (!root || root.dataset.vmInit === '1') return;
+    root.dataset.vmInit = '1';
+
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if ((window.Shopify && window.Shopify.designMode) || reduce.matches || !('IntersectionObserver' in window)) {
+      root.classList.add('is-inview');
+      return;
+    }
+
+    root.classList.add('veyr-mat--js');
+
+    var done = false;
+    var seen = false;
+    var io = null;
+    var timer = 0;
+
+    function reveal() {
+      if (done) return;
+      done = true;
+      root.classList.add('is-inview');
+      if (io) io.disconnect();
+      if (timer) window.clearTimeout(timer);
+    }
+
+    io = new IntersectionObserver(function (entries) {
+      seen = true;
+      for (var i = 0; i < entries.length; i++) {
+        if (entries[i].isIntersecting) { reveal(); return; }
+      }
+    }, { threshold: 0.18, rootMargin: '0px 0px -8% 0px' });
+    io.observe(root);
+
+    /* Safety net: if the observer never reports at all (rare in-app browsers), show everything. */
+    timer = window.setTimeout(function () {
+      if (!seen) reveal();
+    }, 3000);
+
+    if (reduce.addEventListener) {
+      reduce.addEventListener('change', function () {
+        if (reduce.matches) reveal();
+      });
+    }
+  })();
+</script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "VEYR Material",
+  "tag": "section",
+  "class": "veyr-material-section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Question"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Your first question"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Does it go green?"
+    },
+    {
+      "type": "textarea",
+      "id": "subline",
+      "label": "Subline",
+      "default": "Fair question — you've probably owned one that did. Here's ours, in as few words as we can manage:"
+    },
+    {
+      "type": "header",
+      "content": "Proof pair"
+    },
+    {
+      "type": "paragraph",
+      "content": "Only the authorized strings can be chosen. Pick the empty option to hide one. Keep this pair small — these strings are authorized, not tested."
+    },
+    {
+      "type": "select",
+      "id": "proof_1",
+      "label": "Proof 1",
+      "options": [
+        { "value": "", "label": "— none —" },
+        { "value": "STAINLESS STEEL", "label": "STAINLESS STEEL" },
+        { "value": "316L", "label": "316L" },
+        { "value": "WATERPROOF", "label": "WATERPROOF" },
+        { "value": "TARNISH-RESISTANT", "label": "TARNISH-RESISTANT" },
+        { "value": "NO GREEN MARKS", "label": "NO GREEN MARKS" },
+        { "value": "MADE FOR DAILY WEAR", "label": "MADE FOR DAILY WEAR" },
+        { "value": "PREMIUM QUALITY", "label": "PREMIUM QUALITY" },
+        { "value": "BUILT TO LAST", "label": "BUILT TO LAST" }
+      ],
+      "default": "316L"
+    },
+    {
+      "type": "select",
+      "id": "proof_2",
+      "label": "Proof 2",
+      "options": [
+        { "value": "", "label": "— none —" },
+        { "value": "STAINLESS STEEL", "label": "STAINLESS STEEL" },
+        { "value": "316L", "label": "316L" },
+        { "value": "WATERPROOF", "label": "WATERPROOF" },
+        { "value": "TARNISH-RESISTANT", "label": "TARNISH-RESISTANT" },
+        { "value": "NO GREEN MARKS", "label": "NO GREEN MARKS" },
+        { "value": "MADE FOR DAILY WEAR", "label": "MADE FOR DAILY WEAR" },
+        { "value": "PREMIUM QUALITY", "label": "PREMIUM QUALITY" },
+        { "value": "BUILT TO LAST", "label": "BUILT TO LAST" }
+      ],
+      "default": "NO GREEN MARKS"
+    },
+    {
+      "type": "header",
+      "content": "Facts and care"
+    },
+    {
+      "type": "textarea",
+      "id": "fact_line_1",
+      "label": "Fact line 1",
+      "info": "Material-class knowledge, sourced on the quality page. Never a sentence about our own product, and no norm designations while 316L is unverified per SKU.",
+      "default": "316L is stainless steel with chromium and molybdenum in it — chromium for the invisible film that closes again where it's scratched, molybdenum for standing up to sweat and salt."
+    },
+    {
+      "type": "textarea",
+      "id": "fact_line_2",
+      "label": "Fact line 2 (optional)",
+      "info": "Empty by design — one fact line reads calmer than two. Leave it blank unless a second class fact truly earns its place."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_fact_lines",
+      "label": "Show fact lines",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "ritual_line",
+      "label": "Ritual line",
+      "default": "Put it on last. Close the clasp — one click — and get on with your day."
+    },
+    {
+      "type": "textarea",
+      "id": "care_line",
+      "label": "Care line",
+      "default": "One thing we do ask: after sea or pool water, rinse it and pat it dry. Salt and chlorine wear on any steel, given time."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_care_line",
+      "label": "Show care line",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Links"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "Button label",
+      "default": "See the pieces →"
+    },
+    {
+      "type": "url",
+      "id": "cta_url",
+      "label": "Button link",
+      "info": "Defaults to /collections/all."
+    },
+    {
+      "type": "text",
+      "id": "honesty_label",
+      "label": "Honesty link label",
+      "default": "What has been tested — and what hasn't →"
+    },
+    {
+      "type": "url",
+      "id": "honesty_url",
+      "label": "Honesty link",
+      "info": "Defaults to /pages/quality. Hidden automatically until that page exists."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_honesty_link",
+      "label": "Show honesty link",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "The band"
+    },
+    {
+      "type": "paragraph",
+      "content": "One full-bleed slice of metal. No card, no glow — the crop is meant to cut away everything except the chain. Switch the image off and the band falls back to brushed steel."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_image",
+      "label": "Use a photograph",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "image_url",
+      "label": "Image URL (full CDN URL)",
+      "info": "One photoreal macro. No text on the image, no second image. A real photograph beats a render here.",
+      "default": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/hf_20260807_081530_5c9b17a2-4998-4b5b-96f2-39c4d3e8c025.png?v=1786090778"
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image alt text",
+      "default": "A polished chain, cropped to a single band of metal."
+    },
+    {
+      "type": "range",
+      "id": "image_focus",
+      "label": "Crop height",
+      "info": "Which horizontal slice of the image the band shows. 0% = top edge, 100% = bottom edge. Narrow screens crop a little higher and zoom in, so the chain still fills the band.",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 78
+    },
+    {
+      "type": "range",
+      "id": "band_height",
+      "label": "Band height (desktop)",
+      "min": 80,
+      "max": 320,
+      "step": 10,
+      "unit": "px",
+      "default": 150
+    },
+    {
+      "type": "header",
+      "content": "Layout and motion"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent (ember square, focus ring)",
+      "info": "The only colour in the section. Keep it to one element.",
+      "default": "#d9452e"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 96
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 96
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal_motion",
+      "label": "Reveal on scroll (once per page view)",
+      "info": "Always respects the visitor's reduced-motion preference.",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "VEYR Material",
+      "category": "VEYR"
+    }
+  ]
+}
+{% endschema %}

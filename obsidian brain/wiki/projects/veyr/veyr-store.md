@@ -4,7 +4,7 @@ project_id: serhat-second-brain
 knowledge_id: veyr-store
 type: project-note
 status: active
-updated: 2026-08-22
+updated: 2026-09-08
 owner: Serhat
 fact_carrier: false
 lookup: true
@@ -51,6 +51,29 @@ Volledige collectie-uitbreiding staat als **concept** in Shopify: 5 mm statement
 ## Site-intro — historische intentie, later vervangen
 
 De beslissing van 03-08 was een bewegende brandvideo via Higgsfield. De koppeling kwam later tot stand en de oude hero-chain-blocker is vervangen door werken met echte SKU’s. Actuele creatieve richting: [[veyr-concepten]] en [[veyr-content]].
+
+## Materiaalsectie "Does it go green?" — herontwerp v2 op Fable-draft 08-09 (`in-draft`)
+
+Serhat, 08-09: de sectie op de nieuwste Shopify-draft "Fable" is lelijk en onaantrekkelijk, past niet bij de stijl en haalt het imago omlaag; de afbeelding is overdreven en zomaar neergezet — "AI slop". Opdracht: herstructureren en iets moois maken.
+
+**Diagnose van v1.** Vier oorzaken, geen smaakkwestie:
+1. De foto zat als 4:5-kaart met afgeronde hoeken, randschaduw en een rode gloed (`box-shadow … rgba(140,40,32,.35)`) náást een vijfkolomstekstkolom. Een kaart naast tekst leest als een geparkeerd plaatje, niet als compositie.
+2. De bron is een render met een bordeauxrode rookachtergrond, een neplensflare en een generiek zwart blok — precies de kenmerken die als AI-beeld herkend worden, en op volle grootte onontkoombaar.
+3. Rood kwam vijf keer terug (eyebrow, ruitje, scheidingsteken, CTA-gradient, beeldgloed). Eén accent leest duur, vijf leest goedkoop.
+4. Na de kop stonden zeven tekstblokken in bijna hetzelfde grijs: geen hiërarchie, dus een muur.
+
+**v2 — één kolom, één gebeurtenis, één accent.**
+- Eén gecentreerde kolom op elke breedte; de desktop 7/5-splitsing en de mobiele herordening zijn weg, dus de leesvolgorde is overal gelijk.
+- De foto is geen kaart meer maar een **full-bleed horizontale band** zonder radius, schaduw of gloed, hard gecropt tot een strook en aan alle vier de randen in `#050505` opgelost. Flare, rook en blok vallen buiten beeld. `saturate(0.1)` haalt het laatste bordeaux eruit; desktop toont de band op 1×, smallere schermen zoomen naar 1.25× en 1.6× en croppen iets hoger, want een vierkante bron in een brede lage bak levert anders een lege rechterhelft.
+- Zonder foto valt de band terug op een pure-CSS geborstelde staalband, dus de sectie kan nooit stuk en het beeld is met één vinkje uit te zetten.
+- Rood komt **exact één keer** voor (het ember-ruitje waar de sluitlijn dichtklikt). De CTA is een haarlijn-ghostpill in plaats van een rode gradient.
+- De twee toegestane strings staan bewust ingetogen als inscriptie, niet als badge-strip en niet vergroot: volume hoort in het beeld, nooit in een bewering ([[veyr-merkkern]]).
+
+**Claimwijziging — "EN 1.4404" uit de zichtbare copy.** De feitregel luidde *"316L is a chromium–nickel–molybdenum stainless steel, EN 1.4404."* De aanduiding zelf klopt als klassekennis, maar productniveau-`316L` is hier `owner_authorized` met `evidence_status: unverified` ([[veyr-materiaalbewijs]]); een normnummer direct erachter laat een ongetest product als normgecertificeerd lezen, en dat is precies de bewijsversterking die [[veyr-brand]] verbiedt. De regel is vervangen door dezelfde klassekennis in gewone taal, zonder normnummer. Het veld blijft bewerkbaar, dus de aanduiding kan terug zodra er een legeringscertificaat is — dan is het bewijs in plaats van decoratie. Geen enkele andere claim is toegevoegd, verbreed of geparafraseerd.
+
+**Uitvoering en QA.** Gebouwd en visueel getoetst op 390/768/1280/1600 in Chromium met de theme-eigen Instrument Serif/Sans, vóór het wegschrijven. Twee echte bugs onderweg gevonden en gefixt: de rechterhelft van de sluitlijn werd door `rotate(180deg)` om zijn eigen rechterrand buiten de container geduwd, en de proof-regel `316L ◆ NO GREEN MARKS` bleef op `opacity: 0` staan doordat een tweeledige `animation`-shorthand met `steps(1, end)` in Chromium op nul vulde — beide waren onzichtbaar in de code en alleen in de render te zien. Gemeten resultaat: geen console-errors, geen horizontale scroll, alle tekstkleuren ≥4,5:1 en de ghostrand ≥3:1 op `#050505`, tapdoelen 48 px en 44 px, `prefers-reduced-motion` toont alles zonder de crop te verliezen, en zonder JavaScript blijft elk woord leesbaar. Ook gevonden en gefixt: een apostroffout in de schema-default die de preview niet ving omdat `index.json` geen settings voor deze sectie bevat en de schema-default dus rendert.
+
+Bron byte-exact bewaard als `assets/site/theme-secties/veyr-material-v2-2026-09-08.liquid` (`md5 36299ba98ef9f7be6ed1db19f98909db`), identiek aan wat op draft `203734876494` staat → [[current-state]]. **Niets gepubliceerd; geen enkele preview- of live-verificatie uitgevoerd** — de beoordeling gebeurde op een lokale reconstructie van de sectie, niet op de Shopify-preview zelf.
 
 ## Productovergang + TAP ME-beam — nieuwste draft 22-08 (`in-draft`)
 

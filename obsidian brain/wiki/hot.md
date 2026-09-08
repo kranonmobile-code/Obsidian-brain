@@ -6,7 +6,7 @@ project_id: serhat-second-brain
 knowledge_id: core-hot
 type: active-plan
 status: current
-updated: 2026-08-24
+updated: 2026-09-08
 fact_carrier: false
 owner: Serhat
 review_after: 2026-08-25
@@ -17,13 +17,14 @@ review_after: 2026-08-25
 > [!danger] Plan, geen live bewijs
 > VEYR is primair. Feiten en scoped freshness: [[current-state]]; merkbesturing: [[veyr-merkkern]]; voorgeschiedenis: [[hot-2026-08-22-pre-merkkern-overhaul]] en [[log]].
 
-## Volgende vijf uitkomsten
+## Volgende uitkomsten
 
 1. **Merkkern is beslecht (22-08).** `THE STRONGEST PRESENCE IN THE GAME.` blijft op Serhats keuze als scoped uitzondering in de huidige doeldrafthero; rest: publiek lexicon en uiteindelijke publicatiecopy bepalen → [[veyr-merkkern]] · [[veyr-brand]] · [[open-questions]].
 2. **Trust en operatie sluiten:** bewijs/bevoegdheid, prijsanker, retour/levering/support, leverancier/SKU/sample en bedrijf/betaling/belasting in die volgorde → [[veyr-trust-remediation]] · [[veyr-materiaalbewijs]] · [[veyr-prijsarchitectuur]].
 3. **De samengebrachte doeldraft beoordelen en de publicatiekeuze sluiten:** draft `202653794638` bevat nu zowel de QA-geverifieerde quick-add-bestsellersectie als de op 24-08 byte-exact teruggelezen statement-only hero; hij blijft `UNPUBLISHED`. MAIN `202626138446` toont nog de oudere Market Takeover/lower-third-richting. Nodig: (a) een volledige remote diff tussen MAIN en `…638`, (b) screenshots en een fysieke iPhone-Safari-gevoelstest, (c) Serhats expliciete publicatiekeuze en bevoegdheid, en (d) na eventuele publicatie een schone homepage/PDP/cart/checkout-verificatie → [[veyr-store]] · [[veyr-state-verificatie-2026-08-18-22]].
-4. **Nieuwe 15s site-intro naar film brengen:** het 12-keyframepakket (9:16, 1080×1920), de Seedance 2.5-prompt, timings en het zwarte aansluitframe zijn klaar. Volgende poort: Serhat beoordeelt eerst de stills; daarna pas genereren in CapCut, op het eerste volledig zwarte frame knippen en het bestaande `REMEMBER US → VEYR → juwelen omhoog`-slot terugplaatsen. Er is nog geen video, theme-inzet of publicatie → [[veyr-visuals]] · [[creatieve-regie]].
-5. **AURELIS “Ball Court” kleurselector beoordelen vóór motion:** zeven 4:5-keyframes, de 14s Seedance 2.5-masterprompt, uploadvolgorde, tijdmapping en overdrachtszip staan klaar in `assets/visuals/aurelis-carousel/`. Volgende poort: Serhat beoordeelt eerst productvorm, kleurvolgorde, theatergevoel en zichtbaarheid van de zijballen; daarna pas Seedance genereren. De officiële mark moet in de definitieve video als exact motion-tracked overlay worden vastgezet. Er is nog geen video, sectiecode, theme-inzet of publicatie → [[veyr-visuals]].
+4. **Materiaalsectie beoordelen in de Shopify-preview van Fable.** De sectie "Does it go green?" is op 08-09 herontworpen en byte-exact op draft `203734876494` gezet: één gecentreerde kolom, de foto als full-bleed metaalband in plaats van een kaart, rood nog exact één keer, en `EN 1.4404` uit de zichtbare copy omdat een normnummer naast een `unverified` 316L als certificering leest. Getoetst op 390/768/1280/1600 in een lokale reconstructie — **niet** in de Shopify-preview. Volgende poort: Serhat bekijkt de echte preview op zijn iPhone en beslist over de bandcrop en het beeld zelf; de renderbron blijft de zwakste schakel en verdient een echte macrofoto → [[veyr-store]] · [[current-state]].
+5. **Nieuwe 15s site-intro naar film brengen:** het 12-keyframepakket (9:16, 1080×1920), de Seedance 2.5-prompt, timings en het zwarte aansluitframe zijn klaar. Volgende poort: Serhat beoordeelt eerst de stills; daarna pas genereren in CapCut, op het eerste volledig zwarte frame knippen en het bestaande `REMEMBER US → VEYR → juwelen omhoog`-slot terugplaatsen. Er is nog geen video, theme-inzet of publicatie → [[veyr-visuals]] · [[creatieve-regie]].
+6. **AURELIS “Ball Court” kleurselector beoordelen vóór motion:** zeven 4:5-keyframes, de 14s Seedance 2.5-masterprompt, uploadvolgorde, tijdmapping en overdrachtszip staan klaar in `assets/visuals/aurelis-carousel/`. Volgende poort: Serhat beoordeelt eerst productvorm, kleurvolgorde, theatergevoel en zichtbaarheid van de zijballen; daarna pas Seedance genereren. De officiële mark moet in de definitieve video als exact motion-tracked overlay worden vastgezet. Er is nog geen video, sectiecode, theme-inzet of publicatie → [[veyr-visuals]].
 
 ## Beslissingen die Serhat nog bezit
 
@@ -39,6 +40,8 @@ review_after: 2026-08-25
 - 🚨 **De winkel staat publiek open en acht gemeten blockers zijn klantzichtbaar** (audit 24-08): onbruikbaar retourbeleid met live placeholders en zonder herroepingsrecht, geen bedrijfsidentificatie, resettende countdown boven de niet-bestaande code `ZAEVR`, doorstreepprijs op 94/94 varianten, `60-day returns` op elke PDP, `Lifelong warranty` in de intro, 9 producten alleen op het Copilot-kanaal, en vier tegenstrijdige leverbeloftes. **Eerste keuze: wachtwoordpoort aan of vandaag repareren** → [[veyr-launch-audit-2026-08-24]] · [[open-questions]].
 - **`202626138446` staat sinds 22-08 19:27Z live als MAIN.** De launchaudit van 24-08 heeft live bereikbaarheid en geselecteerde homepage-, policy- en PDP-blockers bevestigd; volledige visuele, cart- en checkout-live-QA ontbreekt nog. De publicatiepoort is buiten deze sessies om gepasseerd.
 - **Theme-divergentie:** MAIN bevat de oudere live hero; draft `202653794638` bevat zowel de nieuwe statement-only hero als quick-add. Open blijven de volledige remote diff, Serhats publicatiekeuze en live QA — niet langer een merge om hero en quick-add samen te brengen.
+- 🆕 **De werkdraft is verschoven en de vault liep achter.** De nieuwste draft is `203734876494` "Fable " (aangemaakt 04-09), niet `202653794638`. Alles wat sinds 04-09 in Fable is gebouwd stond tot 08-09 nergens in de vault; alleen de materiaalsectie is nu gemeten en gedocumenteerd → [[current-state]] · [[veyr-store]]. Nodig: de rest van Fable inventariseren en beslissen welke draft de publicatiekandidaat wordt, want er zijn er nu drie in beeld (MAIN `202626138446`, `202653794638`, Fable `203734876494`).
+- **Opruimen in de Fable-draft:** `snippets/veyr-write-test.liquid` (inerte schrijfprobe uit de sessie van 08-09) en het tijdelijke Files-bestand `veyr-material-v2.txt` op de CDN moeten door Serhat handmatig weg — theme- en bestandsverwijdering is via de MCP-poort geblokkeerd.
 - **9 actieve producten niet op het Online Store-kanaal gepubliceerd** (o.a. Rope Bracelet, Hammered Cuff, Paperclip-lijn): dode PDP's; publiceren of bewust laten is een catalogusbeslissing → [[current-state]].
 - `shopify_admin` blijft de oudere 18-08-snapshot. De launchaudit heeft op 24-08 `public_storefront`, policies, kortingen, kanaalpublicatie en delen van de catalogus hermeten, maar niet checkout-/betaalinstellingen of de volledige Admin-tellingen. Hermeet alleen de scope waarop een volgende taak werkelijk steunt.
 - Levering, retourroute, bedrijfsidentiteit, privacy/cookies, IOSS/btw, betaalsetup en leverancier-/materiaalbewijs zijn operationeel niet gesloten.
