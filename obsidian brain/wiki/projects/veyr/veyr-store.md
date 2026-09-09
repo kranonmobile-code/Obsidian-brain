@@ -4,7 +4,7 @@ project_id: serhat-second-brain
 knowledge_id: veyr-store
 type: project-note
 status: active
-updated: 2026-09-08
+updated: 2026-09-09
 owner: Serhat
 fact_carrier: false
 lookup: true
@@ -51,6 +51,33 @@ Volledige collectie-uitbreiding staat als **concept** in Shopify: 5 mm statement
 ## Site-intro — historische intentie, later vervangen
 
 De beslissing van 03-08 was een bewegende brandvideo via Higgsfield. De koppeling kwam later tot stand en de oude hero-chain-blocker is vervangen door werken met echte SKU’s. Actuele creatieve richting: [[veyr-concepten]] en [[veyr-content]].
+
+## Trust-bar (kettingen + USP-drum) — dichter en sneller op Fable-draft 09-09 (`in-draft`)
+
+Serhat, 09-09: de bar met de kettingen, de inhoud en het 3D-effect zijn goed, maar het moet **veel dichter op elkaar en voller** — nu is het te traag en te leeg. De drum, de zeven items en de copy blijven dus ongewijzigd; alleen dichtheid en tempo zijn aangepakt.
+
+**Diagnose — de leegte was een opacity-keuze, niet de geometrie.** De strip is een CSS-cilinder: zeven items op één baan, elk met een negatieve `animation-delay` van `-i · T / 7`. Gemeten op de echte code:
+
+| | desktop 1280 | mobiel 390 |
+|---|---|---|
+| Buur-item op ±51,4° | x = ±445 px, opacity **0,43** | x = ±225 px, opacity **0,06** |
+| Gat tussen middenitem en buur | ~140 px per kant | buur feitelijk onzichtbaar |
+| Nieuw item vooraan | elke 34/7 = **4,9 s** | idem |
+
+Op mobiel zette een aparte keyframe (`veyrStripOrbitNarrow`) de buren bewust op 0,06 — "een 390 px viewport kan geen drie items dragen, dus leest er één tegelijk". Dat is precies wat de bar leeg maakte. De maskering deed er nog een schep bovenop: de rand-fade liep op mobiel tot 22 %, zodat een buur al opgelost was vóór hij leesbaar werd.
+
+**Wat is veranderd.**
+- **Eén baancurve voor alle breedtes.** 14,3 % van de cyclus is exact 51,4° — de plek waar een buur werkelijk staat — dus daar is de opacity vastgezet op **0,55**. De aparte smalle curve is opgeruimd.
+- **Diepte in plaats van botsing.** Wijkende items krijgen `blur(1.2px)` plus een lichte helderheidsval. Daardoor leest de overlap met het middenitem als scherptediepte en niet als rommel; zonder die blur werd het bij het icoon modderig.
+- **Drum strakker getrokken** zonder de grootteverhouding te verliezen: desktop `r` 420→300 en `perspective` 1000→780 (buur van ±445 naar ±308 px, front/buur-schaalverhouding 1,27→1,24); mobiel `r` 240→190 en `perspective` 900→720. Rand-fade van 9 %→6 % (desktop) en 22 %→12 % (mobiel).
+- **Desktop-items iets groter** zodat drie items meer bandbreedte vullen: `strong` 12→13,5 px, `small` 10,5→11,5 px, icoon 28→31 px, gap 10→12 px.
+- **Tempo:** `ticker_speed` 34→**16 s** per omwenteling, dus een nieuw item elke **2,3 s** in plaats van 4,9 s; `chain_speed` 30→**14 s**. Omdat die waarden in `templates/index.json` waren opgeslagen, moest dat bestand mee — en omdat de schuifregelaar in de hero op minimaal 20 s stond, is dat bereik verruimd naar 8 s (ticker) en 6 s (chain), met uitleg wat de waarde betekent.
+
+**Gemeten resultaat** (Chromium, theme-eigen fonts, animaties bevroren per frame): op elke fase van de cyclus staan er **2 à 3 items** met opacity ≥ 0,29 in beeld — nooit meer leeg. Zeven frames per breedte gecontroleerd op 390/768/1280: geen enkel front-item wordt afgesneden, breedste front-item 273 px op mobiel (past met 58 px marge) en 441 px op desktop, ergste overlap 43–52 px en die leest als diepte. Nul console-errors, geen horizontale overflow, reduced-motion levert nog steeds een platte, onvervaagde, scrollbare rij met tabstop, en zonder JavaScript staan alle zeven items met hun copy in de DOM.
+
+**Copy en claims ongemoeid.** Geen enkel item is toegevoegd, herschreven of geparafraseerd; `STAINLESS STEEL` en `MADE FOR DAILY WEAR` blijven de exacte, gescheiden owner-strings met `evidence_status: unverified` → [[veyr-brand]] · [[veyr-materiaalbewijs]].
+
+Drie bestanden byte-exact weggeschreven op draft `203734876494` en identiek bewaard in `assets/site/theme-secties/`: `snippets/veyr-trust-strip.liquid` (`75d97e591d814234040689a3036c4c88`), `sections/veyr-hero.liquid` (`741c572cb17c935e59fdea48064043cd`) en `templates/index.json` (`720a5f13639fa5e369f717fdf8504207`) → [[current-state]]. **Niets gepubliceerd; geen preview- of live-verificatie** — beoordeeld op een lokale reconstructie, niet op de Shopify-preview.
 
 ## Materiaalsectie "Does it go green?" — herontwerp v2 op Fable-draft 08-09 (`in-draft`)
 

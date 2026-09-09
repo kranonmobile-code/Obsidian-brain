@@ -1,0 +1,385 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+/*
+ * VEYR index — FAQ added for SEO/GEO
+ */
+{
+  "sections": {
+    "veyr_live_bar": {
+      "type": "veyr-live-bar",
+      "blocks": {
+        "lb_rings": {
+          "type": "message",
+          "settings": {
+            "text": "The rings have landed",
+            "subtext": "Claddagh · open bands",
+            "link": "/collections/rings",
+            "visual": "rings",
+            "accent": true,
+            "countdown_end": ""
+          }
+        },
+        "lb_worn": {
+          "type": "message",
+          "settings": {
+            "text": "Made to be worn — not kept in a box",
+            "subtext": "Your daily rotation, upgraded",
+            "link": "/collections/all",
+            "visual": "none",
+            "accent": false,
+            "countdown_end": ""
+          }
+        },
+        "lb_shipping": {
+          "type": "message",
+          "settings": {
+            "text": "Shipping across Europe",
+            "subtext": "Tracked · free over €30",
+            "link": "/pages/faq",
+            "visual": "globe",
+            "accent": false,
+            "countdown_end": ""
+          }
+        },
+        "lb_returns": {
+          "type": "message",
+          "settings": {
+            "text": "14 days to change your mind — try it at home",
+            "subtext": "Unworn? Send it back, easy",
+            "link": "/pages/faq",
+            "visual": "none",
+            "accent": false,
+            "countdown_end": ""
+          }
+        }
+      },
+      "block_order": [
+        "lb_rings",
+        "lb_worn",
+        "lb_shipping",
+        "lb_returns"
+      ],
+      "custom_css": [
+        ".veyr-live-bar__progress {background: rgba(214, 85, 67, 0.1);}"
+      ],
+      "name": "VEYR Live Bar",
+      "settings": {
+        "rotate_seconds": 5,
+        "show_shimmer": false
+      }
+    },
+    "veyr_scroll_intro": {
+      "type": "veyr-scroll-intro",
+      "name": "VEYR Scroll Intro",
+      "settings": {
+        "video_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-intro-scrub.mp4?v=1787266577",
+        "poster_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-intro-poster.jpg?v=1787266575",
+        "logo_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-logo-emblem-transparent.png?v=1785714462",
+        "wordmark_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-wordmark-gothic-transparent.png?v=1787273560",
+        "fact_text": "",
+        "cta_label": "Tap me",
+        "once_per_visitor": true
+      }
+    },
+    "veyr_hero": {
+      "type": "veyr-hero",
+      "name": "VEYR Hero",
+      "settings": {
+        "video_url": "https://cdn.shopify.com/videos/c/vp/41e9fe9336a149d39a669ede36395065/41e9fe9336a149d39a669ede36395065.HD-720p-1.6Mbps-92047093.mp4",
+        "poster_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-zaevr-tijger-hero-poster.jpg?v=1787129570",
+        "image_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/ChatGPT_Image_6_jul_2026_02_52_52_4.png?v=1783299279",
+        "line_1": "WE'RE TAKING OVER.",
+        "line_2": "THE STRONGEST PRESENCE IN THE GAME.",
+        "show_trust_strip": true,
+        "chain_image_url": "",
+        "ticker_speed": 16,
+        "chain_speed": 14
+      }
+    },
+    "veyr_bestsellers": {
+      "type": "veyr-bestsellers",
+      "blocks": {
+        "bs_slot_1": {
+          "type": "product",
+          "settings": {
+            "product": "curb-chain-1-8-mm",
+            "claim_key": "waterproof"
+          }
+        },
+        "bs_slot_2": {
+          "type": "product",
+          "settings": {
+            "product": "bold-curb-chain-5-mm",
+            "claim_key": "made-for-daily-wear"
+          }
+        },
+        "bs_slot_3": {
+          "type": "product",
+          "settings": {
+            "product": "polished-serpentine-bracelet-1-8-mm",
+            "claim_key": "tarnish-resistant"
+          }
+        },
+        "bs_slot_4": {
+          "type": "product",
+          "settings": {
+            "product": "diamond-link-bracelet-11-mm",
+            "claim_key": "stainless-steel"
+          }
+        }
+      },
+      "block_order": [
+        "bs_slot_1",
+        "bs_slot_2",
+        "bs_slot_3",
+        "bs_slot_4"
+      ],
+      "name": "VEYR Best Sellers",
+      "settings": {
+        "eyebrow": "The daily rotation",
+        "heading": "Most worn pieces",
+        "collection": "best-sellers-1",
+        "products_to_show": 4
+      }
+    },
+    "veyr_aurelis_ball_court": {
+      "type": "veyr-aurelis-ball-court",
+      "blocks": {
+        "st_white": {
+          "type": "state",
+          "settings": {
+            "label": "White / Silver",
+            "option_position": 6,
+            "option_value": "Silver-tone / Clear",
+            "swatch": "#cfc5c1",
+            "anchor": "0.200",
+            "poster_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-01-white-silver.jpg?v=1787563650",
+            "debug_name": "01-white-silver"
+          }
+        },
+        "st_emerald": {
+          "type": "state",
+          "settings": {
+            "label": "Emerald Green",
+            "option_position": 5,
+            "option_value": "Silver-tone / Green",
+            "swatch": "#516a54",
+            "anchor": "1.950",
+            "poster_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-02-emerald-green.jpg?v=1787563649",
+            "debug_name": "02-emerald-green"
+          }
+        },
+        "st_cyan": {
+          "type": "state",
+          "settings": {
+            "label": "Cyan Blue",
+            "option_position": 4,
+            "option_value": "Silver-tone / Ice Blue",
+            "swatch": "#41888a",
+            "anchor": "3.783",
+            "poster_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-03-cyan-blue.jpg?v=1787563649",
+            "debug_name": "03-cyan-blue"
+          }
+        },
+        "st_ruby": {
+          "type": "state",
+          "settings": {
+            "label": "Ruby Red",
+            "option_position": 3,
+            "option_value": "Silver-tone / Red",
+            "swatch": "#97393f",
+            "anchor": "5.600",
+            "poster_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-04-ruby-red.jpg?v=1787563650",
+            "debug_name": "04-ruby-red"
+          }
+        },
+        "st_charcoal": {
+          "type": "state",
+          "settings": {
+            "label": "Charcoal Black",
+            "option_position": 2,
+            "option_value": "Silver-tone / Black",
+            "swatch": "#413e40",
+            "anchor": "7.533",
+            "poster_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-05-charcoal-black.jpg?v=1787563649",
+            "debug_name": "05-charcoal-black"
+          }
+        },
+        "st_royal": {
+          "type": "state",
+          "settings": {
+            "label": "Royal Blue",
+            "option_position": 0,
+            "option_value": "",
+            "swatch": "#333053",
+            "anchor": "9.117",
+            "poster_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-06-royal-blue.jpg?v=1787563649",
+            "debug_name": "06-royal-blue"
+          }
+        },
+        "st_gold": {
+          "type": "state",
+          "settings": {
+            "label": "Champagne Gold",
+            "option_position": 1,
+            "option_value": "Gold-tone / Clear",
+            "swatch": "#a47d53",
+            "anchor": "11.833",
+            "poster_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-07-champagne-gold.jpg?v=1787563650",
+            "debug_name": "07-champagne-gold"
+          }
+        }
+      },
+      "block_order": [
+        "st_white",
+        "st_emerald",
+        "st_cyan",
+        "st_ruby",
+        "st_charcoal",
+        "st_royal",
+        "st_gold"
+      ],
+      "name": "VEYR AURELIS Ball Court",
+      "settings": {
+        "product": "aurelis-tennis-bracelet-4-mm",
+        "short_description": "",
+        "colour_option_position": 1,
+        "video_forward_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-ball-court-forward.mp4?v=1787563353",
+        "video_reverse_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-ball-court-reverse.mp4?v=1787563353",
+        "video_forward_mobile_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-ball-court-forward-mobile.mp4?v=1787563353",
+        "video_reverse_mobile_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-ball-court-reverse-mobile.mp4?v=1787563353",
+        "video_duration": "12.45",
+        "video_aspect": "1 / 1",
+        "start_index": 1,
+        "show_arrows": true,
+        "show_indicator": true
+      }
+    },
+    "veyr_material": {
+      "type": "veyr-material",
+      "name": "VEYR Material",
+      "settings": {}
+    },
+    "veyr_manifesto": {
+      "type": "veyr-manifesto",
+      "name": "VEYR Manifesto",
+      "settings": {}
+    },
+    "veyr_categories": {
+      "type": "veyr-category-bento",
+      "blocks": {
+        "cat_chains": {
+          "type": "category",
+          "settings": {
+            "fallback_category": "chains",
+            "collection": "chains",
+            "title": "Chains",
+            "link": "/collections/chains",
+            "use_collection_image": false,
+            "image_alt": ""
+          }
+        },
+        "cat_bracelets": {
+          "type": "category",
+          "settings": {
+            "fallback_category": "bracelets",
+            "collection": "bracelets",
+            "title": "Bracelets",
+            "link": "/collections/bracelets",
+            "use_collection_image": false,
+            "image_alt": ""
+          }
+        },
+        "cat_rings": {
+          "type": "category",
+          "settings": {
+            "fallback_category": "rings",
+            "collection": "rings",
+            "title": "Rings",
+            "link": "/collections/rings",
+            "use_collection_image": false,
+            "image_alt": ""
+          }
+        }
+      },
+      "block_order": [
+        "cat_chains",
+        "cat_bracelets",
+        "cat_rings"
+      ],
+      "name": "VEYR Category Bento",
+      "settings": {
+        "eyebrow": "Shop by category",
+        "heading": "Find your signature.",
+        "show_hint": true,
+        "hint": "Move to explore",
+        "max_width": 1380,
+        "desktop_card_height": 330,
+        "card_radius": 20,
+        "padding_top": 12,
+        "padding_bottom": 12
+      }
+    },
+    "veyr_seo_faq": {
+      "type": "veyr-seo-faq",
+      "blocks": {
+        "q1": {
+          "type": "item",
+          "settings": {
+            "question": "Does VEYR offer free EU shipping?",
+            "answer": "Yes — free EU shipping from €30. Under that, shipping is calculated at checkout."
+          }
+        },
+        "q2": {
+          "type": "item",
+          "settings": {
+            "question": "How long do I have to return an order?",
+            "answer": "14 days after delivery. Email support@veyrjewelry.com with your order number."
+          }
+        },
+        "q3": {
+          "type": "item",
+          "settings": {
+            "question": "What does VEYR sell?",
+            "answer": "Men's chains, bracelets, and rings for daily rotation — in silver-tone and 18K gold finish."
+          }
+        },
+        "q4": {
+          "type": "item",
+          "settings": {
+            "question": "How do I contact support?",
+            "answer": "support@veyrjewelry.com — orders, shipping, and returns."
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3",
+        "q4"
+      ],
+      "settings": {
+        "eyebrow": "FAQ",
+        "heading": "Men's jewelry — quick answers"
+      }
+    }
+  },
+  "order": [
+    "veyr_live_bar",
+    "veyr_hero",
+    "veyr_aurelis_ball_court",
+    "veyr_bestsellers",
+    "veyr_material",
+    "veyr_manifesto",
+    "veyr_categories",
+    "veyr_seo_faq",
+    "veyr_scroll_intro"
+  ]
+}

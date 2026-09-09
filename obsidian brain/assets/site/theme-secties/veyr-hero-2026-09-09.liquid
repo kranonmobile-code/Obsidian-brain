@@ -1,0 +1,440 @@
+{%- comment -%}
+  VEYR Hero — film + trust strip + statement layer (owner instruction 24-08).
+
+  Structure is the original one: the 4:3 film, the animated rope-chain/USP trust
+  strip pinned to the bottom of the hero, and the copy layered ON TOP of the film
+  just above that strip. Only the copy changed: the eyebrow, the SHOP VEYR CTA and
+  the rotating VEYR PROMISE bar are gone; what remains are the two statement lines.
+
+  No dimming layer is added over the film: the old .veyr-hero__overlay and the
+  signature scrim stay removed. Legibility comes from the film's own dark floor,
+  the strip's soft gradient and a per-glyph text-shadow.
+
+  Copy status: both lines are Serhat's launch statement (owner declaration,
+  scoped exception in hot.md/veyr-merkkern.md) — brand voice, not a product or
+  market claim. Do not add claims, badges, urgency or service copy here.
+{%- endcomment -%}
+
+{% assign veyr_hero_img = section.settings.image_url | default: "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/ChatGPT_Image_6_jul_2026_02_52_52_4.png?v=1783299279" %}
+{% assign veyr_hero_video = section.settings.video_url %}
+{% assign veyr_hero_poster = section.settings.poster_url | default: "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-zaevr-tijger-hero-poster.jpg?v=1787129570" %}
+
+{%- if veyr_hero_video != blank -%}
+  {%- assign veyr_hero_bg = veyr_hero_poster -%}
+{%- else -%}
+  {%- assign veyr_hero_bg = veyr_hero_img -%}
+{%- endif -%}
+
+{% assign line_1 = section.settings.line_1 | default: "WE'RE TAKING OVER." %}
+{% assign line_2 = section.settings.line_2 | default: "THE STRONGEST PRESENCE IN THE GAME." %}
+
+{%- assign show_strip = true -%}
+{%- if section.settings.show_trust_strip == false -%}
+  {%- assign show_strip = false -%}
+{%- endif -%}
+
+<section
+  class="veyr-hero{% if show_strip %} veyr-hero--with-strip{% endif %}{% if veyr_hero_video != blank %} veyr-hero--film{% endif %}"
+  id="veyr-top"
+>
+  <div class="veyr-hero__media">
+    {%- if veyr_hero_video != blank -%}
+      <video
+        class="veyr-hero__video"
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="auto"
+        poster="{{ veyr_hero_poster }}"
+        aria-hidden="true"
+        tabindex="-1"
+      >
+        <source src="{{ veyr_hero_video }}" type="video/mp4">
+      </video>
+    {%- endif -%}
+  </div>
+
+  <div class="veyr-hero__inner">
+    <div class="veyr-hero__statement">
+      {%- if line_1 != blank -%}
+        <h1 class="veyr-hero__line1">{{ line_1 }}</h1>
+      {%- endif -%}
+      {%- if line_2 != blank -%}
+        <p class="veyr-hero__line2">{{ line_2 }}</p>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {%- if show_strip -%}
+    {% render 'veyr-trust-strip',
+      variant: 'overlay',
+      chain_url: section.settings.chain_image_url,
+      ticker_speed: section.settings.ticker_speed,
+      chain_speed: section.settings.chain_speed
+    %}
+  {%- endif -%}
+</section>
+
+{%- if veyr_hero_video != blank -%}
+<script>
+  (function () {
+    var el = document.currentScript && document.currentScript.previousElementSibling;
+    while (el && !(el.classList && el.classList.contains('veyr-hero'))) el = el.previousElementSibling;
+    var hero = el || document.querySelector('.veyr-hero');
+    if (!hero || hero.dataset.veyrHeroPlay === '1') return;
+    hero.dataset.veyrHeroPlay = '1';
+    var v = hero.querySelector('.veyr-hero__video');
+    if (!v) return;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    function tryPlay() {
+      if (reduce.matches || document.hidden || !v.paused) return;
+      v.muted = true;
+      v.defaultMuted = true;
+      var p = v.play();
+      if (p && p.catch) p.catch(function () {});
+    }
+
+    tryPlay();
+    v.addEventListener('loadeddata', tryPlay);
+    document.addEventListener('visibilitychange', tryPlay);
+    window.addEventListener('pageshow', tryPlay);
+    ['pointerdown', 'touchstart', 'keydown', 'wheel', 'scroll'].forEach(function (t) {
+      document.addEventListener(t, tryPlay, { passive: true, capture: true });
+    });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+          if (entries[i].isIntersecting) tryPlay();
+        }
+      }, { threshold: 0.1 }).observe(hero);
+    }
+    if (reduce.addEventListener) {
+      reduce.addEventListener('change', function () {
+        if (reduce.matches) v.pause(); else tryPlay();
+      });
+    }
+  })();
+</script>
+{%- endif -%}
+
+<style>
+  .veyr-hero {
+    --veyr-hero-h: clamp(460px, 58vh, 600px);
+    --veyr-hero-strip: 0px;
+    position: relative;
+    overflow: hidden;
+    background: #050505;
+    color: #f5f1ed;
+    isolation: isolate;
+    min-height: var(--veyr-hero-h);
+  }
+
+  .veyr-hero--with-strip {
+    --veyr-hero-strip: 104px;
+  }
+
+  /* 4:3 film window, flush to the right edge so the fire bleeds off screen. */
+  .veyr-hero__media {
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 100%;
+    width: calc(var(--veyr-hero-h) * 1.3333);
+    background-image: url('{{ veyr_hero_bg }}');
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center center;
+    /* Dissolve the left seam so the film reads as firelight falling off,
+       not as a pasted-in box. This is the film's own edge, not an overlay. */
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.6) 2.5%, #000 7%);
+    mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.6) 2.5%, #000 7%);
+  }
+
+  .veyr-hero__video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center center;
+    display: block;
+  }
+
+  /* The statement layers on top of the film, sitting just above the strip. */
+  .veyr-hero__inner {
+    position: relative;
+    z-index: 2;
+    min-height: var(--veyr-hero-h);
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    align-items: flex-end;
+    padding: 56px clamp(24px, 4.2vw, 60px) calc(var(--veyr-hero-strip) + 26px);
+  }
+
+  .veyr-hero__statement {
+    width: 100%;
+    max-width: min(620px, 58vw);
+  }
+
+  .veyr-hero__line1 {
+    margin: 0;
+    font-family: var(--font-heading--family, "Instrument Serif", Georgia, serif);
+    font-weight: 400;
+    font-size: clamp(34px, 5vw, 68px);
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    color: #f7f4f1;
+    text-wrap: balance;
+    text-shadow: 0 2px 30px rgba(0, 0, 0, 0.9), 0 1px 6px rgba(0, 0, 0, 0.75);
+  }
+
+  .veyr-hero__line2 {
+    margin: clamp(12px, 1.4vh, 18px) 0 0;
+    font-family: var(--font-body--family, var(--font-body-family, "Instrument Sans", Helvetica, Arial, sans-serif));
+    font-weight: 600;
+    font-size: clamp(9.5px, 0.86vw, 12.5px);
+    line-height: 1.8;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: rgba(245, 241, 237, 0.82);
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.95), 0 1px 4px rgba(0, 0, 0, 0.8);
+  }
+
+  /* One calm arrival, never a loop. */
+  @media (prefers-reduced-motion: no-preference) {
+    .veyr-hero__line1,
+    .veyr-hero__line2 {
+      animation: veyr-hero-rise 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .veyr-hero__line2 {
+      animation-delay: 150ms;
+    }
+  }
+
+  @keyframes veyr-hero-rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+      filter: blur(5px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .veyr-hero__video {
+      display: none;
+    }
+
+    .veyr-hero__line1,
+    .veyr-hero__line2 {
+      animation: none !important;
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+  }
+
+  /* tablet */
+  @media screen and (max-width: 989px) {
+    .veyr-hero {
+      --veyr-hero-h: clamp(430px, 54vh, 540px);
+    }
+
+    .veyr-hero__media {
+      top: 0;
+      height: 100%;
+      width: calc(var(--veyr-hero-h) * 1.3333);
+    }
+
+    .veyr-hero__inner {
+      padding: 48px clamp(20px, 3.4vw, 36px) calc(var(--veyr-hero-strip) + 22px);
+    }
+
+    .veyr-hero__statement {
+      max-width: min(520px, 66vw);
+    }
+
+    .veyr-hero__line2 {
+      letter-spacing: 0.26em;
+    }
+  }
+
+  /* Mobile: the film goes full-bleed at its true 4:3 and the strip sits directly
+     under it, exactly as before. The statement rides the film's dark floor. */
+  @media screen and (max-width: 640px) {
+    .veyr-hero {
+      --veyr-hero-h: 104vw;
+    }
+
+    .veyr-hero--with-strip {
+      --veyr-hero-strip: 84px;
+    }
+
+    .veyr-hero__media {
+      inset: 0;
+      width: auto;
+      height: auto;
+      background-position: center center;
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+
+    .veyr-hero__video {
+      object-position: center center;
+    }
+
+    .veyr-hero--film {
+      --veyr-hero-h: calc(75vw + var(--veyr-hero-strip));
+    }
+
+    .veyr-hero--film .veyr-hero__media {
+      inset: 0 0 auto 0;
+      width: auto;
+      height: 75vw;
+      background-size: cover;
+      background-position: center top;
+    }
+
+    .veyr-hero--film .veyr-hero__video {
+      object-fit: cover;
+      object-position: center top;
+    }
+
+    .veyr-hero__inner {
+      padding: 42px 18px calc(var(--veyr-hero-strip) + 12px);
+      align-items: flex-end;
+    }
+
+    .veyr-hero__statement {
+      max-width: 100%;
+    }
+
+    .veyr-hero__line1 {
+      font-size: clamp(30px, 8.6vw, 40px);
+      line-height: 0.94;
+    }
+
+    .veyr-hero__line2 {
+      margin-top: 9px;
+      font-size: 9px;
+      line-height: 1.6;
+      letter-spacing: 0.22em;
+    }
+  }
+
+  /* Keep the film window at the loop's true 4:3 against the hero's real height.
+     The width: calc() above stays as the fallback without aspect-ratio. */
+  @supports (aspect-ratio: 1 / 1) {
+    .veyr-hero__media {
+      width: auto;
+      aspect-ratio: 4 / 3;
+    }
+
+    @media screen and (max-width: 640px) {
+      .veyr-hero__media {
+        aspect-ratio: auto;
+      }
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "VEYR Hero",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Film"
+    },
+    {
+      "type": "text",
+      "id": "video_url",
+      "label": "Background video URL (mp4)",
+      "info": "Plays full-bleed. No dimming layer is placed over it."
+    },
+    {
+      "type": "text",
+      "id": "poster_url",
+      "label": "Video poster image URL",
+      "info": "Shown while the video loads and for reduced-motion visitors."
+    },
+    {
+      "type": "text",
+      "id": "image_url",
+      "label": "Background image URL (used when there is no video)"
+    },
+    {
+      "type": "header",
+      "content": "Statement"
+    },
+    {
+      "type": "paragraph",
+      "content": "These two lines sit on top of the film, just above the trust strip. Nothing else is rendered here."
+    },
+    {
+      "type": "text",
+      "id": "line_1",
+      "label": "Line 1 (large)",
+      "default": "WE'RE TAKING OVER."
+    },
+    {
+      "type": "text",
+      "id": "line_2",
+      "label": "Line 2 (small, spaced)",
+      "default": "THE STRONGEST PRESENCE IN THE GAME."
+    },
+    {
+      "type": "header",
+      "content": "Trust strip (chains + USP ticker)"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_trust_strip",
+      "label": "Show trust strip inside the hero",
+      "info": "Animated rope chains + USP ticker across the bottom of the hero.",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "chain_image_url",
+      "label": "Chain image URL override",
+      "info": "Leave blank to use the gold/silver rope chain on the Shopify CDN"
+    },
+    {
+      "type": "range",
+      "id": "ticker_speed",
+      "label": "Ticker speed",
+      "info": "Seconds for one full revolution of the drum. With seven items a new one reaches the front every speed / 7 seconds, so 16s means roughly one item every 2.3s.",
+      "min": 8,
+      "max": 60,
+      "step": 2,
+      "unit": "s",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "chain_speed",
+      "label": "Chain speed",
+      "info": "Seconds for the rope chain to travel one tile. Lower is faster.",
+      "min": 6,
+      "max": 50,
+      "step": 2,
+      "unit": "s",
+      "default": 14
+    }
+  ],
+  "presets": [
+    {
+      "name": "VEYR Hero"
+    }
+  ]
+}
+{% endschema %}
