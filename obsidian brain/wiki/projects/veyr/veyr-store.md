@@ -52,6 +52,30 @@ Volledige collectie-uitbreiding staat als **concept** in Shopify: 5 mm statement
 
 De beslissing van 03-08 was een bewegende brandvideo via Higgsfield. De koppeling kwam later tot stand en de oude hero-chain-blocker is vervangen door werken met echte SKU’s. Actuele creatieve richting: [[veyr-concepten]] en [[veyr-content]].
 
+## Loader en oude intro verwijderd uit `layout/theme.liquid` — Fable-draft 09-09 (`in-draft`)
+
+Serhat, 09-09: haal het loading-scherm weg en haal de oude intro die soms na de nieuwe intro opent er helemaal uit; behoud de nieuwe geanimeerde intro.
+
+**Wat er stond.** `layout/theme.liquid` laadde drie dingen die op elke pagina meekwamen:
+
+| | Wat | Waar |
+|---|---|---|
+| Loading-scherm | `veyr-page-transition.css` + `.js`, `veyr-thinking-orb.js` en de Voltage Bloom-overlay bovenaan de `<body>` | head + body van de layout |
+| Oude intro | `veyr-store-intro.css` + `.js` en `{% raw %}{% render 'veyr-store-intro' %}{% endraw %}` — drie scenes: *Welcome to VEYR* / *Form. Weight. Finish.* / *Make it yours.* | head + body, alleen op `index` |
+| Nieuwe intro | sectie **VEYR Scroll Intro** met eigen `veyr-oi.css` / `veyr-oi.js` | via `templates/index.json`, **niet** via de layout |
+
+**De oorzaak van het dubbele intro.** De oude intro hing aan een inline script met `localStorage`-sleutel `veyr:intro:seen:v2`. Een toestel dat er nog nooit was geweest had die vlag niet, dus `shouldShow` werd waar en de oude intro speelde — bovenop de nieuwe. Dat verklaart precies waarom het "soms bij nieuwe apparaten" gebeurde: op een toestel dat de site al kende stond de vlag er en bleef hij weg.
+
+**Extra vondst bij het loading-scherm.** `veyr-page-transition.js` tekende niet alleen de loader. Het ving **elke interne link af** (`preventDefault`) en stelde de navigatie kunstmatig **240 ms** uit vóór `location.assign`, en het annuleerde de theme-eigen view transitions op `pageswap`/`pagereveal`. De bijbehorende CSS eindigde bovendien op `@view-transition { navigation: none }`. Verwijderen haalt dus niet alleen de loader weg maar maakt ook elke interne klik sneller en geeft de theme-eigen overgangen terug.
+
+**Wat is gedaan.** Beide blokken zijn uit `layout/theme.liquid` gehaald (head én body), met een gedateerde `{% raw %}{% comment %}{% endraw %}` op die plek die uitlegt wat weg is en waarom, zodat niemand het terugzet. Er is verder **niets** aangeraakt: alle andere renders (`meta-tags`, `veyr-json-ld`, `stylesheets`, `fonts`, `scripts`, `theme-styles-variables`, `color-schemes`, `skip-to-content-link`, header- en footer-groups, `search-modal`, `quick-add-modal`) staan er nog, en de tagbalans is gecontroleerd (4×`if`/`endif`, 2×`comment`/`endcomment`).
+
+**Wit-scherm-risico vooraf uitgesloten.** De regels van `veyr-page-transition.css` hingen allemaal aan `html.veyr-page-transition-js`, een klasse die alleen dat script zette; de basisregel is `display: none`. Er is dus geen regel die `body` verborg. De enige stylesheet die altijd blijft laden, `veyr-polish.css`, is opgehaald van de CDN en bevat **nul** verwijzingen naar `veyr-page-ready`, `veyr-page-leaving`, `veyr-page-transition`, `veyr-intro-boot` of `veyr-store-intro`, en geen enkele `opacity: 0` op `html`/`body`.
+
+**Geverifieerd op de echte draft**, niet alleen in code: de draft is opvraagbaar via `?preview_theme_id=203734876494` (Fable = assetpad `cdn/shop/t/31`). Voor en na vergeleken op de gerenderde HTML — negen sporen van loader en oude intro allemaal verdwenen (overlay, beide stylesheets, beide scripts, de localStorage-vlag, de orb, het Voltage Bloom-beeld, de oude introbeelden), terwijl de nieuwe intro volledig intact is (video, logomark, Enter-knop, skip, veeg-cue, progressbar en alle drie de regels *You found us! / It's time! / Remember us!*), net als de header, `MainContent`, de footer, de trust-bar van vandaag en de materiaalsectie van 08-09.
+
+Layout byte-exact weggeschreven (6.245 bytes, `md5 b5aa5ba264145af79281f241602f6933`); de versie van vóór de ingreep is bewaard als `assets/site/theme-secties/theme-layout-2026-09-09-VOOR-verwijdering.liquid` zodat het verwijderde blok terugvindbaar blijft. **Niets gepubliceerd** → [[current-state]].
+
 ## Trust-bar (kettingen + USP-drum) — dichter en sneller op Fable-draft 09-09 (`in-draft`)
 
 Serhat, 09-09: de bar met de kettingen, de inhoud en het 3D-effect zijn goed, maar het moet **veel dichter op elkaar en voller** — nu is het te traag en te leeg. De drum, de zeven items en de copy blijven dus ongewijzigd; alleen dichtheid en tempo zijn aangepakt.

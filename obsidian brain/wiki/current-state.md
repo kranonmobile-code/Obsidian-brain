@@ -50,6 +50,11 @@ authority_for:
 | Drafts | **1** | `live-geverifieerd` op meetmoment |
 | MAIN-theme | **`202626138446` “Kopie van VEYR scroll-intro draft 21-08”** is sinds 2026-08-22 19:27:06Z MAIN; oud MAIN `202140418382` staat UNPUBLISHED (themelijst hermeten 23-08 19:59Z; publicatie niet door Claude-sessies uitgevoerd) | `gepubliceerd`; live bereikbaarheid en geselecteerde storefront-/policy-/PDP-blockers zijn op 24-08 hermeten, maar volledige visuele, cart- en checkout-live-QA ontbreekt |
 
+## 🚨 Live storefront draait nog een dubbel intro — gemeten 2026-09-09
+
+> [!danger] Wat een bezoeker op veyrjewelry.com nú krijgt
+> De **MAIN**-theme `202626138446` (assetpad `cdn/shop/t/29`) levert in één en dezelfde HTML **twee** introlagen tegelijk: de oude drie-scene `data-veyr-store-intro` én de nieuwe `class="veyr-oi"`, plus het Voltage Bloom-loadingscherm. Bovendien laadt `veyr-page-transition.js`, dat elke interne link afvangt en de navigatie **240 ms** vertraagt. Gemeten door de live HTML op te halen (HTTP 200). De reparatie van 09-09 zit **alleen in de Fable-draft**; live is er niets veranderd.
+
 ## Doeldraft — `target_theme` · themelijst 2026-09-08 13:19Z; Fable-bestanden 2026-09-09 20:11Z
 
 > [!warning] De werkdraft is verschoven naar `203734876494` "Fable "
@@ -64,6 +69,9 @@ authority_for:
 | `templates/index.json` | 12.460 bytes, `md5 720a5f13639fa5e369f717fdf8504207` — uitsluitend `veyr_hero.ticker_speed` 34→16 en `chain_speed` 30→14. Alle negen secties, blokken, `block_order` en overige settings zijn per sleutel en per waarde geverifieerd vóór het schrijven; bestand herserialiseerd met letterlijke `·`/`—`/`€` in plaats van `\uXXXX`, wat Shopify bij de eerste editor-save weer normaliseert | `in-draft` |
 | `veyr_material`-settings in `index.json` | leeg (`{}`) — de sectie draait dus volledig op de schema-defaults | gemeten |
 | Bandtempo na 09-09 | één omwenteling 16 s, dus een nieuw USP-item elke **2,3 s** (was 4,9 s); kettingen 14 s per tegel (was 30 s) | `in-draft` |
+| `layout/theme.liquid` | 6.245 bytes, `md5 b5aa5ba264145af79281f241602f6933` — **loadingscherm en oude drie-scene intro volledig verwijderd** (head én body). De nieuwe VEYR Scroll Intro laadt via de sectie en is ongemoeid | `in-draft` |
+| Draftpreview | de Fable-draft is opvraagbaar via `?preview_theme_id=203734876494`, assetpad `cdn/shop/t/31`. Voor/na-vergelijking op de gerenderde HTML bevestigt: negen sporen van loader en oude intro weg, nieuwe intro en alle secties intact | `live-geverifieerd op de draftpreview`, niet op MAIN |
+| Dode bestanden na de ingreep | `veyr-page-transition.css/.js`, `veyr-thinking-orb.js`, `veyr-store-intro.css/.js`, `snippets/veyr-store-intro.liquid` en de `veyr-intro-crown/form/yours*.jpg` staan nog in de theme maar worden nergens meer geladen; themebestanden verwijderen is via de MCP-poort geblokkeerd | open |
 | Restanten van deze sessie | `snippets/veyr-write-test.liquid` (inerte schrijfprobe) staat nog in de draft; theme-bestanden verwijderen is via de MCP-poort geblokkeerd | open |
 | Niet gemeten | alle overige Fable-bestanden, een diff tegen MAIN of tegen `202653794638`, en elke live- of previewcontrole | open |
 
