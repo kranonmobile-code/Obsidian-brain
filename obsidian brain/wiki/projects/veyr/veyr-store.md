@@ -52,6 +52,39 @@ Volledige collectie-uitbreiding staat als **concept** in Shopify: 5 mm statement
 
 De beslissing van 03-08 was een bewegende brandvideo via Higgsfield. De koppeling kwam later tot stand en de oude hero-chain-blocker is vervangen door werken met echte SKU’s. Actuele creatieve richting: [[veyr-concepten]] en [[veyr-content]].
 
+## Zwarte plaat achter het intrologo — Fable-draft 10-09 (`in-draft`)
+
+Serhat, 10-09, met een schermafbeelding van de kettingscene: *"Zou je die logo ook png transparant kunnen maken? Want nu heeft die zo zachte gradient zwarte achtergrond dat zichtbaar is."*
+
+**Het PNG was niet de oorzaak.** `veyr-logo-emblem-transparent.png` (Shopify Files, 793 × 772) is gemeten: **84,8 % van de pixels heeft alpha 0**, alle vier de hoeken staan op `rgba(0,0,0,0)` en de halftransparante pixels zijn bijna wit (gem. RGB 255/250/250) — dat is de antialiasrand van de zilveren lijnen, geen zwarte mat. Er staat ook maar **één** embleembestand in Files, dus er was geen tweede, dichte versie in omloop.
+
+**Wat er wel gebeurde.** De laatste scène van `veyr-intro-scrub.mp4` (810 × 1440, 12,42 s) toont de kettingen — en in die scène staat **een AI-getekend embleem in de film zelf**, kleiner dan het echte logo en ~12 px naar rechts en ~15 px omlaag verschoven. `.veyr-oi__logomask` is de zwarte verloopplaat die dat filmembleem afdekt zodat het scherpe PNG er schoon overheen kan. Zonder die plaat staan er twee emblemen door elkaar; dat is gerenderd en bevestigd.
+
+**De echte fout zat in de maatvoering van dat verloop.** De ellips stond op de CSS-standaard `farthest-corner`, waardoor hij pas in de *hoeken* van zijn element nul bereikt. Op het midden van elke rand zit hij dan nog op ~70,7 % van de baan, en daar was hij **≈55 % zwart** — en het element sneed hem daar hard af. Dat is precies de rechthoek die Serhat zag. Gemeten op een reproductie van de echte scène: alphasprong over de linker- en rechterrand **0,463 en 0,492**, over de onderrand 0,257.
+
+**Oplossing.** `closest-side` in plaats van de standaard, zodat het verloop precies op de randen nul raakt, plus een element dat hoog genoeg is om het filmembleem te blijven dekken: `dw*0.52 × dh*0.17` → **`dw*0.50 × dh*0.26`**. Het filmembleem zit daarmee op ~65 % van de ellips, dus blijft 35 % over voor de uitloop. Daarnaast kreeg `.veyr-oi__logomark` drie zwarte `drop-shadow`-lagen die de vorm van het logo zelf volgen, zodat de witte lijnen los blijven van een felle ketting die er vlak achter langs loopt nu de plaat zachter is.
+
+**Gemeten resultaat op de door Shopify uitgeleverde bestanden**, op vijf breedtes:
+
+| viewport | links | rechts | boven | onder |
+|---|---|---|---|---|
+| 390 px | 0,0014 | 0,0019 | 0,0000 | 0,0042 |
+| 430 px | 0,0105 | 0,0000 | 0,0015 | 0,0122 |
+| 768 px | 0,0040 | 0,0033 | 0,0000 | 0,0141 |
+| 1280 px | 0,0006 | 0,0034 | 0,0007 | 0,0085 |
+| 1600 px | 0,0030 | 0,0003 | 0,0005 | 0,0019 |
+
+Was: 0,463 / 0,492 / 0,048 / 0,257 op 390 px. De rand is daarmee ~100× kleiner dan de zichtbaarheidsdrempel.
+
+**Het filmembleem blijft ook beter verborgen dan voorheen.** In de zone waar dat embleem zit maar het scherpe logo niet dekt, zakt het aandeel pixels helderder dan 60 van **3,70 %** (oude plaat) naar **1,21 %**; zonder plaat is dat 18,42 %.
+
+**Werkwijze.** De kettingscene is met ffmpeg uit de film gehaald en de compositie is met de échte CSS-bestanden nagebouwd, omdat Chromium in deze container geen H.264 decodeert. De draftpreview vereist bovendien een cookiejar: een kale `?preview_theme_id=` zonder sessie levert gewoon MAIN (`t/29`) in plaats van Fable (`t/31`).
+
+**Shopify-readback op theme `203734876494`:** `assets/veyr-oi.css` 10 300 bytes `e27016e6f71dd2d4f778d988a5a05ea6` · `assets/veyr-oi.js` 10 929 bytes `36a868d76878d1cbffbcd72547967294`. Beide byte-exact bewaard in `assets/site/theme-secties/`. Copy, scènes, timing, film, wordmerk en het embleembestand zijn niet aangeraakt. Het thema bleef `UNPUBLISHED`. Status: `in-draft` — niet gepubliceerd en niet live-geverifieerd.
+
+> [!warning] Openstaand aan de bron
+> De echte zwakke schakel blijft dat de **film zelf** een embleem bevat dat niet het VEYR-logo is. Zolang dat zo is, moet er een plaat overheen. Een nieuwe kettingscene zonder embleem maakt de plaat overbodig — dat is een creatieve en budgettaire keuze van Serhat.
+
 ## Productpagina's verticaal compacter — Fable-draft 10-09 (`in-draft`)
 
 Serhat, 10-09: *"Kwil dat je de product pages wat compacter maakt, zo verticaal dichter op elkaar"*, met vier gemarkeerde schermafbeeldingen van plekken waar de lege ruimte hem opviel.
