@@ -4,7 +4,7 @@ project_id: serhat-second-brain
 knowledge_id: veyr-store
 type: project-note
 status: active
-updated: 2026-09-09
+updated: 2026-09-10
 owner: Serhat
 fact_carrier: false
 lookup: true
@@ -51,6 +51,48 @@ Volledige collectie-uitbreiding staat als **concept** in Shopify: 5 mm statement
 ## Site-intro — historische intentie, later vervangen
 
 De beslissing van 03-08 was een bewegende brandvideo via Higgsfield. De koppeling kwam later tot stand en de oude hero-chain-blocker is vervangen door werken met echte SKU’s. Actuele creatieve richting: [[veyr-concepten]] en [[veyr-content]].
+
+## Productpagina's verticaal compacter — Fable-draft 10-09 (`in-draft`)
+
+Serhat, 10-09: *"Kwil dat je de product pages wat compacter maakt, zo verticaal dichter op elkaar"*, met vier gemarkeerde schermafbeeldingen van plekken waar de lege ruimte hem opviel.
+
+**Meetmethode, niet inspectie.** De echte draft-PDP (`/products/curb-chain-1-8-mm?preview_theme_id=203734876494`) is met assets naar schijf gespiegeld en offline gerenderd op 390 px en 1280 px. Een script voegt alle *beschilderde* elementrechthoeken samen tot één reeks banden en rapporteert de gaten daartussen; alleen die gaten zijn aangepakt. Zo werd ook duidelijk dat markering 4 (het koopblok: titel → subregel → verzend/retour → prijs) **geen enkel gat ≥ 12 px** bevat — daar is niets weg te halen, alleen aan te trekken. Dat is als aantrekken uitgevoerd (`--lead` 10 → 4 px marge, `info`-gap 13 → 11 px), niet als gatdichting.
+
+**Waar de regels wonen en waarom.** Alle PDP-spacing zit in één inline `<style>` binnen `sections/veyr-product-main.liquid`; dat bestand is 60 231 bytes en zit daarmee tegen Shopify's sectielimiet aan. Een overschrijvend stylesheet `assets/veyr-pdp-compact.css` (3 049 bytes) houdt de wijziging klein, omkeerbaar en leesbaar. Omdat de sectie-CSS inline in de `<body>` staat, wint zij van een `<head>`-stylesheet bij gelijke specificiteit — daarom is **elke** selector voorafgegaan door `.shopify-section`. Het bestand wordt uitsluitend op `template.name == 'product'` ingeladen via `snippets/stylesheets.liquid`; andere sjablonen krijgen niets extra's.
+
+**Wat is aangepast** (oude → nieuwe waarde):
+
+| Selector | Was | Nu |
+|---|---|---|
+| `.veyr-story` | `20px 0 40px` | `16px 0 28px` |
+| `.veyr-eyebrow` | `0 0 14px` | `0 0 10px` |
+| `.veyr-story__heading` | `0 0 20px` | `0 0 14px` |
+| `.veyr-story__body:not(:last-child)` | `0 0 14px` | `0 0 10px` |
+| `.veyr-benefits` | `0 0 36px` | `0 0 22px` |
+| `.veyr-look` | `24px 0 56px` | `16px 0 34px` |
+| `.veyr-look__heading` | `0 0 28px` | `0 0 18px` |
+| `.veyr-acc` | `0 0 80px` | `0 0 40px` |
+| `.veyr-acc__summary` | `18px 0` | `15px 0` |
+| `.veyr-acc__body` | `0 0 22px` | `0 0 16px` |
+| `.veyr-pdp__lead` | `10px 0 0` | `4px 0 0` |
+| mobiel `.veyr-story` / `__inner` / `benefits__card` / `pdp__info` | `36px 0` · `28px` · `18px 16px` · gap `13px` | `26px 0` · `22px` · `16px 14px` · gap `11px` |
+
+Daarnaast in `templates/product.json`, blok `product_list_zR9Cym`: `padding-block-start` 60 → 32 en `padding-block-end` 72 → 40. Dat is een sectie-instelling met een inline custom property en dus niet vanuit een stylesheet te overschrijven zonder `!important`.
+
+**Gemeten resultaat op de verzonden draft** (dus na upsert, niet in simulatie):
+
+| | Voor | Na |
+|---|---|---|
+| Paginahoogte 390 px | 4 924 px | **4 640 px** |
+| Lege ruimte ≥ 12 px, 390 px | 534 px | **346 px** |
+| Paginahoogte 1280 px | 4 048 px | **3 844 px** |
+| Lege ruimte ≥ 12 px, 1280 px | 364 px | **238 px** |
+
+Per gemarkeerde plek (390 px): 122 → 63 · 76 → 54 · 48 → 26 · 36 → 22 · 36 → 22 · 72 → 50. Het story-beeld begint 48 px eerder, de voordeelkaarten 98 px eerder en *Shop The Full Collection* 261 px eerder.
+
+**Wat is gecontroleerd.** Dezelfde tapdoelmeting vóór en na geeft een identieke lijst van 9 knoppen/links onder 44 px hoog (`Add to cart` in de stickybalk, de twee kleuropties, `Refund policy`, `Shipping policy`, vier `Choose`-knoppen in het productraster). Die stonden er al vóór deze ronde en zijn er dus **niet** door veroorzaakt; het blijft een openstaand toegankelijkheidspunt. Accordeon-`summary`-elementen bleven ≥ 44 px ondanks de kleinere padding. Copy, claims, prijzen, beelden en sectievolgorde zijn niet aangeraakt.
+
+**Shopify-readback op theme `203734876494`:** `assets/veyr-pdp-compact.css` 3 049 bytes `10c61023e0980dabb775e8dd875b4d79` · `snippets/stylesheets.liquid` 290 bytes `66c010c3a7a6550018fa817c327a42a0` · `templates/product.json` 11 930 bytes `80b6f945533a01616314a657c81290d9`. Shopify minificeert het CSS-asset bij uitlevering; alle 15 regels zijn in de uitgeleverde versie aanwezig. Het thema bleef `UNPUBLISHED`. Status: `in-draft` — niet gepubliceerd en niet live-geverifieerd.
 
 ## Loader en oude intro verwijderd uit `layout/theme.liquid` — Fable-draft 09-09 (`in-draft`)
 

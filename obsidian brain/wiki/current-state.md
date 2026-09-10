@@ -7,10 +7,10 @@ knowledge_id: core-current-state
 type: current-state
 status: current
 confidence: confirmed
-updated: 2026-09-09
-verified_at: 2026-09-09
+updated: 2026-09-10
+verified_at: 2026-09-10
 verified_scopes:
-  target_theme: 2026-09-09
+  target_theme: 2026-09-10
   installed_apps: 2026-08-22
   shopify_admin: 2026-08-18T23:55:00Z
   public_storefront: 2026-08-24
@@ -55,12 +55,12 @@ authority_for:
 > [!danger] Wat een bezoeker op veyrjewelry.com nú krijgt
 > De **MAIN**-theme `202626138446` (assetpad `cdn/shop/t/29`) levert in één en dezelfde HTML **twee** introlagen tegelijk: de oude drie-scene `data-veyr-store-intro` én de nieuwe `class="veyr-oi"`, plus het Voltage Bloom-loadingscherm. Bovendien laadt `veyr-page-transition.js`, dat elke interne link afvangt en de navigatie **240 ms** vertraagt. Gemeten door de live HTML op te halen (HTTP 200). De reparatie van 09-09 zit **alleen in de Fable-draft**; live is er niets veranderd.
 
-## Doeldraft — `target_theme` · themelijst 2026-09-08 13:19Z; Fable-bestanden 2026-09-09 20:11Z
+## Doeldraft — `target_theme` · themelijst 2026-09-08 13:19Z; Fable-bestanden 2026-09-10 04:51Z
 
 > [!warning] De werkdraft is verschoven naar `203734876494` "Fable "
 > De blokken hieronder over `202653794638` blijven gelden als meting van 23/24-08, maar dat is **niet langer de nieuwste draft**. Op 08-09 telt de themelijst negen themes; MAIN is nog steeds `202626138446`. De nieuwste werkdraft is **`203734876494` "Fable "** (`UNPUBLISHED`, aangemaakt 2026-09-04, laatst gewijzigd 2026-09-07 23:42:44Z vóór deze sessie), met daarnaast een kopie `203891933518` "Kopie van Fable " (`UNPUBLISHED`, 2026-09-07 15:31Z). De Fable-lijn stond tot deze sessie **volledig niet in de vault**: alles wat sinds 04-09 in die draft is gebouwd is ongedocumenteerd, en deze meting dekt uitsluitend de themelijst en de bestanden die hieronder met naam staan.
 
-| Fable-draft `203734876494` | Gemeten conclusie 2026-09-08 | Status |
+| Fable-draft `203734876494` | Gemeten conclusie 2026-09-08 t/m 2026-09-10 | Status |
 |---|---|---|
 | Sectievolgorde `templates/index.json` | live-bar → hero → AURELIS ball court → bestsellers → **material** → manifesto → categorieën → SEO-FAQ → scroll-intro | `in-draft` |
 | `sections/veyr-material.liquid` | **herontworpen v2 en byte-exact weggeschreven** op 08-09: 38.264 bytes, `md5 36299ba98ef9f7be6ed1db19f98909db`, teruggelezen en gelijk aan de bronkopie in `assets/site/theme-secties/` | `in-draft` |
@@ -70,11 +70,15 @@ authority_for:
 | `veyr_material`-settings in `index.json` | leeg (`{}`) — de sectie draait dus volledig op de schema-defaults | gemeten |
 | Bandtempo na 09-09 | één omwenteling 16 s, dus een nieuw USP-item elke **2,3 s** (was 4,9 s); kettingen 14 s per tegel (was 30 s) | `in-draft` |
 | `layout/theme.liquid` | 6.245 bytes, `md5 b5aa5ba264145af79281f241602f6933` — **loadingscherm en oude drie-scene intro volledig verwijderd** (head én body). De nieuwe VEYR Scroll Intro laadt via de sectie en is ongemoeid | `in-draft` |
+| `assets/veyr-pdp-compact.css` | **nieuw** op 10-09: 3.049 bytes, `md5 10c61023e0980dabb775e8dd875b4d79`. Elf desktopregels + vier mobiele regels die uitsluitend verticale spacing van de PDP verkleinen; elke selector begint met `.shopify-section` omdat de sectie-CSS inline in de `<body>` staat en anders wint | `in-draft` |
+| `snippets/stylesheets.liquid` | 290 bytes, `md5 66c010c3a7a6550018fa817c327a42a0` — laadt dat asset alleen als `template.name == 'product'`. Was 179 bytes / `d974616917a711067861b01db67bee2e` | `in-draft` |
+| `templates/product.json` | 11.930 bytes, `md5 80b6f945533a01616314a657c81290d9` — uitsluitend blok `product_list_zR9Cym`: `padding-block-start` 60→32, `padding-block-end` 72→40. Overige blokken en settings ongewijzigd | `in-draft` |
+| PDP-compactheid na 10-09 | gemeten op de **verzonden** draft, offline gerenderd uit de gespiegelde previewpagina: 390 px van 4.924 → **4.640 px** hoog en 534 → **346 px** lege ruimte ≥12 px; 1280 px van 4.048 → **3.844 px** en 364 → **238 px**. Tapdoelmeting vóór/na identiek (9 knoppen/links <44 px, allemaal al bestaand) | `live-geverifieerd op de draftpreview`, niet op MAIN |
 | Draftpreview | de Fable-draft is opvraagbaar via `?preview_theme_id=203734876494`, assetpad `cdn/shop/t/31`. Voor/na-vergelijking op de gerenderde HTML bevestigt: negen sporen van loader en oude intro weg, nieuwe intro en alle secties intact | `live-geverifieerd op de draftpreview`, niet op MAIN |
 | Dode bestanden na de ingreep | `veyr-page-transition.css/.js`, `veyr-thinking-orb.js`, `veyr-store-intro.css/.js`, `snippets/veyr-store-intro.liquid` en de `veyr-intro-crown/form/yours*.jpg` staan nog in de theme maar worden **nergens meer geladen**: hun enige verwijzing stond in de layout, die voor élke pagina geldt. Verwijderen kan alleen Serhat in de theme-editor — `themeFilesDelete` is op naam geblokkeerd door de MCP-veiligheidspolicy, ongeacht toestemming (hertest 09-09) | open, alleen cosmetisch |
 | Tijdelijk overdrachtsbestand opgeruimd | `veyr-material-v2.txt` (Shopify Files, `GenericFile/73578289103182`), op 08-09 door mij gemaakt om de materiaalsectie over te zetten, is op 09-09 verwijderd via `fileDelete`. Bron bevestigt: node `null` en filenamezoekopdracht leeg; de CDN-URL gaf nog even 200 door randcache | opgelost |
 | Restanten van deze sessie | `snippets/veyr-write-test.liquid` (inerte schrijfprobe) staat nog in de draft; theme-bestanden verwijderen is via de MCP-poort geblokkeerd | open |
-| Niet gemeten | alle overige Fable-bestanden, een diff tegen MAIN of tegen `202653794638`, en elke live- of previewcontrole | open |
+| Niet gemeten | alle overige Fable-bestanden, een diff tegen MAIN of tegen `202653794638`, en previewcontrole van alle sjablonen behalve `index` en `product` | open |
 
 ## Doeldraft `202653794638` — meting 2026-08-23/24 (niet langer de nieuwste draft)
 
