@@ -4,7 +4,7 @@ project_id: serhat-second-brain
 knowledge_id: veyr-store
 type: project-note
 status: active
-updated: 2026-09-10
+updated: 2026-09-11
 owner: Serhat
 fact_carrier: false
 lookup: true
@@ -51,6 +51,36 @@ Volledige collectie-uitbreiding staat als **concept** in Shopify: 5 mm statement
 ## Site-intro — historische intentie, later vervangen
 
 De beslissing van 03-08 was een bewegende brandvideo via Higgsfield. De koppeling kwam later tot stand en de oude hero-chain-blocker is vervangen door werken met echte SKU’s. Actuele creatieve richting: [[veyr-concepten]] en [[veyr-content]].
+
+## Veeg-aanwijzing en haltes in de intro — Fable-draft 11-09 (`in-draft`)
+
+Serhat, 11-09, met een schermopname en vier schermafbeeldingen: de `SWIPE UP`-tekst is niet duidelijk genoeg, er moet een motion design komen van een vinger die op een gsm omhoog veegt plus meer bewegingsindicatie, en de film pauzeert bij het zwarte gat terwijl hij daar juist wil dat de veeg gewoon doorloopt — net als bij het scherm met de kettingen die nog niet helemaal uitgerold zijn.
+
+**Wat er mis was, en waarom.** De intro kent zeven ankerpunten (`T` in de sectie) maar maar vier tekstkaarten: beats op `data-k` 1, 2, 4 en 6. Scene **3** (het zwarte gat) en scene **5** (de half opgerolde kettingen) hebben geen eigen tekst. De navigatie liep echter per scene, dus daar landde de veeg op een beeld zonder boodschap en viel de film stil — precies de twee momenten die Serhat aanwees. De aanwijzing zelf verdween bovendien al na 22 % van de intro (`fadeOut` op `progress`) en kwam alleen terug na 1,5 s stilzitten; halverwege stond er dus niets meer dat om een veeg vroeg.
+
+**Haltes komen nu uit de tekstkaarten.** `veyr-oi.js` leidt de lijst `STOPS` af uit de `data-k` van de beats die er werkelijk staan, plus begin en eind — dus `[0, 1, 2, 4, 6]`. Een scene zonder eigen tekst is geen halte meer; de veeg loopt er doorheen en de landing wordt door dezelfde exponentiële demping opgevangen, zodat de film na het loslaten zichtbaar doorloopt. Dat is zelfonderhoudend: wie later een beat op `data-k="3"` zet, krijgt die halte automatisch terug. Een sprong over een lege scene kost iets meer vinger (`base × (1 + 0,55 × (span − 1))`) zodat hij niet dubbel zo snel scrubt; de drempel om te committeren blijft 22 % van die afstand, dus een normale flick volstaat nog steeds.
+
+**Gemeten op de gepatchte bestanden**, met de film lokaal naar VP9 omgezet en de veeg met echte touch-events nagebootst:
+
+| veeg | halte | film |
+|---|---|---|
+| 1 | scene 1 · *You found us!* | 3,19 s |
+| 2 | scene 2 · *It's time!* | 4,61 s |
+| 3 | scene 4 · *Remember us!* + logo | 8,77 s |
+| 4 | scene 6 · VEYR + Tap me | 12,31 s |
+
+Vier vegen in plaats van zes; scene 3 en 5 worden in dezelfde beweging doorlopen. De vijfde veeg verandert niets meer, zoals bedoeld.
+
+**De aanwijzing.** Het streepje met drie chevrons is vervangen door een hand die omhoog veegt: lijnwerk in `#F1EDE4` met een donkere vulling eronder zodat hij ook boven de kettingscene leesbaar blijft, met een contactrimpel op het vertrekpunt en de chevrons erboven op dezelfde as. De vingertop ligt op `(0,0)` van het tekenvlak, zodat rimpel en beweging op hetzelfde punt aangrijpen. Daarnaast loopt er een zachte lichtveeg langs de onderrand (`.veyr-oi__edge`) die aanwijst waar het gebaar begint. De hele aanwijzing blijft nu staan tot de eindkaart in beeld komt en dimt naar 34 % terwijl de vinger beweegt. `Swipe up!` ging van `clamp(18px,5vw,22px)` naar `clamp(19px,5.2vw,23px)`.
+
+**Wat is gecontroleerd.** Op 390 × 844, 360 × 780, 430 × 932 en 320 × 690: geen horizontale overflow, geen console-fouten, en de aanwijzing raakt nergens meer de tekstkaart — vrije ruimte 0, 32, 18 en 7 px. Korte schermen (`max-height: 800px`) krijgen een compacte variant, anders zou de hand op 320 × 690 46 px over de tekst vallen. Contrast op de scrim: `Swipe up!` **19,8:1**, de sublijn **11,9:1**. Bij `prefers-reduced-motion` staan alle vier de animaties uit en staat de hand statisch omhoog; de rimpel is dan verborgen. De hand valt binnen zijn eigen tekenvlak (inkt y 707–756 in een box 660–758), dus niets wordt afgesneden.
+
+**Niet aangeraakt:** de film, de scènetijden `T`, het logo en zijn plaat, de copy van de vier kaarten, de posities van de kaarten, de skip-knop en de Tap me-knop. Het moment *Remember us!* met het logo ziet er precies zo uit als voorheen; alleen de aanwijzing eronder is nieuw.
+
+**Shopify-readback op theme `203734876494`:** `assets/veyr-oi.css` 12 323 bytes `86d5f8db5f07e80cc0d12d59484bbc9e` · `assets/veyr-oi.js` 12 037 bytes `d0c9d40d9a0231d9a475ff51c9a3caa1` · `sections/veyr-scroll-intro.liquid` 8 221 bytes `22dd0120874db65f29a2deef09e5aad1`. Alle drie byte-exact bewaard in `assets/site/theme-secties/`. Het thema bleef `UNPUBLISHED`. Status: `in-draft` — niet gepubliceerd en niet live-geverifieerd.
+
+> [!warning] Claim die in de sectiecode blijft staan
+> De schema-default van `fact_text` is nog steeds **`Lifelong warranty on every piece`**. Hij rendert nu niet, omdat de instelling in `index.json` leeg is en de sectie `{%- if ... != blank -%}` gebruikt — maar zodra iemand dat veld reset verschijnt de claim weer op de eindkaart. Dezelfde regel stond als blocker in de launchaudit van 24-08. Een garantietermijn is een eigenaarsverklaring, dus dit is Serhats keuze: laten staan, aanpassen of de default leegmaken.
 
 ## Zwarte plaat achter het intrologo — Fable-draft 10-09 (`in-draft`)
 

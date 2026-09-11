@@ -7,10 +7,10 @@ knowledge_id: core-current-state
 type: current-state
 status: current
 confidence: confirmed
-updated: 2026-09-10
-verified_at: 2026-09-10
+updated: 2026-09-11
+verified_at: 2026-09-11
 verified_scopes:
-  target_theme: 2026-09-10
+  target_theme: 2026-09-11
   installed_apps: 2026-08-22
   shopify_admin: 2026-08-18T23:55:00Z
   public_storefront: 2026-08-24
@@ -60,7 +60,7 @@ authority_for:
 > [!warning] De werkdraft is verschoven naar `203734876494` "Fable "
 > De blokken hieronder over `202653794638` blijven gelden als meting van 23/24-08, maar dat is **niet langer de nieuwste draft**. Op 08-09 telt de themelijst negen themes; MAIN is nog steeds `202626138446`. De nieuwste werkdraft is **`203734876494` "Fable "** (`UNPUBLISHED`, aangemaakt 2026-09-04, laatst gewijzigd 2026-09-07 23:42:44Z vóór deze sessie), met daarnaast een kopie `203891933518` "Kopie van Fable " (`UNPUBLISHED`, 2026-09-07 15:31Z). De Fable-lijn stond tot deze sessie **volledig niet in de vault**: alles wat sinds 04-09 in die draft is gebouwd is ongedocumenteerd, en deze meting dekt uitsluitend de themelijst en de bestanden die hieronder met naam staan.
 
-| Fable-draft `203734876494` | Gemeten conclusie 2026-09-08 t/m 2026-09-10 | Status |
+| Fable-draft `203734876494` | Gemeten conclusie 2026-09-08 t/m 2026-09-11 | Status |
 |---|---|---|
 | Sectievolgorde `templates/index.json` | live-bar → hero → AURELIS ball court → bestsellers → **material** → manifesto → categorieën → SEO-FAQ → scroll-intro | `in-draft` |
 | `sections/veyr-material.liquid` | **herontworpen v2 en byte-exact weggeschreven** op 08-09: 38.264 bytes, `md5 36299ba98ef9f7be6ed1db19f98909db`, teruggelezen en gelijk aan de bronkopie in `assets/site/theme-secties/` | `in-draft` |
@@ -79,6 +79,11 @@ authority_for:
 | Zichtbare rand rond het intrologo | weg. Gemeten alphasprong over de elementrand van de plaat, op de door Shopify uitgeleverde bestanden: ≤ **0,0141** op 390/430/768/1280/1600 px; was 0,463 links en 0,492 rechts op 390 px | `live-geverifieerd op de draftpreview`, niet op MAIN |
 | `veyr-logo-emblem-transparent.png` | **al volledig transparant**: 793 × 772, 84,8 % van de pixels op alpha 0, alle vier de hoeken `rgba(0,0,0,0)`, halftransparante pixels bijna wit (antialiasrand). Enige embleembestand in Shopify Files. De zwarte achtergrond kwam uit de CSS, niet uit dit bestand | gemeten |
 | Embleem ín de intro-film | `veyr-intro-scrub.mp4` (810 × 1440, 12,42 s) tekent in de kettingscene een eigen, afwijkend embleem, ~12 px rechts en ~15 px onder het echte logo. Daarom is de zwarte plaat nodig; zonder plaat staan er twee emblemen door elkaar | gemeten, onopgelost aan de bron |
+| `sections/veyr-scroll-intro.liquid` | 8.221 bytes, `md5 22dd0120874db65f29a2deef09e5aad1` — de veeg-aanwijzing is nu een hand die omhoog veegt (SVG-lijnwerk met donkere vulling) plus chevrons en een lichtveeg langs de onderrand; het oude streepje is weg | `in-draft` |
+| `assets/veyr-oi.js` | 12.037 bytes, `md5 d0c9d40d9a0231d9a475ff51c9a3caa1` — haltes komen uit de `data-k` van de beats (`STOPS` = 0,1,2,4,6) in plaats van uit elke filmscene; de aanwijzing blijft zichtbaar tot de eindkaart | `in-draft` |
+| `assets/veyr-oi.css` | 12.323 bytes, `md5 86d5f8db5f07e80cc0d12d59484bbc9e` — stijl van de nieuwe aanwijzing, met een compacte variant onder `max-height: 800px` | `in-draft` |
+| Intro-navigatie na 11-09 | **vier vegen in plaats van zes**: scene 1 (3,19 s) → 2 (4,61 s) → 4 (8,77 s, *Remember us!* + logo) → 6 (12,31 s, VEYR + Tap me). Scene 3 (zwart gat) en 5 (halve kettingen) hebben geen eigen tekst en zijn geen halte meer; de veeg loopt er doorheen | `live-geverifieerd op de draftpreview`, niet op MAIN |
+| Leesbaarheid aanwijzing | contrast op de scrim `Swipe up!` **19,8:1**, sublijn **11,9:1**; geen horizontale overflow en geen console-fouten op 390/360/430/320 px; vrije ruimte tot de tekstkaart 0/32/18/7 px; bij reduced motion staan alle animaties uit en staat de hand statisch omhoog | gemeten |
 | Draftpreview | de Fable-draft is opvraagbaar via `?preview_theme_id=203734876494`, assetpad `cdn/shop/t/31`. Voor/na-vergelijking op de gerenderde HTML bevestigt: negen sporen van loader en oude intro weg, nieuwe intro en alle secties intact | `live-geverifieerd op de draftpreview`, niet op MAIN |
 | Dode bestanden na de ingreep | `veyr-page-transition.css/.js`, `veyr-thinking-orb.js`, `veyr-store-intro.css/.js`, `snippets/veyr-store-intro.liquid` en de `veyr-intro-crown/form/yours*.jpg` staan nog in de theme maar worden **nergens meer geladen**: hun enige verwijzing stond in de layout, die voor élke pagina geldt. Verwijderen kan alleen Serhat in de theme-editor — `themeFilesDelete` is op naam geblokkeerd door de MCP-veiligheidspolicy, ongeacht toestemming (hertest 09-09) | open, alleen cosmetisch |
 | Tijdelijk overdrachtsbestand opgeruimd | `veyr-material-v2.txt` (Shopify Files, `GenericFile/73578289103182`), op 08-09 door mij gemaakt om de materiaalsectie over te zetten, is op 09-09 verwijderd via `fileDelete`. Bron bevestigt: node `null` en filenamezoekopdracht leeg; de CDN-URL gaf nog even 200 door randcache | opgelost |

@@ -1,0 +1,134 @@
+{% comment %}
+  VEYR Scroll Intro - onboarding-overlay boven de homepage.
+  Een veeg = een kaart: de film scrubt onder je vinger en landt bij loslaten altijd
+  op de volgende tekstkaart, zodat de huidige tekst weggaat en de volgende binnenkomt
+  in datzelfde gebaar. Een filmscene zonder eigen tekst is geen halte - daar loopt de
+  veeg doorheen, zodat de film niet stilvalt op een leeg beeld. De haltes leidt
+  veyr-oi.js af uit de data-k van de beats hieronder. Sluiten kan alleen via de knop.
+  Logica: assets/veyr-oi.js  -  stijl: assets/veyr-oi.css
+{% endcomment %}
+
+{%- assign wm = section.settings.wordmark_url | default: 'https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-wordmark-gothic-transparent.png?v=1787273560' -%}
+
+{{ 'veyr-oi.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'veyr-oi.js' | asset_url }}" defer></script>
+
+{%- style -%}
+  {{ settings.type_heading_font | font_face: font_display: 'swap' }}
+  {{ settings.type_body_font | font_face: font_display: 'swap' }}
+  #veyr-oi-{{ section.id }}{
+    --oi-display: {{ settings.type_heading_font.family }}, {{ settings.type_heading_font.fallback_families }};
+    --oi-text: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
+  }
+{%- endstyle -%}
+
+<div class="veyr-oi" id="veyr-oi-{{ section.id }}"
+     data-video="{{ section.settings.video_url | escape }}"
+     data-once="{{ section.settings.once_per_visitor }}"
+     data-beatswipe="{{ section.settings.beat_swipe | default: 300 }}"
+     data-openswipe="{{ section.settings.opening_swipe | default: 480 }}"
+     hidden>
+  <div class="veyr-oi__sheet" data-oi="sheet">
+    <div class="veyr-oi__plate" data-oi="plate">
+      <video data-oi="video" muted playsinline preload="auto" poster="{{ section.settings.poster_url | escape }}"></video>
+      <div class="veyr-oi__logolayer" data-oi="logolayer">
+        <div class="veyr-oi__logomask" data-oi="logomask"></div>
+        <div class="veyr-oi__logomark" data-oi="logomark" style="background-image:url('{{ section.settings.logo_url | escape }}')"></div>
+      </div>
+    </div>
+    <div class="veyr-oi__vignette"></div>
+    <div class="veyr-oi__edge" data-oi="edge" aria-hidden="true"></div>
+
+    <div class="veyr-oi__overlay">
+      <div class="veyr-oi__beat veyr-oi__scrim" data-k="1" data-inx="1" data-iny="0" data-outx="-1" data-outy="0" style="top:68%">
+        <div class="veyr-oi__line">{{ section.settings.text_1 | default: 'You found us!' | escape }}</div>
+      </div>
+      <div class="veyr-oi__beat veyr-oi__scrim" data-k="2" data-inx="0" data-iny="1" data-outx="0" data-outy="-1" style="top:73%">
+        <div class="veyr-oi__line veyr-oi__it">{{ section.settings.text_2 | default: "It's time!" | escape }}</div>
+      </div>
+      <div class="veyr-oi__beat" data-k="4" data-inx="-1" data-iny="0" data-outx="0" data-outy="-1" style="top:27%">
+        <div class="veyr-oi__line veyr-oi__it">{{ section.settings.text_3 | default: 'Remember us!' | escape }}</div>
+      </div>
+      <div class="veyr-oi__beat" data-k="6" data-inx="0" data-iny="-1" data-outx="0" data-outy="-1" style="top:5%">
+        <img class="veyr-oi__mark veyr-oi__mark--sm" src="{{ wm }}" alt="VEYR" width="1080" height="350" decoding="async">
+      </div>
+      <div class="veyr-oi__beat veyr-oi__scrim" data-k="6" data-inx="0" data-iny="1" data-outx="0" data-outy="1" style="top:62%">
+        {%- if section.settings.fact_text != blank -%}
+          <div class="veyr-oi__fact">{{ section.settings.fact_text | escape }}</div>
+        {%- endif -%}
+        <button class="veyr-oi__cta" type="button" data-oi="enter">{{ section.settings.cta_label | default: 'Enter' | escape }}</button>
+      </div>
+    </div>
+
+    <button class="veyr-oi__skip" data-oi="skip" type="button">skip</button>
+
+    {% comment %}
+      Veeg-aanwijzing. De hand veegt omhoog langs dezelfde as als de chevrons erboven;
+      de contactrimpel markeert waar het gebaar begint. De vorm is lijnwerk met een
+      donkere vulling eronder, zodat hij ook boven de kettingscene leesbaar blijft.
+      De vingertop van de hand ligt op (0,0) van het tekenvlak, zodat de rimpel en de
+      beweging op hetzelfde punt aangrijpen. Stijl: assets/veyr-oi.css
+    {% endcomment %}
+    <div class="veyr-oi__cue" data-oi="cue" aria-hidden="true">
+      <div class="veyr-oi__chevs">
+        <i class="veyr-oi__chev" style="animation-delay:.30s"></i>
+        <i class="veyr-oi__chev" style="animation-delay:.15s"></i>
+        <i class="veyr-oi__chev"></i>
+      </div>
+      <svg class="veyr-oi__gesture" width="96" height="98" viewBox="-46 -50 96 98" focusable="false" aria-hidden="true">
+        <circle class="veyr-oi__tap" cx="0" cy="0" r="8"></circle>
+        <g class="veyr-oi__swipe">
+          <g transform="scale(.88)">
+            <path class="veyr-oi__handfill" d="M-5.6 34 V 5.6 a5.6 5.6 0 0 1 11.2 0 V 34 Z"></path>
+            <path class="veyr-oi__handfill" d="M-12.4 30.9 a6.2 6.2 0 0 0 -2.3 8.5 l 4.9 8.4 a15 15 0 0 0 13 7.5 h 11.8 a13 13 0 0 0 13 -13 V 26 a5.2 5.2 0 0 0 -10.4 0 V 21 a5.2 5.2 0 0 0 -10.4 0 V 27 Z"></path>
+            <g class="veyr-oi__hand">
+              <path d="M-5.6 34 V 5.6 a5.6 5.6 0 0 1 11.2 0 V 34"></path>
+              <path d="M5.6 21 a5.2 5.2 0 0 1 10.4 0 v 13"></path>
+              <path d="M16 25 a5.2 5.2 0 0 1 10.4 0 v 10"></path>
+              <path d="M-5.6 27 l -6.8 3.9 a6.2 6.2 0 0 0 -2.3 8.5 l 4.9 8.4 a15 15 0 0 0 13 7.5 h 11.8 a13 13 0 0 0 13 -13 V 34"></path>
+            </g>
+          </g>
+        </g>
+      </svg>
+      <span class="veyr-oi__cuemain">{{ section.settings.swipe_hint | default: 'Swipe up!' | escape }}</span>
+      <span class="veyr-oi__cuesub">{{ section.settings.swipe_sub | default: 'One swipe per scene' | escape }}</span>
+    </div>
+
+    <div class="veyr-oi__final" data-oi="final" aria-hidden="true"></div>
+
+    <div class="veyr-oi__progress"><i data-oi="bar"></i></div>
+  </div>
+
+  <script type="application/json" data-oi="config">
+    { "T": [0.00, 3.20, 4.62, 7.32, 8.77, 10.42, 12.32],
+      "VIDEO_W": 810, "VIDEO_H": 1440,
+      "LOGO_U": 0.474, "LOGO_V": 0.496 }
+  </script>
+</div>
+
+{% schema %}
+{
+  "name": "VEYR Scroll Intro",
+  "settings": [
+    { "type": "paragraph", "content": "Onboarding-laag boven de homepage. Een veeg brengt je naar de volgende tekstkaart; filmscenes zonder eigen tekst lopen in datzelfde gebaar door. Sluiten kan alleen met de knop." },
+    { "type": "text", "id": "video_url", "label": "Video-URL (scrub-versie)" },
+    { "type": "text", "id": "poster_url", "label": "Poster-URL" },
+    { "type": "text", "id": "logo_url", "label": "Embleem-URL" },
+    { "type": "text", "id": "wordmark_url", "label": "Woordmerk-URL (eindkaart)" },
+    { "type": "header", "content": "Teksten" },
+    { "type": "text", "id": "text_1", "label": "Tekst 1", "default": "You found us!" },
+    { "type": "text", "id": "text_2", "label": "Tekst 2", "default": "It's time!" },
+    { "type": "text", "id": "text_3", "label": "Tekst 3", "default": "Remember us!" },
+    { "type": "text", "id": "swipe_hint", "label": "Veeg-hint (groot)", "default": "Swipe up!" },
+    { "type": "text", "id": "swipe_sub", "label": "Veeg-hint (toelichting)", "default": "One swipe per scene" },
+    { "type": "header", "content": "Veeggevoel" },
+    { "type": "range", "id": "beat_swipe", "label": "Veeglengte per kaart", "min": 120, "max": 700, "step": 10, "unit": "px", "default": 300, "info": "Hoeveel vinger een kaart kost. Lager = lichter vegen. Een kaart die twee filmscenes overbrugt kost automatisch iets meer." },
+    { "type": "range", "id": "opening_swipe", "label": "Veeglengte openingsscene", "min": 120, "max": 900, "step": 10, "unit": "px", "default": 480, "info": "Alleen de eerste scene, zodat de opening rustiger aanvoelt." },
+    { "type": "header", "content": "Eindkaart" },
+    { "type": "text", "id": "fact_text", "label": "Regel boven de knop", "default": "Lifelong warranty on every piece" },
+    { "type": "text", "id": "cta_label", "label": "Knoptekst", "default": "Enter" },
+    { "type": "checkbox", "id": "once_per_visitor", "label": "Maximaal een keer per sessie", "default": true }
+  ],
+  "presets": [ { "name": "VEYR Scroll Intro" } ]
+}
+{% endschema %}
