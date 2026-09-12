@@ -4,7 +4,7 @@ project_id: serhat-second-brain
 knowledge_id: veyr-store
 type: project-note
 status: active
-updated: 2026-09-11
+updated: 2026-09-12
 owner: Serhat
 fact_carrier: false
 lookup: true
@@ -76,6 +76,31 @@ Vier vegen in plaats van zes; scene 3 en 5 worden in dezelfde beweging doorlopen
 **Wat is gecontroleerd.** Op 390 × 844, 360 × 780, 430 × 932 en 320 × 690: geen horizontale overflow, geen console-fouten, en de aanwijzing raakt nergens meer de tekstkaart — vrije ruimte 0, 32, 18 en 7 px. Korte schermen (`max-height: 800px`) krijgen een compacte variant, anders zou de hand op 320 × 690 46 px over de tekst vallen. Contrast op de scrim: `Swipe up!` **19,8:1**, de sublijn **11,9:1**. Bij `prefers-reduced-motion` staan alle vier de animaties uit en staat de hand statisch omhoog; de rimpel is dan verborgen. De hand valt binnen zijn eigen tekenvlak (inkt y 707–756 in een box 660–758), dus niets wordt afgesneden.
 
 **Niet aangeraakt:** de film, de scènetijden `T`, het logo en zijn plaat, de copy van de vier kaarten, de posities van de kaarten, de skip-knop en de Tap me-knop. Het moment *Remember us!* met het logo ziet er precies zo uit als voorheen; alleen de aanwijzing eronder is nieuw.
+
+### 12-09: de landing was niet te volgen
+
+Serhat na de eerste ronde: *"Die scenes gaan echt te snel, niet waarneembaar, mag beeeetje trager, smoother."*
+
+**Oorzaak.** `pos` naderde `posTarget` met een exponentiële demping (`k = 6,5`), en zo'n demping doet er **even lang over ongeacht hoe ver de sprong reikt** — ruim 0,46 s voor 95 % van de afstand. Een sprong over twee scenes legde dus in dezelfde tijd dubbel zoveel film af. Gemeten op de oude waarden: `0→1` speelde op 6,9×, `1→2` op 3,1×, **`2→4` (de sprong door het zwarte gat) op 9,0×** en `4→6` op 7,7×. Bij 9× is er inderdaad niets meer van te zien.
+
+**Oplossing.** Een snelheidsplafond uitgedrukt in **filmseconden per seconde** in plaats van in scene-eenheden. De lengte van de scene onder `pos` bepaalt hoeveel scene-eenheden er per seconde bij mogen (`SCENE_SPEED / (T[k+1] − T[k])`), zodat elke landing even goed te volgen is, hoe ver ze ook reikt. Het plafond geldt alleen ná het loslaten; onder de vinger blijft de film 1-op-1 volgen. Daarnaast is de demping van `6,5` naar `3,6` gezet, zodat het laatste stukje zacht uitloopt in plaats van hard te stoppen.
+
+**Gemeten na de wijziging**, inclusief de veeg zelf van 0,24 s:
+
+| veeg | landt op | duur | film | gemiddelde snelheid |
+|---|---|---|---|---|
+| 1 | scene 1 · *You found us!* | 2,03 s | 3,19 s | 1,6× |
+| 2 | scene 2 · *It's time!* | 1,63 s | 1,42 s | 0,9× |
+| 3 | scene 4 · *Remember us!* + logo | 2,35 s | 4,14 s | 1,8× |
+| 4 | scene 6 · VEYR + Tap me | 2,28 s | 3,54 s | 1,6× |
+
+De sprong door het zwarte gat ging van **9,0× naar 1,8×**, en het bereik tussen de snelste en de traagste landing kromp van 3,1–9,0× naar 0,9–1,8×. Alle vier de vegen landen nog steeds op de juiste halte.
+
+**Nieuwe instelling.** `Landingssnelheid` in de sectie (`scene_speed`, 1,2–5,0, stap 0,1, standaard **2,4**) regelt dat plafond, zodat Serhat het gevoel zelf kan bijstellen zonder codewijziging. Lager is trager.
+
+Meetmethode: niet op `video.currentTime`, want de browser werkt die bij een scrub met vertraging bij en dat leverde een landing van 0,85 s op die er in werkelijkheid 2,28 s duurde. De interne stand is afgelezen aan de voortgangsbalk, die elk beeld ververst.
+
+`assets/veyr-oi.css` is bij deze ronde niet gewijzigd. Nieuwe checksums: `assets/veyr-oi.js` 12 939 bytes `89bc9c5adc391e37c6853e223bc7b07a` · `sections/veyr-scroll-intro.liquid` 8 595 bytes `3f5c85f02bbc2d36400c9901082640aa`.
 
 **Shopify-readback op theme `203734876494`:** `assets/veyr-oi.css` 12 323 bytes `86d5f8db5f07e80cc0d12d59484bbc9e` · `assets/veyr-oi.js` 12 037 bytes `d0c9d40d9a0231d9a475ff51c9a3caa1` · `sections/veyr-scroll-intro.liquid` 8 221 bytes `22dd0120874db65f29a2deef09e5aad1`. Alle drie byte-exact bewaard in `assets/site/theme-secties/`. Het thema bleef `UNPUBLISHED`. Status: `in-draft` — niet gepubliceerd en niet live-geverifieerd.
 
