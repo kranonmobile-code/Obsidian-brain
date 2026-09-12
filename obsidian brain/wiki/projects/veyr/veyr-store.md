@@ -102,6 +102,21 @@ Meetmethode: niet op `video.currentTime`, want de browser werkt die bij een scru
 
 `assets/veyr-oi.css` is bij deze ronde niet gewijzigd. Nieuwe checksums: `assets/veyr-oi.js` 12 939 bytes `89bc9c5adc391e37c6853e223bc7b07a` · `sections/veyr-scroll-intro.liquid` 8 595 bytes `3f5c85f02bbc2d36400c9901082640aa`.
 
+### 12-09b: intro niet meer over te slaan
+
+Serhat: *"Doe die skip knop weg in de intro! Moet onskipbaar zijn."*
+
+**Er waren drie uitgangen, niet één.** De `skip`-knop rechtsboven, de **Escape**-toets, en de knop op de eindkaart. Bovendien stond die eindkaartknop vanaf het begin in de DOM met `pointer-events: auto`, dus hij was **met de tabtoets te bereiken en aan te klikken terwijl hij onzichtbaar was** — de intro was dus ook op scene 0 al weg te klikken. Alleen de skip-knop verwijderen had het gevraagde niet opgeleverd.
+
+**Wat er weg is:** de `skip`-knop (markup, CSS-regel en alle JS-verwijzingen) en de Escape-uitgang. **Wat erbij is:** de eindkaartknop staat op `tabIndex = -1` tot die kaart werkelijk in beeld is (`x > N − 0,55`), en de klikafhandeling controleert diezelfde voorwaarde. De enige manier eruit is nu de intro uitspelen en dan op de knop drukken.
+
+**Gemeten op de gepatchte bestanden:** skip-knop niet in de DOM · knop `tabIndex −1` bij start · Escape laat de intro staan · een klik op de onzichtbare knop doet niets (`pos` blijft 0) · de knop is met 25 tabs niet te bereiken · na vier vegen staat `pos` op 6 en springt de knop naar `tabIndex 0` · dan sluit hij wel · nul console-fouten.
+
+> [!warning] Wat dit betekent voor de bezoeker
+> De intro is nu een schermvullende laag met precies één uitgang. Wie het veeggebaar niet begrijpt, komt niet op de winkel — dat is het doel, en het is Serhats keuze, maar het is ook de reden waarom de nieuwe handanimatie moet blijven staan. Drie dingen zijn gecontroleerd en houden het veilig: met de pijltjes, spatiebalk en PageDown kom je ook bij de eindkaart, dus er blijft een toetsenbordroute (geen volledige toetsenbordval); als de video niet laadt werken de vegen en de knop gewoon door; en als de JavaScript helemaal faalt houdt `.veyr-oi` zijn `hidden`-attribuut, zodat de winkel normaal opent. De regel *maximaal één keer per sessie* is ongewijzigd.
+
+Nieuwe checksums: `assets/veyr-oi.js` 13 315 bytes `7df7f618241d68711ba795a2eaeb221e` · `assets/veyr-oi.css` 11 996 bytes `26ea4df5a267c547085e046407722edb` · `sections/veyr-scroll-intro.liquid` 8 609 bytes `4193495dfb71dc0684ece777bd8c4ed4`.
+
 **Shopify-readback op theme `203734876494`:** `assets/veyr-oi.css` 12 323 bytes `86d5f8db5f07e80cc0d12d59484bbc9e` · `assets/veyr-oi.js` 12 037 bytes `d0c9d40d9a0231d9a475ff51c9a3caa1` · `sections/veyr-scroll-intro.liquid` 8 221 bytes `22dd0120874db65f29a2deef09e5aad1`. Alle drie byte-exact bewaard in `assets/site/theme-secties/`. Het thema bleef `UNPUBLISHED`. Status: `in-draft` — niet gepubliceerd en niet live-geverifieerd.
 
 > [!warning] Claim die in de sectiecode blijft staan

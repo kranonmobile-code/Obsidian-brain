@@ -1,0 +1,136 @@
+.veyr-oi{--oi-ink:#F1EDE4;--oi-wordmark:#F4F6F7;--oi-micro:#C7CCD1;--oi-black:#0A0A0B;position:fixed;inset:0;z-index:2147483000;background:var(--oi-black)}
+.veyr-oi[hidden]{display:none!important}
+html.veyr-oi-lock,html.veyr-oi-lock body{overflow:hidden!important;overscroll-behavior:none;touch-action:none}
+.veyr-oi__sheet{position:absolute;inset:0;overflow:hidden;background:var(--oi-black);will-change:transform,opacity}
+.veyr-oi__plate{position:absolute;inset:0;will-change:transform;transform:scale(1.045)}
+.veyr-oi__plate video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:none}
+@media (orientation:landscape) and (min-width:800px){.veyr-oi__plate video{object-fit:contain}}
+
+.veyr-oi__vignette{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,rgba(10,10,11,.44) 0%,rgba(10,10,11,.404) 3%,rgba(10,10,11,.352) 6.5%,rgba(10,10,11,.292) 10%,rgba(10,10,11,.232) 14%,rgba(10,10,11,.176) 18%,rgba(10,10,11,.126) 22%,rgba(10,10,11,.086) 26%,rgba(10,10,11,.054) 30%,rgba(10,10,11,.031) 34%,rgba(10,10,11,.015) 38%,rgba(10,10,11,.006) 42%,rgba(10,10,11,.001) 46%,rgba(10,10,11,0) 50%,rgba(10,10,11,.001) 54%,rgba(10,10,11,.006) 58%,rgba(10,10,11,.016) 62%,rgba(10,10,11,.033) 66%,rgba(10,10,11,.058) 70%,rgba(10,10,11,.092) 74%,rgba(10,10,11,.135) 78%,rgba(10,10,11,.188) 82%,rgba(10,10,11,.25) 86%,rgba(10,10,11,.32) 90%,rgba(10,10,11,.395) 94%,rgba(10,10,11,.47) 97.5%,rgba(10,10,11,.53) 100%)}
+
+.veyr-oi__logolayer{position:absolute;inset:0;opacity:0;will-change:opacity}
+/* Deze plaat dekt het embleem af dat IN de kettingscene van de film getekend staat,
+   zodat het scherpe PNG-logo er schoon overheen kan. 10-09: de verloop-ellips stond op
+   de standaard farthest-corner-maat, waardoor hij op het midden van elke elementrand nog
+   ~55% zwart was en daar hard werd afgesneden - dat was de zichtbare rechthoek. Met
+   closest-side raakt het verloop precies op die randen nul, dus is er geen rand meer.
+   De maat van het element staat in veyr-oi.js (placeLogo) en hoort daarbij. */
+.veyr-oi__logomask{position:absolute;transform:translate(-50%,-50%);pointer-events:none;background:radial-gradient(closest-side ellipse at center,#000 0%,#000 62%,rgba(0,0,0,.968) 70%,rgba(0,0,0,.91) 77%,rgba(0,0,0,.8) 83%,rgba(0,0,0,.651) 87.5%,rgba(0,0,0,.478) 91%,rgba(0,0,0,.302) 94%,rgba(0,0,0,.149) 96.5%,rgba(0,0,0,.051) 98.5%,rgba(0,0,0,0) 100%)}
+/* Drie zwarte halolagen volgen de vorm van het logo zelf; ze houden de witte lijnen
+   los van een felle ketting die er vlak achter langs loopt, nu de plaat zachter is. */
+.veyr-oi__logomark{position:absolute;transform:translate(-50%,-50%);pointer-events:none;background-position:center;background-size:contain;background-repeat:no-repeat;filter:drop-shadow(0 0 6px #000) drop-shadow(0 0 14px #000) drop-shadow(0 0 24px rgba(0,0,0,.9)) drop-shadow(0 0 18px rgba(255,255,255,.16))}
+
+.veyr-oi__overlay{position:absolute;inset:0;pointer-events:none}
+.veyr-oi__beat{position:absolute;left:0;right:0;padding:0 26px;text-align:center;opacity:0;will-change:opacity,transform,filter;--oi-ls:0em}
+.veyr-oi__scrim::before{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:190%;height:340%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at center,rgba(10,10,11,.60) 0%,rgba(10,10,11,.585) 10%,rgba(10,10,11,.552) 19%,rgba(10,10,11,.504) 27%,rgba(10,10,11,.444) 34.5%,rgba(10,10,11,.378) 41.5%,rgba(10,10,11,.31) 48%,rgba(10,10,11,.245) 54.5%,rgba(10,10,11,.186) 61%,rgba(10,10,11,.135) 67%,rgba(10,10,11,.093) 72.5%,rgba(10,10,11,.06) 78%,rgba(10,10,11,.036) 83%,rgba(10,10,11,.019) 87.5%,rgba(10,10,11,.0085) 91.5%,rgba(10,10,11,.003) 95%,rgba(10,10,11,.0005) 98%,rgba(10,10,11,0) 100%)}
+
+.veyr-oi__mark{display:block;width:min(70vw,360px);height:auto;margin:0 auto;filter:drop-shadow(0 2px 26px rgba(0,0,0,.55))}
+.veyr-oi__mark--sm{width:min(56vw,280px)}
+.veyr-oi__line{font-family:var(--oi-display);font-weight:400;font-size:clamp(34px,9.4vw,46px);line-height:1.12;letter-spacing:calc(.005em + var(--oi-ls));color:var(--oi-ink)}
+.veyr-oi__it{font-style:italic}
+.veyr-oi__fact{font-family:var(--oi-text);font-weight:400;font-size:clamp(14px,3.9vw,16px);letter-spacing:.04em;color:var(--oi-micro)}
+.veyr-oi__cta{pointer-events:auto;display:inline-block;margin-top:18px;font-family:var(--oi-text);font-weight:500;font-size:clamp(14px,3.8vw,16px);letter-spacing:.16em;text-indent:.16em;text-transform:uppercase;color:var(--oi-black);background:var(--oi-wordmark);padding:15px 28px;border-radius:100px;min-height:48px;border:0;cursor:pointer}
+
+/* ---- veeg-aanwijzing: een hand die omhoog veegt, chevrons erboven, tekst eronder ----
+   11-09: de oude aanwijzing was een streepje met drie chevrons en verdween al na een
+   vijfde van de intro; daarna vroeg niets meer om een veeg. Nu blijft ze staan tot de
+   eindkaart en toont ze het gebaar zelf. De hand is lijnwerk met een donkere vulling
+   eronder, zodat hij ook boven de kettingscene leesbaar blijft. */
+.veyr-oi__cue{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 3.4vh);z-index:2;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:0;pointer-events:none;transition:opacity .45s ease;animation:veyr-oi-float 3.4s ease-in-out infinite}
+.veyr-oi__cue::before{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:340px;height:240px;z-index:-1;background:radial-gradient(closest-side ellipse at center,rgba(10,10,11,.9) 0%,rgba(10,10,11,.83) 22%,rgba(10,10,11,.7) 38%,rgba(10,10,11,.52) 52%,rgba(10,10,11,.35) 64%,rgba(10,10,11,.2) 75%,rgba(10,10,11,.1) 84%,rgba(10,10,11,.038) 91%,rgba(10,10,11,.009) 96%,rgba(10,10,11,0) 100%)}
+.veyr-oi__chevs{display:flex;flex-direction:column;align-items:center}
+.veyr-oi__chev{display:block;width:19px;height:19px;margin-top:-10px;border-left:3px solid #FFFFFF;border-top:3px solid #FFFFFF;border-radius:2.5px;transform:rotate(45deg);filter:drop-shadow(0 0 10px rgba(0,0,0,.95));animation:veyr-oi-up 1.5s ease-in-out infinite}
+.veyr-oi__chev:first-child{margin-top:0}
+.veyr-oi__gesture{display:block;overflow:visible;filter:drop-shadow(0 2px 12px rgba(0,0,0,.9))}
+.veyr-oi__handfill{fill:rgba(10,10,11,.82)}
+.veyr-oi__hand{fill:none;stroke:#F1EDE4;stroke-width:3.1;stroke-linecap:round;stroke-linejoin:round}
+.veyr-oi__swipe{animation:veyr-oi-swipe 1.9s cubic-bezier(.32,0,.16,1) infinite}
+.veyr-oi__tap{fill:none;stroke:#FFFFFF;stroke-width:2.4;transform-origin:0 0;animation:veyr-oi-tap 1.9s cubic-bezier(.32,0,.16,1) infinite}
+.veyr-oi__cuemain{margin-top:8px;font-family:var(--oi-text);font-weight:600;font-size:clamp(19px,5.2vw,23px);letter-spacing:.2em;text-indent:.2em;text-transform:uppercase;color:#FFFFFF;white-space:nowrap;text-shadow:0 2px 22px rgba(0,0,0,1),0 0 12px rgba(0,0,0,.95),0 0 40px rgba(0,0,0,.75)}
+.veyr-oi__cuesub{margin-top:6px;font-family:var(--oi-text);font-weight:500;font-size:clamp(11px,3vw,12.5px);letter-spacing:.15em;text-transform:uppercase;color:rgba(241,237,228,.84);white-space:nowrap;text-shadow:0 2px 16px rgba(0,0,0,1),0 0 8px rgba(0,0,0,.9)}
+/* lichtveeg langs de onderrand: wijst waar het gebaar begint */
+.veyr-oi__edge{position:absolute;left:0;right:0;bottom:0;height:30%;z-index:0;pointer-events:none;transition:opacity .45s ease;background:linear-gradient(to top,rgba(241,237,228,.11),rgba(241,237,228,.042) 40%,rgba(241,237,228,0) 80%);-webkit-mask-image:linear-gradient(to top,rgba(0,0,0,0),#000 16%,#000 52%,rgba(0,0,0,0));mask-image:linear-gradient(to top,rgba(0,0,0,0),#000 16%,#000 52%,rgba(0,0,0,0));animation:veyr-oi-edge 2.9s cubic-bezier(.4,0,.3,1) infinite}
+@keyframes veyr-oi-up{0%{opacity:0;transform:rotate(45deg) translate(6px,6px)}45%{opacity:1;transform:rotate(45deg) translate(0,0)}100%{opacity:0;transform:rotate(45deg) translate(-6px,-6px)}}
+@keyframes veyr-oi-swipe{0%,7%{transform:translateY(0)}54%,72%{transform:translateY(-44px)}88%,100%{transform:translateY(0)}}
+@keyframes veyr-oi-tap{0%{opacity:0;transform:scale(.3)}8%{opacity:.95;transform:scale(1)}34%{opacity:0;transform:scale(2.1)}100%{opacity:0}}
+@keyframes veyr-oi-edge{0%{opacity:0;transform:translateY(24%)}22%{opacity:1}62%{opacity:0;transform:translateY(-30%)}100%{opacity:0;transform:translateY(-30%)}}
+@keyframes veyr-oi-float{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-5px)}}
+
+.veyr-oi__progress{position:absolute;left:0;right:0;bottom:0;height:2px;z-index:3;background:rgba(241,237,228,.09);pointer-events:none}
+.veyr-oi__progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,rgba(241,237,228,.35),rgba(241,237,228,.92));box-shadow:0 0 10px rgba(241,237,228,.45)}
+
+.veyr-oi__final{position:absolute;left:50%;bottom:5.2vh;z-index:2;transform:translateX(-50%);display:none;pointer-events:none;opacity:0}
+/* Korte schermen: de aanwijzing zakt in maat zodat ze de tekstkaart niet raakt. */
+@media (max-height:800px){
+  .veyr-oi__cue{bottom:calc(env(safe-area-inset-bottom,0px) + 2.2vh)}
+  .veyr-oi__gesture{width:78px;height:80px}
+  .veyr-oi__chev{width:16px;height:16px;margin-top:-9px;border-left-width:2.6px;border-top-width:2.6px}
+  .veyr-oi__cuemain{margin-top:6px;font-size:clamp(17px,5vw,20px)}
+  .veyr-oi__cuesub{margin-top:4px;font-size:clamp(10px,2.9vw,11.5px)}
+}
+@media (prefers-reduced-motion:reduce){.veyr-oi__chev,.veyr-oi__cue,.veyr-oi__swipe,.veyr-oi__edge{animation:none}.veyr-oi__swipe{transform:translateY(-22px)}.veyr-oi__tap{animation:none;opacity:0}}
+
+/* Border Beam (Pulse Inner / Sunset / 100%) adapted for this non-React CTA.
+   Source: Jakub Antalik, MIT — see assets/veyr-jakub-antalik-mit-notice.txt. */
+.veyr-oi__cta{
+  --veyr-enter-strength:1;
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  font-weight:700;
+  color:#fff4ee;
+  background:linear-gradient(145deg,#27151c 0%,#120c10 62%,#1c0d13 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,126,90,.4),inset 0 0 22px rgba(255,60,80,.12);
+  text-shadow:0 1px 9px rgba(255,185,160,.22);
+}
+.veyr-oi__cta::before,
+.veyr-oi__cta::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+}
+.veyr-oi__cta::before{
+  background:
+    radial-gradient(ellipse 64px 34px at 74% 0%,rgba(255,80,60,.82),transparent 72%),
+    radial-gradient(ellipse 58px 38px at 45% 100%,rgba(255,100,80,.74),transparent 74%),
+    radial-gradient(ellipse 42px 34px at 100% 34%,rgba(255,60,80,.72),transparent 76%),
+    radial-gradient(ellipse 40px 36px at 0% 70%,rgba(255,180,50,.62),transparent 76%),
+    radial-gradient(ellipse 34px 28px at 8% 0%,rgba(255,150,40,.58),transparent 76%);
+  filter:blur(8px) saturate(1.28);
+  opacity:.48;
+  transform:scale(.9,.76);
+  transform-origin:center;
+  animation:veyr-enter-inner-pulse 2.3s ease-in-out infinite;
+}
+.veyr-oi__cta::after{
+  padding:1.5px;
+  background:
+    radial-gradient(ellipse 44px 20px at 74% 0%,rgb(255,80,60),transparent 72%),
+    radial-gradient(ellipse 40px 20px at 45% 100%,rgb(255,100,80),transparent 74%),
+    radial-gradient(ellipse 30px 24px at 100% 34%,rgb(255,60,80),transparent 76%),
+    radial-gradient(ellipse 28px 28px at 0% 70%,rgb(255,180,50),transparent 76%),
+    radial-gradient(ellipse 24px 18px at 8% 0%,rgb(255,150,40),transparent 76%);
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  mask-composite:exclude;
+  opacity:.86;
+  filter:brightness(1.08) saturate(1.24);
+  animation:veyr-enter-inner-ring 2.3s ease-in-out infinite;
+}
+@keyframes veyr-enter-inner-pulse{
+  0%,100%{opacity:.38;transform:scale(.9,.76)}
+  50%{opacity:.88;transform:scale(1,.98)}
+}
+@keyframes veyr-enter-inner-ring{
+  0%,100%{opacity:.68}
+  50%{opacity:1}
+}
+@media (prefers-reduced-motion:reduce){
+  .veyr-oi__cta::before,
+  .veyr-oi__cta::after{animation:none}
+  .veyr-oi__cta::before{opacity:.68;transform:scale(.97,.92)}
+  .veyr-oi__cta::after{opacity:.92}
+}
