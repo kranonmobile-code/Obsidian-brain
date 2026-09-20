@@ -4,9 +4,9 @@ project_id: serhat-second-brain
 knowledge_id: veyr-seedance-application
 type: procedure
 status: current
-updated: 2026-08-24
-verified_at: 2026-08-13
-review_after: 2026-08-25
+updated: 2026-09-20
+verified_at: 2026-09-20
+review_after: 2026-10-04
 fact_carrier: true
 lookup: true
 owner: Serhat
@@ -35,9 +35,17 @@ Serhat levert een **idee/concept**; ik lever een **volledige, plakbare prompt** 
 5. **Hook in één zin** — of hij laat die aan mij
 
 ## Pipeline-keuze (13-08-2026, herzien na Serhat's correctie)
-Serhat werkt via **Higgsfield**, niet via Dreamina. Op higgsfield.ai geeft zijn Ultra-account bij Seedance 2.5 onder de 15s een **unlimited-optie** = gratis. Dat is de productieroute.
 
-- **Genereren op higgsfield.ai in de browser**, met de unlimited-optie aan en standaardduur **14s**. De waargenomen formulering was “onder 15s”; exact 15s gebruiken we pas als de web-UI op dat moment expliciet bevestigt dat dit binnen Unlimited valt.
+> [!danger] Hermeten 2026-09-20 — de gratis premisse onder deze pipeline is weg
+> `balance`: **0 credits**, plan `ultra`. `models_explore`: `unlim.available: false`. En het transactielogboek van het account zet de gratis route op één dag: **alle elf Seedance 2.5-runs à 0 credits vallen op 13-08** (02:52Z–21:52Z). Vanaf 14-08 rekent hetzelfde model af — samen 677 credits in zeven dagen, met −216 en −156 als duurste losse runs.
+>
+> Dat betekent twee dingen tegelijk. **Er kan nu niets gegenereerd worden via de MCP**, want elk model kost credits en het saldo is nul. En de onderstaande route “web-UI met Unlimited aan = gratis” is niet langer een gemeten feit; hij is één dag lang waar geweest. Of de Unlimited-periode afliep dan wel of de schakelaar sindsdien uit bleef, is met dit logboek niet te beslechten — de web-UI of de facturatiepagina wel. **Controleer dat vóór je een productieronde plant.** Volledige meting: [[current-state]] `higgsfield_account`.
+>
+> Wat op 20-09 één keer is hermeten: saldo, unlim-status, de unlim-modellijst en de transactiehistorie. De modelgrenzen verderop (resoluties, duur, referentielimieten) zijn derdepartijfeiten van 19-08 en staan buiten deze hermeting.
+
+Serhat werkt via **Higgsfield**, niet via Dreamina. De routekeuze hieronder blijft de afspraak; alleen de kostprijs ervan is niet langer nul.
+
+- **Genereren op higgsfield.ai in de browser**, met de unlimited-optie aan en standaardduur **14s** — mits de web-UI op dat moment bevestigt dat Unlimited nog actief is. De waargenomen formulering was “onder 15s”; exact 15s gebruiken we pas als de web-UI op dat moment expliciet bevestigt dat dit binnen Unlimited valt. **Is Unlimited uit, dan is dit geen goedkope route maar de duurste**: 2.5 rekent per seconde af.
 - **Via de MCP kan 2.5 níét gratis.** `seedance_2_5` staat niet in de unlim-lijst (die dekt alleen 2.0, 2.0 Mini, Kling 3.0, Gemini Omni, Wan 2.7) en het account meldt `unlim.available: false`. Kostprijs gemeten 13-08: **65 credits voor 10s / 720p / 9:16 / zonder audio**. MCP dus alleen inzetten als snelheid of automatisering het waard is.
 - **720p is een eigenschap van 2.5 zelf, niet van de MCP** — ook de webmodellijst toont `Seedance 2.5 · 720p · 4s-30s`. Wie 4K wil, moet naar **Seedance 2.0** (4K, en die is wél unlim-waardig), met de bewezen loop-receptuur uit [[veyr-visuals]]. Site-hero's dus 2.0; social 2.5.
 - **Langer dan de 14s-standaardclip** → niet één grote render, maar **verlengen** (forward extension) of twee clips met een **seamless transition** aan elkaar.

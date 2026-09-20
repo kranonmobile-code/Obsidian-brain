@@ -7,13 +7,14 @@ knowledge_id: core-current-state
 type: current-state
 status: current
 confidence: confirmed
-updated: 2026-09-07
-verified_at: 2026-09-07T23:42:00Z
+updated: 2026-09-20
+verified_at: 2026-09-20T00:00:00Z
 verified_scopes:
   git_remote: 2026-08-24T08:40:47+02:00
   target_theme: 2026-09-02T15:36:00Z
   fable_theme: 2026-09-07T23:42:00Z
   installed_apps: 2026-08-22
+  higgsfield_account: 2026-09-20
   shopify_admin: 2026-09-02T12:18:00Z
   public_storefront: 2026-09-02T12:21:00Z
   catalog: 2026-09-02T12:20:00Z
@@ -265,6 +266,26 @@ Deze meting dekt storefront, policies, kortingen en kanaalpublicatie op 24-08. Z
 ## Apps — `installed_apps` · 2026-08-22
 
 **NeuroViz Jewelry AI Retouching** is geïnstalleerd met brede lees-/schrijfrechten voor producten en Shopify Admin, maar niet voor orders, klanten of betalingen. Saldo: **160 credits**; uitgegeven: **€0**. Eén testoutput staat alleen in de app; niets is naar een product geschreven. Beoordeling: [[productfotografie]].
+
+## Higgsfield-account — `higgsfield_account` · gemeten 2026-09-20
+
+Gemeten via de MCP (`balance`, `transactions`, `models_explore`); geen job ingediend, dus deze meting kostte niets.
+
+| Wat | Meting |
+|---|---|
+| Abonnement | `ultra`, actief |
+| Creditsaldo | **0** |
+| Unlimited-allowance | `unlim.available: false` — geen resterend tegoed, geen vervaldatum |
+| Videomodellen met `supports_unlim` | `seedance_2_0`, `seedance_2_0_mini`, `kling3_0`, `gemini_omni`, `wan2_7`. Seedance **2.5 staat er niet bij** — ongewijzigd t.o.v. 13-08 |
+| Laatste creditbesteding | 2026-08-20 00:47Z (Seedance 2.5, −36) |
+| Grant of refill in de 100 nieuwste transacties | **geen**, terug tot 2026-08-12 23:08Z |
+
+**Gevolg: via de MCP kan nu niets gegenereerd worden** — beeld noch video. Elk model rekent credits af en het saldo is nul. Dat is geen modelbeperking maar een saldo.
+
+> [!warning] Correctie op de beslissing van 13-08 — de gratis route is in dit account één dag oud
+> De beslissing “video's genereren we in de web-UI met Unlimited aan, dat is gratis” ([[decisions]] 13-08) staat in het transactielogboek van het account zelf, en daar is hij exact één dag breed: **alle elf Seedance 2.5-runs van 0 credits vallen op 2026-08-13**, van 02:52Z tot 21:52Z. Vanaf 14-08 rekent hetzelfde model wél af — −39, −39, −65, −36, −156, −216, −90, −36, samen **677 credits in zeven dagen**.
+>
+> Wat dit logboek niet kan uitmaken: of de Unlimited-periode afliep, of Serhat de schakelaar sindsdien niet meer aanzette. Beide passen op dezelfde data. Publieke prijsinformatie van 09-2026 meldt Unlimited als **eenmalige aankoop** (7- of 365-daagse blokken) naast het abonnement, niet als onderdeel ervan — dat maakt aflopen de waarschijnlijkste verklaring, maar het is een derdepartijfeit, geen meting van dit account. **Eén blik op higgsfield.ai (duurmenu met Unlimited aan, of de facturatiepagina) beslecht het.** De accountobservaties zelf horen in [[veyr-seedance]].
 
 ## Publieke storefront — historische vergelijking 18-08 (**geen scope-eigenaar**)
 
