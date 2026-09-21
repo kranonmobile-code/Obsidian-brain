@@ -207,7 +207,7 @@ Het hele blok eindigt boven y≈950 van 1920, ruim buiten de TikTok-UI onderaan 
 
 ## AURELIS "Ravine" variantwissel — architectuur + prompts (`voorstel`, 2026-09-21)
 
-Serhat leverde tien 16:9-platen van 1672×941 aan: één lege stille plas, één plas met een opengebroken wateroppervlak, en acht kleurstellingen van de AURELIS-tennisarmband die boven datzelfde water zweeft. Donkere ravijnwanden, rood blad links en rechts, bleke lichtschachten achterin.
+Serhat leverde tien 16:9-platen van 1672×941 aan: één lege stille plas, één plas met een opengebroken wateroppervlak, en zeven kleurstellingen van de AURELIS-tennisarmband die boven datzelfde water zweeft. Donkere ravijnwanden, rood blad links en rechts, bleke lichtschachten achterin.
 
 ### Gemeten, niet aangenomen
 
@@ -223,7 +223,7 @@ Serhat heeft één gratis trial en wil daar één film van 30 s uit halen. Dat i
 
 **Getest op een animatic vóór de echte render** (30 s uit de stills gebouwd, dissolves door de splashplaat): zes scharnieren correct gevonden op 1,38 / 7,42 / 11,92 / 16,42 / 20,92 / 25,04 s. Output: 24 clips van exact 0,90 s (in + uit, mp4 + webm) en zes posters, samen 8,4 MB op 1280×720. ffmpeg 7.0.2 via `imageio-ffmpeg`; `reverse`, `setpts`, libx264 en libvpx-vp9 alle aanwezig.
 
-**Ritme dat de animatic opleverde:** wissels starten op 1,4 / 6,4 / 10,9 / 15,4 / 19,9 / 24,4 s, elke wissel duurt 1,7 s, elke kleur hangt 2,8 s stil en de slotkleur 3,9 s — het slotframe is waar de site op blijft staan, dus dat krijgt de langste rust.
+**Ritme (herzien voor zeven, 21-09):** wissels starten op 1,2 / 5,2 / 9,1 / 13,0 / 16,9 / 20,8 / 24,7 s, elke wissel duurt 1,45 s, elke kleur hangt ~2,45 s stil en de slotkleur 3,85 s — het slotframe is waar de site op blijft staan, dus dat krijgt de langste rust.
 
 ### De onderliggende logica: elke uitgang sluit op elke ingang (ongewijzigd)
 
@@ -246,6 +246,6 @@ Waarom rijzen en niet croosfaden: de duik maakt een gat waarin het product er ev
 
 De twee volledige prompts (rijsclip en naadloze loop) staan in de sessie van 21-09; de vaste VEYR-blokken B en C uit [[veyr-seedance]] zijn er letterlijk in verwerkt.
 
-### Open punt dat eerst een eigenaarskeuze is
+### Zeven kleuren, beslist 21-09
 
-Er zijn **acht** armbandplaten maar de winkel verkoopt **zes** kleurstellingen. Zie [[open-questions]].
+Serhat verklaarde zeven kleurstellingen; Shopify telde er zes. De zevende (koningsblauw, tint 235°) moet als `Colorway` worden aangemaakt vóór publicatie → [[decisions]] · [[open-questions]]. Kleurvolgorde in de film: helder → zwart → rood → ijsblauw → groen → koningsblauw → goud. De twee blauwen staan bewust niet naast elkaar, rood zit rond seconde 11 als hoogtepunt, goud sluit af omdat dat het producthero in Shopify is.

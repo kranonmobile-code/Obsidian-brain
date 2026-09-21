@@ -145,10 +145,8 @@ Serhat heeft deze punten op 2026-08-18 zelf verklaard. Ze zijn daarmee geen open
 | Blijft de ZAEVR-promotie bestaan (dan een echte code met vaste einddatum) of verdwijnt de sectie? | [[veyr-launch-audit-2026-08-24]] | open |
 | Moeten de 9 niet-gepubliceerde producten op het Webshop-kanaal, en moeten drie ketens handmatig in de Chains-collectie? | [[current-state]] | open |
 
-## AURELIS: achtste kleurplaat bestaat niet in de catalogus (21-09)
+## AURELIS: zevende kleurstelling ontbreekt nog in Shopify (21-09, beslist door Serhat)
 
-Gemeten in Shopify Admin op 2026-09-21: `AURELIS Tennis Bracelet — 4 MM` heeft precies **zes** kleurstellingen — `Gold-tone / Clear`, `Silver-tone / Clear`, `Silver-tone / Black`, `Silver-tone / Red`, `Silver-tone / Ice Blue`, `Silver-tone / Green` — elk in 17 en 19 CM, twaalf varianten totaal.
+**Beantwoord door Serhat op 21-09: het zijn zeven kleurstellingen.** Zijn woord is het assortiment ([[decisions]] 21-09). Wat overblijft is uitvoering, geen vraag: Shopify Admin toont op 21-09 nog **zes** `Colorway`-waarden. De zevende — de diepe koningsblauwe steen — moet als variant worden toegevoegd (naam, twee maten, prijs, hero-beeld) vóórdat de video die kleur mag tonen, anders belooft de sectie iets wat niet in de winkelwagen past.
 
-Van de acht aangeleverde ravijnplaten zijn er zes één-op-één te koppelen. De achtste toont een **diep saffier-/koningsblauwe** steen die naast de veel lichtere `Ice Blue` staat en dus geen bestaande kleurstelling is.
-
-**Serhats keuze, twee wegen:** de kleur als zevende `Colorway` in Shopify toevoegen, of de plaat uit de video laten. Een variantwissel die een kleur toont die niet te kopen is, is een belofte die de winkel niet kan nakomen — en de productgetrouwheidslock uit [[veyr-visuals]] geldt ook voor kleur. Tot hij kiest: zes clips, niet zeven → [[veyr-seedance-recepten]].
+Welke plaat "Ice Blue" is, is gemeten: de tint van het bestaande Shopify-hero `04-zilver-blauwe-stenen` is 200°, de lichte cyaanplaat 203°, de diepe koningsblauwe 235°. Ice Blue = de lichte. **Open voor Serhat: de naam van de zevende** (voorstel: `Silver-tone / Royal Blue`) → [[veyr-seedance-recepten]].
