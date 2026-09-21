@@ -215,7 +215,17 @@ Serhat leverde tien 16:9-platen van 1672×941 aan: één lege stille plas, één
 
 **Wat dat uitsluit:** de armband uitsnijden als PNG en over één bewegende achtergrondvideo leggen. Dat gooit precies de reflectie weg die het beeld duur maakt, en een PNG kan niet meebewegen met water dat ronder golft. Hele frames houden is dus geen luxe maar een eis.
 
-### De architectuur: zes rijsclips, elk omkeerbaar
+### HERZIEN 21-09: één render van 30 s, daarna geknipt
+
+Serhat heeft één gratis trial en wil daar één film van 30 s uit halen. Dat is niet minder dan de zes losse clips hieronder — het is meer, want Seedance 2.5 rendert tot 30 s in één take en de zes wissels zitten er dan allemaal in. De knip gebeurt achteraf lokaal met ffmpeg en kost niets.
+
+**Waarom het werkt:** elke kleurwissel gaat door het water, dus elke wissel bevat een frame waarin de armband volledig weg is. Dat frame is het scharnier. `tools/`-losse pijplijn `slice.py` vindt die scharnieren zelf door elk frame te diffen tegen de lege plaat binnen de armbandzone en de lokale minima te nemen — geen handmatige tijdcodes.
+
+**Getest op een animatic vóór de echte render** (30 s uit de stills gebouwd, dissolves door de splashplaat): zes scharnieren correct gevonden op 1,38 / 7,42 / 11,92 / 16,42 / 20,92 / 25,04 s. Output: 24 clips van exact 0,90 s (in + uit, mp4 + webm) en zes posters, samen 8,4 MB op 1280×720. ffmpeg 7.0.2 via `imageio-ffmpeg`; `reverse`, `setpts`, libx264 en libvpx-vp9 alle aanwezig.
+
+**Ritme dat de animatic opleverde:** wissels starten op 1,4 / 6,4 / 10,9 / 15,4 / 19,9 / 24,4 s, elke wissel duurt 1,7 s, elke kleur hangt 2,8 s stil en de slotkleur 3,9 s — het slotframe is waar de site op blijft staan, dus dat krijgt de langste rust.
+
+### De onderliggende logica: elke uitgang sluit op elke ingang (ongewijzigd)
 
 Een variantkiezer is interactief — de klant springt van groen naar goud. Zes kleuren betekent dertig overgangen; die pre-renderen is onbetaalbaar. Oplossing: **elke clip begint en eindigt op dezelfde lege plaat.**
 
