@@ -144,3 +144,11 @@ Serhat heeft deze punten op 2026-08-18 zelf verklaard. Ze zijn daarmee geen open
 | Welke ene levertijd wordt overal getoond, gemeten aan echte Fulfiz-doorlooptijd (nu vier tegenstrijdige beloftes, echte order kwam uit China)? | [[veyr-trust-remediation]] | open |
 | Blijft de ZAEVR-promotie bestaan (dan een echte code met vaste einddatum) of verdwijnt de sectie? | [[veyr-launch-audit-2026-08-24]] | open |
 | Moeten de 9 niet-gepubliceerde producten op het Webshop-kanaal, en moeten drie ketens handmatig in de Chains-collectie? | [[current-state]] | open |
+
+## AURELIS: achtste kleurplaat bestaat niet in de catalogus (21-09)
+
+Gemeten in Shopify Admin op 2026-09-21: `AURELIS Tennis Bracelet — 4 MM` heeft precies **zes** kleurstellingen — `Gold-tone / Clear`, `Silver-tone / Clear`, `Silver-tone / Black`, `Silver-tone / Red`, `Silver-tone / Ice Blue`, `Silver-tone / Green` — elk in 17 en 19 CM, twaalf varianten totaal.
+
+Van de acht aangeleverde ravijnplaten zijn er zes één-op-één te koppelen. De achtste toont een **diep saffier-/koningsblauwe** steen die naast de veel lichtere `Ice Blue` staat en dus geen bestaande kleurstelling is.
+
+**Serhats keuze, twee wegen:** de kleur als zevende `Colorway` in Shopify toevoegen, of de plaat uit de video laten. Een variantwissel die een kleur toont die niet te kopen is, is een belofte die de winkel niet kan nakomen — en de productgetrouwheidslock uit [[veyr-visuals]] geldt ook voor kleur. Tot hij kiest: zes clips, niet zeven → [[veyr-seedance-recepten]].

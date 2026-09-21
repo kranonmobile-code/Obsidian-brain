@@ -204,3 +204,38 @@ Het hele blok eindigt boven y≈950 van 1920, ruim buiten de TikTok-UI onderaan 
 
 > [!failure] `veedstudio/open-edit` werkt niet op deze machine
 > De skill is geïnstalleerd via `npx skills add veedstudio/open-edit` en laadt correct, maar zijn renderer `veed-engine-cli` is **uitsluitend een macOS-arm64-binary**. Preflight stopt op Windows met `unsupported platform MINGW64_NT-10.0/x86_64`. Er is geen Windows-pad; de hele eindkaartroute van die skill valt weg. Eindkaarten bouwen we met Pillow + ffmpeg — gratis, volledig deterministisch en met echte letterspatiëring, wat `drawtext` niet kan.
+
+## AURELIS "Ravine" variantwissel — architectuur + prompts (`voorstel`, 2026-09-21)
+
+Serhat leverde tien 16:9-platen van 1672×941 aan: één lege stille plas, één plas met een opengebroken wateroppervlak, en acht kleurstellingen van de AURELIS-tennisarmband die boven datzelfde water zweeft. Donkere ravijnwanden, rood blad links en rechts, bleke lichtschachten achterin.
+
+### Gemeten, niet aangenomen
+
+`ImageChops`-diff van elke plaat tegen de lege plaat: het verschil beslaat **het hele kader**, ook de zones waar geen armband zit (gemiddeld ~3, piek ~250 op 0-255). De twee lege stille platen zijn onderling wél byte-identiek (diff 0,000). Conclusie: dit zijn acht **zelfstandige renders** van dezelfde scène, geen één plaat met een ingeplakt product. Het water rimpelt overal anders en de reflectie kleurt mee met de steen — de groene armband werpt groen licht tot diep in de plas, de rode karmijn.
+
+**Wat dat uitsluit:** de armband uitsnijden als PNG en over één bewegende achtergrondvideo leggen. Dat gooit precies de reflectie weg die het beeld duur maakt, en een PNG kan niet meebewegen met water dat ronder golft. Hele frames houden is dus geen luxe maar een eis.
+
+### De architectuur: zes rijsclips, elk omkeerbaar
+
+Een variantkiezer is interactief — de klant springt van groen naar goud. Zes kleuren betekent dertig overgangen; die pre-renderen is onbetaalbaar. Oplossing: **elke clip begint en eindigt op dezelfde lege plaat.**
+
+- **Voorwaarts** = die kleur rijst uit het water op en blijft hangen. **Achteruit afgespeeld** = diezelfde kleur zakt terug en verdwijnt.
+- Omdat elke OUT eindigt waar elke IN begint, dekken **zes clips alle dertig overgangen**.
+- De ruststand is het laatste frame van de IN-clip — en dat is exact de plaat die er al ligt. Er is dus **geen aparte loop nodig**.
+
+Waarom rijzen en niet croosfaden: de duik maakt een gat waarin het product er even niet is. Dat gat is de spanning; een crossfade heeft er geen en levert dus ook geen beloning op ([[creatieve-regie]]).
+
+### Parameters
+
+| | |
+|---|---|
+| Beeldverhouding | **16:9, vergrendeld** — bij first/last-frame en keyframe-taken erft Seedance de ratio van @Image 1 en is hij niet instelbaar |
+| Duur | **5 s** per rijsclip (0-1 aanzwellen · 1-2 doorbreken · 2-3,5 oprijzen · 3,5-5 uitzakken) |
+| Mobiel | `reframe` naar 9:16 snijdt beide uiteinden van de armband af (hij beslaat 41-92% van de breedte). Voor mobiel eerst de platen op 4:5 hergenereren, dan een tweede set clips |
+| Kosten 720p | 6,5 cr/s → 32,5 per clip, 195 voor de zes. Verkennen kan op `seedance_2_0_mini` (12,5 gemeten) |
+
+De twee volledige prompts (rijsclip en naadloze loop) staan in de sessie van 21-09; de vaste VEYR-blokken B en C uit [[veyr-seedance]] zijn er letterlijk in verwerkt.
+
+### Open punt dat eerst een eigenaarskeuze is
+
+Er zijn **acht** armbandplaten maar de winkel verkoopt **zes** kleurstellingen. Zie [[open-questions]].
