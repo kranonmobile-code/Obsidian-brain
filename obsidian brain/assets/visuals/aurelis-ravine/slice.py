@@ -129,6 +129,28 @@ def main():
             run(["-ss","%.3f"%t0,"-to","%.3f"%rust_start,"-i",render,
                  "-vf","reverse,setpts=%.5f*PTS,fps=30"%ratio,"-an"] + enc +
                 ["%s/%s-uit.%s" % (out,naam,ext)])
+        # UIT-echt: het werkelijke zinken, plateau-einde -> volgende scharnier,
+        # alleen als het een helling is. Een klif (>40% weg in 0,1 s) is een
+        # fade en wordt geweigerd; dan blijft de omgekeerde opkomst de UIT.
+        uit_echt = None
+        if k + 1 < len(h):
+            pe = (h[k] + plat[-1]) / fps                      # plateau-einde
+            nh = h[k + 1] / fps
+            zseg = sig[int(pe * fps):h[k + 1]]
+            w10 = max(1, int(fps * 0.1))
+            klif = max((zseg[i] - zseg[i + w10]) for i in range(max(len(zseg) - w10, 1))) \
+                   / max(smax - smin, 1e-9) if len(zseg) > w10 else 1.0
+            if nh - pe >= 0.5 and klif <= 0.40:
+                zr = (UI_MS / 1000.0) / (nh - pe)
+                for ext, enc in (("mp4", ["-c:v","libx264","-crf","20","-pix_fmt","yuv420p",
+                                          "-movflags","+faststart"]),
+                                 ("webm", ["-c:v","libvpx-vp9","-crf","34","-b:v","0","-row-mt","1"])):
+                    run(["-ss","%.3f"%pe,"-to","%.3f"%nh,"-i",render,
+                         "-vf","setpts=%.5f*PTS,fps=30"%zr,"-an"] + enc +
+                        ["%s/%s-uit-echt.%s" % (out,naam,ext)])
+                uit_echt = (pe, nh)
+            print("    zink %5.2f-%5.2f  steilste val %3.0f%%/0,1s -> %s"
+                  % (pe, nh, klif * 100, "ECHT ZINK gebruikt" if uit_echt else "klif, omkering blijft"))
         manifest.append((naam, t0, rust, t1, seg))
         print("  %-22s in %5.2f-%5.2f (%.2fs -> %dms)  poster @%5.2fs  plateau %.0f%%"
               % (naam, t0, rust_start, seg, UI_MS, rust, plateau_ok * 100))
