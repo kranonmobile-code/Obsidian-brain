@@ -22,14 +22,16 @@ def run(args):
     if r.returncode: sys.exit("ffmpeg: " + r.stderr[-600:])
 
 def probe(path):
-    r = subprocess.run([FF, "-i", path], capture_output=True, text=True)
-    m = [l for l in r.stderr.splitlines() if "Stream" in l and "Video" in l]
-    fps = 24.0
-    for tok in m[0].split(","):
-        if "fps" in tok:
-            try: fps = float(tok.strip().split()[0])
-            except ValueError: pass
-    return fps
+    """Echte fps = gedecodeerde frames / containerduur. De fps-tag in de
+    container kan liegen (JXP: tag 24,06, werkelijk 60 tbr), tellen niet."""
+    r = subprocess.run([FF, "-i", path], capture_output=True, text=True).stderr
+    dur = None
+    for l in r.splitlines():
+        if "Duration:" in l:
+            hh, mm, ss = l.split("Duration:")[1].split(",")[0].strip().split(":")
+            dur = int(hh) * 3600 + int(mm) * 60 + float(ss)
+    n = sum(1 for _ in frames(path, 16, 9))
+    return n / dur if dur else 24.0
 
 def frames(path, w, h):
     """Decodeert naar ruwe rgb24 en levert per frame een bytes-object."""
@@ -141,4 +143,5 @@ def main():
     print("elke UIT sluit aan op elke IN: %d overgangen uit een render."
           % (len(h)*(len(h)-1)))
 
-main()
+if __name__ == "__main__":
+    main()

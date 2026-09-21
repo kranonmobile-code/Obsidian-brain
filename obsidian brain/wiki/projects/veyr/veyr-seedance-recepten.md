@@ -221,6 +221,16 @@ JXP.com geeft één gratis Seedance 2.5-render van 10 s per account; Serhat maak
 
 Bij die test kwam een fout in de knipper aan het licht: het posterframe werd 0,35 s vóór het volgende scharnier genomen, dus midden in het zinken. Nu: het midden van het plateau waar de aanwezigheid ≥ 90 % van de segmentpiek is. De IN-clip start bovendien pas waar het water begint te bollen.
 
+### Les uit de eerste echte render (21-09, JXP, 10 s, 854×480, 60 fps)
+
+Gemeten met de aanwezigheidscurve van `slice.py`: de drie **opkomsten zijn hellingen van ~0,5 s** met echte druppels en watersluiers die van de zettingen stromen; de twee **zinken zijn kliffen van 0,2–0,3 s** (−24 % per 0,04 s) — de armband fadet weg. Oorzaak is niet het model maar de prompt: de opkomst kreeg *“water sheeting off, droplets falling”*, het zinken kreeg één woord, *“disappears”*, en dat woord is met een fade te bevredigen. **Wat je niet beschrijft, fadet.** Elke toestandswissel — ook de uitgang — heeft een eigen tijdvak, een zichtbare tussentoestand en een zichtbare eindtoestand nodig, plus een opaciteitsregel: “whatever part is still above the surface is fully opaque and sharp at every moment.”
+
+Tweede les: de splashplaat is fysisch een **intredekroon** (een voorwerp dat het water in gaat), niet een uittredekroon. In v2 van de prompt is hij daarom het keyframe midden in het zinken; de opkomst krijgt alleen nog de sluier- en druppelbeschrijving die al werkte.
+
+Derde punt, en dat scheelt een account: de site gebruikt voor de UIT-clip de **omgekeerde opkomst** (zo is `slice.py` gebouwd), dus de mislukte zinken raken de webassets niet. Uit deze render komen helder, zwart en rood al bruikbaar (IN 0,90 s, UIT 0,90 s, posters op plateau 99–100 %). De herkansing is alleen nodig voor de doorlopende film.
+
+JXP-eigenaardigheid: de container zegt 24,06 fps, ffmpeg decodeert 60 tbr; `slice.py` telt nu frames in plaats van de tag te geloven.
+
 ### Eerdere versie: één render van 30 s (vervangen, logica blijft gelden)
 
 Serhat heeft één gratis trial en wil daar één film van 30 s uit halen. Dat is niet minder dan de zes losse clips hieronder — het is meer, want Seedance 2.5 rendert tot 30 s in één take en de zes wissels zitten er dan allemaal in. De knip gebeurt achteraf lokaal met ffmpeg en kost niets.

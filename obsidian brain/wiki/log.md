@@ -532,3 +532,11 @@ Eerst gemeten in plaats van aangenomen. De diff van elke armbandplaat tegen de l
 De architectuur die overblijft is goedkoper dan hij lijkt. Elke clip laat één kleur uit het water oprijzen en begint en eindigt op dezelfde lege plaat; achteruit afgespeeld is het diezelfde kleur die terugzakt. Omdat elke uitgang eindigt waar elke ingang begint, dekken zes clips alle dertig overgangen, en de ruststand is het laatste frame — de plaat die er al ligt. Geen aparte loop nodig.
 
 Tweede vondst, uit de Admin-meting: er zijn acht platen maar zes verkoopbare kleurstellingen. De diepblauwe is geen bestaande `Colorway`. Als open eigenaarskeuze genoteerd in plaats van stilzwijgend meegenomen — een kleur tonen die niet te kopen is, is een belofte die de winkel niet kan nakomen.
+
+## [2026-09-21] meting | Eerste echte ravijnrender: opkomsten goed, zinken faden — en waarom
+
+Serhat genereerde render 1 op JXP en zag dat de armbanden bij het terugzakken “vanishen”. Gemeten met de aanwezigheidscurve: opkomsten zijn hellingen van ~0,5 s met echte druppels en sluiers; zinken zijn kliffen van 0,2–0,3 s. Het contactvel toont geen enkel zinkframe tussen “hangt” en “leeg”.
+
+De oorzaak is de prompt, niet het model. De opkomst had drie zinnen fysica en kreeg fysica terug; het zinken had één woord, *disappears*, en kreeg een fade. Vastgelegd in [[veyr-seedance-recepten]] als regel: elke uitgang krijgt hetzelfde tijdvak, dezelfde tussentoestand en dezelfde eindtoestand als een ingang, plus een opaciteitsregel. De splashplaat gaat naar het zinken, waar hij fysisch hoort.
+
+Twee eigen fouten gevangen. `slice.py` draaide `main()` bij import en las de fps-tag van de container (24,06) terwijl ffmpeg 60 tbr decodeert; nu een `__main__`-guard en frames tellen. Daarna bleek de render voor de site al bruikbaar: de UIT-clip is de omgekeerde opkomst, dus de fade raakt geen webasset — helder, zwart en rood staan klaar. De herkansing dient alleen de doorlopende film, en dat is Serhats keuze met de accounts die hij nog heeft.
