@@ -215,7 +215,13 @@ Serhat leverde tien 16:9-platen van 1672×941 aan: één lege stille plas, één
 
 **Wat dat uitsluit:** de armband uitsnijden als PNG en over één bewegende achtergrondvideo leggen. Dat gooit precies de reflectie weg die het beeld duur maakt, en een PNG kan niet meebewegen met water dat ronder golft. Hele frames houden is dus geen luxe maar een eis.
 
-### HERZIEN 21-09: één render van 30 s, daarna geknipt
+### HERZIEN 21-09 (avond): drie renders van 10 s, want de trial geeft 10 s per account
+
+JXP.com geeft één gratis Seedance 2.5-render van 10 s per account; Serhat maakt er drie of vier. Zeven kleuren plus opening = zeven keer oprijzen = **3 + 2 + 2**. Elke render eindigt op een stilhangende kleur en de volgende begint op diezelfde plaat. Getest op drie animatics: naden 0,000, posters op het plateau. Prompts, uploadvolgorde en de knippijplijn staan nu in `assets/visuals/aurelis-ravine/` ([[aurelis-ravine-pipeline]]). Het vierde account is de herkansing.
+
+Bij die test kwam een fout in de knipper aan het licht: het posterframe werd 0,35 s vóór het volgende scharnier genomen, dus midden in het zinken. Nu: het midden van het plateau waar de aanwezigheid ≥ 90 % van de segmentpiek is. De IN-clip start bovendien pas waar het water begint te bollen.
+
+### Eerdere versie: één render van 30 s (vervangen, logica blijft gelden)
 
 Serhat heeft één gratis trial en wil daar één film van 30 s uit halen. Dat is niet minder dan de zes losse clips hieronder — het is meer, want Seedance 2.5 rendert tot 30 s in één take en de zes wissels zitten er dan allemaal in. De knip gebeurt achteraf lokaal met ffmpeg en kost niets.
 
