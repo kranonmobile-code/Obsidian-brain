@@ -74,11 +74,12 @@ direction.
 bracelet with {COLOUR}, suspended horizontally above the pool in exactly the
 position, angle and tilt shown, its stones mirrored in the water below.
 
-@Image 3 is the entry-splash keyframe, reached once, near the end: the same
-ravine and the same camera at the moment the bracelet has just gone under —
-the water surface thrown upward in the right half of the frame as a crown
-with separate airborne droplets, and concentric rings spreading outward. No
-jewellery is visible in this state because it is already below the surface.
+@Image 3 is the disturbed-water keyframe, reached once, near the end: the same
+ravine and the same camera just after the bracelet has gone under — the surface
+broken in the right half of the frame, a scatter of droplets in the air and
+concentric rings spreading outward. No jewellery is visible in this state
+because it is already below the surface. Use @Image 3 only for the rings and
+the scattered droplets, never for the height of the water.
 
 There is exactly one bracelet in this video. It is visible only while it is
 above the water surface; before it rises and after it descends, no jewellery
@@ -102,13 +103,20 @@ of the frame, the water becomes fully calm and the reflection of the stones
 resolves into a steady mirrored line. End state: the bracelet and the framing
 match @Image 2 exactly; only the foliage and the light have moved on.
 
-6-9 seconds: the bracelet descends. It lowers slowly and steadily over the
-whole of this time range, keeping its horizontal orientation. Its lowest
-stones touch the water first; the surface dimples and climbs the settings.
-Halfway through, the bracelet is half submerged: its top row of stones is
-still above the surface, fully sharp, with water rising around the links. As
-the last stones go under, the surface throws up the crown of water defined by
-@Image 3 with droplets in the air. The crown falls back, rings spread outward
+6-9 seconds: the bracelet descends. It stays exactly parallel to the water
+surface for the whole descent — it never tips, tilts, rotates, turns edge-on or
+foreshortens, and the ellipse it makes on screen keeps the same shape and the
+same size as in @Image 2 until the water covers it. It lowers slowly and
+steadily over the whole of this time range. The entire lower arc of stones
+meets the water at the same moment; the surface dimples along the whole line of
+stones and climbs the settings. Halfway through, the bracelet is half
+submerged: its top row of stones is still above the surface, fully sharp, with
+water rising around the links. As the last stones go under, the water closes
+over it as a low, wide disturbance — a broad ring spreading outward and a
+scatter of small droplets thrown no higher than the bracelet itself stood.
+There is no tall column, no jet, no spike and no fountain of water at any
+point. The rings spread outward and the surface closes. End state: no part of
+the bracelet is above the water; wide rings are still spreading.
 and the surface closes over it. End state: no part of the bracelet is above
 the water; rings are still spreading.
 
@@ -177,7 +185,7 @@ No subtitles.
 
 1. Sluiting en schakels heel, steenaantal gelijk — anders afkeuren, wat de rest ook doet.
 2. Opkomst fysiek: sluiers en druppels, geen fade-in.
-3. Zinken fysiek: half onder zichtbaar, kroon, sluit. Mechanisch: `slice.py` meldt `ECHT ZINK gebruikt`; meldt hij `klif`, dan is het een fade.
+3. Zinken fysiek. Drie dingen die gemeten misgingen op 22-09 en die je nu expliciet naloopt: (a) blijft de armband **vlak**, of kantelt hij edge-on; (b) is het water dat zich sluit **laag en breed**, of schiet er een dunne kolom omhoog; (c) meldt `slice.py` `ECHT ZINK gebruikt` en niet `klif`.
 4. Camera stil; ravijnwand, rots, waterpeil en kadrering onbewogen.
 5. Blad beweegt **zacht** en trekt de aandacht niet van de armband weg; geen blad valt, komt binnen of verdwijnt.
 6. Eindframe = leeg kalm water met het blad terug op zijn beginplek (nodig voor de film).

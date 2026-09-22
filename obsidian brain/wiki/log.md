@@ -560,3 +560,15 @@ Eerst gemeten, toen geschreven. Een gesimuleerde bladzwaai van 6 px over de lege
 In de prompt is de stilstand-instructie vervangen door een levende achtergrond met drie grenzen: kleine amplitude, geen blad dat binnenkomt, vertrekt of valt, en een cyclus die in de laatste seconde terugkeert naar de beginstand zodat het slotframe het openingsframe blijft. Ravijnwand, rots, waterpeil en kadrering blijven expliciet onbewogen.
 
 Eigen fout onderweg: mijn eerste bewerking zocht op koppeltekens waar het bestand em-streepjes heeft, en omdat de commit als losse opdracht achter het script stond werd `228d758` alsnog gemaakt met alleen de zonewijziging erin — de boodschap claimde meer dan de commit bevatte. Rechtgezet in de volgende commit; de bewerking is nu regelgebaseerd en aan het slagen geketend.
+
+## [2026-09-22] meting | Tweede ravijnrender: de wind was onschuldig, het zinken niet
+
+Serhat vond de nieuwe render minder clean dan de eerste met drie wissels. Gemeten in plaats van meegepraat, en zijn oordeel klopt terwijl zijn diagnose dat niet doet.
+
+De achtergrondbeweging is niet de oorzaak. Tijdens de rustfase drift R2 gemiddeld 3,2-3,6 per frame tegen 12-14 bij R1: de nieuwe clip is daar **vier keer stiller**, niet onrustiger. De bladcyclus sluit ook: eerste tegen laatste frame 3,77 gemiddeld. De wind deed wat gevraagd was.
+
+Het contactvel van de zinkfase wijst twee echte fouten aan. De armband **kantelt** tijdens het dalen — op 7,15 en 7,42 s staat hij merkbaar edge-on en verkort, in plaats van vlak te blijven zoals @Image 2. En het water sluit zich niet als een brede ring maar als een **hoge dunne kolom**: een Worthington-jet, de vorm die een kleine compacte massa maakt, niet een vlakke ring van 4 mm stenen. De instructie noemde @Image 3 een "crown of water", en dat woord nodigde de kolom uit.
+
+Waarom R1 clean **leek**: die probeerde het moeilijke deel niet. Daar fadete de armband weg, en een fade kan niet lelijk zijn omdat er niets gebeurt. R2 doet een echte poging en haalt hem voor zeventig procent. Dat is vooruitgang die er slechter uitziet.
+
+Prompt aangepast op precies die twee punten: een harde horizontale lock tijdens het dalen (de ellips houdt vorm en grootte tot het water hem bedekt), en @Image 3 definieert voortaan alleen de ringen en druppels, nooit de hoogte van het water, met een expliciet verbod op kolom, jet, spike en fontein. Keurlijstpunt 3 noemt de drie faalwijzen nu bij naam.
