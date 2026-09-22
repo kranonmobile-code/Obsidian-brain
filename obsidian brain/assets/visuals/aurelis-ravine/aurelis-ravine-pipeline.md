@@ -117,8 +117,6 @@ scatter of small droplets thrown no higher than the bracelet itself stood.
 There is no tall column, no jet, no spike and no fountain of water at any
 point. The rings spread outward and the surface closes. End state: no part of
 the bracelet is above the water; wide rings are still spreading.
-and the surface closes over it. End state: no part of the bracelet is above
-the water; rings are still spreading.
 
 9-10 seconds: the rings fade and the water returns to complete calm, and the
 foliage arrives back at the positions it holds in @Image 1. End state: the
