@@ -6,7 +6,7 @@ project_id: serhat-second-brain
 knowledge_id: core-open-questions
 type: open-questions
 status: current
-updated: 2026-08-22
+updated: 2026-09-21
 fact_carrier: false
 owner: Serhat
 review_after: 2026-08-25
@@ -119,3 +119,6 @@ Serhat heeft deze punten op 2026-08-18 zelf verklaard. Ze zijn daarmee geen open
 | Welke ene levertijd wordt overal getoond, gemeten aan echte Fulfiz-doorlooptijd (nu vier tegenstrijdige beloftes, echte order kwam uit China)? | [[veyr-trust-remediation]] | open |
 | Blijft de ZAEVR-promotie bestaan (dan een echte code met vaste einddatum) of verdwijnt de sectie? | [[veyr-launch-audit-2026-08-24]] | open |
 | Moeten de 9 niet-gepubliceerde producten op het Webshop-kanaal, en moeten drie ketens handmatig in de Chains-collectie? | [[current-state]] | open |
+| Ambassadorprogramma: commissie op de **brutomarge** (Serhats vraag; vereist *Cost per item* op elke variant, nu 0/50 gemeten) of op de **netto-omzet** (eenvoudiger, geen kostprijzen nodig)? | [[veyr-ambassadors]] | open, blokkeert de eerste commissie |
+| Ambassadorprogramma: de voorwaarden op de pagina goedkeuren of juridisch laten nakijken, en de fiscale behandeling van commissies aan privépersonen (fiche-plicht) met de boekhouder bespreken vóór de eerste uitbetaling? | [[veyr-ambassadors]] | open |
+| Ambassadorprogramma: Supabase-project herstellen en Claude de migratie en functies laten uitrollen, of zelf via de CLI? Daarna: draft `204946178382` en de pagina *Ambassadors* publiceren? | [[veyr-ambassadors]] · [[hot]] | open |

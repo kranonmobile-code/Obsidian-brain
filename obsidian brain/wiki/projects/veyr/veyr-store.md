@@ -4,7 +4,7 @@ project_id: serhat-second-brain
 knowledge_id: veyr-store
 type: project-note
 status: active
-updated: 2026-09-12
+updated: 2026-09-21
 owner: Serhat
 fact_carrier: false
 lookup: true
@@ -51,6 +51,13 @@ Volledige collectie-uitbreiding staat als **concept** in Shopify: 5 mm statement
 ## Site-intro — historische intentie, later vervangen
 
 De beslissing van 03-08 was een bewegende brandvideo via Higgsfield. De koppeling kwam later tot stand en de oude hero-chain-blocker is vervangen door werken met echte SKU’s. Actuele creatieve richting: [[veyr-concepten]] en [[veyr-content]].
+
+## Ambassadorprogramma — draft 21-09 (`in-draft`)
+
+Eigenaar van regels, architectuur en uitrolstand: [[veyr-ambassadors]]. Hier alleen de ontwerpkeuzes voor de winkelpagina: één leeskolom in het register van de Quality-pagina (eyebrow, H1 "Your people. Your code. Your cut.", intro, drie stappen, formulier, voorwaarden), donkere grond `#050505`, één koraalaccent, geen kaarten of badges, geen verdiencijfers of beloftes. Elke zichtbare string is een sectie-instelling; de voorwaarden zijn een richtext-default en een **voorstel** tot Serhat ze goedkeurt. De sectie praat rechtstreeks met de Supabase-functie in `signup_endpoint`; zonder JavaScript blijft de verzendknop uit. Bestanden: `sections/veyr-ambassador.liquid` en `templates/page.ambassador.json` op draft `204946178382` (checksums in [[current-state]]); bronkopieën in `assets/site/theme-secties/*-2026-09-21.*`; renderbewijs `assets/site/veyr-ambassadors-390-2026-09-21.png` en `-1280-`.
+
+> [!info] Fable is sinds 12-09 MAIN
+> De Fable-secties hieronder die als `in-draft` beschreven staan, zijn sinds 2026-09-12 15:37Z live; meetstand en bewijs alleen in [[current-state]].
 
 ## Veeg-aanwijzing en haltes in de intro — Fable-draft 11-09 (`in-draft`)
 

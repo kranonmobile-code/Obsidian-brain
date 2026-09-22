@@ -94,6 +94,11 @@ INTENT_TERMS = {
         "shopify", "store", "storefront", "theme", "thema", "checkout", "cart",
         "winkel", "pdp", "productpagina", "homepage", "live", "preview", "publiceren",
     },
+    "ambassadors": {
+        "ambassador", "ambassadors", "ambassadorprogramma", "affiliate", "affiliates",
+        "referral", "commissie", "commissies", "kortingscode", "kortingscodes",
+        "uitbetaling", "uitbetalingen", "iban",
+    },
     "claims": {
         "claim", "claims", "materiaal", "material", "316l", "waterproof", "water",
         "tarnish", "18k", "goud", "gold", "legering", "staal", "steel", "bewijs",
@@ -150,6 +155,7 @@ AUTHORITY_BY_INTENT = {
     "audience": {"target-audience", "audience"},
     "creative": {"visual-vocabulary", "visual-production-rules", "content-functions", "storytelling-skeletons"},
     "store": {"live-store-state", "store-implementation"},
+    "ambassadors": {"ambassador-program-rules", "ambassador-architecture", "ambassador-rollout-state"},
     "claims": {"publication-copy-policy", "material-evidence", "product-claims"},
     "operations": {"live-store-state", "operational-snapshot"},
     "decision": {"decision-record", "open-questions"},
@@ -184,6 +190,7 @@ PATHS = {
     "content": "wiki/projects/veyr/veyr-content.md",
     "creative": "wiki/kennis/creatieve-regie.md",
     "store": "wiki/projects/veyr/veyr-store.md",
+    "ambassadors": "wiki/projects/veyr/veyr-ambassadors.md",
     "evidence": "wiki/projects/veyr/veyr-materiaalbewijs.md",
     "binding": "wiki/kennis/merkbinding.md",
     "concepts": "wiki/projects/veyr/veyr-concepten.md",
@@ -482,7 +489,7 @@ def detect_project(query: str, requested: str, intents: set[str]) -> str | None:
     project_intents = {
         "brand_core", "brand_identity", "brand_brain", "belonging", "audience", "creative",
         "store", "claims", "operations", "decision", "social_copy", "product_copy",
-        "landing_page", "packaging",
+        "landing_page", "packaging", "ambassadors",
     }
     return "veyr" if intents & project_intents else None
 
@@ -572,6 +579,9 @@ def route_for(query: str, project: str | None, intents: set[str]) -> tuple[list[
 
     if project == "veyr" and "brand_brain" in intents:
         require(PATHS["brand_brain"], 4300, "VEYR Brand Brain workflow/navigation owner")
+
+    if project == "veyr" and "ambassadors" in intents:
+        require(PATHS["ambassadors"], 3400, "ambassador program owner (rules, architecture, rollout state)")
 
     if "belonging" in intents:
         require(PATHS["binding"], 2500, "ethical brand-belonging framework")
@@ -1178,6 +1188,12 @@ GOLDEN_CASES = [
         "query": "Wat is mijn persoonlijke profiel en werkstijl?",
         "primary": PATHS["profile"],
         "history": False,
+    },
+    {
+        "query": "Hoe werkt het ambassadorprogramma en wanneer wordt een commissie uitbetaald?",
+        "primary": PATHS["ambassadors"],
+        "history": False,
+        "forbidden": {PATHS["log"]},
     },
     {
         "query": "Wat zijn mijn doelen en budget?",

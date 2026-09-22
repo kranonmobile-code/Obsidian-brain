@@ -7,10 +7,15 @@ knowledge_id: core-current-state
 type: current-state
 status: current
 confidence: confirmed
-updated: 2026-09-12
-verified_at: 2026-09-12
+updated: 2026-09-21
+verified_at: 2026-09-21
 verified_scopes:
-  target_theme: 2026-09-12
+  target_theme: 2026-09-21
+  theme_roles: 2026-09-21
+  live_homepage_html: 2026-09-21
+  shop_plan: 2026-09-21
+  variant_costs: 2026-09-21
+  ambassador_program: 2026-09-21
   installed_apps: 2026-08-22
   shopify_admin: 2026-08-18T23:55:00Z
   public_storefront: 2026-08-24
@@ -39,18 +44,24 @@ authority_for:
 | **Prijsband** | **€20–40** reguliere collectie | 2026-08-18 |
 | **Doelgroep** | beslist; exacte definitie alleen in [[veyr-doelgroep]] | 2026-08-18 |
 | **Merkbesturing** | iedere VEYR-opdracht via [[veyr-merkkern]] en eerst *how should it feel?*; hoofdgedachte, volume-as en ongemarkeerd product zijn `beslist`; publiek lexicon blijft `voorstel` | 2026-08-22 |
+| **Ambassadorprogramma** | inschrijven via de site met e-mail; eigen code met **10 % klantkorting**; per order **10 % van de winstmarge** voor de ambassador; alleen een **Belgisch IBAN** nodig. Regels, code en uitrolstand: [[veyr-ambassadors]] | 2026-09-21 |
 
 ## Shopify Admin — `shopify_admin` · 2026-08-18 23:55Z
 
 | Feit | Gemeten waarde | Status |
 |---|---|---|
-| Winkel / plan | **veyrjewelry.com** (`nbiae0-3d.myshopify.com`) · EUR · Europe/Brussels · **Advanced** | `live-geverifieerd` op meetmoment |
+| Winkel / plan | **veyrjewelry.com** (`nbiae0-3d.myshopify.com`) · EUR · Europe/Brussels · plan **Basic** (hermeten 2026-09-21 via de Shopify-MCP, scope `shop_plan`; op 18-08 was het **Advanced** — de wijziging viel tussen beide metingen en is niet door Claude-sessies gedaan) | `live-geverifieerd` op meetmoment |
 | Orders / klanten | **1 / 2** | `live-geverifieerd` op meetmoment |
 | **Actieve producten** | **28** | `live-geverifieerd` op meetmoment |
 | Drafts | **1** | `live-geverifieerd` op meetmoment |
-| MAIN-theme | **`202626138446` “Kopie van VEYR scroll-intro draft 21-08”** is sinds 2026-08-22 19:27:06Z MAIN; oud MAIN `202140418382` staat UNPUBLISHED (themelijst hermeten 23-08 19:59Z; publicatie niet door Claude-sessies uitgevoerd) | `gepubliceerd`; live bereikbaarheid en geselecteerde storefront-/policy-/PDP-blockers zijn op 24-08 hermeten, maar volledige visuele, cart- en checkout-live-QA ontbreekt |
+| MAIN-theme | **`203734876494` "Fable "** is MAIN (scope `theme_roles`, themelijst hermeten 2026-09-21 ~23:09Z). `202626138446` en Fable dragen allebei `updatedAt` 2026-09-12T15:37:08Z — het publicatiemoment — en `202626138446` staat sindsdien UNPUBLISHED. Publicatie niet door Claude-sessies uitgevoerd. Negen themes in de lijst, plus sinds 21-09 het duplicaat `204946178382` "Fable + Ambassadors 21-09" (UNPUBLISHED) | `gepubliceerd`; homepage-HTML op 21-09 `live-geverifieerd` (zie hieronder); visuele, PDP-, cart- en checkout-live-QA van Fable ontbreekt |
 
-## 🚨 Live storefront draait nog een dubbel intro — gemeten 2026-09-09
+## ✅ Live homepage — `live_homepage_html` · 2026-09-21 ~23:55Z
+
+> [!success] Het dubbele intro en het loadingscherm zijn live weg
+> `GET https://veyrjewelry.com/` zonder previewcookie: HTTP 200, 398.014 bytes, assetpad uitsluitend `cdn/shop/t/31` (Fable). Tellingen in de HTML: `data-veyr-store-intro` 0, `veyr-page-transition` 0, `veyr-thinking-orb` 0, `class="veyr-oi"` 1, `veyr-oi__skip` 0. Serhat heeft Fable dus op 12-09 15:37Z zelf gepubliceerd, mét de intro-fixes van 11/12-09. Dit is één HTML-meting van de homepage: geen visuele test, geen PDP, cart of checkout. Alles wat in de Fable-tabel hieronder `in-draft` heet, is daarmee als publicatiestatus `gepubliceerd`, zonder dat het per onderdeel live is geverifieerd.
+
+## Historisch — live storefront draaide een dubbel intro (gemeten 2026-09-09; vervangen door de hermeting van 21-09 hierboven)
 
 > [!danger] Wat een bezoeker op veyrjewelry.com nú krijgt
 > De **MAIN**-theme `202626138446` (assetpad `cdn/shop/t/29`) levert in één en dezelfde HTML **twee** introlagen tegelijk: de oude drie-scene `data-veyr-store-intro` én de nieuwe `class="veyr-oi"`, plus het Voltage Bloom-loadingscherm. Bovendien laadt `veyr-page-transition.js`, dat elke interne link afvangt en de navigatie **240 ms** vertraagt. Gemeten door de live HTML op te halen (HTTP 200). De reparatie van 09-09 zit **alleen in de Fable-draft**; live is er niets veranderd.
@@ -59,6 +70,9 @@ authority_for:
 
 > [!warning] De werkdraft is verschoven naar `203734876494` "Fable "
 > De blokken hieronder over `202653794638` blijven gelden als meting van 23/24-08, maar dat is **niet langer de nieuwste draft**. Op 08-09 telt de themelijst negen themes; MAIN is nog steeds `202626138446`. De nieuwste werkdraft is **`203734876494` "Fable "** (`UNPUBLISHED`, aangemaakt 2026-09-04, laatst gewijzigd 2026-09-07 23:42:44Z vóór deze sessie), met daarnaast een kopie `203891933518` "Kopie van Fable " (`UNPUBLISHED`, 2026-09-07 15:31Z). De Fable-lijn stond tot deze sessie **volledig niet in de vault**: alles wat sinds 04-09 in die draft is gebouwd is ongedocumenteerd, en deze meting dekt uitsluitend de themelijst en de bestanden die hieronder met naam staan.
+
+> [!success] Fable is sinds 2026-09-12 15:37:08Z MAIN
+> Gemeten op 21-09 in de themelijst (scope `theme_roles`); zie de MAIN-rij en de homepage-hermeting hierboven. De rijen hieronder houden de meetstatus van hun meetmoment; als publicatiestatus geldt nu `gepubliceerd`, met alleen de homepage-HTML van 21-09 als live bewijs. Nieuwe wijzigingen gaan niet meer naar Fable (MAIN is via de MCP niet beschrijfbaar) maar naar het duplicaat `204946178382`.
 
 | Fable-draft `203734876494` | Gemeten conclusie 2026-09-08 t/m 2026-09-12 | Status |
 |---|---|---|
@@ -91,6 +105,21 @@ authority_for:
 | Tijdelijk overdrachtsbestand opgeruimd | `veyr-material-v2.txt` (Shopify Files, `GenericFile/73578289103182`), op 08-09 door mij gemaakt om de materiaalsectie over te zetten, is op 09-09 verwijderd via `fileDelete`. Bron bevestigt: node `null` en filenamezoekopdracht leeg; de CDN-URL gaf nog even 200 door randcache | opgelost |
 | Restanten van deze sessie | `snippets/veyr-write-test.liquid` (inerte schrijfprobe) staat nog in de draft; theme-bestanden verwijderen is via de MCP-poort geblokkeerd | open |
 | Niet gemeten | alle overige Fable-bestanden, een diff tegen MAIN of tegen `202653794638`, en previewcontrole van alle sjablonen behalve `index` en `product` | open |
+
+### Ambassadors — draft `204946178382` "Fable + Ambassadors 21-09" · `ambassador_program` · 2026-09-21
+
+| Feit | Gemeten waarde | Status |
+|---|---|---|
+| Nieuwe draft | `204946178382`, via `themeDuplicate` van MAIN Fable om 23:10:55Z, `UNPUBLISHED`; steekproef `layout/theme.liquid`, `sections/veyr-scroll-intro.liquid` en `templates/page.quality.json` checksum-identiek aan MAIN | `in-draft` |
+| `sections/veyr-ambassador.liquid` | 26.128 bytes, `md5 6c7313ded9addc7e304323ba30ed256f`, teruggelezen en gelijk aan `assets/site/theme-secties/veyr-ambassador-2026-09-21.liquid` | `in-draft` |
+| `templates/page.ambassador.json` | 127 bytes, `md5 e4670155a4c9ce283926eee8ec753db8` | `in-draft` |
+| Shopify-pagina *Ambassadors* | `gid://shopify/Page/749354647886`, handle `ambassadors`, sjabloon `page.ambassador`, **verborgen** (`isPublished: false`); een verborgen pagina geeft 404, ook met previewcookie | aangemaakt, niet gepubliceerd |
+| Sectie-render | via de Section Rendering API van de draft (`?section_id=veyr-ambassador`, HTTP 200, 20.921 bytes) offline gerenderd met gespiegelde CSS en fonts: geen horizontale overflow, nul sectiefouten in de console, fonts geladen, formulierflow met gemockt eindpunt geslaagd op 390 en 1280 px; detail en contrastcijfers in [[veyr-ambassadors]] | `live-geverifieerd op de draftpreview` (sectie), niet als pagina |
+| Backend | Supabase-project `wfjajusprumtfeepjzhy` (eu-west-1) **`INACTIVE`**; de restore via MCP is door de toolpolicy geweigerd; migratie en drie edge functions staan in de repo (`veyr-ambassadors/`), 32 tests groen, **niets uitgerold** | code klaar, `voorstel` tot uitrol |
+| Kortingscodes | `codeDiscountNodes` leeg: er bestaat nog geen enkele kortingscode in de winkel | gemeten |
+| Webhooks | `webhookSubscriptions` leeg | gemeten |
+| Kostprijzen (`variant_costs`) | 50/50 gecontroleerde actieve varianten `inventoryItem.unitCost: null` — commissie op marge is daardoor nu niet berekenbaar | gemeten |
+| Shopify Collabs | creators alleen uit de VS, Canada en het VK (Omnisend, Charle, Shopify Help Center, 21-09) — onbruikbaar voor Belgische ambassadors | derdenfeit |
 
 ## Doeldraft `202653794638` — meting 2026-08-23/24 (niet langer de nieuwste draft)
 

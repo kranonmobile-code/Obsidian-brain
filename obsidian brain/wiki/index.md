@@ -57,6 +57,7 @@ De volledige duurzame kaart staat in [[veyr]]. Iedere rij erft eerst de hoofdged
 | Beeld, verpakking, productfoto | [[veyr-visuals]] · [[productfotografie]] |
 | Verhaal, social, video, concept | [[veyr-content]] · [[creatieve-regie]] · [[veyr-concepten]] |
 | Shopify, policy, preview, publicatie | [[current-state]] · [[veyr-store]] · [[veyr-trust-remediation]] |
+| Ambassadors, affiliate, kortingscodes, commissies | [[veyr-ambassadors]] |
 | Product, catalogus, prijs | [[veyr-catalog]] · [[veyr-prijsarchitectuur]] · [[veyr-materiaalbewijs]] |
 | Kanaal, bereik, tempo | [[veyr-growth]] · [[veyr-bereikplan]] · [[veyr-ambitie]] |
 
