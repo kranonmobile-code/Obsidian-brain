@@ -7,7 +7,7 @@ import {
   sha256Hex, timingSafeEqual,
 } from './core.ts';
 import { enc, type Row } from './db.ts';
-import { activateAmbassador, getConfigValue, loadConfig, setAmbassadorStatus, setConfigValue } from './program.ts';
+import { activateAmbassador, getConfigValue, loadConfig, portalUrl, setAmbassadorStatus, setConfigValue } from './program.ts';
 import { recalculate, syncOrders } from './webhook.ts';
 import { syncPortal } from './portal.ts';
 import { ShopifyAdmin, WEBHOOK_TOPICS } from './shopify.ts';
@@ -92,27 +92,27 @@ function redirect(msg: string, headers: Record<string, string> = {}): Response {
 }
 
 const CSS = `
-  :root{color-scheme:light}
-  body{margin:0;background:#f4f2ee;color:#151515;font:15px/1.5 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
-  main{max-width:1180px;margin:0 auto;padding:20px 14px 80px}
-  h1{font-size:22px;margin:0 0 4px}h2{font-size:15px;margin:32px 0 10px;letter-spacing:.04em;text-transform:uppercase;color:#6b1f18}h3{font-size:15px;margin:18px 0 8px}
-  .muted{color:#666}.msg{background:#151515;color:#fff;padding:10px 14px;border-radius:8px;margin:16px 0}
-  table{border-collapse:collapse;width:100%;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06)}
-  th,td{padding:8px 10px;text-align:left;vertical-align:top;border-bottom:1px solid #eee;font-size:13px}th{background:#faf8f4;font-weight:600}
-  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-  .wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-  form.inline{display:inline}button,input[type=submit]{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #bbb;background:#fff;cursor:pointer;min-height:40px}
-  button.primary{background:#8c2820;border-color:#8c2820;color:#fff}button.warn{border-color:#c77}
-  .tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:#eee;white-space:nowrap}
-  .tag.actief,.tag.uitbetaalbaar{background:#dff3e3}.tag.aangevraagd,.tag.in_wacht{background:#fdf1cf}.tag.nazien,.tag.fout,.tag.conflict{background:#fbd9d3}.tag.uitbetaald,.tag.aangemaakt{background:#dde9f7}.tag.geannuleerd,.tag.geweigerd,.tag.gepauzeerd{background:#e6e6e6;color:#666}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.card{background:#fff;border-radius:10px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
-  .card b{display:block;font-size:22px}label{display:block;margin:8px 0 2px;font-size:12px;color:#444}
-  input[type=text],input[type=number],input[type=password],input[type=email],select{font:inherit;padding:9px 10px;border:1px solid #bbb;border-radius:8px;width:100%;box-sizing:border-box;min-height:40px}
-  .cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;max-width:960px}
-  .ok{color:#1b7a3a}.bad{color:#b3261e}code{background:#eee;padding:0 4px;border-radius:4px;word-break:break-all}
-  small{font-size:12px}ul.check{margin:0;padding-left:18px}ul.check li{margin:4px 0}
-  .actions form{margin:2px 0}
-  @media(max-width:640px){th,td{padding:6px 8px;font-size:12.5px}main{padding:14px 10px 60px}h1{font-size:20px}}
+:root{color-scheme:light}
+body{margin:0;background:#f4f2ee;color:#151515;font:15px/1.5 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:20px 14px 80px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:15px;margin:32px 0 10px;letter-spacing:.04em;text-transform:uppercase;color:#6b1f18}h3{font-size:15px;margin:18px 0 8px}
+.muted{color:#666}.msg{background:#151515;color:#fff;padding:10px 14px;border-radius:8px;margin:16px 0}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+th,td{padding:8px 10px;text-align:left;vertical-align:top;border-bottom:1px solid #eee;font-size:13px}th{background:#faf8f4;font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+form.inline{display:inline}button,input[type=submit]{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #bbb;background:#fff;cursor:pointer;min-height:40px}
+button.primary{background:#8c2820;border-color:#8c2820;color:#fff}button.warn{border-color:#c77}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:#eee;white-space:nowrap}
+.tag.actief,.tag.uitbetaalbaar{background:#dff3e3}.tag.aangevraagd,.tag.in_wacht{background:#fdf1cf}.tag.nazien,.tag.fout,.tag.conflict{background:#fbd9d3}.tag.uitbetaald,.tag.aangemaakt{background:#dde9f7}.tag.geannuleerd,.tag.geweigerd,.tag.gepauzeerd{background:#e6e6e6;color:#666}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.card{background:#fff;border-radius:10px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.card b{display:block;font-size:22px}label{display:block;margin:8px 0 2px;font-size:12px;color:#444}
+input[type=text],input[type=number],input[type=password],input[type=email],select{font:inherit;padding:9px 10px;border:1px solid #bbb;border-radius:8px;width:100%;box-sizing:border-box;min-height:40px}
+.cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;max-width:960px}
+.ok{color:#1b7a3a}.bad{color:#b3261e}code{background:#eee;padding:0 4px;border-radius:4px;word-break:break-all}
+small{font-size:12px}ul.check{margin:0;padding-left:18px}ul.check li{margin:4px 0}
+.actions form{margin:2px 0}
+@media(max-width:640px){th,td{padding:6px 8px;font-size:12.5px}main{padding:14px 10px 60px}h1{font-size:20px}}
 `;
 
 function page(title: string, body: string): string {
@@ -224,7 +224,7 @@ async function dashboard(ctx: Ctx, msg: string | null): Promise<string> {
   const actief = ambassadors.filter((a) => a.status !== 'aangevraagd');
   const totalPayable = round2([...sal.values()].reduce((s, x) => s + x.uitbetaalbaar, 0));
   const due = actief.filter((a) => (sal.get(String(a.id)) ?? EMPTY).uitbetaalbaar >= cfg.min_uitbetaling_eur && (sal.get(String(a.id)) ?? EMPTY).uitbetaalbaar > 0);
-  const portalUrl = `${ctx.env.SITE_URL}/pages/ambassador-dashboard`;
+  const themePortalUrl = `${ctx.env.SITE_URL}/pages/ambassador-dashboard`;
 
   const check = (ok: boolean, label: string, hint: string) => `<li class="${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✗'} ${h(label)}${ok ? '' : ` — <small>${h(hint)}</small>`}</li>`;
   const allHooks = shop.hooks.every((x) => x.ok);
@@ -260,7 +260,7 @@ async function dashboard(ctx: Ctx, msg: string | null): Promise<string> {
     <div><label>Jouw e-mail voor meldingen</label><input type="email" name="notify_email" value="${h(notifyEmail)}"></div>
     </div><p><button class="primary" type="submit">Koppeling bewaren</button></p></form>
     <p>${btn('webhooks', '', 'Webhooks registreren / controleren')} ${btn('sync', '', lastSync ? `Orders synchroniseren (sinds ${dt(lastSync)})` : 'Orders synchroniseren (laatste 60 dagen)')} ${btn('portal_all', '', 'Alle ambassador-dashboards bijwerken')}</p>
-    <p class="muted"><small>Webhook-URL: <code>${h(ctx.functionUrl)}/webhook</code> · Inschrijf-URL voor het thema: <code>${h(ctx.functionUrl)}/signup</code> · Ambassador-dashboard: <code>${h(portalUrl)}</code></small></p>
+    <p class="muted"><small><b>Deel deze link met kandidaten:</b> <code>${h(ctx.env.PUBLIC_URL)}/join</code> — die pagina werkt zonder dat er iets aan het thema gepubliceerd is. Elke ambassador krijgt daarna een eigen dashboardlink (hierboven per rij).<br>Webhook-URL: <code>${h(ctx.functionUrl)}/webhook</code> · JSON-inschrijving voor de themasectie: <code>${h(ctx.functionUrl)}/signup</code> · Themapagina (pas na publicatie): <code>${h(themePortalUrl)}</code></small></p>
     <h3>Beheersleutel wijzigen</h3>
     <form method="post" style="max-width:420px"><input type="hidden" name="action" value="admin_key">
       <label>Huidige sleutel</label><input type="password" name="current" autocomplete="current-password" required>
@@ -270,7 +270,7 @@ async function dashboard(ctx: Ctx, msg: string | null): Promise<string> {
 
   const aanvraagRows = aanvragen.map((a) => `<tr>
     <td>${dt(a.created_at)}</td><td>${h(a.voornaam)} ${h(a.achternaam)}<br><small>${h(a.email)}</small>${a.instagram ? `<br><small>@${h(a.instagram)}</small>` : ''}</td>
-    <td><code>${h(a.code)}</code>${a.code_fout ? `<br><small class="bad">${h(a.code_fout)}</small>` : ''}</td>
+    <td><code>${h(a.code)}</code>${a.code_fout ? `<br><small class="bad">${h(a.code_fout)}</small>` : ''}${a.portal_token ? `<br><small class="muted">link: <code>${h(portalUrl(ctx, String(a.portal_token)))}</code></small>` : ''}</td>
     <td>${h(maskIban(String(a.iban)))}</td>
     <td class="actions">${btn('approve', String(a.id), a.code_status === 'conflict' ? 'Code opnieuw proberen' : 'Goedkeuren + code maken', 'primary')} ${btn('reject', String(a.id), 'Weigeren', 'warn')}
       ${a.code_status === 'conflict' ? `<form class="inline" method="post"><input type="hidden" name="action" value="approve"><input type="hidden" name="id" value="${h(a.id)}"><input type="text" name="code_word" placeholder="ander codewoord" style="width:150px;display:inline-block"> <button type="submit">Met nieuw woord</button></form>` : ''}</td></tr>`).join('');
@@ -278,9 +278,11 @@ async function dashboard(ctx: Ctx, msg: string | null): Promise<string> {
   const ambRows = actief.map((a) => {
     const s = sal.get(String(a.id)) ?? EMPTY;
     const canPay = s.uitbetaalbaar >= cfg.min_uitbetaling_eur && s.uitbetaalbaar > 0;
-    const portal = a.portal_fout ? `<small class="bad">dashboard: ${h(a.portal_fout)}</small>` : a.portal_synced_at ? `<small class="ok">dashboard ${dt(a.portal_synced_at)}</small>` : '<small class="muted">dashboard nog niet gevuld</small>';
+    const portal = a.portal_fout ? `<small class="bad">metafield: ${h(a.portal_fout)}</small>` : a.portal_synced_at ? `<small class="ok">metafield ${dt(a.portal_synced_at)}</small>` : '<small class="muted">metafield nog niet gevuld</small>';
+    // The personal link to this ambassador's dashboard: stuur hem door per mail of DM.
+    const link = a.portal_token ? `<br><small class="muted">link: <code>${h(portalUrl(ctx, String(a.portal_token)))}</code></small>` : '';
     return `<tr>
-      <td>${h(a.voornaam)} ${h(a.achternaam)}<br><small>${h(a.email)}</small>${a.instagram ? `<br><small>@${h(a.instagram)}</small>` : ''}<br>${portal}</td>
+      <td>${h(a.voornaam)} ${h(a.achternaam)}<br><small>${h(a.email)}</small>${a.instagram ? `<br><small>@${h(a.instagram)}</small>` : ''}<br>${portal}${link}</td>
       <td><code>${h(a.code)}</code><br>${tag(a.code_status)}${a.code_fout ? `<br><small class="bad">${h(a.code_fout)}</small>` : ''}</td>
       <td>${tag(a.status)}</td>
       <td class="num">${s.orders}</td><td class="num">${eur(s.in_wacht)}</td><td class="num"><b>${eur(s.uitbetaalbaar)}</b></td><td class="num">${s.nazien ? eur(s.nazien) : '—'}</td><td class="num">${eur(s.uitbetaald)}</td>

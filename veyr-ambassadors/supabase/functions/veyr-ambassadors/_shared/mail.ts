@@ -29,13 +29,13 @@ export class ResendMailer implements Mailer {
 }
 
 export const texts = {
-  applied: (voornaam: string) => ({
+  applied: (voornaam: string, dashboardUrl: string) => ({
     subject: 'VEYR Ambassadors — we got your application',
-    text: `Hi ${voornaam},\n\nThanks for applying to the VEYR ambassador program. We read every application ourselves and will email you as soon as your code is ready.\n\n— VEYR`,
+    text: `Hi ${voornaam},\n\nThanks for applying to the VEYR ambassador program. We read every application ourselves and will let you know as soon as your code is ready.\n\nYour dashboard: ${dashboardUrl}\nKeep this link; it is personal and it is where your code and your earnings appear.\n\n— VEYR`,
   }),
   approved: (voornaam: string, code: string, kortingPct: number, siteUrl: string, dashboardUrl: string) => ({
     subject: `Your VEYR code: ${code}`,
-    text: `Hi ${voornaam},\n\nYou're in. Your personal code is ${code}. Anyone who enters it at checkout on ${siteUrl} gets ${kortingPct}% off, and every paid order with your code earns you a commission.\n\nYour dashboard: ${dashboardUrl}\nLog in with this email address; you get a one-time code by email, no password.\n\nA few rules:\n• Say that it's your ambassador code when you share it (#ad or "affiliate" is enough).\n• Your own orders don't earn commission.\n• Commissions become payable once the return window has passed, and we transfer them to your IBAN.\n\nQuestions? Reply to this email.\n\n— VEYR`,
+    text: `Hi ${voornaam},\n\nYou're in. Your personal code is ${code}. Anyone who enters it at checkout on ${siteUrl} gets ${kortingPct}% off, and every paid order with your code earns you a commission.\n\nYour dashboard: ${dashboardUrl}\nThat link is personal; keep it to yourself.\n\nA few rules:\n• Say that it's your ambassador code when you share it (#ad or "affiliate" is enough).\n• Your own orders don't earn commission.\n• Commissions become payable once the return window has passed, and we transfer them to your IBAN.\n\nQuestions? Reply to this email.\n\n— VEYR`,
   }),
   notifyOwner: (voornaam: string, achternaam: string, email: string, instagram: string, code: string, adminUrl: string) => ({
     subject: `Nieuwe ambassador-aanvraag: ${voornaam} ${achternaam}`,

@@ -14,6 +14,8 @@ export type Env = {
   MAIL_FROM: string;
   SITE_URL: string;
   FUNCTION_URL: string;
+  /** Public URL of the small `veyr` function that serves /join and /me. */
+  PUBLIC_URL: string;
   EXTRA_ORIGINS: string[];
 };
 
@@ -35,6 +37,7 @@ export function readEnv(raw: Record<string, string | undefined>): Env {
     // The public URL of this function. SUPABASE_URL inside the runtime is the public API URL
     // on hosted projects, but a local stack points at an internal host, hence the override.
     FUNCTION_URL: (raw.FUNCTION_URL || `https://${PROJECT_REF}.supabase.co/functions/v1/veyr-ambassadors`).replace(/\/+$/, ''),
+    PUBLIC_URL: (raw.PUBLIC_URL || `https://${PROJECT_REF}.supabase.co/functions/v1/veyr`).replace(/\/+$/, ''),
     EXTRA_ORIGINS: (raw.EXTRA_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean),
   };
 }

@@ -1,13 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
-import { MemoryStore, RestStore, memoryRpcs } from '../supabase/functions/veyr-ambassadors/_shared/db.ts';
+import { RestStore } from '../supabase/functions/veyr-ambassadors/_shared/db.ts';
+import { MemoryStore, memoryRpcs } from './memory-store.ts';
 import { readEnv } from '../supabase/functions/veyr-ambassadors/_shared/env.ts';
 import { Secrets } from '../supabase/functions/veyr-ambassadors/_shared/secrets.ts';
-import { handleSignup } from '../supabase/functions/veyr-ambassadors/_shared/signup.ts';
+import { handleSignup } from '../supabase/functions/veyr-ambassadors/_shared/signup-json.ts';
 import { handleWebhook, syncOrders } from '../supabase/functions/veyr-ambassadors/_shared/webhook.ts';
 import { handleAdmin } from '../supabase/functions/veyr-ambassadors/_shared/admin.ts';
 import { route, subPath } from '../supabase/functions/veyr-ambassadors/_shared/router.ts';
+import { handleJoin, handleMe } from '../supabase/functions/veyr/_shared/join.ts';
+import { portalUrl } from '../supabase/functions/veyr-ambassadors/_shared/config.ts';
 import { buildPortalStats } from '../supabase/functions/veyr-ambassadors/_shared/portal.ts';
 import { ShopifyAdmin, gidToId } from '../supabase/functions/veyr-ambassadors/_shared/shopify.ts';
 import { ORDER } from './fixtures.mjs';
@@ -96,7 +99,11 @@ test('signup: manual approval stores an application, notifies the owner and conf
   const ctx = makeCtx({ mailer, config: { notify_email: 'serhat@example.com' } });
   const res = await handleSignup(post(SIGNUP), ctx);
   assert.equal(res.status, 200);
-  assert.deepEqual(await res.json(), { ok: true, status: 'aangevraagd' });
+  const bodyManual = await res.json();
+  assert.equal(bodyManual.ok, true);
+  assert.equal(bodyManual.status, 'aangevraagd');
+  assert.equal(bodyManual.code, 'SARAH10');
+  assert.match(bodyManual.dashboard, /\/me\?k=[a-f0-9]{32}$/);
   const [row] = ctx.store.tables.amb_ambassadors;
   assert.equal(row.email, 'sarah@example.com');
   assert.equal(row.code, 'SARAH10');
@@ -115,7 +122,11 @@ test('signup: auto approval creates the code, the customer and the portal metafi
   const mailer = fakeMailer();
   const ctx = makeCtx({ config: { auto_goedkeuren: 'true' }, shopify, mailer });
   const res = await handleSignup(post(SIGNUP), ctx);
-  assert.deepEqual(await res.json(), { ok: true, status: 'actief', code: 'SARAH10' });
+  const bodyAuto = await res.json();
+  assert.equal(bodyAuto.ok, true);
+  assert.equal(bodyAuto.status, 'actief');
+  assert.equal(bodyAuto.code, 'SARAH10');
+  assert.match(bodyAuto.dashboard, /\/me\?k=[a-f0-9]{32}$/);
   const [row] = ctx.store.tables.amb_ambassadors;
   assert.equal(row.status, 'actief');
   assert.equal(row.code_status, 'aangemaakt');
@@ -129,13 +140,17 @@ test('signup: auto approval creates the code, the customer and the portal metafi
   assert.equal(mf.value.totals.orders, 0);
   assert.match(mf.value.share_url, /\/discount\/SARAH10/);
   assert.equal(JSON.stringify(mf.value).includes('BE68'), false, 'no IBAN in the portal');
-  assert.match(mailer.sent.find((m) => m.subject.includes('SARAH10')).text, /ambassador-dashboard/);
+  assert.match(mailer.sent.find((m) => m.subject.includes('SARAH10')).text, /\/me\?k=[a-f0-9]{32}/);
 });
 
 test('signup: auto approval without a Shopify token keeps the application and records the error', async () => {
   const ctx = makeCtx({ config: { auto_goedkeuren: 'true' } });
   const res = await handleSignup(post(SIGNUP), ctx);
-  assert.deepEqual(await res.json(), { ok: true, status: 'aangevraagd' });
+  const bodyManual = await res.json();
+  assert.equal(bodyManual.ok, true);
+  assert.equal(bodyManual.status, 'aangevraagd');
+  assert.equal(bodyManual.code, 'SARAH10');
+  assert.match(bodyManual.dashboard, /\/me\?k=[a-f0-9]{32}$/);
   const [row] = ctx.store.tables.amb_ambassadors;
   assert.equal(row.status, 'aangevraagd');
   assert.equal(row.code_status, 'fout');
@@ -409,7 +424,7 @@ test('admin: a taken code can be replaced with a new word; portal errors are rec
   assert.equal(row.status, 'actief');
   assert.match(row.portal_fout, /boom/);
   const html = await (await handleAdmin(get(cookie), ctx)).text();
-  assert.match(html, /dashboard: customerCreate failed: boom/);
+  assert.match(html, /metafield: customerCreate failed: boom/);
 });
 
 test('admin: recalculation picks up a cost filled in later', async () => {
@@ -492,4 +507,113 @@ test('RestStore builds PostgREST requests with service-role headers', async () =
   assert.equal(seen[0].url, 'https://proj.supabase.co/rest/v1/amb_ambassadors?email=eq.a%40b.be&select=id');
   assert.equal(seen[0].init.headers.Authorization, 'Bearer service-key');
   assert.equal(seen[1].url, 'https://proj.supabase.co/rest/v1/rpc/amb_get_secrets');
+});
+
+// ---------------------------------------------------------------- public pages (/join, /me)
+
+function joinPost(fields, headers = {}) {
+  const form = new URLSearchParams();
+  for (const [k, v] of Object.entries(fields)) form.set(k, v === true ? 'on' : String(v));
+  return new Request(`${FN}/join`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded', 'x-forwarded-for': '203.0.113.9', ...headers },
+    body: form.toString(),
+  });
+}
+
+test('join: the public page renders the form and the terms without any theme', async () => {
+  const ctx = makeCtx();
+  const res = await handleJoin(new Request(`${FN}/join`), ctx);
+  assert.equal(res.status, 200);
+  const html = await res.text();
+  assert.match(html, /Your people\. Your code\. Your cut\./);
+  assert.match(html, /name="iban"/);
+  assert.match(html, /name="website"/); // honeypot present
+  assert.match(html, /noindex/);
+  assert.match(res.headers.get('content-security-policy'), /form-action 'self'/);
+});
+
+test('join: a bad application comes back with field errors and keeps what was typed', async () => {
+  const ctx = makeCtx();
+  const res = await handleJoin(joinPost({ ...SIGNUP, iban: 'BE68 5390 0754 7035', consent: true }), ctx);
+  assert.equal(res.status, 400);
+  const html = await res.text();
+  assert.match(html, /That IBAN does not check out/);
+  assert.match(html, /value="Sarah"/); // first name preserved
+  assert.equal((await ctx.store.select('amb_ambassadors', 'select=id')).length, 0);
+});
+
+test('join: a valid application stores the row and shows the personal dashboard link once', async () => {
+  const ctx = makeCtx();
+  const res = await handleJoin(joinPost({ ...SIGNUP, consent: true }), ctx);
+  assert.equal(res.status, 200);
+  const html = await res.text();
+  assert.match(html, /Thanks, Sarah\./);
+  assert.match(html, /SARAH10/);
+  const link = html.match(/https:\/\/[^"<]*\/me\?k=([a-f0-9]{32})/);
+  assert.ok(link, 'the page shows a personal dashboard link');
+  const [row] = await ctx.store.select('amb_ambassadors', 'select=*');
+  assert.equal(row.portal_token, link[1]);
+  assert.equal(row.status, 'aangevraagd');
+});
+
+test('join: the honeypot is accepted silently and stores nothing', async () => {
+  const ctx = makeCtx();
+  const res = await handleJoin(joinPost({ ...SIGNUP, consent: true, website: 'http://spam.example' }), ctx);
+  assert.equal(res.status, 200);
+  assert.equal((await ctx.store.select('amb_ambassadors', 'select=id')).length, 0);
+});
+
+test('me: an unknown or malformed token gives a dead end, never someone else data', async () => {
+  const ctx = makeCtx();
+  for (const k of ['', 'nope', 'a'.repeat(32), '../admin']) {
+    const res = await handleMe(new Request(`${FN}/me?k=${encodeURIComponent(k)}`), ctx);
+    assert.equal(res.status, 404, `token ${k}`);
+    assert.doesNotMatch(await res.text(), /Payable now/);
+  }
+});
+
+test('me: a pending applicant sees their code word, an active one sees the numbers and no IBAN', async () => {
+  const ctx = makeCtx({ config: { wachttijd_dagen: '14' } });
+  await handleJoin(joinPost({ ...SIGNUP, consent: true }), ctx);
+  const [row] = await ctx.store.select('amb_ambassadors', 'select=*');
+  const token = String(row.portal_token);
+
+  let html = await (await handleMe(new Request(`${FN}/me?k=${token}`), ctx)).text();
+  assert.match(html, /Your application is with us/);
+  assert.match(html, /SARAH10/);
+  assert.doesNotMatch(html, /BE68/);
+
+  await ctx.store.update('amb_ambassadors', `id=eq.${row.id}`, { status: 'actief', code_status: 'aangemaakt' });
+  await ctx.store.insert('amb_commissions', {
+    ambassador_id: row.id, order_id: 9001, order_name: '#1042', order_created_at: '2026-09-20T10:00:00Z',
+    code: 'SARAH10', bedrag: 12.5, status: 'uitbetaalbaar', netto_omzet: 125, vrijgave_op: '2026-10-04T10:00:00Z',
+  });
+  const res = await handleMe(new Request(`${FN}/me?k=${token}`), ctx);
+  assert.equal(res.status, 200);
+  html = await res.text();
+  assert.match(html, /Hey Sarah\./);
+  assert.match(html, /#1042/);
+  assert.match(html, /12,50/);          // payable tile and row, EUR formatting
+  assert.match(html, /discount\/SARAH10/); // share link
+  assert.doesNotMatch(html, /BE68/);    // never an IBAN
+  assert.doesNotMatch(html, /Sarah@Example\.com/i); // never the raw email
+});
+
+test('router: the main function no longer answers the public routes; they moved to `veyr`', async () => {
+  const ctx = makeCtx();
+  // They are served by the separate public function, so the main one must 404 rather
+  // than half-answer: a stale link should fail loudly, not look broken.
+  assert.equal((await route(new Request(`${FN}/join`), ctx)).status, 404);
+  assert.equal((await route(new Request(`${FN}/me?k=x`), ctx)).status, 404);
+  assert.equal(subPath(new URL(`${FN}/signup`)), '/signup');
+  assert.equal((await route(new Request(`${FN}/health`), ctx)).status, 200);
+});
+
+test('the personal link always points at the public function, whoever builds it', async () => {
+  const ctx = makeCtx();
+  await handleJoin(joinPost({ ...SIGNUP, consent: true }), ctx);
+  const [row] = await ctx.store.select('amb_ambassadors', 'select=*');
+  assert.equal(portalUrl(ctx, String(row.portal_token)), `${ctx.env.PUBLIC_URL}/me?k=${row.portal_token}`);
+  assert.match(ctx.env.PUBLIC_URL, /\/functions\/v1\/veyr$/);
 });

@@ -2,13 +2,25 @@
 
 Een ambassadorprogramma voor veyrjewelry.com zonder maandelijkse app-kosten: inschrijven op de site, een persoonlijke kortingscode van 10 %, commissie per betaalde order, een eigen dashboard voor elke ambassador achter de Shopify-klantlogin, en een beheerpagina voor Serhat. Uitbetaling per overschrijving op een Belgisch IBAN.
 
-Status op 2026-09-22: **backend uitgerold en live getest** (Supabase-project `wfjajusprumtfeepjzhy`, functie `veyr-ambassadors` versie 2, migraties toegepast, cron-jobs actief, testdata opgeruimd). **Nog te doen door Serhat:** de custom app aanmaken en het token op de installatiepagina invullen, webhooks registreren met één klik, kostprijzen invullen of de basis op netto-omzet zetten, en de themadraft plus de twee verborgen pagina's publiceren. Zie "Uitrollen".
+Status op 2026-09-22: **uitgerold en end-to-end live getest, zonder dat er iets aan het thema gepubliceerd hoeft te worden.** Twee edge functions op Supabase-project `wfjajusprumtfeepjzhy`:
+
+| Functie | Wat | URL |
+|---|---|---|
+| `veyr` | de publieke kant: inschrijven en het persoonlijke dashboard van de ambassador | `…/functions/v1/veyr/join` en `…/functions/v1/veyr/me?k=<token>` |
+| `veyr-ambassadors` | Serhats beheer, de Shopify-webhooks en de JSON-inschrijving voor de themasectie | `…/functions/v1/veyr-ambassadors/admin` |
+
+**Nog te doen door Serhat, één keer:** de custom app aanmaken en het token op de installatiepagina invullen, dan op "Webhooks registreren" klikken, en kostprijzen invullen of de basis op netto-omzet zetten. De themadraft publiceren is **optioneel** geworden: de inschrijfpagina en het dashboard draaien nu ook los van de winkel.
 
 ## Hoe het werkt
 
 ```
-storefront (thema)                              Supabase-functie veyr-ambassadors (één functie, vier deuren)
-/pages/ambassadors  ── POST /signup ──────────▶ aanvraag in amb_ambassadors (status aangevraagd)
+functie `veyr` (publiek, geen Shopify nodig)    functie `veyr-ambassadors` (beheer + Shopify)
+/veyr/join  ─────────────────────────────────▶ aanvraag in amb_ambassadors (status aangevraagd)
+   toont meteen de persoonlijke dashboardlink    │  Serhat keurt goed in /admin (of auto_goedkeuren)
+/veyr/me?k=<token> ── leest de database ──────▶ code, deellink, saldo's, orders, uitbetalingen
+
+storefront (thema, optioneel)
+/pages/ambassadors  ── POST /signup ──────────▶ dezelfde aanvraag, als JSON
                                                  │  Serhat keurt goed in /admin (of auto_goedkeuren)
                                                  ▼
                                                 Shopify Admin API (custom-app-token uit Vault)
@@ -25,14 +37,18 @@ GET /health = keepalive
 
 | Pad | Wat |
 |---|---|
-| `supabase/functions/veyr-ambassadors/index.ts` + `_shared/router.ts` | de ene edge function met de routes `/signup`, `/webhook`, `/admin`, `/health` |
+| `supabase/functions/veyr/` | de publieke functie: `/join`, `/me`, `/health`. Praat alleen met Postgres; geen Shopify-client, geen mailer |
+| `supabase/functions/veyr-ambassadors/` | de hoofdfunctie: `/signup` (JSON), `/webhook`, `/admin`, `/health` |
 | `_shared/core.ts` | pure logica: config, IBAN mod-97, codes, HMAC, commissieberekening, CORS |
-| `_shared/signup.ts`, `webhook.ts`, `admin.ts`, `portal.ts`, `program.ts` | inschrijving; webhooks + ordersync; beheerpagina; ambassador-dashboard (metafield); goedkeuren/pauzeren |
+| `_shared/signup.ts` | validatie, rate limit, dubbelcheck en de insert. Bewust vrij van Shopify en mail, zodat beide functies hem delen |
+| `_shared/join.ts` (in `veyr/`) | de twee publieke HTML-pagina's, server-gerenderd, werkt zonder JavaScript |
+| `_shared/webhook.ts`, `admin.ts`, `portal.ts`, `program.ts`, `signup-json.ts` | webhooks + ordersync; beheerpagina; metafield voor de themapagina; goedkeuren/pauzeren; JSON-deur |
+| `_shared/config.ts`, `stats.ts` | config- en linkhelpers, en de cijfers die een ambassador mag zien. Gedeeld, Shopify-vrij |
 | `_shared/shopify.ts`, `db.ts`, `secrets.ts`, `mail.ts`, `env.ts`, `context.ts` | Shopify Admin GraphQL-client, PostgREST-client + in-memory store voor tests, Vault-secrets, Resend, omgeving |
 | `supabase/migrations/*.sql` | tabellen `amb_*` (RLS zonder policies), Vault-RPC's, pg_cron-jobs, citext naar `extensions` |
 | `theme/sections/veyr-ambassador.liquid` + `theme/templates/page.ambassador.json` | inschrijfpagina |
 | `theme/sections/veyr-ambassador-dashboard.liquid` + `theme/templates/page.ambassador-dashboard.json` | dashboard van de ambassador |
-| `test/*.test.mjs` | `node --test 'test/*.test.mjs'` (33 tests, Node 22, geen Deno nodig) |
+| `test/*.test.mjs` + `test/memory-store.ts` | `node --test 'test/*.test.mjs'` (43 tests, Node 22, geen Deno nodig). De in-memory store staat in `test/`, niet in de uitgerolde code |
 | `.github/workflows/veyr-ambassadors-keepalive.yml` (repo-root) | tweede keepalive; draait alleen vanaf de standaardbranch |
 
 ## Regels van het programma (instelbaar in het beheer → Instellingen, tabel `amb_config`)
@@ -62,15 +78,17 @@ Statussen: ambassador `aangevraagd → actief | geweigerd`, `actief ⇄ gepauzee
 3. **Webhooks.** In het beheer bij *Koppeling* op **Webhooks registreren / controleren** klikken: de app maakt `orders/paid`, `refunds/create` en `orders/cancelled` aan op `…/veyr-ambassadors/webhook`. Het blok *Controle* bovenaan toont per topic ✓/✗.
 4. **Kostprijzen.** Voor basis `marge` moet elke variant een *Cost per item* hebben (Producten → variant → Kosten per artikel); op 21-09 had geen enkele van de 50 gecontroleerde varianten er een. Alternatief in *Instellingen*: basis `netto_omzet` met een lager percentage (bv. 5 %).
 5. **E-mail (optioneel).** Resend-sleutel + meldingsadres bij *Koppeling*. Zonder Resend gaan er geen mails uit; ambassadors zien hun code na goedkeuring in hun dashboard en jij ziet aanvragen in het beheer.
-6. **Thema en pagina's (publicatie, alleen Serhat).** Sectie en sjablonen staan op draft **`204946178382` "Fable + Ambassadors 21-09"**. De pagina's *Ambassadors* (`/pages/ambassadors`, `page.ambassador`) en *Ambassador dashboard* (`/pages/ambassador-dashboard`, `page.ambassador-dashboard`) bestaan als **verborgen** pagina's. Live zetten = de draft publiceren of de vier bestanden via *Code bewerken* naar MAIN overzetten, beide pagina's zichtbaar maken en de inschrijfpagina in footer of menu linken. Het dashboard werkt met de nieuwe klantaccounts van de winkel (login met e-mailcode, geen wachtwoord).
-7. **Testen.** Schrijf jezelf in met een testadres, keur goed in het beheer, controleer de code onder Shopify → Kortingen, log in op het dashboard met dat e-mailadres, plaats een testorder met de code en kijk of de commissie verschijnt (met basis `marge` en zonder kostprijs: `nazien`); refund de order en kijk of het bedrag zakt.
+6. **Thema en pagina's (optioneel, publicatie is alleen Serhat).** Het programma draait zonder dit. Wil je de pagina's ook ín de winkel: sectie en sjablonen staan op draft **`204946178382` "Fable + Ambassadors 21-09"**, en de pagina's *Ambassadors* (`/pages/ambassadors`) en *Ambassador dashboard* (`/pages/ambassador-dashboard`) bestaan als **verborgen** pagina's. Live zetten = de draft publiceren of de vier bestanden via *Code bewerken* naar MAIN overzetten, beide pagina's zichtbaar maken en de inschrijfpagina in footer of menu linken. Die themapagina werkt met de klantlogin van de winkel; de losse pagina van de `veyr`-functie werkt met de persoonlijke link.
+7. **Testen.** Schrijf jezelf in op `…/functions/v1/veyr/join`, bewaar de persoonlijke link die je krijgt, keur jezelf goed in het beheer, controleer de code onder Shopify → Kortingen, open je dashboardlink, plaats een testorder met de code en kijk of de commissie verschijnt (met basis `marge` en zonder kostprijs: `nazien`); refund de order en kijk of het bedrag zakt.
 
 Heb je ooit een webhook gemist (project gepauzeerd, storing), klik dan bij *Koppeling* op **Orders synchroniseren**: de functie leest de orders van de afgelopen 60 dagen (daarna: sinds de vorige sync) uit Shopify en vult ontbrekende commissies aan. Met **Alle ambassador-dashboards bijwerken** worden de metafields opnieuw geschreven.
 
 ## Beheer en dashboard in het kort
 
+- **Aanmelden:** `…/functions/v1/veyr/join`. Die link deel je met kandidaten; hij werkt los van de winkel. Na het versturen ziet de kandidaat meteen zijn codewoord en zijn **persoonlijke dashboardlink**, met de vraag die te bewaren. Die link staat ook in het beheer bij elke rij, zodat je hem opnieuw kunt doorsturen.
+- **Ambassador:** `…/functions/v1/veyr/me?k=<token>` toont code, deellink, tegels uitbetaalbaar/in wacht/uitbetaald/orders, de laatste 20 orders, de laatste 12 uitbetalingen en de regels. Geen login nodig; de link zelf is de sleutel en toont nooit een IBAN of een klant-e-mail. Wie zijn link kwijt is, vraagt hem bij jou op.
 - `…/veyr-ambassadors/admin`: *Controle* (token, webhook-ondertekening, webhooks per topic, laatste events, Resend, meldingsadres), *Aanvragen* (goedkeuren + code maken, weigeren, ander codewoord bij conflict), *Ambassadors* (pauzeren/activeren, code opnieuw maken, dashboard bijwerken, markeer uitbetaald), *Uit te betalen* (CSV `?export=uitbetaling`), *Commissies* (herbereken), *Uitbetalingen*, *Instellingen*, *Koppeling* (token, sleutels, webhooks, sync, beheersleutel wijzigen). Cookie 30 dagen, `SameSite=Strict`, geen JavaScript nodig.
-- Ambassador: `/pages/ambassador-dashboard` toont na Shopify-login code, deellink (`/discount/CODE?redirect=/collections/all`), tegels uitbetaalbaar/in wacht/uitbetaald/orders, laatste 20 orders, laatste 12 uitbetalingen en de regels. Alles komt uit het metafield `veyr.ambassador` dat de functie bij elke wijziging schrijft; de pagina praat nooit met de backend.
+- **Themavariant (pas na publicatie):** `/pages/ambassador-dashboard` toont hetzelfde na login met de klantaccounts van de winkel. Die leest het metafield `veyr.ambassador` dat de hoofdfunctie bij elke wijziging schrijft.
 
 ## Secrets en omgeving
 
@@ -78,13 +96,14 @@ Secrets staan in Supabase Vault (`amb_*`) achter twee RPC's die alleen de servic
 
 ## Opnieuw uitrollen
 
-- Functie: via de Supabase-MCP (`deploy_edge_function` met alle 14 bestanden, `verify_jwt: false`) of via de CLI `supabase functions deploy veyr-ambassadors --no-verify-jwt`. `--no-verify-jwt` is nodig: browser en Shopify sturen geen Supabase-JWT; elke route controleert zelf (CORS + honeypot + rate limit, HMAC, beheersleutel). Controleer daarna `/health` (200 "ok") en, via `get_edge_function`, dat de bytes gelijk zijn aan Git; de bronnen bevatten bewust geen `\u`-escapes omdat de toollaag die naar letterlijke tekens omzet.
-- Database: de migraties in `supabase/migrations/` zijn op 22-09 via MCP toegepast; de remote geschiedenis draagt daarbij de versies `20260922022656` (`veyr_ambassadors`), `20260922023647` (`_v2`), `20260922023802` (`_cron`) en `20260922075513` (`_citext_schema`), niet de bestandsnamen hier. Voor een nieuw project volstaat `supabase db push`.
+- Functies: via de Supabase-MCP (`deploy_edge_function`, `verify_jwt: false`, alle bestanden van die functie) of via de CLI `supabase functions deploy veyr-ambassadors --no-verify-jwt` en `supabase functions deploy veyr --no-verify-jwt`. De publieke functie draagt een **kopie** van de gedeelde bestanden; `test/shared-copies.test.mjs` bewaakt dat die byte-identiek blijven. `--no-verify-jwt` is nodig: browser en Shopify sturen geen Supabase-JWT; elke route controleert zelf (CORS + honeypot + rate limit, HMAC, beheersleutel). Controleer daarna `/health` (200 "ok") en, via `get_edge_function`, dat de bytes gelijk zijn aan Git; de bronnen bevatten bewust geen `\u`-escapes omdat de toollaag die naar letterlijke tekens omzet.
+- Database: de migraties in `supabase/migrations/` zijn op 22-09 via MCP toegepast; de remote geschiedenis draagt daarbij de versies `20260922022656` (`veyr_ambassadors`), `20260922023647` (`_v2`), `20260922023802` (`_cron`), `20260922075513` (`_citext_schema`) en `veyr_ambassadors_public_pages` (kolom `portal_token`), niet de bestandsnamen hier. Voor een nieuw project volstaat `supabase db push`.
 - Keepalive: pg_cron-job `veyr-ambassadors-keepalive` (elke 2 dagen 06:17 UTC, `net.http_get` naar `/health`) plus de GitHub-workflow om de 3 dagen; het gratis tier pauzeert na 7 dagen zonder verkeer. Job `veyr-ambassadors-release` zet elke nacht 03:05 UTC commissies op `uitbetaalbaar`.
 
 ## Privacy en geld
 
-- IBAN's staan in Postgres (Supabase, EU-regio, versleutelde schijf) achter RLS zonder policies: alleen de edge function leest ze. Het beheer maskeert ze (`BE** **** **** 7034`), behalve in de tabel "Uit te betalen" en de CSV. Ambassadors zien nooit een IBAN of een klant-e-mail; klantmails van orders worden alleen als SHA-256-hash bewaard, IP-adressen alleen als hash voor de rate limit.
+- De persoonlijke dashboardlink is een **bearer-link**: wie hem heeft, ziet die cijfers. Daarom staat er niets gevoeligs op: geen IBAN, geen klant-e-mails, niets van een andere ambassador. Raakt iemand zijn link kwijt of in verkeerde handen, dan is dat op te lossen door het token in de database te vervangen.
+- IBAN's staan in Postgres (Supabase, EU-regio, versleutelde schijf) achter RLS zonder policies: alleen de edge functions lezen ze. Het beheer maskeert ze (`BE** **** **** 7034`), behalve in de tabel "Uit te betalen" en de CSV. Ambassadors zien nooit een IBAN of een klant-e-mail; klantmails van orders worden alleen als SHA-256-hash bewaard, IP-adressen alleen als hash voor de rate limit.
 - Sinds oktober 2025 controleren banken bij een SEPA-overschrijving de naam tegen het IBAN (Verification of Payee); daarom vraagt het formulier voor- en achternaam en moet de rekening op naam van de ambassador staan.
 - Commissies aan privépersonen zijn voor hen inkomen en voor jou een kost met mogelijke fiche-verplichting; bespreek de drempels met je boekhouder vóór de eerste uitbetaling.
 - De voorwaarden op de inschrijfpagina zijn een **voorstel**; er is geen juridische controle gebeurd.

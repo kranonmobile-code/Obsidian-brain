@@ -1,28 +1,24 @@
 // Program operations shared by the sign-up, webhook and admin handlers.
 
-import { type Config, parseConfig } from './core.ts';
+import { type Config, randomToken } from './core.ts';
 import { enc, type Row, type Store } from './db.ts';
 import { ShopifyError } from './shopify.ts';
 import { texts } from './mail.ts';
 import { syncPortal } from './portal.ts';
 import type { Ctx } from './context.ts';
 
-export async function loadConfig(store: Store): Promise<Config> {
-  const rows = (await store.select('amb_config', 'select=key,value')) as Array<{ key: string; value: string }>;
-  return parseConfig(rows);
-}
+export { dashboardUrl, getConfigValue, loadConfig, portalUrl, setConfigValue } from './config.ts';
 
-export async function getConfigValue(store: Store, key: string): Promise<string> {
-  const rows = await store.select('amb_config', `key=eq.${enc(key)}&select=value`);
-  return rows.length ? String(rows[0].value ?? '') : '';
-}
+import { portalUrl } from './config.ts';
 
-export async function setConfigValue(store: Store, key: string, value: string, now: Date): Promise<void> {
-  await store.upsert('amb_config', [{ key, value, updated_at: now.toISOString() }], 'key');
-}
-
-export function dashboardUrl(ctx: Ctx): string {
-  return `${ctx.env.SITE_URL}/pages/ambassador-dashboard`;
+/** Every ambassador needs a token for their personal link; older rows get one on first use. */
+export async function ensurePortalToken(row: Row, ctx: Ctx): Promise<string> {
+  const existing = row.portal_token ? String(row.portal_token) : '';
+  if (existing) return existing;
+  const token = randomToken();
+  await ctx.store.update('amb_ambassadors', `id=eq.${enc(String(row.id))}`, { portal_token: token });
+  row.portal_token = token;
+  return token;
 }
 
 /** Creates the Shopify code for an ambassador, flips the row to `actief`, links the customer and fills the portal. */
@@ -63,9 +59,10 @@ export async function activateAmbassador(row: Row, cfg: Config, ctx: Ctx): Promi
     await ctx.store.update('amb_ambassadors', where, { status: 'actief', approved_at: row.approved_at ?? ctx.now().toISOString() });
   }
   await syncPortal(id, cfg, ctx);
+  const link = await ensurePortalToken(row, ctx);
   const mailer = await ctx.mailer();
   if (mailer) {
-    const m = texts.approved(String(row.voornaam), code, cfg.korting_pct, ctx.env.SITE_URL, dashboardUrl(ctx));
+    const m = texts.approved(String(row.voornaam), code, cfg.korting_pct, ctx.env.SITE_URL, portalUrl(ctx, link));
     try {
       await mailer.send(String(row.email), m.subject, m.text);
     } catch (e) {

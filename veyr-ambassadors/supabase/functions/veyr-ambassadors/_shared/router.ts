@@ -1,10 +1,11 @@
-// One edge function, three doors:
-//   POST /signup   — the storefront form
-//   POST /webhook  — Shopify webhooks (HMAC)
+// The main function. The public apply page and the ambassador dashboard live in the
+// separate, much smaller `veyr` function; these are the doors that need Shopify:
+//   POST /signup    — JSON sign-up for the storefront theme section
+//   POST /webhook   — Shopify webhooks (HMAC)
 //   GET|POST /admin — Serhat's dashboard (login key)
-//   GET /health    — keepalive / uptime probe
+//   GET /health     — keepalive / uptime probe
 
-import { handleSignup } from './signup.ts';
+import { handleSignup } from './signup-json.ts';
 import { handleWebhook } from './webhook.ts';
 import { handleAdmin } from './admin.ts';
 import type { Ctx } from './context.ts';
