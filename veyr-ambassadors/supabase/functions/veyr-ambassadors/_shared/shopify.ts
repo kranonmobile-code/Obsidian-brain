@@ -20,6 +20,46 @@ export function gidToId(gid: string | null | undefined): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+export type Credentials = { clientId: string; clientSecret: string };
+
+/** Access tokens from the client credentials grant live 24 h, so they are cached per
+ *  (shop, client id) and refreshed five minutes before they run out. A cold start pays
+ *  for one extra request; a warm instance pays for none. */
+const tokenCache = new Map<string, { token: string; expiresAt: number }>();
+
+export async function clientCredentialsToken(shop: string, cred: Credentials, fetchImpl: typeof fetch = fetch, now: () => number = Date.now): Promise<string> {
+  const key = `${shop}:${cred.clientId}`;
+  const hit = tokenCache.get(key);
+  if (hit && hit.expiresAt - now() > 300_000) return hit.token;
+  const res = await fetchImpl(`https://${shop}/admin/oauth/access_token`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ client_id: cred.clientId, client_secret: cred.clientSecret, grant_type: 'client_credentials' }),
+  });
+  const text = await res.text();
+  if (!res.ok) {
+    // The one error worth spelling out: the grant only works inside one organisation.
+    const hint = /shop_not_permitted/.test(text)
+      ? `De app en de winkel (${shop}) horen niet bij dezelfde Shopify-organisatie. Open het Dev Dashboard en controleer dat deze winkel daar onder dezelfde organisatie staat als de app.`
+      : text.slice(0, 200);
+    throw new ShopifyError(`Token ophalen mislukt (HTTP ${res.status}): ${hint}`, res.status === 401 || res.status === 403 ? 'auth' : 'http');
+  }
+  let body: { access_token?: string; expires_in?: number };
+  try {
+    body = JSON.parse(text) as { access_token?: string; expires_in?: number };
+  } catch {
+    throw new ShopifyError('Shopify gaf geen leesbaar antwoord op het tokenverzoek', 'http');
+  }
+  if (!body.access_token) throw new ShopifyError('Shopify gaf geen access_token terug', 'auth');
+  tokenCache.set(key, { token: body.access_token, expiresAt: now() + (body.expires_in ?? 86399) * 1000 });
+  return body.access_token;
+}
+
+/** Forgets cached tokens; used when the credentials change. */
+export function clearTokenCache(): void {
+  tokenCache.clear();
+}
+
 export type SyncedOrder = {
   order: OrderPayload;
   financial_status: string;
@@ -29,21 +69,31 @@ export type SyncedOrder = {
 
 export class ShopifyAdmin {
   private shop: string;
-  private token: string;
+  /** A fixed token (an older admin-created app) or a getter that fetches and caches one. */
+  private token: string | (() => Promise<string>);
   private version: string;
   private fetchImpl: typeof fetch;
 
-  constructor(shop: string, token: string, version = '2025-07', fetchImpl: typeof fetch = fetch) {
+  constructor(shop: string, token: string | (() => Promise<string>), version = '2025-07', fetchImpl: typeof fetch = fetch) {
     this.shop = shop.replace(/^https?:\/\//, '').replace(/\/+$/, '');
     this.token = token;
     this.version = version;
     this.fetchImpl = fetchImpl;
   }
 
+  /** Builds a client for an app in the Dev Dashboard, which has no fixed token. */
+  static fromCredentials(shop: string, cred: Credentials, version = '2025-07', fetchImpl: typeof fetch = fetch): ShopifyAdmin {
+    return new ShopifyAdmin(shop, () => clientCredentialsToken(shop, cred, fetchImpl), version, fetchImpl);
+  }
+
+  private async accessToken(): Promise<string> {
+    return typeof this.token === 'function' ? await this.token() : this.token;
+  }
+
   async gql<T = Row>(query: string, variables: Row = {}): Promise<T> {
     const res = await this.fetchImpl(`https://${this.shop}/admin/api/${this.version}/graphql.json`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Shopify-Access-Token': this.token },
+      headers: { 'Content-Type': 'application/json', 'X-Shopify-Access-Token': await this.accessToken() },
       body: JSON.stringify({ query, variables }),
     });
     const text = await res.text();

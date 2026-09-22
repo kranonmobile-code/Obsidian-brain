@@ -154,13 +154,14 @@ function loginPage(error = ''): string {
 function setupPage(ctx: Ctx, error = '', values: Record<string, string> = {}): string {
   return page('VEYR Ambassadors — eerste installatie', `
     <h1>VEYR Ambassadors — eerste installatie</h1>
-    <p class="muted">Er is nog geen beheersleutel. Wie het Shopify-token van deze winkel heeft, mag hem instellen: het token wordt live gecontroleerd tegen <code>${h(ctx.env.SHOPIFY_SHOP)}</code>.</p>
+    <p class="muted">Er is nog geen beheersleutel. Wie de app-gegevens van deze winkel heeft, mag hem instellen: ze worden live gecontroleerd tegen <code>${h(ctx.env.SHOPIFY_SHOP)}</code>.</p>
     ${error ? `<p class="msg">${h(error)}</p>` : ''}
     <form method="post" style="max-width:560px"><input type="hidden" name="action" value="setup">
-      <h3>1. Shopify custom app</h3>
-      <p class="muted"><small>Shopify admin → Instellingen → Apps en verkoopkanalen → Apps ontwikkelen → App maken "VEYR Ambassadors" → Admin API-scopes: <code>write_discounts</code>, <code>read_discounts</code>, <code>read_products</code>, <code>read_inventory</code>, <code>write_customers</code>, <code>read_customers</code>, <code>read_orders</code> → Installeren → toon het Admin API-toegangstoken één keer en plak het hier.</small></p>
-      <label for="t">Admin API-toegangstoken (shpat_…)</label><input id="t" type="password" name="shopify_token" autocomplete="off" required>
-      <label for="s">API-geheime sleutel (tabblad API-gegevens) — ondertekent de webhooks; mag je later invullen</label><input id="s" type="password" name="webhook_secret" autocomplete="off" value="${h(values.webhook_secret ?? '')}">
+      <h3>1. App in het Dev Dashboard</h3>
+      <p class="muted"><small>Ga naar <code>dev.shopify.com</code> → je app. Onder <b>Versions</b> zet je de scopes <code>write_discounts</code>, <code>read_discounts</code>, <code>read_products</code>, <code>read_inventory</code>, <code>write_customers</code>, <code>read_customers</code>, <code>read_orders</code> en klik je op <b>Release</b>. Daarna op <b>Home</b> → <b>Install app</b> op deze winkel. De twee waarden hieronder staan onder <b>Settings</b> bij Inloggegevens.</small></p>
+      <label for="ci">Klant-ID (Client ID)</label><input id="ci" type="text" name="client_id" autocomplete="off" required value="${h(values.client_id ?? '')}">
+      <label for="cs">Geheim (Client secret, <code>shpss_…</code>)</label><input id="cs" type="password" name="client_secret" autocomplete="off" required>
+      <p class="muted"><small>Dit geheim ondertekent ook je webhooks; je hoeft verder niets te kopiëren.</small></p>
       <h3>2. Jouw beheersleutel</h3>
       <p class="muted"><small>Minstens ${MIN_KEY_LENGTH} tekens; bewaar hem in je wachtwoordmanager. Hij wordt alleen als hash opgeslagen.</small></p>
       <label for="k1">Nieuwe beheersleutel</label><input id="k1" type="password" name="key" autocomplete="new-password" required minlength="${MIN_KEY_LENGTH}">
@@ -207,7 +208,7 @@ function saldi(commissions: Row[]): Map<string, Saldo> {
 
 async function shopifyStatus(ctx: Ctx): Promise<{ ok: boolean; text: string; hooks: Array<{ topic: string; ok: boolean }> }> {
   const shopify = await ctx.shopify();
-  if (!shopify) return { ok: false, text: 'Geen Shopify-token ingesteld', hooks: WEBHOOK_TOPICS.map((t) => ({ topic: t, ok: false })) };
+  if (!shopify) return { ok: false, text: 'Nog geen app-gegevens ingesteld', hooks: WEBHOOK_TOPICS.map((t) => ({ topic: t, ok: false })) };
   try {
     const info = await shopify.shopInfo();
     const domainOk = info.myshopifyDomain.toLowerCase() === ctx.env.SHOPIFY_SHOP.toLowerCase();
@@ -217,11 +218,11 @@ async function shopifyStatus(ctx: Ctx): Promise<{ ok: boolean; text: string; hoo
       const target = `${ctx.functionUrl}/webhook`;
       hooks = WEBHOOK_TOPICS.map((t) => ({ topic: t, ok: list.some((w) => w.topic === t && w.callbackUrl === target) }));
     } catch (e) {
-      return { ok: domainOk, text: `Token werkt (${info.name}), maar webhooks lezen mislukt: ${String((e as Error).message).slice(0, 160)}`, hooks };
+      return { ok: domainOk, text: `Verbinding werkt (${info.name}), maar webhooks lezen mislukt: ${String((e as Error).message).slice(0, 160)}`, hooks };
     }
-    return { ok: domainOk, text: domainOk ? `Token werkt: ${info.name} (${info.myshopifyDomain})` : `Token hoort bij ${info.myshopifyDomain}, niet bij ${ctx.env.SHOPIFY_SHOP}`, hooks };
+    return { ok: domainOk, text: domainOk ? `Verbinding werkt: ${info.name} (${info.myshopifyDomain})` : `De app hoort bij ${info.myshopifyDomain}, niet bij ${ctx.env.SHOPIFY_SHOP}`, hooks };
   } catch (e) {
-    return { ok: false, text: `Token werkt niet: ${String((e as Error).message).slice(0, 200)}`, hooks: WEBHOOK_TOPICS.map((t) => ({ topic: t, ok: false })) };
+    return { ok: false, text: `Verbinding werkt niet: ${String((e as Error).message).slice(0, 240)}`, hooks: WEBHOOK_TOPICS.map((t) => ({ topic: t, ok: false })) };
   }
 }
 
@@ -239,7 +240,9 @@ async function dashboard(ctx: Ctx, msg: string | null): Promise<string> {
   const notifyEmail = await getConfigValue(ctx.store, 'notify_email');
   const lastSync = await getConfigValue(ctx.store, 'last_sync_at');
   const shop = await shopifyStatus(ctx);
-  const webhookSecretSource = await ctx.secrets.source('shopify_webhook_secret');
+  const signingSource = (await ctx.secrets.source('shopify_client_secret')) !== 'none'
+    ? await ctx.secrets.source('shopify_client_secret')
+    : await ctx.secrets.source('shopify_webhook_secret');
   const resendSource = await ctx.secrets.source('resend_api_key');
   const byId = new Map(ambassadors.map((a) => [String(a.id), a]));
   const sal = saldi(commissions);
@@ -251,8 +254,8 @@ async function dashboard(ctx: Ctx, msg: string | null): Promise<string> {
   const check = (ok: boolean, label: string, hint: string) => `<li class="${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✗'} ${h(label)}${ok ? '' : ` — <small>${h(hint)}</small>`}</li>`;
   const allHooks = shop.hooks.every((x) => x.ok);
   const setup = `<ul class="check">
-    ${check(shop.ok, shop.text, 'vul het token in bij Koppeling')}
-    ${check(webhookSecretSource !== 'none', 'Webhook-ondertekening (API-geheime sleutel) ingesteld', 'vul de API-geheime sleutel in bij Koppeling; zonder die sleutel worden orders niet verwerkt')}
+    ${check(shop.ok, shop.text, 'vul klant-ID en geheim in bij Koppeling')}
+    ${check(signingSource !== 'none', 'Webhook-ondertekening (client secret) ingesteld', 'vul het geheim in bij Koppeling; zonder dat geheim worden orders niet verwerkt')}
     ${check(allHooks, 'Webhooks geregistreerd: ' + shop.hooks.map((x) => `${x.topic.toLowerCase()} ${x.ok ? '✓' : '✗'}`).join(' · '), 'klik op "Webhooks registreren"')}
     ${check(events.length > 0, 'Al minstens één webhook ontvangen', 'komt vanzelf bij de eerste betaalde order; test met een eigen order')}
     ${check(resendSource !== 'none', 'E-mail (Resend) ingesteld', 'zonder Resend gaan er geen mails uit; ambassadors zien hun code op het scherm en in hun dashboard')}
@@ -276,8 +279,8 @@ async function dashboard(ctx: Ctx, msg: string | null): Promise<string> {
     </div><p><button class="primary" type="submit">Instellingen bewaren</button> <small class="muted">Klantkorting en "één keer per klant" gelden voor codes die hierna worden aangemaakt; bestaande codes wijzig je in Shopify → Kortingen.</small></p></form>`;
 
   const linkForm = `<form method="post"><input type="hidden" name="action" value="koppeling"><div class="cfg">
-    <div><label>Nieuw Shopify-token (leeg = ongewijzigd)</label><input type="password" name="shopify_token" autocomplete="off"></div>
-    <div><label>API-geheime sleutel voor webhooks (leeg = ongewijzigd)</label><input type="password" name="webhook_secret" autocomplete="off"></div>
+    <div><label>Klant-ID (leeg = ongewijzigd)</label><input type="text" name="client_id" autocomplete="off"></div>
+    <div><label>Geheim / client secret (leeg = ongewijzigd)</label><input type="password" name="client_secret" autocomplete="off"></div>
     <div><label>Resend API-sleutel (leeg = ongewijzigd)</label><input type="password" name="resend_key" autocomplete="off"></div>
     <div><label>Jouw e-mail voor meldingen</label><input type="email" name="notify_email" value="${h(notifyEmail)}"></div>
     </div><p><button class="primary" type="submit">Koppeling bewaren</button></p></form>
@@ -395,16 +398,16 @@ async function csvPayouts(ctx: Ctx): Promise<Response> {
 
 // ---------------------------------------------------------------- actions
 
-async function validateToken(token: string, ctx: Ctx): Promise<{ ok: boolean; text: string }> {
+async function validateCredentials(clientId: string, clientSecret: string, ctx: Ctx): Promise<{ ok: boolean; text: string }> {
   try {
-    const probe = new ShopifyAdmin(ctx.env.SHOPIFY_SHOP, token, ctx.env.SHOPIFY_API_VERSION, ctx.fetchImpl ?? fetch);
+    const probe = ShopifyAdmin.fromCredentials(ctx.env.SHOPIFY_SHOP, { clientId, clientSecret }, ctx.env.SHOPIFY_API_VERSION, ctx.fetchImpl ?? fetch);
     const info = await probe.shopInfo();
     if (info.myshopifyDomain.toLowerCase() !== ctx.env.SHOPIFY_SHOP.toLowerCase()) {
-      return { ok: false, text: `Dit token hoort bij ${info.myshopifyDomain}, niet bij ${ctx.env.SHOPIFY_SHOP}.` };
+      return { ok: false, text: `Deze app hoort bij ${info.myshopifyDomain}, niet bij ${ctx.env.SHOPIFY_SHOP}.` };
     }
-    return { ok: true, text: `Token gecontroleerd: ${info.name}.` };
+    return { ok: true, text: `Verbinding gecontroleerd: ${info.name}.` };
   } catch (e) {
-    return { ok: false, text: `Shopify accepteert dit token niet: ${String((e as Error).message ?? e).slice(0, 200)}` };
+    return { ok: false, text: String((e as Error).message ?? e).slice(0, 300) };
   }
 }
 
@@ -493,17 +496,17 @@ async function runAction(action: string, form: FormData, ctx: Ctx): Promise<stri
     }
     case 'koppeling': {
       const notes: string[] = [];
-      const token = String(form.get('shopify_token') ?? '').trim();
-      if (token) {
-        const v = await validateToken(token, ctx);
+      const clientId = String(form.get('client_id') ?? '').trim();
+      const clientSecret = String(form.get('client_secret') ?? '').trim();
+      if (clientId || clientSecret) {
+        const id = clientId || (await ctx.secrets.get('shopify_client_id'));
+        const sec = clientSecret || (await ctx.secrets.get('shopify_client_secret'));
+        if (!id || !sec) return 'Vul zowel het klant-ID als het geheim in; los van elkaar kan Shopify geen token geven.';
+        const v = await validateCredentials(id, sec, ctx);
         if (!v.ok) return v.text;
-        await ctx.secrets.set('shopify_admin_token', token);
+        await ctx.secrets.set('shopify_client_id', id);
+        await ctx.secrets.set('shopify_client_secret', sec);
         notes.push(v.text);
-      }
-      const secret = String(form.get('webhook_secret') ?? '').trim();
-      if (secret) {
-        await ctx.secrets.set('shopify_webhook_secret', secret);
-        notes.push('Webhook-sleutel opgeslagen.');
       }
       const resend = String(form.get('resend_key') ?? '').trim();
       if (resend) {
@@ -529,7 +532,7 @@ async function runAction(action: string, form: FormData, ctx: Ctx): Promise<stri
     }
     case 'webhooks': {
       const shopify = await ctx.shopify();
-      if (!shopify) return 'Geen Shopify-token: vul het eerst in bij Koppeling.';
+      if (!shopify) return 'Nog geen app-gegevens: vul klant-ID en geheim eerst in bij Koppeling.';
       const target = `${ctx.functionUrl}/webhook`;
       const list = await shopify.listWebhooks();
       const made: string[] = [];
@@ -581,17 +584,18 @@ export async function handleAdmin(req: Request, ctx: Ctx): Promise<Response> {
 
     if (action === 'setup') {
       if (!needsSetup) return page2(page('Al ingesteld', '<h1>Al ingesteld</h1><p>Er bestaat al een beheersleutel. Ververs deze pagina en log in.</p>'), 403);
-      const token = String(form.get('shopify_token') ?? '').trim();
-      const secret = String(form.get('webhook_secret') ?? '').trim();
+      const clientId = String(form.get('client_id') ?? '').trim();
+      const clientSecret = String(form.get('client_secret') ?? '').trim();
       const key = String(form.get('key') ?? '');
       const key2 = String(form.get('key2') ?? '');
-      if (key.length < MIN_KEY_LENGTH) return page2(setupPage(ctx, `De beheersleutel moet minstens ${MIN_KEY_LENGTH} tekens hebben.`, { webhook_secret: secret }), 400);
-      if (key !== key2) return page2(setupPage(ctx, 'De twee sleutels verschillen.', { webhook_secret: secret }), 400);
-      if (!token) return page2(setupPage(ctx, 'Het Shopify-token ontbreekt.', { webhook_secret: secret }), 400);
-      const v = await validateToken(token, ctx);
-      if (!v.ok) return page2(setupPage(ctx, v.text, { webhook_secret: secret }), 401);
-      await ctx.secrets.set('shopify_admin_token', token);
-      if (secret) await ctx.secrets.set('shopify_webhook_secret', secret);
+      const back = { client_id: clientId };
+      if (key.length < MIN_KEY_LENGTH) return page2(setupPage(ctx, `De beheersleutel moet minstens ${MIN_KEY_LENGTH} tekens hebben.`, back), 400);
+      if (key !== key2) return page2(setupPage(ctx, 'De twee sleutels verschillen.', back), 400);
+      if (!clientId || !clientSecret) return page2(setupPage(ctx, 'Vul zowel het klant-ID als het geheim in.', back), 400);
+      const v = await validateCredentials(clientId, clientSecret, ctx);
+      if (!v.ok) return page2(setupPage(ctx, v.text, back), 401);
+      await ctx.secrets.set('shopify_client_id', clientId);
+      await ctx.secrets.set('shopify_client_secret', clientSecret);
       await storeNewKey(key, ctx);
       const msg = `${v.text} Beheersleutel ingesteld. Registreer nu de webhooks bij Koppeling.`;
       if (viaHeader) return page2(await dashboard(ctx, msg));

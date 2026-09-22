@@ -21,7 +21,9 @@ type Snapshot = {
 export async function handleWebhook(req: Request, ctx: Ctx): Promise<Response> {
   if (req.method !== 'POST') return new Response('method not allowed', { status: 405 });
   const raw = await req.text();
-  const secret = await ctx.secrets.get('shopify_webhook_secret');
+  // Shopify signs every webhook with the app's client secret. An app made in the admin
+  // before that route closed calls the same value "API secret key"; either is accepted.
+  const secret = (await ctx.secrets.get('shopify_client_secret')) || (await ctx.secrets.get('shopify_webhook_secret'));
   if (!secret) return new Response('webhook secret is not configured', { status: 500 });
   if (!(await verifyShopifyHmac(secret, raw, req.headers.get('x-shopify-hmac-sha256')))) {
     return new Response('invalid hmac', { status: 401 });

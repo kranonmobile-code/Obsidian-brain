@@ -12,7 +12,7 @@ import { route, subPath } from '../supabase/functions/veyr-ambassadors/_shared/r
 import { portalUrl } from '../supabase/functions/veyr-ambassadors/_shared/config.ts';
 import { sha256Hex } from '../supabase/functions/veyr-ambassadors/_shared/core.ts';
 import { buildPortalStats } from '../supabase/functions/veyr-ambassadors/_shared/portal.ts';
-import { ShopifyAdmin, gidToId } from '../supabase/functions/veyr-ambassadors/_shared/shopify.ts';
+import { clearTokenCache, clientCredentialsToken, ShopifyAdmin, gidToId } from '../supabase/functions/veyr-ambassadors/_shared/shopify.ts';
 import { ORDER } from './fixtures.mjs';
 
 const SECRET = 'webhook-secret';
@@ -50,12 +50,33 @@ function fakeMailer() {
   return { sent, async send(to, subject, text) { sent.push({ to, subject, text }); } };
 }
 
-/** fetch that answers the live token check: the token "good-token" belongs to the shop. */
+const GOOD_ID = 'goede-klant-id';
+const GOOD_SECRET = 'goed-geheim';
+
+/**
+ * fetch that plays Shopify: the client credentials grant hands out a 24 h token for the
+ * right client id and secret, and only that token is accepted on the Admin API. An app
+ * from another organisation gets the real shop_not_permitted error back.
+ */
 function fakeFetch() {
   return async (url, init) => {
-    if (String(url).includes('/admin/api/')) {
+    const u = String(url);
+    if (u.includes('/admin/oauth/access_token')) {
+      const body = JSON.parse(init?.body ?? '{}');
+      if (body.grant_type !== 'client_credentials') return new Response('{"error":"unsupported_grant_type"}', { status: 400 });
+      if (body.client_id === 'andere-organisatie') {
+        return new Response('{"error":"shop_not_permitted","error_description":"Oauth error shop_not_permitted: Client credentials cannot be performed on this shop."}', { status: 403 });
+      }
+      if (body.client_id !== GOOD_ID || body.client_secret !== GOOD_SECRET) {
+        return new Response('{"error":"invalid_client"}', { status: 401 });
+      }
+      return new Response(JSON.stringify({ access_token: 'shpat_uit_de_grant', scope: 'read_orders', expires_in: 86399 }), { status: 200 });
+    }
+    if (u.includes('/admin/api/')) {
       const token = init?.headers?.['X-Shopify-Access-Token'];
-      if (token !== 'good-token') return new Response('{"errors":"[API] Invalid API key or access token"}', { status: 401 });
+      if (token !== 'good-token' && token !== 'shpat_uit_de_grant') {
+        return new Response('{"errors":"[API] Invalid API key or access token"}', { status: 401 });
+      }
       return new Response(JSON.stringify({ data: { shop: { name: 'VEYR', myshopifyDomain: SHOP } } }), { status: 200 });
     }
     return new Response('not mocked', { status: 500 });
@@ -143,7 +164,7 @@ test('signup: auto approval creates the code, the customer and the portal metafi
   assert.match(mailer.sent.find((m) => m.subject.includes('SARAH10')).text, /\/pages\/ambassador-dashboard\?k=[a-f0-9]{32}/);
 });
 
-test('signup: auto approval without a Shopify token keeps the application and records the error', async () => {
+test('signup: auto approval without app credentials keeps the application and records the error', async () => {
   const ctx = makeCtx({ config: { auto_goedkeuren: 'true' } });
   const res = await handleSignup(post(SIGNUP), ctx);
   const bodyManual = await res.json();
@@ -154,7 +175,7 @@ test('signup: auto approval without a Shopify token keeps the application and re
   const [row] = ctx.store.tables.amb_ambassadors;
   assert.equal(row.status, 'aangevraagd');
   assert.equal(row.code_status, 'fout');
-  assert.match(row.code_fout, /Shopify-token/);
+  assert.match(row.code_fout, /app-gegevens/);
 });
 
 test('signup: validation, foreign IBAN, honeypot, duplicates, rate limit, CORS', async () => {
@@ -305,31 +326,31 @@ async function login(ctx, key = ADMIN_KEY) {
   return sc.split(';')[0];
 }
 
-test('admin: first run demands setup; a wrong token is refused; the right token sets the key and logs in', async () => {
+test('admin: first run demands setup; wrong credentials are refused; the right ones set the key and log in', async () => {
   const ctx = makeCtx();
   const first = await handleAdmin(get(), ctx);
   assert.equal(first.status, 200);
   assert.match(await first.text(), /eerste installatie/);
   const noLogin = await handleAdmin(form({ action: 'login', key: 'anything' }), ctx);
   assert.equal(noLogin.status, 401);
-  const short = await handleAdmin(form({ action: 'setup', shopify_token: 'good-token', key: 'short', key2: 'short' }), ctx);
+  const short = await handleAdmin(form({ action: 'setup', client_id: GOOD_ID, client_secret: GOOD_SECRET, key: 'short', key2: 'short' }), ctx);
   assert.equal(short.status, 400);
-  const badToken = await handleAdmin(form({ action: 'setup', shopify_token: 'bad-token', key: 'een-lange-sleutel-123', key2: 'een-lange-sleutel-123' }), ctx);
+  const badToken = await handleAdmin(form({ action: 'setup', client_id: GOOD_ID, client_secret: 'fout-geheim', key: 'een-lange-sleutel-123', key2: 'een-lange-sleutel-123' }), ctx);
   assert.equal(badToken.status, 401);
-  assert.match(await badToken.text(), /accepteert dit token niet/);
+  assert.match(await badToken.text(), /Token ophalen mislukt/);
   assert.equal(ctx.store.tables.__secrets.length, 0, 'nothing stored on failure');
-  const ok = await handleAdmin(form({ action: 'setup', shopify_token: 'good-token', webhook_secret: 'api-secret', key: 'een-lange-sleutel-123', key2: 'een-lange-sleutel-123' }), ctx);
+  const ok = await handleAdmin(form({ action: 'setup', client_id: GOOD_ID, client_secret: GOOD_SECRET, key: 'een-lange-sleutel-123', key2: 'een-lange-sleutel-123' }), ctx);
   assert.equal(ok.status, 303);
   const cookie = ok.headers.get('set-cookie').split(';')[0];
   const names = ctx.store.tables.__secrets.map((s) => s.name).sort();
-  assert.deepEqual(names, ['admin_key_hash', 'admin_key_salt', 'shopify_admin_token', 'shopify_webhook_secret']);
-  assert.equal(ctx.store.tables.__secrets.find((s) => s.name === 'shopify_admin_token').value, 'good-token');
+  assert.deepEqual(names, ['admin_key_hash', 'admin_key_salt', 'shopify_client_id', 'shopify_client_secret']);
+  assert.equal(ctx.store.tables.__secrets.find((s) => s.name === 'shopify_client_secret').value, GOOD_SECRET);
   assert.equal(ctx.store.tables.__secrets.some((s) => s.value === 'een-lange-sleutel-123'), false, 'key stored as hash only');
-  const again = await handleAdmin(form({ action: 'setup', shopify_token: 'good-token', key: 'x'.repeat(12), key2: 'x'.repeat(12) }), ctx);
+  const again = await handleAdmin(form({ action: 'setup', client_id: GOOD_ID, client_secret: GOOD_SECRET, key: 'x'.repeat(12), key2: 'x'.repeat(12) }), ctx);
   assert.equal(again.status, 403, 'setup cannot run twice');
   const dash = await handleAdmin(get(cookie), ctx);
   assert.equal(dash.status, 200);
-  assert.match(await dash.text(), /Geen Shopify-token ingesteld|Token werkt|Token werkt niet/);
+  assert.match(await dash.text(), /Nog geen app-gegevens ingesteld|Verbinding werkt/);
   const wrong = await handleAdmin(form({ action: 'login', key: 'nope' }), ctx);
   assert.equal(wrong.status, 401);
   const right = await handleAdmin(form({ action: 'login', key: 'een-lange-sleutel-123' }), ctx);
@@ -359,7 +380,7 @@ test('admin: approve → code + customer + portal, webhooks registered, mark pai
   const html = await (await handleAdmin(get(cookie), ctx)).text();
   assert.match(html, /Sarah Peeters/);
   assert.match(html, /Goedkeuren \+ code maken/);
-  assert.match(html, /Token werkt: VEYR/);
+  assert.match(html, /Verbinding werkt: VEYR/);
   assert.match(html, /orders_paid ✗/);
   assert.doesNotMatch(html, /BE68539007547034/);
 
@@ -398,11 +419,11 @@ test('admin: approve → code + customer + portal, webhooks registered, mark pai
   assert.deepEqual(shopify.calls.toggled, [['gid://shopify/DiscountCodeNode/1', false]]);
   assert.equal(shopify.calls.metafields.at(-1).value.status, 'gepauzeerd');
 
-  const link = await handleAdmin(form({ action: 'koppeling', shopify_token: 'bad-token', notify_email: 'me@example.com' }, cookie), ctx);
-  assert.match(decodeURIComponent(link.headers.get('location')), /accepteert dit token niet/);
-  const link2 = await handleAdmin(form({ action: 'koppeling', shopify_token: 'good-token', resend_key: 're_x', notify_email: 'me@example.com' }, cookie), ctx);
-  assert.match(decodeURIComponent(link2.headers.get('location')), /Token gecontroleerd: VEYR/);
-  assert.equal(ctx.store.tables.__secrets.find((s) => s.name === 'shopify_admin_token').value, 'good-token');
+  const link = await handleAdmin(form({ action: 'koppeling', client_id: 'andere-organisatie', client_secret: 'x', notify_email: 'me@example.com' }, cookie), ctx);
+  assert.match(decodeURIComponent(link.headers.get('location')), /Token ophalen mislukt/);
+  const link2 = await handleAdmin(form({ action: 'koppeling', client_id: GOOD_ID, client_secret: GOOD_SECRET, resend_key: 're_x', notify_email: 'me@example.com' }, cookie), ctx);
+  assert.match(decodeURIComponent(link2.headers.get('location')), /Verbinding gecontroleerd: VEYR/);
+  assert.equal(ctx.store.tables.__secrets.find((s) => s.name === 'shopify_client_secret').value, GOOD_SECRET);
   assert.equal(ctx.store.tables.amb_config.find((c) => c.key === 'notify_email').value, 'me@example.com');
 
   const sync = await handleAdmin(form({ action: 'sync' }, cookie), ctx);
@@ -520,7 +541,7 @@ test('admin: the storefront page may fetch it with a key header instead of a coo
   const ORIGIN = 'https://veyrjewelry.com';
   // Set a key up first, the way the setup form does.
   const setup = new FormData();
-  setup.set('action', 'setup'); setup.set('shopify_token', 'good-token');
+  setup.set('action', 'setup'); setup.set('client_id', GOOD_ID); setup.set('client_secret', GOOD_SECRET);
   setup.set('key', ADMIN_KEY); setup.set('key2', ADMIN_KEY);
   await handleAdmin(new Request(`${FN}/admin`, { method: 'POST', body: setup }), ctx);
 
@@ -553,4 +574,59 @@ test('admin: an action sent with the key header answers with the refreshed dashb
   const html = await res.text();
   assert.match(html, /Instellingen bewaard/);
   assert.match(html, /value="7"/);
+});
+
+// ---------------------------------------------------------------- client credentials
+
+test('client credentials: one token is fetched, cached and reused until it nears expiry', async () => {
+  let calls = 0;
+  const fetchImpl = async (url, init) => {
+    if (!String(url).includes('/admin/oauth/access_token')) return new Response('nope', { status: 500 });
+    calls += 1;
+    const body = JSON.parse(init.body);
+    assert.equal(body.grant_type, 'client_credentials');
+    return new Response(JSON.stringify({ access_token: 'shpat_x' + calls, expires_in: 86399 }), { status: 200 });
+  };
+  clearTokenCache();
+  let now = 1_000_000;
+  const clock = () => now;
+  const cred = { clientId: 'id-1', clientSecret: 'geheim' };
+  assert.equal(await clientCredentialsToken(SHOP, cred, fetchImpl, clock), 'shpat_x1');
+  assert.equal(await clientCredentialsToken(SHOP, cred, fetchImpl, clock), 'shpat_x1', 'tweede keer uit de cache');
+  assert.equal(calls, 1);
+  now += 86_250_000; // nog 149 s te gaan, dus binnen de marge van vijf minuten
+  assert.equal(await clientCredentialsToken(SHOP, cred, fetchImpl, clock), 'shpat_x2', 'vlak voor het verlopen opnieuw opgehaald');
+  assert.equal(calls, 2);
+  clearTokenCache();
+});
+
+test('client credentials: a store outside the app organisation gets the error explained', async () => {
+  const fetchImpl = async () => new Response(
+    '{"error":"shop_not_permitted","error_description":"Oauth error shop_not_permitted: Client credentials cannot be performed on this shop."}',
+    { status: 403 },
+  );
+  clearTokenCache();
+  await assert.rejects(
+    () => clientCredentialsToken(SHOP, { clientId: 'id', clientSecret: 'geheim' }, fetchImpl),
+    (e) => {
+      assert.match(e.message, /dezelfde Shopify-organisatie/);
+      assert.match(e.message, new RegExp(SHOP));
+      assert.equal(e.kind, 'auth');
+      return true;
+    },
+  );
+  clearTokenCache();
+});
+
+test('client credentials: a refused grant stops before the Admin API is called', async () => {
+  let adminCalls = 0;
+  const fetchImpl = async (url) => {
+    if (String(url).includes('/admin/api/')) { adminCalls += 1; return new Response('{}', { status: 200 }); }
+    return new Response('{"error":"invalid_client"}', { status: 401 });
+  };
+  clearTokenCache();
+  const shopify = ShopifyAdmin.fromCredentials(SHOP, { clientId: 'fout', clientSecret: 'ook-fout' }, '2025-07', fetchImpl);
+  await assert.rejects(() => shopify.shopInfo(), /Token ophalen mislukt/);
+  assert.equal(adminCalls, 0, 'zonder token wordt de Admin API niet aangeroepen');
+  clearTokenCache();
 });

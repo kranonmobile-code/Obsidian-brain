@@ -17,9 +17,10 @@ staan op veyrjewelry.com; er hoeft niets aan het thema gepubliceerd te worden.
 > daarom alleen nog data (JSON) en de HTML van het beheer; de pagina's zelf staan in het
 > body-veld van drie Shopify-pagina's. Zie `shopify-pages/`.
 
-**Nog te doen door Serhat, één keer:** de custom app aanmaken en token, API-geheime sleutel
-en een beheersleutel invullen op de beheerpagina, dan op "Webhooks registreren" klikken, en
-kostprijzen invullen of de basis op netto-omzet zetten.
+**Nog te doen door Serhat, één keer:** de app in het Shopify Dev Dashboard vrijgeven en op
+de winkel installeren, dan Klant-ID, Geheim en een beheersleutel invullen op
+`https://veyrjewelry.com/pages/veyr-beheer`, op "Webhooks registreren" klikken, en kostprijzen
+invullen of de basis op netto-omzet zetten.
 
 
 ## Hoe het werkt
@@ -34,7 +35,8 @@ storefront (thema, optioneel)
 /pages/ambassadors  ── POST /signup ──────────▶ dezelfde aanvraag, als JSON
                                                  │  Serhat keurt goed in /admin (of auto_goedkeuren)
                                                  ▼
-                                                Shopify Admin API (custom-app-token uit Vault)
+                                                Shopify Admin API (token uit de client
+                                                credentials grant; 24 u geldig, zelfvernieuwend)
                                                  ├─ discountCodeBasicCreate  → code SARAH10 = 10 % korting
                                                  ├─ customer aanmaken/koppelen + tag veyr-ambassador
                                                  └─ metafield veyr.ambassador (json) = cijfers voor het dashboard
@@ -84,8 +86,10 @@ Statussen: ambassador `aangevraagd → actief | geweigerd`, `actief ⇄ gepauzee
 
 ## Uitrollen — wat Serhat nog doet (±20 minuten)
 
-1. **Custom app.** Shopify admin → *Instellingen → Apps en verkoopkanalen → Apps ontwikkelen → App maken* "VEYR Ambassadors" → *Admin API-scopes*: `write_discounts`, `read_discounts`, `read_products`, `read_inventory`, `write_customers`, `read_customers`, `read_orders` → installeren. Toon het *Admin API-toegangstoken* (één keer zichtbaar) en kopieer op het tabblad *API-gegevens* ook de *API-geheime sleutel*; daarmee ondertekent Shopify de webhooks die de app zelf registreert.
-2. **Installatiepagina.** Open `https://wfjajusprumtfeepjzhy.supabase.co/functions/v1/veyr-ambassadors/admin`. Zolang er geen beheersleutel bestaat toont de functie de installatiepagina: plak het token (het wordt live gecontroleerd tegen `nbiae0-3d.myshopify.com`), de API-geheime sleutel en kies een beheersleutel van minstens 12 tekens (wachtwoordmanager). Token en sleutel gaan rechtstreeks naar Supabase Vault; de beheersleutel wordt alleen als hash met salt bewaard. Niets hoeft via chat of notities.
+1. **App vrijgeven en installeren.** Shopify laat sinds 2025 geen nieuwe custom apps meer aanmaken in de winkeladmin; nieuwe apps komen uit het **Dev Dashboard** (`dev.shopify.com`) of de CLI. Ga daar naar de app → *Versions* → scopes `write_discounts`, `read_discounts`, `read_products`, `read_inventory`, `write_customers`, `read_customers`, `read_orders` → **Release**. Daarna *Home → Install app* op deze winkel. **De app en de winkel moeten in dezelfde Shopify-organisatie zitten**, anders weigert Shopify de tokenaanvraag met `shop_not_permitted`.
+2. **Installatiepagina.** Open `https://veyrjewelry.com/pages/veyr-beheer`. Zolang er geen beheersleutel bestaat toont die de installatiepagina: plak **Klant-ID** en **Geheim** (Dev Dashboard → de app → *Settings*, bij de inloggegevens) en kies een beheersleutel van minstens 12 tekens (wachtwoordmanager). Het paar wordt live gecontroleerd tegen `nbiae0-3d.myshopify.com` vóór het wordt opgeslagen. Beide gaan rechtstreeks naar Supabase Vault; de beheersleutel wordt alleen als hash met salt bewaard. Niets hoeft via chat of notities. Hetzelfde geheim ondertekent ook de webhooks, dus er is geen tweede sleutel meer.
+
+   De functie vraagt met dat paar zelf een Admin-API-token op (client credentials grant, `expires_in` 86399 s) en vernieuwt het vijf minuten vóór het verloopt. Er is dus geen `shpat_`-token meer dat je bewaart. Het **app automation token** (`atkn_…`) uit het Dev Dashboard is voor CI/CD en werkt hier **niet**.
 3. **Webhooks.** In het beheer bij *Koppeling* op **Webhooks registreren / controleren** klikken: de app maakt `orders/paid`, `refunds/create` en `orders/cancelled` aan op `…/veyr-ambassadors/webhook`. Het blok *Controle* bovenaan toont per topic ✓/✗.
 4. **Kostprijzen.** Voor basis `marge` moet elke variant een *Cost per item* hebben (Producten → variant → Kosten per artikel); op 21-09 had geen enkele van de 50 gecontroleerde varianten er een. Alternatief in *Instellingen*: basis `netto_omzet` met een lager percentage (bv. 5 %).
 5. **E-mail (optioneel).** Resend-sleutel + meldingsadres bij *Koppeling*. Zonder Resend gaan er geen mails uit; ambassadors zien hun code na goedkeuring in hun dashboard en jij ziet aanvragen in het beheer.
@@ -98,12 +102,12 @@ Heb je ooit een webhook gemist (project gepauzeerd, storing), klik dan bij *Kopp
 
 - **Aanmelden:** `…/functions/v1/veyr/join`. Die link deel je met kandidaten; hij werkt los van de winkel. Na het versturen ziet de kandidaat meteen zijn codewoord en zijn **persoonlijke dashboardlink**, met de vraag die te bewaren. Die link staat ook in het beheer bij elke rij, zodat je hem opnieuw kunt doorsturen.
 - **Ambassador:** `…/functions/v1/veyr/me?k=<token>` toont code, deellink, tegels uitbetaalbaar/in wacht/uitbetaald/orders, de laatste 20 orders, de laatste 12 uitbetalingen en de regels. Geen login nodig; de link zelf is de sleutel en toont nooit een IBAN of een klant-e-mail. Wie zijn link kwijt is, vraagt hem bij jou op.
-- `…/veyr-ambassadors/admin`: *Controle* (token, webhook-ondertekening, webhooks per topic, laatste events, Resend, meldingsadres), *Aanvragen* (goedkeuren + code maken, weigeren, ander codewoord bij conflict), *Ambassadors* (pauzeren/activeren, code opnieuw maken, dashboard bijwerken, markeer uitbetaald), *Uit te betalen* (CSV `?export=uitbetaling`), *Commissies* (herbereken), *Uitbetalingen*, *Instellingen*, *Koppeling* (token, sleutels, webhooks, sync, beheersleutel wijzigen). Cookie 30 dagen, `SameSite=Strict`, geen JavaScript nodig.
+- `/pages/veyr-beheer` (haalt zijn inhoud bij `…/veyr-ambassadors/admin`): *Controle* (verbinding, webhook-ondertekening, webhooks per topic, laatste events, Resend, meldingsadres), *Aanvragen* (goedkeuren + code maken, weigeren, ander codewoord bij conflict), *Ambassadors* (pauzeren/activeren, code opnieuw maken, dashboard bijwerken, markeer uitbetaald), *Uit te betalen* (CSV `?export=uitbetaling`), *Commissies* (herbereken), *Uitbetalingen*, *Instellingen*, *Koppeling* (Klant-ID + Geheim, Resend, webhooks, sync, beheersleutel wijzigen). Cookie 30 dagen, `SameSite=Strict`, geen JavaScript nodig.
 - **Themavariant (pas na publicatie):** `/pages/ambassador-dashboard` toont hetzelfde na login met de klantaccounts van de winkel. Die leest het metafield `veyr.ambassador` dat de hoofdfunctie bij elke wijziging schrijft.
 
 ## Secrets en omgeving
 
-Secrets staan in Supabase Vault (`amb_*`) achter twee RPC's die alleen de service role mag aanroepen; je zet ze via de installatie- of beheerpagina. Een omgevingsvariabele in Supabase → Edge Functions → Secrets wint altijd: `SHOPIFY_ADMIN_TOKEN`, `SHOPIFY_WEBHOOK_SECRET`, `RESEND_API_KEY`, `ADMIN_KEY` (dan is de sleutel niet meer via het beheer te wijzigen). Optioneel: `SHOPIFY_SHOP` (standaard `nbiae0-3d.myshopify.com`), `SHOPIFY_API_VERSION` (`2025-07`), `SITE_URL`, `FUNCTION_URL`, `MAIL_FROM`, `EXTRA_ORIGINS` (extra CORS-origins, komma-gescheiden). `SUPABASE_URL` en `SUPABASE_SERVICE_ROLE_KEY` zet Supabase zelf.
+Secrets staan in Supabase Vault (`amb_*`) achter twee RPC's die alleen de service role mag aanroepen; je zet ze via de installatie- of beheerpagina. Klant-ID en Geheim (`shopify_client_id`, `shopify_client_secret`) zet je alleen via het beheer; voor de oudere secrets wint een omgevingsvariabele in Supabase → Edge Functions → Secrets altijd: `SHOPIFY_ADMIN_TOKEN` (nog ondersteund als terugval zolang er geen Klant-ID/Geheim staat), `SHOPIFY_WEBHOOK_SECRET` (terugval voor de webhookhandtekening), `RESEND_API_KEY`, `ADMIN_KEY` (dan is de sleutel niet meer via het beheer te wijzigen). Optioneel: `SHOPIFY_SHOP` (standaard `nbiae0-3d.myshopify.com`), `SHOPIFY_API_VERSION` (`2025-07`), `SITE_URL`, `FUNCTION_URL`, `MAIL_FROM`, `EXTRA_ORIGINS` (extra CORS-origins, komma-gescheiden). `SUPABASE_URL` en `SUPABASE_SERVICE_ROLE_KEY` zet Supabase zelf.
 
 ## Opnieuw uitrollen
 

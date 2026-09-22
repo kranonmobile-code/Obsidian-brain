@@ -6,6 +6,8 @@ import type { Store } from './db.ts';
 import type { Env } from './env.ts';
 
 export const SECRET_NAMES = [
+  'shopify_client_id',
+  'shopify_client_secret',
   'shopify_admin_token',
   'shopify_webhook_secret',
   'admin_key_hash',

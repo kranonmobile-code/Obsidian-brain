@@ -28,7 +28,7 @@ export async function activateAmbassador(row: Row, cfg: Config, ctx: Ctx): Promi
   const where = `id=eq.${enc(id)}`;
   const shopify = await ctx.shopify();
   if (!shopify) {
-    await ctx.store.update('amb_ambassadors', where, { code_status: 'fout', code_fout: 'Geen Shopify-token: stel het in bij Koppeling' });
+    await ctx.store.update('amb_ambassadors', where, { code_status: 'fout', code_fout: 'Geen app-gegevens: stel klant-ID en geheim in bij Koppeling' });
     return { ok: false, reason: 'geen shopify-token' };
   }
   if (row.code_status !== 'aangemaakt' || !row.shopify_discount_id) {
