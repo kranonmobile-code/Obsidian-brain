@@ -1,0 +1,146 @@
+<!--
+  Body van /pages/veyr-beheer (Shopify-pagina 749395509582). Serhats beheer.
+  De backend blijft de HTML maken (_shared/admin.ts); deze pagina haalt hem op met de
+  beheersleutel als header en rendert hem in een iframe, omdat Supabase op zijn eigen
+  domein geen HTML mag serveren. Formulieren in het iframe worden onderschept en als
+  fetch verstuurd; het antwoord vervangt de inhoud.
+  De sleutel blijft in sessionStorage van dit tabblad en gaat nergens anders heen.
+-->
+<div id="veyr-adm">
+<style>
+#veyr-adm{margin:0 calc(50% - 50vw);padding:0 0 40px;background:#f4f2ee}
+#veyr-adm *{box-sizing:border-box}
+#veyr-adm .gate{width:min(100%,420px);margin:0 auto;padding:40px 20px;font:15px/1.6 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;color:#151515}
+#veyr-adm h2{margin:0 0 6px;font-size:22px;color:#151515}
+#veyr-adm .muted{color:#666;font-size:14px;margin:0 0 20px}
+#veyr-adm label{display:block;margin:0 0 6px;font-size:12px;color:#444}
+#veyr-adm input[type=password]{width:100%;min-height:46px;padding:11px 12px;border:1px solid #bbb;border-radius:8px;font:inherit;font-size:16px;background:#fff;color:#151515}
+#veyr-adm button{min-height:46px;padding:11px 20px;margin-top:14px;border:1px solid #8c2820;border-radius:8px;background:#8c2820;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+#veyr-adm button.ghost{background:#fff;border-color:#bbb;color:#151515;margin-left:8px}
+#veyr-adm .err{margin:12px 0 0;color:#b3261e;font-size:14px}
+#veyr-adm .bar{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:10px 14px;background:#f4f2ee;font:14px -apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+#veyr-adm iframe{display:block;width:100%;border:0;background:#f4f2ee;min-height:60vh}
+#veyr-adm [hidden]{display:none!important}
+</style>
+
+<div class="gate" id="va-gate">
+  <h2>VEYR Ambassadors</h2>
+  <p class="muted">Beheer. Voer je beheersleutel in. Die blijft in dit tabblad en wordt nergens bewaard.</p>
+  <form id="va-key-form">
+    <label for="va-key">Beheersleutel</label>
+    <input id="va-key" type="password" autocomplete="current-password" required>
+    <button type="submit">Openen</button>
+  </form>
+  <p class="err" id="va-err" hidden></p>
+</div>
+
+<div id="va-shell" hidden>
+  <div class="bar"><span id="va-busy"></span><button class="ghost" type="button" id="va-reload">Vernieuwen</button><button class="ghost" type="button" id="va-lock">Vergrendelen</button></div>
+  <iframe id="va-frame" title="VEYR Ambassadors beheer"></iframe>
+</div>
+
+<script>
+(function(){
+  var ADMIN='https://wfjajusprumtfeepjzhy.supabase.co/functions/v1/veyr-ambassadors/admin';
+  var gate=document.getElementById('va-gate'), shell=document.getElementById('va-shell');
+  var frame=document.getElementById('va-frame'), err=document.getElementById('va-err'), busy=document.getElementById('va-busy');
+  if(!gate||!frame) return;
+  var key='';
+  try{ key=sessionStorage.getItem('veyr-adm-key')||''; }catch(e){}
+
+  function headers(extra){
+    var h=extra||{};
+    if(key) h['x-amb-key']=key;
+    return h;
+  }
+  function setBusy(on){ busy.textContent=on?'Bezig...':''; }
+  function fit(){
+    try{
+      var d=frame.contentDocument;
+      if(d&&d.body) frame.style.height=Math.max(600,d.body.scrollHeight+40)+'px';
+    }catch(e){}
+  }
+  function wire(){
+    var d;
+    try{ d=frame.contentDocument; }catch(e){ return; }
+    if(!d) return;
+    fit(); setTimeout(fit,300);
+    d.addEventListener('submit',function(ev){
+      var form=ev.target; if(!form||form.tagName!=='FORM') return;
+      ev.preventDefault();
+      var fd=new FormData(form);
+      var submitter=ev.submitter;
+      if(submitter&&submitter.name) fd.append(submitter.name,submitter.value||'');
+      // Een sleutel die hij hier intypt is vanaf nu de sleutel van dit tabblad.
+      var typed=fd.get('key');
+      var act=String(fd.get('action')||'');
+      if(typed&&(act==='setup'||act==='login'||act==='admin_key')){
+        key=String(typed);
+        try{ sessionStorage.setItem('veyr-adm-key',key); }catch(e){}
+      }
+      if(act==='logout'){ lock(); return; }
+      setBusy(true);
+      fetch(ADMIN,{method:'POST',headers:headers({}),body:fd})
+        .then(function(r){ return r.text().then(function(t){ return {s:r.status,t:t}; }); })
+        .then(function(res){ setBusy(false); show(res.t); })
+        .catch(function(){ setBusy(false); fail('De actie is niet doorgekomen. Controleer je verbinding en probeer opnieuw.'); });
+    },true);
+    d.addEventListener('click',function(ev){
+      var a=ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
+      if(!a) return;
+      var href=a.getAttribute('href')||'';
+      if(href.indexOf('?export=')!==0) return;
+      ev.preventDefault();
+      setBusy(true);
+      fetch(ADMIN+href,{headers:headers({})})
+        .then(function(r){ return r.blob(); })
+        .then(function(b){
+          setBusy(false);
+          var u=URL.createObjectURL(b), dl=document.createElement('a');
+          dl.href=u; dl.download='veyr-uitbetaling.csv'; document.body.appendChild(dl); dl.click(); dl.remove();
+          setTimeout(function(){ URL.revokeObjectURL(u); },4000);
+        })
+        .catch(function(){ setBusy(false); });
+    },true);
+  }
+  function show(htmlText){
+    gate.hidden=true; shell.hidden=false;
+    frame.onload=wire;
+    frame.srcdoc=htmlText;
+    setTimeout(wire,120);
+  }
+  function fail(text){
+    gate.hidden=false; shell.hidden=true;
+    err.textContent=text; err.hidden=false;
+  }
+  function lock(){
+    key='';
+    try{ sessionStorage.removeItem('veyr-adm-key'); }catch(e){}
+    frame.srcdoc=''; shell.hidden=true; gate.hidden=false; err.hidden=true;
+    document.getElementById('va-key').value='';
+  }
+  function load(){
+    setBusy(true);
+    fetch(ADMIN,{headers:headers({})})
+      .then(function(r){ return r.text().then(function(t){ return {s:r.status,t:t}; }); })
+      .then(function(res){
+        setBusy(false);
+        if(res.s===401&&key){ key=''; try{ sessionStorage.removeItem('veyr-adm-key'); }catch(e){} fail('Die sleutel klopt niet.'); return; }
+        show(res.t);
+      })
+      .catch(function(){ setBusy(false); fail('Het beheer is niet bereikbaar. Controleer je verbinding.'); });
+  }
+  document.getElementById('va-key-form').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var v=document.getElementById('va-key').value;
+    if(!v) return;
+    key=v; try{ sessionStorage.setItem('veyr-adm-key',key); }catch(e){}
+    err.hidden=true; load();
+  });
+  document.getElementById('va-reload').addEventListener('click',load);
+  document.getElementById('va-lock').addEventListener('click',lock);
+  // Zonder sleutel is er nog altijd de eerste installatie, die er zelf geen nodig heeft.
+  load();
+})();
+</script>
+</div>

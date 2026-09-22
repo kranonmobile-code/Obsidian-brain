@@ -9,8 +9,8 @@ import { handleSignup } from '../supabase/functions/veyr-ambassadors/_shared/sig
 import { handleWebhook, syncOrders } from '../supabase/functions/veyr-ambassadors/_shared/webhook.ts';
 import { handleAdmin } from '../supabase/functions/veyr-ambassadors/_shared/admin.ts';
 import { route, subPath } from '../supabase/functions/veyr-ambassadors/_shared/router.ts';
-import { handleJoin, handleMe } from '../supabase/functions/veyr/_shared/join.ts';
 import { portalUrl } from '../supabase/functions/veyr-ambassadors/_shared/config.ts';
+import { sha256Hex } from '../supabase/functions/veyr-ambassadors/_shared/core.ts';
 import { buildPortalStats } from '../supabase/functions/veyr-ambassadors/_shared/portal.ts';
 import { ShopifyAdmin, gidToId } from '../supabase/functions/veyr-ambassadors/_shared/shopify.ts';
 import { ORDER } from './fixtures.mjs';
@@ -103,7 +103,7 @@ test('signup: manual approval stores an application, notifies the owner and conf
   assert.equal(bodyManual.ok, true);
   assert.equal(bodyManual.status, 'aangevraagd');
   assert.equal(bodyManual.code, 'SARAH10');
-  assert.match(bodyManual.dashboard, /\/me\?k=[a-f0-9]{32}$/);
+  assert.match(bodyManual.dashboard, /\/pages\/ambassador-dashboard\?k=[a-f0-9]{32}$/);
   const [row] = ctx.store.tables.amb_ambassadors;
   assert.equal(row.email, 'sarah@example.com');
   assert.equal(row.code, 'SARAH10');
@@ -126,7 +126,7 @@ test('signup: auto approval creates the code, the customer and the portal metafi
   assert.equal(bodyAuto.ok, true);
   assert.equal(bodyAuto.status, 'actief');
   assert.equal(bodyAuto.code, 'SARAH10');
-  assert.match(bodyAuto.dashboard, /\/me\?k=[a-f0-9]{32}$/);
+  assert.match(bodyAuto.dashboard, /\/pages\/ambassador-dashboard\?k=[a-f0-9]{32}$/);
   const [row] = ctx.store.tables.amb_ambassadors;
   assert.equal(row.status, 'actief');
   assert.equal(row.code_status, 'aangemaakt');
@@ -140,7 +140,7 @@ test('signup: auto approval creates the code, the customer and the portal metafi
   assert.equal(mf.value.totals.orders, 0);
   assert.match(mf.value.share_url, /\/discount\/SARAH10/);
   assert.equal(JSON.stringify(mf.value).includes('BE68'), false, 'no IBAN in the portal');
-  assert.match(mailer.sent.find((m) => m.subject.includes('SARAH10')).text, /\/me\?k=[a-f0-9]{32}/);
+  assert.match(mailer.sent.find((m) => m.subject.includes('SARAH10')).text, /\/pages\/ambassador-dashboard\?k=[a-f0-9]{32}/);
 });
 
 test('signup: auto approval without a Shopify token keeps the application and records the error', async () => {
@@ -150,7 +150,7 @@ test('signup: auto approval without a Shopify token keeps the application and re
   assert.equal(bodyManual.ok, true);
   assert.equal(bodyManual.status, 'aangevraagd');
   assert.equal(bodyManual.code, 'SARAH10');
-  assert.match(bodyManual.dashboard, /\/me\?k=[a-f0-9]{32}$/);
+  assert.match(bodyManual.dashboard, /\/pages\/ambassador-dashboard\?k=[a-f0-9]{32}$/);
   const [row] = ctx.store.tables.amb_ambassadors;
   assert.equal(row.status, 'aangevraagd');
   assert.equal(row.code_status, 'fout');
@@ -509,111 +509,48 @@ test('RestStore builds PostgREST requests with service-role headers', async () =
   assert.equal(seen[1].url, 'https://proj.supabase.co/rest/v1/rpc/amb_get_secrets');
 });
 
-// ---------------------------------------------------------------- public pages (/join, /me)
+// The public pages moved to Shopify pages on veyrjewelry.com: Supabase rewrites
+// text/html to text/plain on its own domain, so a browser shows the source instead of
+// the page. The `veyr` function now only serves /me.json; it is measured live.
 
-function joinPost(fields, headers = {}) {
-  const form = new URLSearchParams();
-  for (const [k, v] of Object.entries(fields)) form.set(k, v === true ? 'on' : String(v));
-  return new Request(`${FN}/join`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/x-www-form-urlencoded', 'x-forwarded-for': '203.0.113.9', ...headers },
-    body: form.toString(),
-  });
-}
+// ---------------------------------------------------------------- admin over CORS
 
-test('join: the public page renders the form and the terms without any theme', async () => {
-  const ctx = makeCtx();
-  const res = await handleJoin(new Request(`${FN}/join`), ctx);
+test('admin: the storefront page may fetch it with a key header instead of a cookie', async () => {
+  const ctx = makeCtx({ secrets: {} });
+  const ORIGIN = 'https://veyrjewelry.com';
+  // Set a key up first, the way the setup form does.
+  const setup = new FormData();
+  setup.set('action', 'setup'); setup.set('shopify_token', 'good-token');
+  setup.set('key', ADMIN_KEY); setup.set('key2', ADMIN_KEY);
+  await handleAdmin(new Request(`${FN}/admin`, { method: 'POST', body: setup }), ctx);
+
+  const pre = await handleAdmin(new Request(`${FN}/admin`, { method: 'OPTIONS', headers: { origin: ORIGIN, 'access-control-request-headers': 'x-amb-key' } }), ctx);
+  assert.equal(pre.status, 204);
+  assert.equal(pre.headers.get('access-control-allow-origin'), ORIGIN);
+  assert.match(pre.headers.get('access-control-allow-headers'), /x-amb-key/);
+
+  const ok = await handleAdmin(new Request(`${FN}/admin`, { headers: { origin: ORIGIN, 'x-amb-key': ADMIN_KEY } }), ctx);
+  assert.equal(ok.status, 200);
+  assert.equal(ok.headers.get('access-control-allow-origin'), ORIGIN);
+  assert.match(await ok.text(), /VEYR Ambassadors/);
+
+  const bad = await handleAdmin(new Request(`${FN}/admin`, { headers: { origin: ORIGIN, 'x-amb-key': 'niet-de-sleutel' } }), ctx);
+  assert.equal(bad.status, 401);
+  assert.match(await bad.text(), /Beheersleutel/);
+
+  const other = await handleAdmin(new Request(`${FN}/admin`, { headers: { origin: 'https://evil.example', 'x-amb-key': ADMIN_KEY } }), ctx);
+  assert.equal(other.headers.get('access-control-allow-origin'), null, 'een vreemde origin krijgt geen CORS-toestemming');
+});
+
+test('admin: an action sent with the key header answers with the refreshed dashboard, not a redirect', async () => {
+  const ctx = makeCtx({ secrets: { admin_key_salt: 'zout', admin_key_hash: await sha256Hex(`amb-admin-key:zout:${ADMIN_KEY}`) } });
+  const form = new FormData();
+  form.set('action', 'config'); form.set('commissie_pct', '7');
+  const res = await handleAdmin(new Request(`${FN}/admin`, {
+    method: 'POST', headers: { origin: 'https://veyrjewelry.com', 'x-amb-key': ADMIN_KEY }, body: form,
+  }), ctx);
   assert.equal(res.status, 200);
   const html = await res.text();
-  assert.match(html, /Your people\. Your code\. Your cut\./);
-  assert.match(html, /name="iban"/);
-  assert.match(html, /name="website"/); // honeypot present
-  assert.match(html, /noindex/);
-  assert.match(res.headers.get('content-security-policy'), /form-action 'self'/);
-});
-
-test('join: a bad application comes back with field errors and keeps what was typed', async () => {
-  const ctx = makeCtx();
-  const res = await handleJoin(joinPost({ ...SIGNUP, iban: 'BE68 5390 0754 7035', consent: true }), ctx);
-  assert.equal(res.status, 400);
-  const html = await res.text();
-  assert.match(html, /That IBAN does not check out/);
-  assert.match(html, /value="Sarah"/); // first name preserved
-  assert.equal((await ctx.store.select('amb_ambassadors', 'select=id')).length, 0);
-});
-
-test('join: a valid application stores the row and shows the personal dashboard link once', async () => {
-  const ctx = makeCtx();
-  const res = await handleJoin(joinPost({ ...SIGNUP, consent: true }), ctx);
-  assert.equal(res.status, 200);
-  const html = await res.text();
-  assert.match(html, /Thanks, Sarah\./);
-  assert.match(html, /SARAH10/);
-  const link = html.match(/https:\/\/[^"<]*\/me\?k=([a-f0-9]{32})/);
-  assert.ok(link, 'the page shows a personal dashboard link');
-  const [row] = await ctx.store.select('amb_ambassadors', 'select=*');
-  assert.equal(row.portal_token, link[1]);
-  assert.equal(row.status, 'aangevraagd');
-});
-
-test('join: the honeypot is accepted silently and stores nothing', async () => {
-  const ctx = makeCtx();
-  const res = await handleJoin(joinPost({ ...SIGNUP, consent: true, website: 'http://spam.example' }), ctx);
-  assert.equal(res.status, 200);
-  assert.equal((await ctx.store.select('amb_ambassadors', 'select=id')).length, 0);
-});
-
-test('me: an unknown or malformed token gives a dead end, never someone else data', async () => {
-  const ctx = makeCtx();
-  for (const k of ['', 'nope', 'a'.repeat(32), '../admin']) {
-    const res = await handleMe(new Request(`${FN}/me?k=${encodeURIComponent(k)}`), ctx);
-    assert.equal(res.status, 404, `token ${k}`);
-    assert.doesNotMatch(await res.text(), /Payable now/);
-  }
-});
-
-test('me: a pending applicant sees their code word, an active one sees the numbers and no IBAN', async () => {
-  const ctx = makeCtx({ config: { wachttijd_dagen: '14' } });
-  await handleJoin(joinPost({ ...SIGNUP, consent: true }), ctx);
-  const [row] = await ctx.store.select('amb_ambassadors', 'select=*');
-  const token = String(row.portal_token);
-
-  let html = await (await handleMe(new Request(`${FN}/me?k=${token}`), ctx)).text();
-  assert.match(html, /Your application is with us/);
-  assert.match(html, /SARAH10/);
-  assert.doesNotMatch(html, /BE68/);
-
-  await ctx.store.update('amb_ambassadors', `id=eq.${row.id}`, { status: 'actief', code_status: 'aangemaakt' });
-  await ctx.store.insert('amb_commissions', {
-    ambassador_id: row.id, order_id: 9001, order_name: '#1042', order_created_at: '2026-09-20T10:00:00Z',
-    code: 'SARAH10', bedrag: 12.5, status: 'uitbetaalbaar', netto_omzet: 125, vrijgave_op: '2026-10-04T10:00:00Z',
-  });
-  const res = await handleMe(new Request(`${FN}/me?k=${token}`), ctx);
-  assert.equal(res.status, 200);
-  html = await res.text();
-  assert.match(html, /Hey Sarah\./);
-  assert.match(html, /#1042/);
-  assert.match(html, /12,50/);          // payable tile and row, EUR formatting
-  assert.match(html, /discount\/SARAH10/); // share link
-  assert.doesNotMatch(html, /BE68/);    // never an IBAN
-  assert.doesNotMatch(html, /Sarah@Example\.com/i); // never the raw email
-});
-
-test('router: the main function no longer answers the public routes; they moved to `veyr`', async () => {
-  const ctx = makeCtx();
-  // They are served by the separate public function, so the main one must 404 rather
-  // than half-answer: a stale link should fail loudly, not look broken.
-  assert.equal((await route(new Request(`${FN}/join`), ctx)).status, 404);
-  assert.equal((await route(new Request(`${FN}/me?k=x`), ctx)).status, 404);
-  assert.equal(subPath(new URL(`${FN}/signup`)), '/signup');
-  assert.equal((await route(new Request(`${FN}/health`), ctx)).status, 200);
-});
-
-test('the personal link always points at the public function, whoever builds it', async () => {
-  const ctx = makeCtx();
-  await handleJoin(joinPost({ ...SIGNUP, consent: true }), ctx);
-  const [row] = await ctx.store.select('amb_ambassadors', 'select=*');
-  assert.equal(portalUrl(ctx, String(row.portal_token)), `${ctx.env.PUBLIC_URL}/me?k=${row.portal_token}`);
-  assert.match(ctx.env.PUBLIC_URL, /\/functions\/v1\/veyr$/);
+  assert.match(html, /Instellingen bewaard/);
+  assert.match(html, /value="7"/);
 });

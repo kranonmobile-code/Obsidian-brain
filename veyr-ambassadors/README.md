@@ -2,14 +2,25 @@
 
 Een ambassadorprogramma voor veyrjewelry.com zonder maandelijkse app-kosten: inschrijven op de site, een persoonlijke kortingscode van 10 %, commissie per betaalde order, een eigen dashboard voor elke ambassador achter de Shopify-klantlogin, en een beheerpagina voor Serhat. Uitbetaling per overschrijving op een Belgisch IBAN.
 
-Status op 2026-09-22: **uitgerold en end-to-end live getest, zonder dat er iets aan het thema gepubliceerd hoeft te worden.** Twee edge functions op Supabase-project `wfjajusprumtfeepjzhy`:
+Status op 2026-09-22: **live en end-to-end getest in een echte browser.** Alle pagina's
+staan op veyrjewelry.com; er hoeft niets aan het thema gepubliceerd te worden.
 
-| Functie | Wat | URL |
-|---|---|---|
-| `veyr` | de publieke kant: inschrijven en het persoonlijke dashboard van de ambassador | `…/functions/v1/veyr/join` en `…/functions/v1/veyr/me?k=<token>` |
-| `veyr-ambassadors` | Serhats beheer, de Shopify-webhooks en de JSON-inschrijving voor de themasectie | `…/functions/v1/veyr-ambassadors/admin` |
+| Wat | Waar |
+|---|---|
+| Aanmelden (deel deze link) | `https://veyrjewelry.com/pages/ambassadors` |
+| Dashboard van een ambassador | `https://veyrjewelry.com/pages/ambassador-dashboard?k=<token>` |
+| Jouw beheer | `https://veyrjewelry.com/pages/veyr-beheer` |
 
-**Nog te doen door Serhat, één keer:** de custom app aanmaken en het token op de installatiepagina invullen, dan op "Webhooks registreren" klikken, en kostprijzen invullen of de basis op netto-omzet zetten. De themadraft publiceren is **optioneel** geworden: de inschrijfpagina en het dashboard draaien nu ook los van de winkel.
+> **Waarom geen pagina's op Supabase.** Gemeten op 22-09: Supabase herschrijft
+> `content-type: text/html` naar `text/plain` met `nosniff` op `*.supabase.co`, dus een
+> browser toont daar de broncode in plaats van de pagina. De twee edge functions leveren
+> daarom alleen nog data (JSON) en de HTML van het beheer; de pagina's zelf staan in het
+> body-veld van drie Shopify-pagina's. Zie `shopify-pages/`.
+
+**Nog te doen door Serhat, één keer:** de custom app aanmaken en token, API-geheime sleutel
+en een beheersleutel invullen op de beheerpagina, dan op "Webhooks registreren" klikken, en
+kostprijzen invullen of de basis op netto-omzet zetten.
+
 
 ## Hoe het werkt
 

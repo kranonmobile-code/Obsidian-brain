@@ -5,7 +5,7 @@ import { type Config, parseConfig } from './core.ts';
 import { enc, type Store } from './db.ts';
 
 /** Just enough context for these helpers; the full Ctx satisfies it. */
-export type UrlCtx = { functionUrl: string; env: { SITE_URL: string; PUBLIC_URL: string } };
+export type UrlCtx = { functionUrl: string; env: { SITE_URL: string; PUBLIC_URL: string; JOIN_URL: string; PORTAL_URL: string } };
 
 export async function loadConfig(store: Store): Promise<Config> {
   const rows = (await store.select('amb_config', 'select=key,value')) as Array<{ key: string; value: string }>;
@@ -26,12 +26,12 @@ export function dashboardUrl(ctx: UrlCtx): string {
   return `${ctx.env.SITE_URL}/pages/ambassador-dashboard`;
 }
 
-/** The ambassador's personal dashboard served by this function. Works without any publication. */
+/** The ambassador's personal dashboard: a Shopify page, with the token in the link. */
 export function portalUrl(ctx: UrlCtx, token: string): string {
-  return `${ctx.env.PUBLIC_URL}/me?k=${encodeURIComponent(token)}`;
+  return `${ctx.env.PORTAL_URL}?k=${encodeURIComponent(token)}`;
 }
 
-/** Where candidates apply. Works with nothing published to the theme. */
+/** Where candidates apply: a Shopify page. */
 export function joinUrl(ctx: UrlCtx): string {
-  return `${ctx.env.PUBLIC_URL}/join`;
+  return ctx.env.JOIN_URL;
 }

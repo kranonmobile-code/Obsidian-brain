@@ -17,6 +17,25 @@ const COOKIE = 'amb_admin';
 const COOKIE_DAYS = 30;
 const MIN_KEY_LENGTH = 12;
 
+// Supabase rewrites text/html to text/plain on *.supabase.co, so this page cannot be
+// opened directly in a browser: it would show its own source. The storefront page
+// /pages/veyr-beheer fetches this HTML and renders it, sending the key as a header
+// instead of a cookie (a Strict cookie is never sent cross-site).
+const ADMIN_ORIGINS = ['https://veyrjewelry.com', 'https://www.veyrjewelry.com'];
+const KEY_HEADER = 'x-amb-key';
+
+function adminCors(req: Request): Record<string, string> {
+  const origin = req.headers.get('origin');
+  if (!origin || !ADMIN_ORIGINS.includes(origin)) return {};
+  return {
+    'access-control-allow-origin': origin,
+    'access-control-allow-methods': 'GET, POST, OPTIONS',
+    'access-control-allow-headers': `content-type, ${KEY_HEADER}`,
+    'access-control-max-age': '86400',
+    vary: 'Origin',
+  };
+}
+
 // ---------------------------------------------------------------- auth
 
 function getCookie(req: Request, name: string): string | null {
@@ -60,6 +79,10 @@ async function verifyKey(key: string, ctx: Ctx): Promise<boolean> {
 async function isAuthed(req: Request, ctx: Ctx): Promise<boolean> {
   const ref = await keyReference(ctx);
   if (!ref) return false;
+  // The storefront page sends the key itself; a browser on another origin cannot send
+  // our SameSite=Strict cookie. Both paths end at the same verifyKey.
+  const headerKey = req.headers.get(KEY_HEADER);
+  if (headerKey) return await verifyKey(headerKey, ctx);
   const c = getCookie(req, COOKIE);
   return !!c && timingSafeEqual(c, await cookieValue(ref));
 }
@@ -224,7 +247,6 @@ async function dashboard(ctx: Ctx, msg: string | null): Promise<string> {
   const actief = ambassadors.filter((a) => a.status !== 'aangevraagd');
   const totalPayable = round2([...sal.values()].reduce((s, x) => s + x.uitbetaalbaar, 0));
   const due = actief.filter((a) => (sal.get(String(a.id)) ?? EMPTY).uitbetaalbaar >= cfg.min_uitbetaling_eur && (sal.get(String(a.id)) ?? EMPTY).uitbetaalbaar > 0);
-  const themePortalUrl = `${ctx.env.SITE_URL}/pages/ambassador-dashboard`;
 
   const check = (ok: boolean, label: string, hint: string) => `<li class="${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✗'} ${h(label)}${ok ? '' : ` — <small>${h(hint)}</small>`}</li>`;
   const allHooks = shop.hooks.every((x) => x.ok);
@@ -260,7 +282,7 @@ async function dashboard(ctx: Ctx, msg: string | null): Promise<string> {
     <div><label>Jouw e-mail voor meldingen</label><input type="email" name="notify_email" value="${h(notifyEmail)}"></div>
     </div><p><button class="primary" type="submit">Koppeling bewaren</button></p></form>
     <p>${btn('webhooks', '', 'Webhooks registreren / controleren')} ${btn('sync', '', lastSync ? `Orders synchroniseren (sinds ${dt(lastSync)})` : 'Orders synchroniseren (laatste 60 dagen)')} ${btn('portal_all', '', 'Alle ambassador-dashboards bijwerken')}</p>
-    <p class="muted"><small><b>Deel deze link met kandidaten:</b> <code>${h(ctx.env.PUBLIC_URL)}/join</code> — die pagina werkt zonder dat er iets aan het thema gepubliceerd is. Elke ambassador krijgt daarna een eigen dashboardlink (hierboven per rij).<br>Webhook-URL: <code>${h(ctx.functionUrl)}/webhook</code> · JSON-inschrijving voor de themasectie: <code>${h(ctx.functionUrl)}/signup</code> · Themapagina (pas na publicatie): <code>${h(themePortalUrl)}</code></small></p>
+    <p class="muted"><small><b>Deel deze link met kandidaten:</b> <code>${h(ctx.env.JOIN_URL)}</code> — die pagina werkt zonder dat er iets aan het thema gepubliceerd is. Elke ambassador krijgt daarna een eigen dashboardlink (hierboven per rij).<br>Webhook-URL: <code>${h(ctx.functionUrl)}/webhook</code> · JSON-inschrijving voor de themasectie: <code>${h(ctx.functionUrl)}/signup</code> · Ambassador-dashboard: <code>${h(ctx.env.PORTAL_URL)}?k=&lt;token&gt;</code></small></p>
     <h3>Beheersleutel wijzigen</h3>
     <form method="post" style="max-width:420px"><input type="hidden" name="action" value="admin_key">
       <label>Huidige sleutel</label><input type="password" name="current" autocomplete="current-password" required>
@@ -532,6 +554,13 @@ async function runAction(action: string, form: FormData, ctx: Ctx): Promise<stri
 
 export async function handleAdmin(req: Request, ctx: Ctx): Promise<Response> {
   const url = new URL(req.url);
+  const cors = adminCors(req);
+  const page2 = (body: string, status = 200, extra: Record<string, string> = {}) => html(body, status, { ...cors, ...extra });
+  // When the key arrives as a header there is no cookie and no redirect to follow:
+  // answer the action straight away with the refreshed dashboard.
+  const viaHeader = !!req.headers.get(KEY_HEADER);
+
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
 
   if (req.method === 'GET' && url.searchParams.get('ping') === '1') {
     await ctx.store.select('amb_config', 'select=key&limit=1');
@@ -551,46 +580,58 @@ export async function handleAdmin(req: Request, ctx: Ctx): Promise<Response> {
     const action = String(form.get('action') ?? '');
 
     if (action === 'setup') {
-      if (!needsSetup) return html(page('Al ingesteld', '<h1>Al ingesteld</h1><p>Er bestaat al een beheersleutel. <a href="?">Inloggen</a>.</p>'), 403);
+      if (!needsSetup) return page2(page('Al ingesteld', '<h1>Al ingesteld</h1><p>Er bestaat al een beheersleutel. Ververs deze pagina en log in.</p>'), 403);
       const token = String(form.get('shopify_token') ?? '').trim();
       const secret = String(form.get('webhook_secret') ?? '').trim();
       const key = String(form.get('key') ?? '');
       const key2 = String(form.get('key2') ?? '');
-      if (key.length < MIN_KEY_LENGTH) return html(setupPage(ctx, `De beheersleutel moet minstens ${MIN_KEY_LENGTH} tekens hebben.`, { webhook_secret: secret }), 400);
-      if (key !== key2) return html(setupPage(ctx, 'De twee sleutels verschillen.', { webhook_secret: secret }), 400);
-      if (!token) return html(setupPage(ctx, 'Het Shopify-token ontbreekt.', { webhook_secret: secret }), 400);
+      if (key.length < MIN_KEY_LENGTH) return page2(setupPage(ctx, `De beheersleutel moet minstens ${MIN_KEY_LENGTH} tekens hebben.`, { webhook_secret: secret }), 400);
+      if (key !== key2) return page2(setupPage(ctx, 'De twee sleutels verschillen.', { webhook_secret: secret }), 400);
+      if (!token) return page2(setupPage(ctx, 'Het Shopify-token ontbreekt.', { webhook_secret: secret }), 400);
       const v = await validateToken(token, ctx);
-      if (!v.ok) return html(setupPage(ctx, v.text, { webhook_secret: secret }), 401);
+      if (!v.ok) return page2(setupPage(ctx, v.text, { webhook_secret: secret }), 401);
       await ctx.secrets.set('shopify_admin_token', token);
       if (secret) await ctx.secrets.set('shopify_webhook_secret', secret);
       await storeNewKey(key, ctx);
+      const msg = `${v.text} Beheersleutel ingesteld. Registreer nu de webhooks bij Koppeling.`;
+      if (viaHeader) return page2(await dashboard(ctx, msg));
       const ref = await keyReference(ctx);
-      return redirect(`${v.text} Beheersleutel ingesteld. Registreer nu de webhooks bij Koppeling.`, {
+      return redirect(msg, {
         'set-cookie': `${COOKIE}=${await cookieValue(ref)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${COOKIE_DAYS * 86400}`,
       });
     }
-    if (needsSetup) return html(setupPage(ctx), 401);
+    if (needsSetup) return page2(setupPage(ctx), 401);
 
     if (action === 'login') {
       const key = String(form.get('key') ?? '');
-      if (!(await verifyKey(key, ctx))) return html(loginPage('Verkeerde sleutel.'), 401);
+      if (!(await verifyKey(key, ctx))) return page2(loginPage('Verkeerde sleutel.'), 401);
+      if (viaHeader) return page2(await dashboard(ctx, 'Ingelogd.'));
       return redirect('Ingelogd.', {
         'set-cookie': `${COOKIE}=${await cookieValue(reference)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${COOKIE_DAYS * 86400}`,
       });
     }
-    if (!(await isAuthed(req, ctx))) return html(loginPage(), 401);
-    if (action === 'logout') return redirect('Uitgelogd.', { 'set-cookie': `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0` });
+    if (!(await isAuthed(req, ctx))) return page2(loginPage(), 401);
+    if (action === 'logout') {
+      if (viaHeader) return page2(loginPage('Uitgelogd.'), 401);
+      return redirect('Uitgelogd.', { 'set-cookie': `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0` });
+    }
+    let msg: string;
     try {
-      return redirect(await runAction(action, form, ctx));
+      msg = await runAction(action, form, ctx);
     } catch (e) {
       console.error('admin action failed', action, e);
-      return redirect(`Actie "${action}" mislukt: ${String((e as Error).message ?? e).slice(0, 200)}`);
+      msg = `Actie "${action}" mislukt: ${String((e as Error).message ?? e).slice(0, 200)}`;
     }
+    return viaHeader ? page2(await dashboard(ctx, msg)) : redirect(msg);
   }
 
-  if (req.method !== 'GET') return new Response('method not allowed', { status: 405 });
-  if (needsSetup) return html(setupPage(ctx));
-  if (!(await isAuthed(req, ctx))) return html(loginPage(), 401);
-  if (url.searchParams.get('export') === 'uitbetaling') return csvPayouts(ctx);
-  return html(await dashboard(ctx, url.searchParams.get('m')));
+  if (req.method !== 'GET') return new Response('method not allowed', { status: 405, headers: cors });
+  if (needsSetup) return page2(setupPage(ctx));
+  if (!(await isAuthed(req, ctx))) return page2(loginPage(), 401);
+  if (url.searchParams.get('export') === 'uitbetaling') {
+    const res = await csvPayouts(ctx);
+    for (const [k, v] of Object.entries(cors)) res.headers.set(k, v);
+    return res;
+  }
+  return page2(await dashboard(ctx, url.searchParams.get('m')));
 }

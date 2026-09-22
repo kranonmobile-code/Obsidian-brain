@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'supabase', 'functions');
-const SHARED = ['core.ts', 'db.ts', 'env.ts', 'config.ts', 'stats.ts', 'signup.ts'];
+const SHARED = ['core.ts', 'db.ts', 'env.ts', 'config.ts', 'stats.ts'];
 
 test('the public function ships byte-identical copies of the shared files', () => {
   for (const f of SHARED) {
@@ -22,7 +22,7 @@ test('the public function ships byte-identical copies of the shared files', () =
 
 test('the public function pulls in no Shopify, mail or admin code', () => {
   const forbidden = /from '\.\/(shopify|mail|program|portal|context|admin|webhook|secrets|signup-json)\.ts'/;
-  for (const f of [...SHARED, 'join.ts']) {
+  for (const f of SHARED) {
     const src = readFileSync(join(root, 'veyr', '_shared', f), 'utf8');
     assert.doesNotMatch(src, forbidden, `${f} imports something the public function must not ship`);
   }

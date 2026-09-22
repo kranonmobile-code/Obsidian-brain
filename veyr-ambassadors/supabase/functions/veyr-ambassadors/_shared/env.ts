@@ -14,8 +14,12 @@ export type Env = {
   MAIL_FROM: string;
   SITE_URL: string;
   FUNCTION_URL: string;
-  /** Public URL of the small `veyr` function that serves /join and /me. */
+  /** Public URL of the small `veyr` data function. */
   PUBLIC_URL: string;
+  /** Storefront page where candidates apply. Pages live on the shop, not on Supabase. */
+  JOIN_URL: string;
+  /** Storefront page that renders one ambassador's numbers, with ?k=<token>. */
+  PORTAL_URL: string;
   EXTRA_ORIGINS: string[];
 };
 
@@ -38,6 +42,10 @@ export function readEnv(raw: Record<string, string | undefined>): Env {
     // on hosted projects, but a local stack points at an internal host, hence the override.
     FUNCTION_URL: (raw.FUNCTION_URL || `https://${PROJECT_REF}.supabase.co/functions/v1/veyr-ambassadors`).replace(/\/+$/, ''),
     PUBLIC_URL: (raw.PUBLIC_URL || `https://${PROJECT_REF}.supabase.co/functions/v1/veyr`).replace(/\/+$/, ''),
+    // Supabase rewrites text/html to text/plain on *.supabase.co, so every page a person
+    // sees is a Shopify page on the shop's own domain; the functions only serve data.
+    JOIN_URL: (raw.JOIN_URL || 'https://veyrjewelry.com/pages/ambassadors').replace(/\/+$/, ''),
+    PORTAL_URL: (raw.PORTAL_URL || 'https://veyrjewelry.com/pages/ambassador-dashboard').replace(/\/+$/, ''),
     EXTRA_ORIGINS: (raw.EXTRA_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean),
   };
 }

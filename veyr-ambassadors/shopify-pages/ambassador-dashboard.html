@@ -1,0 +1,120 @@
+<!--
+  Body van /pages/ambassador-dashboard (Shopify-pagina 749381615950).
+  Leest ?k=<token> uit de URL en haalt de cijfers als JSON bij de veyr-functie.
+  Toont nooit een IBAN of een klant-e-mail; de link zelf is de sleutel.
+-->
+<div id="veyr-dash">
+<style>
+#veyr-dash{background:#050505;color:#f5f5f5;margin:0 calc(50% - 50vw);padding:8px 20px 72px;font-size:16px;line-height:1.65}
+#veyr-dash *{box-sizing:border-box}
+#veyr-dash .w{width:min(100%,680px);margin:0 auto}
+#veyr-dash .eb{margin:0 0 16px;color:rgba(238,116,104,.9);font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase}
+#veyr-dash h2{margin:0 0 18px;font-family:var(--font-heading--family,"Instrument Serif",Georgia,serif);font-weight:400;font-size:clamp(32px,6vw,52px);line-height:1;letter-spacing:-.03em;color:#f5f5f5}
+#veyr-dash h3{margin:0 0 12px;font-family:var(--font-heading--family,"Instrument Serif",Georgia,serif);font-weight:400;font-size:clamp(22px,3vw,30px);line-height:1.1;color:#f5f5f5}
+#veyr-dash p{margin:0 0 14px;color:rgba(255,255,255,.72)}
+#veyr-dash .sm{color:rgba(255,255,255,.55);font-size:13.5px;line-height:1.6}
+#veyr-dash a{color:#f5f5f5;text-decoration:underline;text-decoration-color:rgba(238,116,104,.7);text-underline-offset:3px}
+#veyr-dash .pn{margin:24px 0 0;padding:24px 20px;border:1px solid rgba(238,116,104,.4);border-radius:16px;background:#0b0b0b}
+#veyr-dash .lb{display:block;margin:0 0 8px;font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+#veyr-dash .code{margin:0 0 16px;font-size:clamp(30px,8vw,46px);font-weight:600;letter-spacing:.12em;line-height:1;word-break:break-all}
+#veyr-dash .link{display:block;padding:12px 14px;border:1px solid rgba(255,255,255,.18);border-radius:10px;background:#050505;color:#f5f5f5;font-size:13px;word-break:break-all;text-decoration:none}
+#veyr-dash .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:12px 22px;margin:12px 8px 0 0;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:transparent;color:#f5f5f5;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+#veyr-dash .btn.p{border-color:transparent;background:linear-gradient(180deg,#b8443a 0%,#8c2820 100%);color:#f4ece2}
+#veyr-dash .cta{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:14px 28px;border-radius:999px;background:linear-gradient(180deg,#b8443a 0%,#8c2820 100%);color:#f4ece2;font-size:15px;font-weight:600;text-decoration:none}
+#veyr-dash .ok{color:rgba(238,116,104,.95);font-size:13px;margin-left:4px}
+#veyr-dash ul.tiles{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#veyr-dash ul.tiles li{padding:18px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:#0b0b0b}
+#veyr-dash ul.tiles li.ac{border-color:rgba(238,116,104,.5)}
+#veyr-dash ul.tiles b{display:block;font-size:clamp(23px,4.4vw,30px);font-weight:600;font-variant-numeric:tabular-nums}
+#veyr-dash .sec{margin:40px 0 0}
+#veyr-dash .wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#veyr-dash table{width:100%;border-collapse:collapse;font-size:14px}
+#veyr-dash th,#veyr-dash td{padding:10px 8px;text-align:left;border-bottom:1px solid rgba(255,255,255,.1);vertical-align:top}
+#veyr-dash th{font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+#veyr-dash td{color:rgba(255,255,255,.82)}
+#veyr-dash .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#veyr-dash .pill{display:inline-block;margin-left:6px;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.12);font-size:12px}
+#veyr-dash [hidden]{display:none!important}
+@media(min-width:560px){#veyr-dash ul.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+
+<div class="w">
+  <p class="eb">Ambassadors</p>
+  <div id="vd-body"><h2>One moment.</h2><p>Loading your numbers.</p></div>
+</div>
+
+<script>
+(function(){
+  var API='https://wfjajusprumtfeepjzhy.supabase.co/functions/v1/veyr/me.json';
+  var APPLY='/pages/ambassadors';
+  var out=document.getElementById('vd-body');
+  if(!out) return;
+  function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function eur(n){var v=Number(n||0);return '€ '+v.toFixed(2).replace('.',',');}
+  function token(){var m=location.search.match(/[?&]k=([a-f0-9]{24,64})\b/);return m?m[1]:'';}
+  function dead(){
+    out.innerHTML='<h2>This link does not work.</h2>'+
+      '<p>Your dashboard link is personal and ends in a long string of letters and numbers. Check that you copied all of it, or apply below.</p>'+
+      '<p style="margin-top:24px"><a class="cta" href="'+APPLY+'">Apply as an ambassador</a></p>';
+  }
+  var STATUS={in_wacht:'Waiting until',uitbetaalbaar:'Payable',uitbetaald:'Paid',nazien:'Under review',geannuleerd:'Cancelled or refunded'};
+  function rows(list){
+    return list.map(function(r){
+      var s=STATUS[r.status]||r.status;
+      if(r.status==='in_wacht'&&r.release) s+=' <small>'+esc(r.release)+'</small>';
+      return '<tr><td>'+esc(r.order)+'</td><td>'+esc(r.date)+'</td><td class="num">'+eur(r.amount)+'</td><td>'+s+'</td></tr>';
+    }).join('');
+  }
+  function render(d){
+    var t=d.totals||{};
+    if(d.status==='geweigerd'){
+      out.innerHTML='<h2>Not taken further.</h2><p>This application was not taken further. If you think that is a mistake, reply to the email you applied with.</p>';
+      return;
+    }
+    if(d.status==='aangevraagd'){
+      out.innerHTML='<h2>Your application is with us.</h2>'+
+        '<p>We read every application ourselves. As soon as it is approved your code goes live and this page fills up. Nothing for you to do; keep this link.</p>'+
+        '<div class="pn"><span class="lb">Your code word</span><p class="code">'+esc(d.code)+'</p>'+
+        '<p class="sm">Once approved, anyone entering this at checkout gets '+esc(d.discount_pct)+'% off and every paid order earns you a commission.</p></div>';
+      return;
+    }
+    var paused=d.status!=='actief'?'<span class="pill">Paused</span>':'';
+    var html='<h2>Hey '+esc(d.first_name||'there')+'.</h2>'+
+      '<div class="pn"><span class="lb">Your code'+paused+'</span><p class="code">'+esc(d.code)+'</p>'+
+      '<span class="lb">Your share link</span><a class="link" id="vd-share" href="'+esc(d.share_url)+'">'+esc(d.share_url)+'</a>'+
+      '<div><button class="btn p" type="button" data-copy="'+esc(d.code)+'">Copy code</button>'+
+      '<button class="btn" type="button" data-copy="'+esc(d.share_url)+'">Copy link</button><span class="ok" id="vd-copied"></span></div>'+
+      '<p class="sm" style="margin-top:14px">The code gives '+esc(d.discount_pct)+'% off at checkout. The share link applies it automatically.</p></div>'+
+      '<ul class="tiles">'+
+      '<li class="ac"><span class="lb">Payable now</span><b>'+eur(t.uitbetaalbaar)+'</b></li>'+
+      '<li><span class="lb">Waiting</span><b>'+eur(t.in_wacht)+'</b></li>'+
+      '<li><span class="lb">Paid out</span><b>'+eur(t.uitbetaald)+'</b></li>'+
+      '<li><span class="lb">Orders</span><b>'+esc(t.orders||0)+'</b></li></ul>'+
+      '<p class="sm" style="margin-top:16px">A commission waits '+esc(d.hold_days)+' days (the return window) and then becomes payable. We transfer payable balances of '+eur(d.min_payout)+' or more to your IBAN, at least once a month.'+
+      ((t.nazien>0)?' One or more orders are under review; they count once we have checked them.':'')+'</p>'+
+      '<div class="sec"><h3>Recent orders with your code</h3>'+
+      ((d.recent&&d.recent.length)?'<div class="wrap"><table><thead><tr><th>Order</th><th>Date</th><th class="num">Your commission</th><th>Status</th></tr></thead><tbody>'+rows(d.recent)+'</tbody></table></div>':'<p class="sm">No orders with your code yet. Share it and check back.</p>')+'</div>'+
+      '<div class="sec"><h3>Payouts</h3>'+
+      ((d.payouts&&d.payouts.length)?'<div class="wrap"><table><thead><tr><th>Date</th><th class="num">Amount</th><th>Reference</th></tr></thead><tbody>'+d.payouts.map(function(p){return '<tr><td>'+esc(p.date)+'</td><td class="num">'+eur(p.amount)+'</td><td>'+esc(p.reference)+'</td></tr>';}).join('')+'</tbody></table></div>':'<p class="sm">Nothing paid out yet.</p>')+'</div>'+
+      '<p class="sm" style="margin-top:36px">You earn '+esc(d.commission_pct)+'% of the '+(d.commission_basis==='marge'?'margin':'net revenue')+' on paid orders with your code; shipping, taxes, gift cards and your own orders do not count, and refunds reduce it.</p>';
+    out.innerHTML=html;
+    var note=document.getElementById('vd-copied');
+    out.querySelectorAll('[data-copy]').forEach(function(b){
+      b.addEventListener('click',function(){
+        var text=b.getAttribute('data-copy')||'';
+        var done=function(okc){ if(!note) return; note.textContent=okc?'Copied.':text; window.clearTimeout(note.t); note.t=window.setTimeout(function(){note.textContent='';},2400); };
+        if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(function(){done(true);},function(){done(false);}); return; }
+        var ta=document.createElement('textarea'); ta.value=text; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.opacity='0';
+        document.body.appendChild(ta); ta.select(); var okc=false; try{okc=document.execCommand('copy');}catch(e){} ta.remove(); done(okc);
+      });
+    });
+  }
+  var k=token();
+  if(!k){ dead(); return; }
+  fetch(API+'?k='+encodeURIComponent(k),{headers:{'accept':'application/json'}})
+    .then(function(r){ return r.json().then(function(d){ return {s:r.status,d:d}; }); })
+    .then(function(res){ if(res.s===200&&res.d&&res.d.ok){ render(res.d); } else { dead(); } })
+    .catch(function(){ out.innerHTML='<h2>We could not load your numbers.</h2><p>Check your connection and refresh this page.</p>'; });
+})();
+</script>
+</div>
