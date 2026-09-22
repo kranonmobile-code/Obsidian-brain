@@ -119,3 +119,5 @@ Wat wél overeind bleef, is opvallend: *handen als onderwerp in plaats van gezic
 
 ## Live systemen (via MCP, alleen-lezen als bron)
 Shopify-admin (producten/orders/theme) · Higgsfield (generaties) · Obsidian REST (de vault zelf).
+
+- `sources/veyr/veyr-jewel-icons-preview-2026-09-22.html` — zeven geanimeerde VEYR jewel-iconen, aangeleverd door Serhat 22-09-2026. Immutable. Toepassing: [[veyr-jewel-icons]].
