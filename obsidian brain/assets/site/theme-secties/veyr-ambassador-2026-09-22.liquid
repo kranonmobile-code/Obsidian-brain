@@ -1,0 +1,379 @@
+{%- comment -%}
+  VEYR Ambassadors — sign-up page (2026-09-21).
+
+  One reading column in the "open notebook" register of the Quality page: eyebrow,
+  H1, intro, three steps, the form, the terms. Dark ground, one coral accent, no
+  cards, no badges, no earnings promises, no invented numbers.
+
+  The form posts JSON to the Supabase edge function in `signup_endpoint`
+  (veyr-ambassadors/supabase/functions/veyr-ambassadors, route /signup). Without JavaScript the
+  form does nothing harmful: the submit button is disabled until the script runs.
+
+  Every visible string is a setting. The terms are a richtext setting with a
+  default that describes the program as configured on 2026-09-21 (10 % customer
+  discount, commission on the margin, 14-day hold, €10 minimum). Change the
+  program in the admin dashboard AND here; the page does not read the backend.
+
+  CLAIM REGISTER — never rendered.
+  | element      | publication_authority                                  | evidence_status                     |
+  | header/steps | owner program rules, declared 2026-09-21 (in-draft)     | describes the program, no claims    |
+  | commission   | amb_config in Supabase (basis marge, 10 %)              | must match the dashboard settings   |
+  | terms        | proposal for Serhat's sign-off; no legal review yet     | voorstel                            |
+{%- endcomment -%}
+
+{%- liquid
+  assign am_endpoint = section.settings.signup_endpoint | strip
+  assign am_pct = section.settings.korting_pct | default: 10
+  assign am_title = section.settings.title
+  if am_title == blank
+    assign am_title = page.title
+  endif
+-%}
+
+<veyr-ambassador
+  id="VeyrAmb-{{ section.id }}"
+  class="veyr-am"
+  data-endpoint="{{ am_endpoint | escape }}"
+  data-pct="{{ am_pct }}"
+  style="--veyr-am-pad-top: {{ section.settings.padding_top }}px; --veyr-am-pad-bottom: {{ section.settings.padding_bottom }}px;"
+>
+  <div class="veyr-am__shell">
+    <header class="veyr-am__header">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="veyr-am__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      <h1 class="veyr-am__title">{{ am_title | escape }}</h1>
+      {%- if section.settings.intro != blank -%}
+        <p class="veyr-am__intro">{{ section.settings.intro | escape }}</p>
+      {%- endif -%}
+    </header>
+
+    <ol class="veyr-am__steps" aria-label="How it works">
+      {%- for i in (1..3) -%}
+        {%- assign key_h = 'step' | append: i | append: '_heading' -%}
+        {%- assign key_b = 'step' | append: i | append: '_body' -%}
+        {%- if section.settings[key_h] != blank -%}
+          <li class="veyr-am__step">
+            <span class="veyr-am__num" aria-hidden="true">0{{ i }}</span>
+            <div>
+              <h2 class="veyr-am__step-heading">{{ section.settings[key_h] | escape }}</h2>
+              {%- if section.settings[key_b] != blank -%}
+                <p class="veyr-am__step-body">{{ section.settings[key_b] | escape }}</p>
+              {%- endif -%}
+            </div>
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ol>
+
+    {%- if section.settings.commission_text != blank -%}
+      <p class="veyr-am__commission">{{ section.settings.commission_text | escape }}</p>
+    {%- endif -%}
+
+    <form class="veyr-am__form" novalidate data-am-form aria-describedby="VeyrAmbStatus-{{ section.id }}">
+      <h2 class="veyr-am__form-heading">{{ section.settings.form_heading | escape }}</h2>
+
+      <div class="veyr-am__row">
+        <div class="veyr-am__field">
+          <label for="am-first-{{ section.id }}">First name</label>
+          <input id="am-first-{{ section.id }}" name="first_name" type="text" autocomplete="given-name" required maxlength="60" data-am-first>
+          <p class="veyr-am__error" data-am-error="first_name" role="alert"></p>
+        </div>
+        <div class="veyr-am__field">
+          <label for="am-last-{{ section.id }}">Last name</label>
+          <input id="am-last-{{ section.id }}" name="last_name" type="text" autocomplete="family-name" required maxlength="80">
+          <p class="veyr-am__error" data-am-error="last_name" role="alert"></p>
+        </div>
+      </div>
+
+      <div class="veyr-am__field">
+        <label for="am-email-{{ section.id }}">Email</label>
+        <input id="am-email-{{ section.id }}" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254">
+        <p class="veyr-am__error" data-am-error="email" role="alert"></p>
+      </div>
+
+      <div class="veyr-am__field">
+        <label for="am-handle-{{ section.id }}">Instagram or TikTok <span class="veyr-am__opt">optional</span></label>
+        <input id="am-handle-{{ section.id }}" name="handle" type="text" autocomplete="off" placeholder="@yourname" maxlength="60">
+      </div>
+
+      <div class="veyr-am__field">
+        <label for="am-code-{{ section.id }}">Your code word</label>
+        <input id="am-code-{{ section.id }}" name="code_word" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" pattern="[A-Za-z0-9]{3,12}" data-am-code>
+        <p class="veyr-am__hint">Your code becomes <strong data-am-preview>YOURNAME{{ am_pct }}</strong>. Letters and digits, 3 to 12.</p>
+        <p class="veyr-am__error" data-am-error="code_word" role="alert"></p>
+      </div>
+
+      <div class="veyr-am__field">
+        <label for="am-iban-{{ section.id }}">IBAN (Belgian bank account)</label>
+        <input id="am-iban-{{ section.id }}" name="iban" type="text" autocomplete="off" inputmode="text" spellcheck="false" placeholder="BE00 0000 0000 0000" maxlength="40" required>
+        <p class="veyr-am__hint">{{ section.settings.iban_hint | escape }}</p>
+        <p class="veyr-am__error" data-am-error="iban" role="alert"></p>
+      </div>
+
+      <div class="veyr-am__field veyr-am__field--check">
+        <input id="am-consent-{{ section.id }}" name="consent" type="checkbox" required>
+        <label for="am-consent-{{ section.id }}">{{ section.settings.consent_label | escape }}</label>
+        <p class="veyr-am__error" data-am-error="consent" role="alert"></p>
+      </div>
+
+      {%- comment -%} Honeypot: hidden from people, filled by bots. {%- endcomment -%}
+      <div class="veyr-am__hp" aria-hidden="true">
+        <label for="am-website-{{ section.id }}">Website</label>
+        <input id="am-website-{{ section.id }}" name="website" type="text" tabindex="-1" autocomplete="off">
+      </div>
+
+      <button class="veyr-am__submit" type="submit" disabled data-am-submit>{{ section.settings.submit_label | escape }}</button>
+      <p class="veyr-am__error veyr-am__error--form" data-am-error="form" role="alert"></p>
+    </form>
+
+    <div class="veyr-am__status" id="VeyrAmbStatus-{{ section.id }}" data-am-status aria-live="polite" hidden>
+      <p class="veyr-am__status-title" data-am-status-title></p>
+      <p class="veyr-am__status-body" data-am-status-body></p>
+      <p class="veyr-am__code" data-am-status-code hidden></p>
+    </div>
+
+    {%- if section.settings.terms != blank -%}
+      <section class="veyr-am__terms" aria-labelledby="VeyrAmbTerms-{{ section.id }}">
+        <h2 id="VeyrAmbTerms-{{ section.id }}" class="veyr-am__terms-heading">{{ section.settings.terms_heading | escape }}</h2>
+        <div class="veyr-am__terms-body">{{ section.settings.terms }}</div>
+      </section>
+    {%- endif -%}
+  </div>
+</veyr-ambassador>
+
+<style>
+  #shopify-section-{{ section.id }} { margin: 0; padding: 0; background: #050505; }
+  #VeyrAmb-{{ section.id }} {
+    display: block; background: #050505; color: #f5f5f5;
+    padding-block: var(--veyr-am-pad-top) var(--veyr-am-pad-bottom); margin-bottom: -1px; overflow-x: clip;
+    font-family: var(--font-body--family, "Instrument Sans", Helvetica, Arial, sans-serif);
+  }
+  #VeyrAmb-{{ section.id }}, #VeyrAmb-{{ section.id }} *, #VeyrAmb-{{ section.id }} *::before, #VeyrAmb-{{ section.id }} *::after { box-sizing: border-box; }
+  #VeyrAmb-{{ section.id }} .veyr-am__shell { width: min(100%, 760px); margin-inline: auto; padding-inline: 20px; }
+
+  #VeyrAmb-{{ section.id }} .veyr-am__eyebrow { margin: 0 0 18px; color: rgba(238,116,104,.9); font-size: 11px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; }
+  #VeyrAmb-{{ section.id }} .veyr-am__title { margin: 0; font-family: var(--font-heading--family, "Instrument Serif", Georgia, serif); font-weight: 400; font-size: clamp(38px, 6vw, 64px); line-height: .98; letter-spacing: -.03em; text-wrap: balance; }
+  #VeyrAmb-{{ section.id }} .veyr-am__intro { margin: 24px 0 0; max-width: 52ch; color: rgba(255,255,255,.72); font-size: 16.5px; line-height: 1.65; }
+
+  #VeyrAmb-{{ section.id }} .veyr-am__steps { list-style: none; margin: 48px 0 0; padding: 0; border-top: 1px solid rgba(255,255,255,.1); }
+  #VeyrAmb-{{ section.id }} .veyr-am__step { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 8px 16px; padding: 26px 0; border-bottom: 1px solid rgba(255,255,255,.1); }
+  #VeyrAmb-{{ section.id }} .veyr-am__num { color: rgba(238,116,104,.9); font-family: var(--font-heading--family, "Instrument Serif", Georgia, serif); font-size: 22px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  #VeyrAmb-{{ section.id }} .veyr-am__step-heading { margin: 0 0 8px; font-family: var(--font-heading--family, "Instrument Serif", Georgia, serif); font-weight: 400; font-size: clamp(24px, 3vw, 32px); line-height: 1.08; letter-spacing: -.02em; }
+  #VeyrAmb-{{ section.id }} .veyr-am__step-body { margin: 0; color: rgba(255,255,255,.72); font-size: 15px; line-height: 1.65; max-width: 56ch; }
+  #VeyrAmb-{{ section.id }} .veyr-am__commission { margin: 22px 0 0; padding-left: 14px; border-left: 1px solid rgba(238,116,104,.45); color: rgba(255,255,255,.62); font-size: 14px; line-height: 1.6; max-width: 60ch; }
+
+  #VeyrAmb-{{ section.id }} .veyr-am__form { margin: 56px 0 0; }
+  #VeyrAmb-{{ section.id }} .veyr-am__form-heading, #VeyrAmb-{{ section.id }} .veyr-am__terms-heading { margin: 0 0 22px; font-family: var(--font-heading--family, "Instrument Serif", Georgia, serif); font-weight: 400; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.05; letter-spacing: -.02em; }
+  #VeyrAmb-{{ section.id }} .veyr-am__row { display: grid; grid-template-columns: 1fr; gap: 0 16px; }
+  #VeyrAmb-{{ section.id }} .veyr-am__field { margin: 0 0 18px; }
+  #VeyrAmb-{{ section.id }} .veyr-am__field label { display: block; margin: 0 0 6px; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.78); }
+  #VeyrAmb-{{ section.id }} .veyr-am__opt { font-weight: 400; letter-spacing: .04em; text-transform: none; color: rgba(255,255,255,.55); }
+  #VeyrAmb-{{ section.id }} .veyr-am__field input:not([type=checkbox]) {
+    width: 100%; min-height: 50px; padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,.18);
+    background: #0d0d0d; color: #f5f5f5; font: inherit; font-size: 16px; line-height: 1.3; -webkit-appearance: none; appearance: none;
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  #VeyrAmb-{{ section.id }} .veyr-am__field input::placeholder { color: rgba(255,255,255,.3); }
+  #VeyrAmb-{{ section.id }} .veyr-am__field input:focus-visible { outline: none; border-color: rgba(238,116,104,.9); box-shadow: 0 0 0 3px rgba(238,116,104,.25); }
+  #VeyrAmb-{{ section.id }} .veyr-am__field input[aria-invalid="true"] { border-color: #ee7468; }
+  #VeyrAmb-{{ section.id }} .veyr-am__hint { margin: 8px 0 0; color: rgba(255,255,255,.5); font-size: 13px; line-height: 1.5; }
+  #VeyrAmb-{{ section.id }} .veyr-am__hint strong { color: #f5f5f5; letter-spacing: .06em; }
+  #VeyrAmb-{{ section.id }} .veyr-am__error { margin: 8px 0 0; color: #ee7468; font-size: 13px; line-height: 1.5; }
+  #VeyrAmb-{{ section.id }} .veyr-am__error:empty { display: none; }
+  #VeyrAmb-{{ section.id }} .veyr-am__field--check { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 6px 12px; align-items: start; margin-top: 6px; }
+  #VeyrAmb-{{ section.id }} .veyr-am__field--check input { width: 24px; height: 24px; margin: 1px 0 0; accent-color: #ee7468; }
+  #VeyrAmb-{{ section.id }} .veyr-am__field--check label { margin: 0; font-size: 14px; font-weight: 400; letter-spacing: 0; text-transform: none; line-height: 1.55; color: rgba(255,255,255,.78); }
+  #VeyrAmb-{{ section.id }} .veyr-am__field--check .veyr-am__error { grid-column: 2; }
+  #VeyrAmb-{{ section.id }} .veyr-am__hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  #VeyrAmb-{{ section.id }} .veyr-am__submit {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 52px; margin-top: 10px; padding: 14px 28px; border: 0; border-radius: 999px;
+    background: linear-gradient(180deg, #b8443a 0%, #8c2820 100%); color: #f4ece2; font: inherit; font-size: 14px; font-weight: 600; letter-spacing: .01em; cursor: pointer;
+    box-shadow: 0 10px 26px rgba(140,40,32,.3); transition: filter .25s ease, transform .25s ease, opacity .2s ease;
+  }
+  #VeyrAmb-{{ section.id }} .veyr-am__submit:hover { filter: brightness(1.12); transform: translateY(-1px); }
+  #VeyrAmb-{{ section.id }} .veyr-am__submit:focus-visible { outline: 2px solid #f5f5f5; outline-offset: 3px; }
+  #VeyrAmb-{{ section.id }} .veyr-am__submit[disabled] { opacity: .5; cursor: default; transform: none; filter: none; }
+  #VeyrAmb-{{ section.id }} .veyr-am__error--form { margin-top: 14px; }
+
+  #VeyrAmb-{{ section.id }} .veyr-am__status { margin: 40px 0 0; padding: 26px 24px; border: 1px solid rgba(238,116,104,.4); border-radius: 16px; background: #0b0b0b; }
+  #VeyrAmb-{{ section.id }} .veyr-am__status-title { margin: 0 0 10px; font-family: var(--font-heading--family, "Instrument Serif", Georgia, serif); font-size: clamp(26px, 3vw, 34px); line-height: 1.05; letter-spacing: -.02em; }
+  #VeyrAmb-{{ section.id }} .veyr-am__status-body { margin: 0; color: rgba(255,255,255,.72); font-size: 15px; line-height: 1.6; }
+  #VeyrAmb-{{ section.id }} .veyr-am__code { margin: 18px 0 0; font-size: clamp(28px, 6vw, 40px); font-weight: 600; letter-spacing: .12em; color: #f5f5f5; }
+
+  #VeyrAmb-{{ section.id }} .veyr-am__terms { margin: 64px 0 0; padding-top: 40px; border-top: 1px solid rgba(255,255,255,.1); }
+  #VeyrAmb-{{ section.id }} .veyr-am__terms-body { color: rgba(255,255,255,.62); font-size: 14px; line-height: 1.65; max-width: 62ch; }
+  #VeyrAmb-{{ section.id }} .veyr-am__terms-body p, #VeyrAmb-{{ section.id }} .veyr-am__terms-body ul, #VeyrAmb-{{ section.id }} .veyr-am__terms-body ol { margin: 0 0 14px; }
+  #VeyrAmb-{{ section.id }} .veyr-am__terms-body ul, #VeyrAmb-{{ section.id }} .veyr-am__terms-body ol { padding-left: 1.3em; }
+  #VeyrAmb-{{ section.id }} .veyr-am__terms-body li { margin: 0 0 8px; }
+  #VeyrAmb-{{ section.id }} .veyr-am__terms-body li::marker { color: rgba(238,116,104,.75); }
+  #VeyrAmb-{{ section.id }} .veyr-am__terms-body strong { color: #f5f5f5; font-weight: 600; }
+  #VeyrAmb-{{ section.id }} .veyr-am__terms-body a { color: #f5f5f5; text-decoration: underline; text-decoration-color: rgba(238,116,104,.7); text-underline-offset: 3px; }
+
+  @media screen and (min-width: 640px) {
+    #VeyrAmb-{{ section.id }} .veyr-am__row { grid-template-columns: 1fr 1fr; }
+  }
+  @media screen and (max-width: 989px) {
+    #VeyrAmb-{{ section.id }} { padding-block: min(var(--veyr-am-pad-top), 40px) min(var(--veyr-am-pad-bottom), 40px); }
+    #VeyrAmb-{{ section.id }} .veyr-am__submit { width: 100%; }
+  }
+</style>
+
+<script>
+  (() => {
+    if (customElements.get('veyr-ambassador')) return;
+
+    const clean = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+
+    class VeyrAmbassador extends HTMLElement {
+      connectedCallback() {
+        this.form = this.querySelector('[data-am-form]');
+        this.submit = this.querySelector('[data-am-submit]');
+        this.first = this.querySelector('[data-am-first]');
+        this.code = this.querySelector('[data-am-code]');
+        this.preview = this.querySelector('[data-am-preview]');
+        this.status = this.querySelector('[data-am-status]');
+        this.pct = this.dataset.pct || '10';
+        this.endpoint = this.dataset.endpoint || '';
+        if (!this.form || !this.submit) return;
+        this.submit.disabled = !this.endpoint;
+        if (!this.endpoint) this.setError('form', 'The sign-up endpoint is not configured yet.');
+
+        this.first.addEventListener('input', () => { if (!this.codeTouched) this.updatePreview(clean(this.first.value)); });
+        this.code.addEventListener('input', () => { this.codeTouched = this.code.value.length > 0; this.code.value = clean(this.code.value); this.updatePreview(this.code.value || clean(this.first.value)); });
+        this.form.addEventListener('submit', (e) => this.onSubmit(e));
+      }
+
+      updatePreview(word) {
+        const w = word || 'YOURNAME';
+        this.preview.textContent = w.endsWith(this.pct) && w.length > this.pct.length ? w : w + this.pct;
+      }
+
+      setError(field, message) {
+        const el = this.querySelector('[data-am-error="' + field + '"]');
+        if (el) el.textContent = message || '';
+        const input = this.form.elements[field];
+        if (input && input.setAttribute) {
+          if (message) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+        }
+      }
+
+      clearErrors() {
+        this.querySelectorAll('[data-am-error]').forEach((el) => { el.textContent = ''; });
+        this.form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+      }
+
+      payload() {
+        const f = this.form.elements;
+        return {
+          first_name: f.first_name.value.trim(),
+          last_name: f.last_name.value.trim(),
+          email: f.email.value.trim(),
+          handle: f.handle.value.trim(),
+          code_word: clean(f.code_word.value) || clean(f.first_name.value),
+          iban: f.iban.value.trim(),
+          consent: !!f.consent.checked,
+          website: f.website.value,
+        };
+      }
+
+      async onSubmit(e) {
+        e.preventDefault();
+        this.clearErrors();
+        const data = this.payload();
+        let bad = false;
+        if (data.first_name.length < 2) { this.setError('first_name', 'Please enter your first name.'); bad = true; }
+        if (data.last_name.length < 2) { this.setError('last_name', 'Please enter your last name.'); bad = true; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email)) { this.setError('email', 'Please enter a valid email address.'); bad = true; }
+        if (!/^[A-Z0-9]{3,12}$/.test(data.code_word)) { this.setError('code_word', 'Use 3 to 12 letters or digits.'); bad = true; }
+        if (data.iban.replace(/\s/g, '').length < 15) { this.setError('iban', 'Please enter your full IBAN.'); bad = true; }
+        if (!data.consent) { this.setError('consent', 'Please confirm you are 18 or older and agree to the terms.'); bad = true; }
+        if (bad) { const first = this.form.querySelector('[aria-invalid]'); if (first) first.focus(); return; }
+
+        this.submit.disabled = true;
+        const label = this.submit.textContent;
+        this.submit.textContent = 'Sending…';
+        try {
+          const res = await fetch(this.endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+          let body = {};
+          try { body = await res.json(); } catch (_) {}
+          if (res.ok && body.ok) {
+            this.showStatus(body, data.first_name);
+            return;
+          }
+          if (body.errors) {
+            Object.keys(body.errors).forEach((k) => this.setError(k, body.errors[k]));
+            const first = this.form.querySelector('[aria-invalid]'); if (first) first.focus();
+          } else {
+            this.setError('form', body.message || 'Something went wrong on our side. Please try again in a minute.');
+          }
+        } catch (_) {
+          this.setError('form', 'We could not reach the sign-up service. Check your connection and try again.');
+        } finally {
+          this.submit.disabled = false;
+          this.submit.textContent = label;
+        }
+      }
+
+      showStatus(body, firstName) {
+        const title = this.status.querySelector('[data-am-status-title]');
+        const text = this.status.querySelector('[data-am-status-body]');
+        const code = this.status.querySelector('[data-am-status-code]');
+        const s = this.closest('veyr-ambassador').dataset;
+        if (body.status === 'actief' && body.code) {
+          title.textContent = s.activeTitle || ("You're in, " + firstName + '.');
+          text.textContent = s.activeBody || 'This is your personal code. Screenshot it: anyone who enters it at checkout gets ' + this.pct + '% off, and every paid order earns you a commission.';
+          code.textContent = body.code;
+          code.hidden = false;
+        } else {
+          title.textContent = s.pendingTitle || ('Thanks, ' + firstName + '.');
+          text.textContent = s.pendingBody || 'We read every application ourselves and email your personal code as soon as it is approved.';
+          code.hidden = true;
+        }
+        this.form.hidden = true;
+        this.status.hidden = false;
+        this.status.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
+    }
+
+    customElements.define('veyr-ambassador', VeyrAmbassador);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "VEYR Ambassadors",
+  "tag": "section",
+  "class": "veyr-ambassador-section",
+  "settings": [
+    { "type": "header", "content": "Backend" },
+    { "type": "text", "id": "signup_endpoint", "label": "Sign-up endpoint (Supabase function URL)", "default": "https://wfjajusprumtfeepjzhy.supabase.co/functions/v1/veyr-ambassadors/signup", "info": "The veyr-ambassadors edge function, /signup route. Leave blank to disable the form." },
+    { "type": "range", "id": "korting_pct", "label": "Customer discount shown (%)", "min": 5, "max": 30, "step": 1, "default": 10, "info": "Only for the copy and the code preview; the real percentage lives in the admin settings." },
+    { "type": "header", "content": "Header" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Ambassadors" },
+    { "type": "text", "id": "title", "label": "Title (H1)", "default": "Your people. Your code. Your cut.", "info": "Leave blank to use the page title." },
+    { "type": "textarea", "id": "intro", "label": "Intro", "default": "Get a personal code. Everyone who uses it at checkout gets 10% off, and every paid order earns you a commission, paid to your bank account." },
+    { "type": "header", "content": "Steps" },
+    { "type": "text", "id": "step1_heading", "label": "Step 1 heading", "default": "Apply" },
+    { "type": "textarea", "id": "step1_body", "label": "Step 1 body", "default": "Fill in the form below. We read every application ourselves and email your code once it is approved." },
+    { "type": "text", "id": "step2_heading", "label": "Step 2 heading", "default": "Share your code" },
+    { "type": "textarea", "id": "step2_body", "label": "Step 2 body", "default": "Stories, bio, group chats: wherever your people are. Say it is your ambassador code, that is all the disclosure we ask for." },
+    { "type": "text", "id": "step3_heading", "label": "Step 3 heading", "default": "Get paid" },
+    { "type": "textarea", "id": "step3_body", "label": "Step 3 body", "default": "Commissions unlock once the 14-day return window has passed, and we transfer your balance to your IBAN." },
+    { "type": "textarea", "id": "commission_text", "label": "Commission line", "default": "You earn a 10% share of the margin on every paid order that uses your code. Shipping, taxes, gift cards and your own orders do not count." },
+    { "type": "header", "content": "Form" },
+    { "type": "text", "id": "form_heading", "label": "Form heading", "default": "Apply" },
+    { "type": "text", "id": "iban_hint", "label": "IBAN hint", "default": "Only used to pay you. Belgian accounts for now; the name on the account must be yours." },
+    { "type": "textarea", "id": "consent_label", "label": "Consent checkbox label", "default": "I am 18 or older and I agree to the ambassador terms below." },
+    { "type": "text", "id": "submit_label", "label": "Submit button", "default": "Send my application" },
+    { "type": "header", "content": "Terms" },
+    { "type": "text", "id": "terms_heading", "label": "Terms heading", "default": "The terms, in plain words" },
+    { "type": "richtext", "id": "terms", "label": "Terms", "default": "<p><strong>Your code.</strong> It is personal and gives 10% off to whoever enters it at checkout. We can pause or end a code at any time, for example when it turns up on coupon sites or in ads.</p><p><strong>Your commission.</strong> A 10% share of the margin on every paid order placed with your code, excluding shipping, taxes, gift cards and your own orders. Refunds and cancellations reduce it.</p><p><strong>Payout.</strong> A commission becomes payable 14 days after the order. We pay out by bank transfer to the IBAN you gave us once your balance reaches €10, at least once a month. You are responsible for declaring what you earn.</p><p><strong>How you share.</strong> Say that it is your ambassador code where you post it. No paid ads on the VEYR name, no coupon sites, no spam, no claims about the products we have not made ourselves.</p><p><strong>Your data.</strong> We store your name, email, handle and IBAN only to run this program and pay you, and delete them when you leave. See our <a href=\"/policies/privacy-policy\">privacy policy</a>.</p>" },
+    { "type": "header", "content": "Spacing" },
+    { "type": "range", "id": "padding_top", "label": "Top spacing", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 72 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom spacing", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 72 }
+  ],
+  "enabled_on": { "templates": ["page"] },
+  "presets": [{ "name": "VEYR Ambassadors", "category": "VEYR" }]
+}
+{% endschema %}

@@ -1,0 +1,282 @@
+{%- comment -%}
+  VEYR Ambassadors — the ambassador's own dashboard (2026-09-22).
+
+  Lives at /pages/ambassador-dashboard behind Shopify's own customer login (new
+  customer accounts: email + one-time code, no password). The numbers come from
+  the customer metafield veyr.ambassador (type json), which the Supabase function
+  veyr-ambassadors writes on every commission change, payout and approval. The page
+  never talks to the backend itself and never shows an IBAN or a customer's email.
+
+  Three states: not logged in → login button; logged in without an ambassador
+  profile on this email → explain and link to the sign-up page; profile present →
+  code, share link, balances, recent orders, payouts, the rules.
+
+  Every visible string is a setting. Amounts are EUR values from the metafield,
+  rendered through the shop's money filter.
+{%- endcomment -%}
+
+{%- liquid
+  assign ad_stats = customer.metafields.veyr.ambassador.value
+  assign ad_raw = customer.metafields.veyr.ambassador
+  assign ad_title = section.settings.title
+  if ad_title == blank
+    assign ad_title = page.title
+  endif
+  assign ad_login = routes.account_login_url
+  assign ad_return = request.path | url_encode
+  if ad_login contains 'return_url='
+    assign ad_login = ad_login | split: 'return_url=' | first | append: 'return_url=' | append: ad_return
+  elsif ad_login contains '?'
+    assign ad_login = ad_login | append: '&return_url=' | append: ad_return
+  else
+    assign ad_login = ad_login | append: '?return_url=' | append: ad_return
+  endif
+  assign ad_signup = section.settings.signup_url | default: '/pages/ambassadors'
+-%}
+
+<veyr-ambassador-dashboard
+  id="VeyrAd-{{ section.id }}"
+  class="veyr-ad"
+  style="--veyr-ad-pad-top: {{ section.settings.padding_top }}px; --veyr-ad-pad-bottom: {{ section.settings.padding_bottom }}px;"
+>
+  <div class="veyr-ad__shell">
+    <header class="veyr-ad__header">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="veyr-ad__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      <h1 class="veyr-ad__title">{{ ad_title | escape }}</h1>
+    </header>
+
+    {%- if customer == nil -%}
+      <section class="veyr-ad__panel">
+        <h2 class="veyr-ad__h2">{{ section.settings.login_heading | escape }}</h2>
+        <p class="veyr-ad__body">{{ section.settings.login_body | escape }}</p>
+        <a class="veyr-ad__cta" href="{{ ad_login }}">{{ section.settings.login_button | escape }}</a>
+        <p class="veyr-ad__note">{{ section.settings.login_note | escape }} <a href="{{ ad_signup }}">{{ section.settings.signup_link_label | escape }}</a></p>
+      </section>
+
+    {%- elsif ad_stats == blank -%}
+      <section class="veyr-ad__panel">
+        <h2 class="veyr-ad__h2">{{ section.settings.none_heading | escape }}</h2>
+        <p class="veyr-ad__body">{{ section.settings.none_body | replace: '[email]', customer.email | escape }}</p>
+        <a class="veyr-ad__cta" href="{{ ad_signup }}">{{ section.settings.none_button | escape }}</a>
+        <p class="veyr-ad__note"><a href="{{ routes.account_logout_url }}">{{ section.settings.logout_label | escape }}</a></p>
+      </section>
+
+    {%- else -%}
+      {%- liquid
+        assign t = ad_stats.totals
+        assign share = ad_stats.share_url
+        assign st = ad_stats.status
+      -%}
+      <section class="veyr-ad__code-panel" data-ad-code-panel>
+        <p class="veyr-ad__label">{{ section.settings.code_label | escape }}</p>
+        <p class="veyr-ad__code" data-ad-code>{{ ad_stats.code | escape }}</p>
+        <div class="veyr-ad__row">
+          <button class="veyr-ad__btn" type="button" data-ad-copy="{{ ad_stats.code | escape }}">{{ section.settings.copy_code_label | escape }}</button>
+          {%- if share != blank -%}
+            <button class="veyr-ad__btn veyr-ad__btn--ghost" type="button" data-ad-copy="{{ share | escape }}">{{ section.settings.copy_link_label | escape }}</button>
+          {%- endif -%}
+          <span class="veyr-ad__copied" data-ad-copied aria-live="polite"></span>
+        </div>
+        <p class="veyr-ad__note">
+          {{ section.settings.code_note | replace: '[pct]', ad_stats.discount_pct | escape }}
+          {%- if st != 'actief' %} <span class="veyr-ad__pill">{{ section.settings.paused_label | escape }}</span>{%- endif -%}
+        </p>
+      </section>
+
+      <ul class="veyr-ad__tiles" aria-label="Balances">
+        <li class="veyr-ad__tile veyr-ad__tile--accent"><span class="veyr-ad__tile-label">{{ section.settings.tile_payable | escape }}</span><b class="veyr-ad__tile-value">{{ t.uitbetaalbaar | times: 100 | round | money }}</b></li>
+        <li class="veyr-ad__tile"><span class="veyr-ad__tile-label">{{ section.settings.tile_waiting | escape }}</span><b class="veyr-ad__tile-value">{{ t.in_wacht | times: 100 | round | money }}</b></li>
+        <li class="veyr-ad__tile"><span class="veyr-ad__tile-label">{{ section.settings.tile_paid | escape }}</span><b class="veyr-ad__tile-value">{{ t.uitbetaald | times: 100 | round | money }}</b></li>
+        <li class="veyr-ad__tile"><span class="veyr-ad__tile-label">{{ section.settings.tile_orders | escape }}</span><b class="veyr-ad__tile-value">{{ t.orders }}</b></li>
+      </ul>
+      <p class="veyr-ad__note">
+        {{ section.settings.payout_note | replace: '[min]', ad_stats.min_payout | replace: '[days]', ad_stats.hold_days | escape }}
+        {%- if t.nazien > 0 %} {{ section.settings.review_note | escape }}{%- endif -%}
+      </p>
+
+      <section class="veyr-ad__section">
+        <h2 class="veyr-ad__h2">{{ section.settings.orders_heading | escape }}</h2>
+        {%- if ad_stats.recent.size > 0 -%}
+          <div class="veyr-ad__wrap"><table class="veyr-ad__table">
+            <thead><tr><th>{{ section.settings.col_order | escape }}</th><th>{{ section.settings.col_date | escape }}</th><th class="num">{{ section.settings.col_amount | escape }}</th><th>{{ section.settings.col_status | escape }}</th></tr></thead>
+            <tbody>
+            {%- for r in ad_stats.recent -%}
+              <tr>
+                <td>{{ r.order | escape }}</td>
+                <td>{{ r.date | escape }}</td>
+                <td class="num">{{ r.amount | times: 100 | round | money }}</td>
+                <td>
+                  {%- case r.status -%}
+                    {%- when 'in_wacht' -%}{{ section.settings.status_waiting | escape }}{% if r.release != blank %} <small>· {{ r.release | escape }}</small>{% endif %}
+                    {%- when 'uitbetaalbaar' -%}{{ section.settings.status_payable | escape }}
+                    {%- when 'uitbetaald' -%}{{ section.settings.status_paid | escape }}
+                    {%- when 'nazien' -%}{{ section.settings.status_review | escape }}
+                    {%- when 'geannuleerd' -%}{{ section.settings.status_cancelled | escape }}
+                    {%- else -%}{{ r.status | escape }}
+                  {%- endcase -%}
+                </td>
+              </tr>
+            {%- endfor -%}
+            </tbody></table></div>
+        {%- else -%}
+          <p class="veyr-ad__body">{{ section.settings.orders_empty | escape }}</p>
+        {%- endif -%}
+      </section>
+
+      <section class="veyr-ad__section">
+        <h2 class="veyr-ad__h2">{{ section.settings.payouts_heading | escape }}</h2>
+        {%- if ad_stats.payouts.size > 0 -%}
+          <div class="veyr-ad__wrap"><table class="veyr-ad__table">
+            <thead><tr><th>{{ section.settings.col_date | escape }}</th><th class="num">{{ section.settings.col_amount | escape }}</th><th>{{ section.settings.col_reference | escape }}</th></tr></thead>
+            <tbody>
+            {%- for p in ad_stats.payouts -%}
+              <tr><td>{{ p.date | escape }}</td><td class="num">{{ p.amount | times: 100 | round | money }}</td><td>{{ p.reference | escape }}</td></tr>
+            {%- endfor -%}
+            </tbody></table></div>
+        {%- else -%}
+          <p class="veyr-ad__body">{{ section.settings.payouts_empty | escape }}</p>
+        {%- endif -%}
+      </section>
+
+      <p class="veyr-ad__note">
+        {{ section.settings.rules_note | replace: '[pct]', ad_stats.commission_pct | escape }}
+        · Updated {{ ad_stats.updated_at | date: '%d/%m/%Y %H:%M' }}
+        · <a href="{{ routes.account_logout_url }}">{{ section.settings.logout_label | escape }}</a>
+      </p>
+      <script type="application/json" data-ad-json>{{ ad_raw }}</script>
+    {%- endif -%}
+  </div>
+</veyr-ambassador-dashboard>
+
+<style>
+  #shopify-section-{{ section.id }} { margin: 0; padding: 0; background: #050505; }
+  #VeyrAd-{{ section.id }} {
+    display: block; background: #050505; color: #f5f5f5;
+    padding-block: var(--veyr-ad-pad-top) var(--veyr-ad-pad-bottom); margin-bottom: -1px; overflow-x: clip;
+    font-family: var(--font-body--family, "Instrument Sans", Helvetica, Arial, sans-serif);
+  }
+  #VeyrAd-{{ section.id }}, #VeyrAd-{{ section.id }} *, #VeyrAd-{{ section.id }} *::before, #VeyrAd-{{ section.id }} *::after { box-sizing: border-box; }
+  #VeyrAd-{{ section.id }} .veyr-ad__shell { width: min(100%, 760px); margin-inline: auto; padding-inline: 20px; }
+  #VeyrAd-{{ section.id }} .veyr-ad__eyebrow { margin: 0 0 18px; color: rgba(238,116,104,.9); font-size: 11px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; }
+  #VeyrAd-{{ section.id }} .veyr-ad__title { margin: 0 0 32px; font-family: var(--font-heading--family, "Instrument Serif", Georgia, serif); font-weight: 400; font-size: clamp(36px, 5.6vw, 58px); line-height: .98; letter-spacing: -.03em; text-wrap: balance; }
+  #VeyrAd-{{ section.id }} .veyr-ad__h2 { margin: 0 0 14px; font-family: var(--font-heading--family, "Instrument Serif", Georgia, serif); font-weight: 400; font-size: clamp(26px, 3.2vw, 36px); line-height: 1.05; letter-spacing: -.02em; }
+  #VeyrAd-{{ section.id }} .veyr-ad__body { margin: 0 0 20px; color: rgba(255,255,255,.72); font-size: 16px; line-height: 1.65; max-width: 56ch; }
+  #VeyrAd-{{ section.id }} .veyr-ad__note { margin: 14px 0 0; color: rgba(255,255,255,.55); font-size: 13.5px; line-height: 1.6; max-width: 62ch; }
+  #VeyrAd-{{ section.id }} .veyr-ad__note a, #VeyrAd-{{ section.id }} .veyr-ad__body a { color: #f5f5f5; text-decoration: underline; text-decoration-color: rgba(238,116,104,.7); text-underline-offset: 3px; }
+  #VeyrAd-{{ section.id }} .veyr-ad__panel { padding: 28px 24px; border: 1px solid rgba(255,255,255,.12); border-radius: 16px; background: #0b0b0b; }
+  #VeyrAd-{{ section.id }} .veyr-ad__cta, #VeyrAd-{{ section.id }} .veyr-ad__btn {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 24px; border: 0; border-radius: 999px;
+    background: linear-gradient(180deg, #b8443a 0%, #8c2820 100%); color: #f4ece2; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer;
+    box-shadow: 0 10px 26px rgba(140,40,32,.3); transition: filter .25s ease, transform .25s ease;
+  }
+  #VeyrAd-{{ section.id }} .veyr-ad__cta:hover, #VeyrAd-{{ section.id }} .veyr-ad__btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+  #VeyrAd-{{ section.id }} .veyr-ad__cta:focus-visible, #VeyrAd-{{ section.id }} .veyr-ad__btn:focus-visible { outline: 2px solid #f5f5f5; outline-offset: 3px; }
+  #VeyrAd-{{ section.id }} .veyr-ad__btn--ghost { background: transparent; box-shadow: none; border: 1px solid rgba(255,255,255,.28); color: #f5f5f5; }
+  #VeyrAd-{{ section.id }} .veyr-ad__code-panel { padding: 28px 24px; border: 1px solid rgba(238,116,104,.4); border-radius: 16px; background: #0b0b0b; }
+  #VeyrAd-{{ section.id }} .veyr-ad__label, #VeyrAd-{{ section.id }} .veyr-ad__tile-label { display: block; margin: 0 0 8px; font-size: 11px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: rgba(255,255,255,.6); }
+  #VeyrAd-{{ section.id }} .veyr-ad__code { margin: 0 0 18px; font-size: clamp(34px, 8vw, 52px); font-weight: 600; letter-spacing: .12em; line-height: 1; color: #f5f5f5; word-break: break-all; }
+  #VeyrAd-{{ section.id }} .veyr-ad__row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  #VeyrAd-{{ section.id }} .veyr-ad__copied { color: rgba(238,116,104,.95); font-size: 13px; min-height: 1em; }
+  #VeyrAd-{{ section.id }} .veyr-ad__pill { display: inline-block; margin-left: 6px; padding: 2px 10px; border-radius: 999px; background: rgba(255,255,255,.12); color: #f5f5f5; font-size: 12px; }
+  #VeyrAd-{{ section.id }} .veyr-ad__tiles { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  #VeyrAd-{{ section.id }} .veyr-ad__tile { padding: 18px 18px 16px; border: 1px solid rgba(255,255,255,.1); border-radius: 14px; background: #0b0b0b; }
+  #VeyrAd-{{ section.id }} .veyr-ad__tile--accent { border-color: rgba(238,116,104,.5); }
+  #VeyrAd-{{ section.id }} .veyr-ad__tile-value { display: block; font-size: clamp(24px, 4.4vw, 32px); font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+  #VeyrAd-{{ section.id }} .veyr-ad__section { margin: 44px 0 0; }
+  #VeyrAd-{{ section.id }} .veyr-ad__wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  #VeyrAd-{{ section.id }} .veyr-ad__table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  #VeyrAd-{{ section.id }} .veyr-ad__table th, #VeyrAd-{{ section.id }} .veyr-ad__table td { padding: 10px 8px; text-align: left; border-bottom: 1px solid rgba(255,255,255,.1); vertical-align: top; }
+  #VeyrAd-{{ section.id }} .veyr-ad__table th { font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.55); }
+  #VeyrAd-{{ section.id }} .veyr-ad__table td { color: rgba(255,255,255,.82); }
+  #VeyrAd-{{ section.id }} .veyr-ad__table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #VeyrAd-{{ section.id }} .veyr-ad__table small { color: rgba(255,255,255,.5); }
+  @media screen and (min-width: 640px) {
+    #VeyrAd-{{ section.id }} .veyr-ad__tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @media screen and (max-width: 989px) {
+    #VeyrAd-{{ section.id }} { padding-block: min(var(--veyr-ad-pad-top), 40px) min(var(--veyr-ad-pad-bottom), 40px); }
+    #VeyrAd-{{ section.id }} .veyr-ad__cta { width: 100%; }
+  }
+</style>
+
+<script>
+  (() => {
+    if (customElements.get('veyr-ambassador-dashboard')) return;
+    class VeyrAmbassadorDashboard extends HTMLElement {
+      connectedCallback() {
+        const copied = this.querySelector('[data-ad-copied]');
+        this.querySelectorAll('[data-ad-copy]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const text = btn.getAttribute('data-ad-copy') || '';
+            let ok = false;
+            try { await navigator.clipboard.writeText(text); ok = true; } catch (_) {
+              const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+              document.body.appendChild(ta); ta.select(); try { ok = document.execCommand('copy'); } catch (__) {} ta.remove();
+            }
+            if (copied) { copied.textContent = ok ? 'Copied.' : text; window.clearTimeout(this.t); this.t = window.setTimeout(() => { copied.textContent = ''; }, 2400); }
+          });
+        });
+      }
+    }
+    customElements.define('veyr-ambassador-dashboard', VeyrAmbassadorDashboard);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "VEYR Ambassador dashboard",
+  "tag": "section",
+  "class": "veyr-ambassador-dashboard-section",
+  "settings": [
+    { "type": "header", "content": "Header" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Ambassadors" },
+    { "type": "text", "id": "title", "label": "Title (H1)", "default": "Your dashboard", "info": "Leave blank to use the page title." },
+    { "type": "url", "id": "signup_url", "label": "Sign-up page", "info": "Defaults to /pages/ambassadors." },
+    { "type": "header", "content": "Not logged in" },
+    { "type": "text", "id": "login_heading", "label": "Heading", "default": "Log in to see your numbers" },
+    { "type": "textarea", "id": "login_body", "label": "Body", "default": "Use the email address you applied with. You get a one-time code by email, no password needed." },
+    { "type": "text", "id": "login_button", "label": "Button", "default": "Log in" },
+    { "type": "text", "id": "login_note", "label": "Note", "default": "Not an ambassador yet?" },
+    { "type": "text", "id": "signup_link_label", "label": "Sign-up link label", "default": "Apply here." },
+    { "type": "header", "content": "Logged in, no profile" },
+    { "type": "text", "id": "none_heading", "label": "Heading", "default": "No ambassador profile on this account" },
+    { "type": "textarea", "id": "none_body", "label": "Body", "default": "You are logged in as [email]. If you applied with another address, log out and use that one. If you applied recently, your application is still being reviewed and your dashboard appears once your code is approved." },
+    { "type": "text", "id": "none_button", "label": "Button", "default": "Apply as an ambassador" },
+    { "type": "header", "content": "Dashboard" },
+    { "type": "text", "id": "code_label", "label": "Code label", "default": "Your code" },
+    { "type": "text", "id": "copy_code_label", "label": "Copy code button", "default": "Copy code" },
+    { "type": "text", "id": "copy_link_label", "label": "Copy link button", "default": "Copy share link" },
+    { "type": "textarea", "id": "code_note", "label": "Code note", "default": "Gives [pct]% off at checkout. The share link applies it automatically." },
+    { "type": "text", "id": "paused_label", "label": "Paused label", "default": "Paused" },
+    { "type": "text", "id": "tile_payable", "label": "Tile: payable now", "default": "Payable now" },
+    { "type": "text", "id": "tile_waiting", "label": "Tile: waiting", "default": "Waiting" },
+    { "type": "text", "id": "tile_paid", "label": "Tile: paid out", "default": "Paid out" },
+    { "type": "text", "id": "tile_orders", "label": "Tile: orders", "default": "Orders" },
+    { "type": "textarea", "id": "payout_note", "label": "Payout note", "default": "A commission waits [days] days (the return window) and then becomes payable. We transfer payable balances of €[min] or more to your IBAN, at least once a month." },
+    { "type": "text", "id": "review_note", "label": "Review note", "default": "One or more orders are under review; they count once we have checked them." },
+    { "type": "text", "id": "orders_heading", "label": "Orders heading", "default": "Recent orders with your code" },
+    { "type": "text", "id": "orders_empty", "label": "Orders empty", "default": "No orders with your code yet. Share it and check back." },
+    { "type": "text", "id": "payouts_heading", "label": "Payouts heading", "default": "Payouts" },
+    { "type": "text", "id": "payouts_empty", "label": "Payouts empty", "default": "Nothing paid out yet." },
+    { "type": "text", "id": "col_order", "label": "Column: order", "default": "Order" },
+    { "type": "text", "id": "col_date", "label": "Column: date", "default": "Date" },
+    { "type": "text", "id": "col_amount", "label": "Column: amount", "default": "Your commission" },
+    { "type": "text", "id": "col_status", "label": "Column: status", "default": "Status" },
+    { "type": "text", "id": "col_reference", "label": "Column: reference", "default": "Reference" },
+    { "type": "text", "id": "status_waiting", "label": "Status: waiting", "default": "Waiting until" },
+    { "type": "text", "id": "status_payable", "label": "Status: payable", "default": "Payable" },
+    { "type": "text", "id": "status_paid", "label": "Status: paid", "default": "Paid" },
+    { "type": "text", "id": "status_review", "label": "Status: under review", "default": "Under review" },
+    { "type": "text", "id": "status_cancelled", "label": "Status: cancelled", "default": "Cancelled or refunded" },
+    { "type": "textarea", "id": "rules_note", "label": "Rules note", "default": "You earn [pct]% of the margin on paid orders with your code; shipping, taxes, gift cards and your own orders do not count, and refunds reduce it." },
+    { "type": "text", "id": "logout_label", "label": "Log out label", "default": "Log out" },
+    { "type": "header", "content": "Spacing" },
+    { "type": "range", "id": "padding_top", "label": "Top spacing", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 72 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom spacing", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 72 }
+  ],
+  "enabled_on": { "templates": ["page"] },
+  "presets": [{ "name": "VEYR Ambassador dashboard", "category": "VEYR" }]
+}
+{% endschema %}

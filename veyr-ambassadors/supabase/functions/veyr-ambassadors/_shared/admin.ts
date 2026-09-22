@@ -1,14 +1,23 @@
-// Serhat's dashboard: applications, ambassadors, commissions, payouts, settings.
+// Serhat's dashboard (…/veyr-ambassadors/admin): first-run setup, login, applications,
+// ambassadors, payouts, commissions, settings, Shopify link, webhooks and order sync.
 // Server-rendered HTML forms, no JavaScript required. Dutch UI.
 
-import { escapeHtml as h, eur, formatIban, maskIban, round2, sha256Hex, timingSafeEqual } from './core.ts';
+import {
+  buildCode, escapeHtml as h, eur, formatIban, isValidCodeWord, isValidEmail, maskIban, round2, sanitizeCodeWord,
+  sha256Hex, timingSafeEqual,
+} from './core.ts';
 import { enc, type Row } from './db.ts';
-import { activateAmbassador, loadConfig, setAmbassadorStatus } from './program.ts';
-import { recalculate } from './webhook.ts';
+import { activateAmbassador, getConfigValue, loadConfig, setAmbassadorStatus, setConfigValue } from './program.ts';
+import { recalculate, syncOrders } from './webhook.ts';
+import { syncPortal } from './portal.ts';
+import { ShopifyAdmin, WEBHOOK_TOPICS } from './shopify.ts';
 import type { Ctx } from './context.ts';
 
 const COOKIE = 'amb_admin';
 const COOKIE_DAYS = 30;
+const MIN_KEY_LENGTH = 12;
+
+// ---------------------------------------------------------------- auth
 
 function getCookie(req: Request, name: string): string | null {
   const raw = req.headers.get('cookie') ?? '';
@@ -19,16 +28,49 @@ function getCookie(req: Request, name: string): string | null {
   return null;
 }
 
-async function cookieValue(key: string): Promise<string> {
-  return sha256Hex('amb-admin-v1:' + key);
+function randomHex(bytes: number): string {
+  const a = new Uint8Array(bytes);
+  crypto.getRandomValues(a);
+  return [...a].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function keyHash(salt: string, key: string): Promise<string> {
+  return sha256Hex(`amb-admin-key:${salt}:${key}`);
+}
+
+/** The reference the cookie is derived from: the env key, or the stored hash. Empty = not set up yet. */
+async function keyReference(ctx: Ctx): Promise<string> {
+  if (ctx.env.ADMIN_KEY) return `env:${ctx.env.ADMIN_KEY}`;
+  const hash = await ctx.secrets.get('admin_key_hash');
+  return hash ? `hash:${hash}` : '';
+}
+
+async function cookieValue(reference: string): Promise<string> {
+  return sha256Hex(`amb-admin-cookie:${reference}`);
+}
+
+async function verifyKey(key: string, ctx: Ctx): Promise<boolean> {
+  if (ctx.env.ADMIN_KEY) return timingSafeEqual(key, ctx.env.ADMIN_KEY);
+  const hash = await ctx.secrets.get('admin_key_hash');
+  const salt = await ctx.secrets.get('admin_key_salt');
+  if (!hash || !salt) return false;
+  return timingSafeEqual(await keyHash(salt, key), hash);
 }
 
 async function isAuthed(req: Request, ctx: Ctx): Promise<boolean> {
-  const key = ctx.env.ADMIN_KEY;
-  if (!key) return false;
+  const ref = await keyReference(ctx);
+  if (!ref) return false;
   const c = getCookie(req, COOKIE);
-  return !!c && timingSafeEqual(c, await cookieValue(key));
+  return !!c && timingSafeEqual(c, await cookieValue(ref));
 }
+
+async function storeNewKey(key: string, ctx: Ctx): Promise<void> {
+  const salt = randomHex(16);
+  await ctx.secrets.set('admin_key_salt', salt);
+  await ctx.secrets.set('admin_key_hash', await keyHash(salt, key));
+}
+
+// ---------------------------------------------------------------- html
 
 function html(body: string, status = 200, headers: Record<string, string> = {}): Response {
   return new Response(body, {
@@ -51,24 +93,26 @@ function redirect(msg: string, headers: Record<string, string> = {}): Response {
 
 const CSS = `
   :root{color-scheme:light}
-  body{margin:0;background:#f4f2ee;color:#151515;font:14px/1.5 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
-  main{max-width:1180px;margin:0 auto;padding:24px 16px 80px}
-  h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:32px 0 10px;letter-spacing:.02em;text-transform:uppercase;color:#6b1f18}
+  body{margin:0;background:#f4f2ee;color:#151515;font:15px/1.5 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+  main{max-width:1180px;margin:0 auto;padding:20px 14px 80px}
+  h1{font-size:22px;margin:0 0 4px}h2{font-size:15px;margin:32px 0 10px;letter-spacing:.04em;text-transform:uppercase;color:#6b1f18}h3{font-size:15px;margin:18px 0 8px}
   .muted{color:#666}.msg{background:#151515;color:#fff;padding:10px 14px;border-radius:8px;margin:16px 0}
   table{border-collapse:collapse;width:100%;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06)}
   th,td{padding:8px 10px;text-align:left;vertical-align:top;border-bottom:1px solid #eee;font-size:13px}th{background:#faf8f4;font-weight:600}
   td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-  .wrap{overflow-x:auto}
-  form.inline{display:inline}button,input[type=submit]{font:inherit;padding:6px 10px;border-radius:6px;border:1px solid #bbb;background:#fff;cursor:pointer}
+  .wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  form.inline{display:inline}button,input[type=submit]{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #bbb;background:#fff;cursor:pointer;min-height:40px}
   button.primary{background:#8c2820;border-color:#8c2820;color:#fff}button.warn{border-color:#c77}
-  .tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:#eee}
+  .tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:#eee;white-space:nowrap}
   .tag.actief,.tag.uitbetaalbaar{background:#dff3e3}.tag.aangevraagd,.tag.in_wacht{background:#fdf1cf}.tag.nazien,.tag.fout,.tag.conflict{background:#fbd9d3}.tag.uitbetaald,.tag.aangemaakt{background:#dde9f7}.tag.geannuleerd,.tag.geweigerd,.tag.gepauzeerd{background:#e6e6e6;color:#666}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.card{background:#fff;border-radius:10px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.card{background:#fff;border-radius:10px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
   .card b{display:block;font-size:22px}label{display:block;margin:8px 0 2px;font-size:12px;color:#444}
-  input[type=text],input[type=number],input[type=password],select{font:inherit;padding:6px 8px;border:1px solid #bbb;border-radius:6px;width:100%;box-sizing:border-box}
-  .cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;max-width:900px}
-  .ok{color:#1b7a3a}.bad{color:#b3261e}code{background:#eee;padding:0 4px;border-radius:4px}
-  small{font-size:12px}
+  input[type=text],input[type=number],input[type=password],input[type=email],select{font:inherit;padding:9px 10px;border:1px solid #bbb;border-radius:8px;width:100%;box-sizing:border-box;min-height:40px}
+  .cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;max-width:960px}
+  .ok{color:#1b7a3a}.bad{color:#b3261e}code{background:#eee;padding:0 4px;border-radius:4px;word-break:break-all}
+  small{font-size:12px}ul.check{margin:0;padding-left:18px}ul.check li{margin:4px 0}
+  .actions form{margin:2px 0}
+  @media(max-width:640px){th,td{padding:6px 8px;font-size:12.5px}main{padding:14px 10px 60px}h1{font-size:20px}}
 `;
 
 function page(title: string, body: string): string {
@@ -77,11 +121,28 @@ function page(title: string, body: string): string {
 
 function loginPage(error = ''): string {
   return page('VEYR Ambassadors — inloggen', `
-    <h1>VEYR Ambassadors</h1><p class="muted">Beheer. Voer de beheersleutel in (het secret <code>ADMIN_KEY</code>).</p>
+    <h1>VEYR Ambassadors</h1><p class="muted">Beheer. Voer je beheersleutel in.</p>
     ${error ? `<p class="msg">${h(error)}</p>` : ''}
-    <form method="post" style="max-width:360px"><input type="hidden" name="action" value="login">
+    <form method="post" style="max-width:380px"><input type="hidden" name="action" value="login">
       <label for="key">Beheersleutel</label><input id="key" type="password" name="key" autocomplete="current-password" required>
       <p><button class="primary" type="submit">Inloggen</button></p></form>`);
+}
+
+function setupPage(ctx: Ctx, error = '', values: Record<string, string> = {}): string {
+  return page('VEYR Ambassadors — eerste installatie', `
+    <h1>VEYR Ambassadors — eerste installatie</h1>
+    <p class="muted">Er is nog geen beheersleutel. Wie het Shopify-token van deze winkel heeft, mag hem instellen: het token wordt live gecontroleerd tegen <code>${h(ctx.env.SHOPIFY_SHOP)}</code>.</p>
+    ${error ? `<p class="msg">${h(error)}</p>` : ''}
+    <form method="post" style="max-width:560px"><input type="hidden" name="action" value="setup">
+      <h3>1. Shopify custom app</h3>
+      <p class="muted"><small>Shopify admin → Instellingen → Apps en verkoopkanalen → Apps ontwikkelen → App maken "VEYR Ambassadors" → Admin API-scopes: <code>write_discounts</code>, <code>read_discounts</code>, <code>read_products</code>, <code>read_inventory</code>, <code>write_customers</code>, <code>read_customers</code>, <code>read_orders</code> → Installeren → toon het Admin API-toegangstoken één keer en plak het hier.</small></p>
+      <label for="t">Admin API-toegangstoken (shpat_…)</label><input id="t" type="password" name="shopify_token" autocomplete="off" required>
+      <label for="s">API-geheime sleutel (tabblad API-gegevens) — ondertekent de webhooks; mag je later invullen</label><input id="s" type="password" name="webhook_secret" autocomplete="off" value="${h(values.webhook_secret ?? '')}">
+      <h3>2. Jouw beheersleutel</h3>
+      <p class="muted"><small>Minstens ${MIN_KEY_LENGTH} tekens; bewaar hem in je wachtwoordmanager. Hij wordt alleen als hash opgeslagen.</small></p>
+      <label for="k1">Nieuwe beheersleutel</label><input id="k1" type="password" name="key" autocomplete="new-password" required minlength="${MIN_KEY_LENGTH}">
+      <label for="k2">Nog eens</label><input id="k2" type="password" name="key2" autocomplete="new-password" required minlength="${MIN_KEY_LENGTH}">
+      <p><button class="primary" type="submit">Controleren en opslaan</button></p></form>`);
 }
 
 function btn(action: string, id: string, label: string, cls = '', extra = ''): string {
@@ -99,21 +160,19 @@ function dt(v: unknown): string {
   return Number.isNaN(d.getTime()) ? h(v) : d.toLocaleString('nl-BE', { timeZone: 'Europe/Brussels', dateStyle: 'short', timeStyle: 'short' });
 }
 
-type Saldo = { orders: number; in_wacht: number; uitbetaalbaar: number; nazien: number; uitbetaald: number; ids_uitbetaalbaar: string[] };
+type Saldo = { orders: number; in_wacht: number; uitbetaalbaar: number; nazien: number; uitbetaald: number };
+const EMPTY: Saldo = { orders: 0, in_wacht: 0, uitbetaalbaar: 0, nazien: 0, uitbetaald: 0 };
 
 function saldi(commissions: Row[]): Map<string, Saldo> {
   const m = new Map<string, Saldo>();
   for (const c of commissions) {
     const id = String(c.ambassador_id);
-    const s = m.get(id) ?? { orders: 0, in_wacht: 0, uitbetaalbaar: 0, nazien: 0, uitbetaald: 0, ids_uitbetaalbaar: [] };
+    const s = m.get(id) ?? { ...EMPTY };
     const bedrag = Number(c.bedrag ?? 0);
     const st = String(c.status);
     if (st !== 'geannuleerd') s.orders += 1;
     if (st === 'in_wacht') s.in_wacht = round2(s.in_wacht + bedrag);
-    if (st === 'uitbetaalbaar') {
-      s.uitbetaalbaar = round2(s.uitbetaalbaar + bedrag);
-      s.ids_uitbetaalbaar.push(String(c.id));
-    }
+    if (st === 'uitbetaalbaar') s.uitbetaalbaar = round2(s.uitbetaalbaar + bedrag);
     if (st === 'nazien') s.nazien = round2(s.nazien + bedrag);
     if (st === 'uitbetaald') s.uitbetaald = round2(s.uitbetaald + bedrag);
     m.set(id, s);
@@ -121,7 +180,27 @@ function saldi(commissions: Row[]): Map<string, Saldo> {
   return m;
 }
 
-const EMPTY: Saldo = { orders: 0, in_wacht: 0, uitbetaalbaar: 0, nazien: 0, uitbetaald: 0, ids_uitbetaalbaar: [] };
+// ---------------------------------------------------------------- dashboard
+
+async function shopifyStatus(ctx: Ctx): Promise<{ ok: boolean; text: string; hooks: Array<{ topic: string; ok: boolean }> }> {
+  const shopify = await ctx.shopify();
+  if (!shopify) return { ok: false, text: 'Geen Shopify-token ingesteld', hooks: WEBHOOK_TOPICS.map((t) => ({ topic: t, ok: false })) };
+  try {
+    const info = await shopify.shopInfo();
+    const domainOk = info.myshopifyDomain.toLowerCase() === ctx.env.SHOPIFY_SHOP.toLowerCase();
+    let hooks: Array<{ topic: string; ok: boolean }> = WEBHOOK_TOPICS.map((t) => ({ topic: t, ok: false }));
+    try {
+      const list = await shopify.listWebhooks();
+      const target = `${ctx.functionUrl}/webhook`;
+      hooks = WEBHOOK_TOPICS.map((t) => ({ topic: t, ok: list.some((w) => w.topic === t && w.callbackUrl === target) }));
+    } catch (e) {
+      return { ok: domainOk, text: `Token werkt (${info.name}), maar webhooks lezen mislukt: ${String((e as Error).message).slice(0, 160)}`, hooks };
+    }
+    return { ok: domainOk, text: domainOk ? `Token werkt: ${info.name} (${info.myshopifyDomain})` : `Token hoort bij ${info.myshopifyDomain}, niet bij ${ctx.env.SHOPIFY_SHOP}`, hooks };
+  } catch (e) {
+    return { ok: false, text: `Token werkt niet: ${String((e as Error).message).slice(0, 200)}`, hooks: WEBHOOK_TOPICS.map((t) => ({ topic: t, ok: false })) };
+  }
+}
 
 async function dashboard(ctx: Ctx, msg: string | null): Promise<string> {
   try {
@@ -134,20 +213,28 @@ async function dashboard(ctx: Ctx, msg: string | null): Promise<string> {
   const commissions = await ctx.store.select('amb_commissions', 'select=*&order=created_at.desc');
   const payouts = await ctx.store.select('amb_payouts', 'select=*&order=created_at.desc&limit=50');
   const events = await ctx.store.select('amb_webhook_events', 'select=*&order=received_at.desc&limit=8');
+  const notifyEmail = await getConfigValue(ctx.store, 'notify_email');
+  const lastSync = await getConfigValue(ctx.store, 'last_sync_at');
+  const shop = await shopifyStatus(ctx);
+  const webhookSecretSource = await ctx.secrets.source('shopify_webhook_secret');
+  const resendSource = await ctx.secrets.source('resend_api_key');
   const byId = new Map(ambassadors.map((a) => [String(a.id), a]));
   const sal = saldi(commissions);
   const aanvragen = ambassadors.filter((a) => a.status === 'aangevraagd');
   const actief = ambassadors.filter((a) => a.status !== 'aangevraagd');
   const totalPayable = round2([...sal.values()].reduce((s, x) => s + x.uitbetaalbaar, 0));
-  const due = actief.filter((a) => (sal.get(String(a.id)) ?? EMPTY).uitbetaalbaar >= cfg.min_uitbetaling_eur);
+  const due = actief.filter((a) => (sal.get(String(a.id)) ?? EMPTY).uitbetaalbaar >= cfg.min_uitbetaling_eur && (sal.get(String(a.id)) ?? EMPTY).uitbetaalbaar > 0);
+  const portalUrl = `${ctx.env.SITE_URL}/pages/ambassador-dashboard`;
 
   const check = (ok: boolean, label: string, hint: string) => `<li class="${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✗'} ${h(label)}${ok ? '' : ` — <small>${h(hint)}</small>`}</li>`;
-  const setup = `<ul style="margin:0;padding-left:18px">
-    ${check(!!ctx.env.SHOPIFY_ADMIN_TOKEN, 'Shopify-token (codes aanmaken, kostprijzen lezen)', 'secret SHOPIFY_ADMIN_TOKEN ontbreekt')}
-    ${check(!!ctx.env.SHOPIFY_WEBHOOK_SECRET, 'Webhook-secret (orders ontvangen)', 'secret SHOPIFY_WEBHOOK_SECRET ontbreekt')}
-    ${check(events.length > 0, 'Al minstens één webhook ontvangen', 'nog geen enkele webhook binnengekomen: maak ze aan in Shopify → Instellingen → Meldingen → Webhooks')}
-    ${check(!!ctx.mailer, 'E-mail (Resend)', 'geen RESEND_API_KEY: codes worden niet gemaild, je ziet ze hier')}
-    ${check(!!ctx.env.NOTIFY_EMAIL, 'Melding bij nieuwe aanvraag', 'geen NOTIFY_EMAIL ingesteld')}
+  const allHooks = shop.hooks.every((x) => x.ok);
+  const setup = `<ul class="check">
+    ${check(shop.ok, shop.text, 'vul het token in bij Koppeling')}
+    ${check(webhookSecretSource !== 'none', 'Webhook-ondertekening (API-geheime sleutel) ingesteld', 'vul de API-geheime sleutel in bij Koppeling; zonder die sleutel worden orders niet verwerkt')}
+    ${check(allHooks, 'Webhooks geregistreerd: ' + shop.hooks.map((x) => `${x.topic.toLowerCase()} ${x.ok ? '✓' : '✗'}`).join(' · '), 'klik op "Webhooks registreren"')}
+    ${check(events.length > 0, 'Al minstens één webhook ontvangen', 'komt vanzelf bij de eerste betaalde order; test met een eigen order')}
+    ${check(resendSource !== 'none', 'E-mail (Resend) ingesteld', 'zonder Resend gaan er geen mails uit; ambassadors zien hun code op het scherm en in hun dashboard')}
+    ${check(!!notifyEmail, 'Melding bij nieuwe aanvraag naar ' + (notifyEmail || '…'), 'vul een e-mailadres in bij Koppeling (werkt alleen met Resend)')}
   </ul>`;
 
   const eventsTable = events.length
@@ -166,23 +253,40 @@ async function dashboard(ctx: Ctx, msg: string | null): Promise<string> {
     <div><label>Code één keer per klant</label><select name="code_eenmalig_per_klant"><option value="false"${!cfg.code_eenmalig_per_klant ? ' selected' : ''}>Nee — herhaalaankopen tellen mee</option><option value="true"${cfg.code_eenmalig_per_klant ? ' selected' : ''}>Ja (alleen nieuwe codes)</option></select></div>
     </div><p><button class="primary" type="submit">Instellingen bewaren</button> <small class="muted">Klantkorting en "één keer per klant" gelden voor codes die hierna worden aangemaakt; bestaande codes wijzig je in Shopify → Kortingen.</small></p></form>`;
 
+  const linkForm = `<form method="post"><input type="hidden" name="action" value="koppeling"><div class="cfg">
+    <div><label>Nieuw Shopify-token (leeg = ongewijzigd)</label><input type="password" name="shopify_token" autocomplete="off"></div>
+    <div><label>API-geheime sleutel voor webhooks (leeg = ongewijzigd)</label><input type="password" name="webhook_secret" autocomplete="off"></div>
+    <div><label>Resend API-sleutel (leeg = ongewijzigd)</label><input type="password" name="resend_key" autocomplete="off"></div>
+    <div><label>Jouw e-mail voor meldingen</label><input type="email" name="notify_email" value="${h(notifyEmail)}"></div>
+    </div><p><button class="primary" type="submit">Koppeling bewaren</button></p></form>
+    <p>${btn('webhooks', '', 'Webhooks registreren / controleren')} ${btn('sync', '', lastSync ? `Orders synchroniseren (sinds ${dt(lastSync)})` : 'Orders synchroniseren (laatste 60 dagen)')} ${btn('portal_all', '', 'Alle ambassador-dashboards bijwerken')}</p>
+    <p class="muted"><small>Webhook-URL: <code>${h(ctx.functionUrl)}/webhook</code> · Inschrijf-URL voor het thema: <code>${h(ctx.functionUrl)}/signup</code> · Ambassador-dashboard: <code>${h(portalUrl)}</code></small></p>
+    <h3>Beheersleutel wijzigen</h3>
+    <form method="post" style="max-width:420px"><input type="hidden" name="action" value="admin_key">
+      <label>Huidige sleutel</label><input type="password" name="current" autocomplete="current-password" required>
+      <label>Nieuwe sleutel (min. ${MIN_KEY_LENGTH} tekens)</label><input type="password" name="key" autocomplete="new-password" required minlength="${MIN_KEY_LENGTH}">
+      <label>Nog eens</label><input type="password" name="key2" autocomplete="new-password" required minlength="${MIN_KEY_LENGTH}">
+      <p><button type="submit">Sleutel wijzigen</button></p></form>`;
+
   const aanvraagRows = aanvragen.map((a) => `<tr>
     <td>${dt(a.created_at)}</td><td>${h(a.voornaam)} ${h(a.achternaam)}<br><small>${h(a.email)}</small>${a.instagram ? `<br><small>@${h(a.instagram)}</small>` : ''}</td>
     <td><code>${h(a.code)}</code>${a.code_fout ? `<br><small class="bad">${h(a.code_fout)}</small>` : ''}</td>
     <td>${h(maskIban(String(a.iban)))}</td>
-    <td>${btn('approve', String(a.id), a.code_status === 'conflict' ? 'Code opnieuw proberen' : 'Goedkeuren + code maken', 'primary')} ${btn('reject', String(a.id), 'Weigeren', 'warn')}
-      ${a.code_status === 'conflict' ? `<form class="inline" method="post"><input type="hidden" name="action" value="approve"><input type="hidden" name="id" value="${h(a.id)}"><input type="text" name="code_word" placeholder="ander codewoord" style="width:140px;display:inline-block"> <button type="submit">Met nieuw woord</button></form>` : ''}</td></tr>`).join('');
+    <td class="actions">${btn('approve', String(a.id), a.code_status === 'conflict' ? 'Code opnieuw proberen' : 'Goedkeuren + code maken', 'primary')} ${btn('reject', String(a.id), 'Weigeren', 'warn')}
+      ${a.code_status === 'conflict' ? `<form class="inline" method="post"><input type="hidden" name="action" value="approve"><input type="hidden" name="id" value="${h(a.id)}"><input type="text" name="code_word" placeholder="ander codewoord" style="width:150px;display:inline-block"> <button type="submit">Met nieuw woord</button></form>` : ''}</td></tr>`).join('');
 
   const ambRows = actief.map((a) => {
     const s = sal.get(String(a.id)) ?? EMPTY;
     const canPay = s.uitbetaalbaar >= cfg.min_uitbetaling_eur && s.uitbetaalbaar > 0;
+    const portal = a.portal_fout ? `<small class="bad">dashboard: ${h(a.portal_fout)}</small>` : a.portal_synced_at ? `<small class="ok">dashboard ${dt(a.portal_synced_at)}</small>` : '<small class="muted">dashboard nog niet gevuld</small>';
     return `<tr>
-      <td>${h(a.voornaam)} ${h(a.achternaam)}<br><small>${h(a.email)}</small>${a.instagram ? `<br><small>@${h(a.instagram)}</small>` : ''}</td>
+      <td>${h(a.voornaam)} ${h(a.achternaam)}<br><small>${h(a.email)}</small>${a.instagram ? `<br><small>@${h(a.instagram)}</small>` : ''}<br>${portal}</td>
       <td><code>${h(a.code)}</code><br>${tag(a.code_status)}${a.code_fout ? `<br><small class="bad">${h(a.code_fout)}</small>` : ''}</td>
       <td>${tag(a.status)}</td>
       <td class="num">${s.orders}</td><td class="num">${eur(s.in_wacht)}</td><td class="num"><b>${eur(s.uitbetaalbaar)}</b></td><td class="num">${s.nazien ? eur(s.nazien) : '—'}</td><td class="num">${eur(s.uitbetaald)}</td>
-      <td>${a.status === 'actief' ? btn('pause', String(a.id), 'Pauzeren') : a.status === 'gepauzeerd' ? btn('resume', String(a.id), 'Activeren') : ''}
+      <td class="actions">${a.status === 'actief' ? btn('pause', String(a.id), 'Pauzeren') : a.status === 'gepauzeerd' ? btn('resume', String(a.id), 'Activeren') : ''}
         ${a.code_status !== 'aangemaakt' && a.status !== 'geweigerd' ? btn('retry_code', String(a.id), 'Code opnieuw maken') : ''}
+        ${a.status !== 'geweigerd' ? btn('portal', String(a.id), 'Dashboard bijwerken') : ''}
         ${canPay ? btn('mark_paid', String(a.id), `Markeer ${eur(s.uitbetaalbaar)} als uitbetaald`, 'primary') : ''}</td></tr>`;
   }).join('');
 
@@ -217,6 +321,9 @@ async function dashboard(ctx: Ctx, msg: string | null): Promise<string> {
       <div class="card"><small class="muted">Nu uitbetaalbaar</small><b>${eur(totalPayable)}</b></div>
     </div>
 
+    <h2>Controle</h2>
+    <div class="grid"><div class="card">${setup}</div><div class="card" style="grid-column:span 2"><small class="muted">Laatste webhooks</small>${eventsTable}</div></div>
+
     <h2>Aanvragen (${aanvragen.length})</h2>
     ${aanvragen.length ? `<div class="wrap"><table><tr><th>Datum</th><th>Wie</th><th>Code</th><th>IBAN</th><th>Actie</th></tr>${aanvraagRows}</table></div>` : '<p class="muted">Geen open aanvragen.</p>'}
 
@@ -235,8 +342,8 @@ async function dashboard(ctx: Ctx, msg: string | null): Promise<string> {
     <h2>Instellingen</h2>
     ${cfgForm}
 
-    <h2>Controle</h2>
-    <div class="grid"><div class="card">${setup}</div><div class="card" style="grid-column:span 2"><small class="muted">Laatste webhooks</small>${eventsTable}</div></div>
+    <h2>Koppeling</h2>
+    ${linkForm}
     <p class="muted"><small>Bedragen zijn excl. btw en excl. verzending; giftcards tellen niet. Bij basis "marge" is de kostprijs de <i>Cost per item</i> van de variant in Shopify: ontbreekt die, dan komt de commissie op "nazien" tot je de kostprijs invult en op Herbereken klikt.</small></p>`;
   return page('VEYR Ambassadors — beheer', body);
 }
@@ -253,13 +360,28 @@ async function csvPayouts(ctx: Ctx): Promise<Response> {
     const cell = (v: string) => '"' + v.replace(/"/g, '""') + '"';
     lines.push([cell(`${a.voornaam} ${a.achternaam}`), cell(formatIban(String(a.iban))), s.uitbetaalbaar.toFixed(2).replace('.', ','), cell(`VEYR AMB ${a.code}`)].join(';'));
   }
-  return new Response('\ufeff' + lines.join('\r\n') + '\r\n', {
+  return new Response(String.fromCharCode(0xfeff) + lines.join('\r\n') + '\r\n', {
     headers: {
       'content-type': 'text/csv; charset=utf-8',
       'content-disposition': `attachment; filename="veyr-uitbetaling-${ctx.now().toISOString().slice(0, 10)}.csv"`,
       'cache-control': 'no-store',
     },
   });
+}
+
+// ---------------------------------------------------------------- actions
+
+async function validateToken(token: string, ctx: Ctx): Promise<{ ok: boolean; text: string }> {
+  try {
+    const probe = new ShopifyAdmin(ctx.env.SHOPIFY_SHOP, token, ctx.env.SHOPIFY_API_VERSION, ctx.fetchImpl ?? fetch);
+    const info = await probe.shopInfo();
+    if (info.myshopifyDomain.toLowerCase() !== ctx.env.SHOPIFY_SHOP.toLowerCase()) {
+      return { ok: false, text: `Dit token hoort bij ${info.myshopifyDomain}, niet bij ${ctx.env.SHOPIFY_SHOP}.` };
+    }
+    return { ok: true, text: `Token gecontroleerd: ${info.name}.` };
+  } catch (e) {
+    return { ok: false, text: `Shopify accepteert dit token niet: ${String((e as Error).message ?? e).slice(0, 200)}` };
+  }
 }
 
 async function runAction(action: string, form: FormData, ctx: Ctx): Promise<string> {
@@ -274,30 +396,48 @@ async function runAction(action: string, form: FormData, ctx: Ctx): Promise<stri
       if (!row) return 'Ambassador niet gevonden.';
       const newWord = String(form.get('code_word') ?? '').trim();
       if (newWord) {
-        const { buildCode, isValidCodeWord, sanitizeCodeWord } = await import('./core.ts');
         const w = sanitizeCodeWord(newWord);
         if (!isValidCodeWord(w)) return 'Codewoord: 3 tot 12 letters of cijfers.';
         const code = buildCode(w, cfg.korting_pct);
         const clash = await ctx.store.select('amb_ambassadors', `code=eq.${enc(code)}&select=id`);
         if (clash.some((c) => String(c.id) !== id)) return `${code} is al in gebruik.`;
-        await ctx.store.update('amb_ambassadors', `id=eq.${enc(id)}`, { code_word: w, code, code_status: 'geen', code_fout: null });
+        await ctx.store.update('amb_ambassadors', `id=eq.${enc(id)}`, { code_word: w, code, code_status: 'geen', code_fout: null, shopify_discount_id: null });
         row.code = code;
+        row.code_status = 'geen';
+        row.shopify_discount_id = null;
       }
       const res = await activateAmbassador(row, cfg, ctx);
-      return res.ok ? `Code ${row.code} aangemaakt in Shopify; ${row.voornaam} is actief.` : `Code aanmaken mislukt (${res.reason}). Zie de foutmelding bij de ambassador.`;
+      return res.ok ? `Code ${row.code} staat in Shopify; ${row.voornaam} is actief en heeft een dashboard.` : `Code aanmaken mislukt (${res.reason}). Zie de foutmelding bij de ambassador.`;
     }
     case 'reject': {
       const row = await one('amb_ambassadors');
       if (!row) return 'Ambassador niet gevonden.';
-      await setAmbassadorStatus(row, 'geweigerd', ctx);
+      await setAmbassadorStatus(row, 'geweigerd', cfg, ctx);
       return `${row.voornaam} geweigerd.`;
     }
     case 'pause':
     case 'resume': {
       const row = await one('amb_ambassadors');
       if (!row) return 'Ambassador niet gevonden.';
-      await setAmbassadorStatus(row, action === 'pause' ? 'gepauzeerd' : 'actief', ctx);
+      await setAmbassadorStatus(row, action === 'pause' ? 'gepauzeerd' : 'actief', cfg, ctx);
       return action === 'pause' ? `${row.voornaam} gepauzeerd; de code is in Shopify gedeactiveerd.` : `${row.voornaam} weer actief.`;
+    }
+    case 'portal': {
+      const row = await one('amb_ambassadors');
+      if (!row) return 'Ambassador niet gevonden.';
+      const r = await syncPortal(id, cfg, ctx);
+      return r.ok ? `Dashboard van ${row.voornaam} bijgewerkt.` : `Dashboard bijwerken mislukt: ${r.reason}`;
+    }
+    case 'portal_all': {
+      const rows = await ctx.store.select('amb_ambassadors', 'status=in.(actief,gepauzeerd)&select=id,voornaam');
+      let ok = 0;
+      const bad: string[] = [];
+      for (const r of rows) {
+        const res = await syncPortal(String(r.id), cfg, ctx);
+        if (res.ok) ok += 1;
+        else bad.push(`${r.voornaam}: ${res.reason}`);
+      }
+      return `${ok} dashboard(s) bijgewerkt.${bad.length ? ' Mislukt: ' + bad.join('; ') : ''}`;
     }
     case 'mark_paid': {
       const row = await one('amb_ambassadors');
@@ -308,6 +448,7 @@ async function runAction(action: string, form: FormData, ctx: Ctx): Promise<stri
       const ref = `VEYR AMB ${row.code} ${ctx.now().toISOString().slice(0, 7)}`;
       const payout = await ctx.store.insert('amb_payouts', { ambassador_id: id, bedrag: total, iban: row.iban, referentie: ref, aantal_commissies: due.length });
       await ctx.store.update('amb_commissions', `id=in.(${due.map((c) => String(c.id)).join(',')})`, { status: 'uitbetaald', payout_id: payout.id });
+      await syncPortal(id, cfg, ctx);
       return `${eur(total)} gemarkeerd als uitbetaald aan ${row.voornaam} (${due.length} commissies).`;
     }
     case 'recalc': {
@@ -326,6 +467,62 @@ async function runAction(action: string, form: FormData, ctx: Ctx): Promise<stri
       await ctx.store.upsert('amb_config', rows, 'key');
       return 'Instellingen bewaard.';
     }
+    case 'koppeling': {
+      const notes: string[] = [];
+      const token = String(form.get('shopify_token') ?? '').trim();
+      if (token) {
+        const v = await validateToken(token, ctx);
+        if (!v.ok) return v.text;
+        await ctx.secrets.set('shopify_admin_token', token);
+        notes.push(v.text);
+      }
+      const secret = String(form.get('webhook_secret') ?? '').trim();
+      if (secret) {
+        await ctx.secrets.set('shopify_webhook_secret', secret);
+        notes.push('Webhook-sleutel opgeslagen.');
+      }
+      const resend = String(form.get('resend_key') ?? '').trim();
+      if (resend) {
+        await ctx.secrets.set('resend_api_key', resend);
+        notes.push('Resend-sleutel opgeslagen.');
+      }
+      const notify = String(form.get('notify_email') ?? '').trim().toLowerCase();
+      if (notify && !isValidEmail(notify)) return 'Het meldingsadres is geen geldig e-mailadres.';
+      await setConfigValue(ctx.store, 'notify_email', notify, ctx.now());
+      notes.push(notify ? `Meldingen naar ${notify}.` : 'Geen meldingsadres.');
+      return notes.join(' ');
+    }
+    case 'admin_key': {
+      const current = String(form.get('current') ?? '');
+      const key = String(form.get('key') ?? '');
+      const key2 = String(form.get('key2') ?? '');
+      if (!(await verifyKey(current, ctx))) return 'De huidige sleutel klopt niet.';
+      if (key.length < MIN_KEY_LENGTH) return `De nieuwe sleutel moet minstens ${MIN_KEY_LENGTH} tekens hebben.`;
+      if (key !== key2) return 'De twee nieuwe sleutels verschillen.';
+      if (ctx.env.ADMIN_KEY) return 'De sleutel staat als omgevingsvariabele ADMIN_KEY in Supabase; wijzig hem daar.';
+      await storeNewKey(key, ctx);
+      return 'Beheersleutel gewijzigd; log opnieuw in.';
+    }
+    case 'webhooks': {
+      const shopify = await ctx.shopify();
+      if (!shopify) return 'Geen Shopify-token: vul het eerst in bij Koppeling.';
+      const target = `${ctx.functionUrl}/webhook`;
+      const list = await shopify.listWebhooks();
+      const made: string[] = [];
+      for (const topic of WEBHOOK_TOPICS) {
+        if (list.some((w) => w.topic === topic && w.callbackUrl === target)) continue;
+        await shopify.createWebhook(topic, target);
+        made.push(topic.toLowerCase());
+      }
+      return made.length ? `Webhooks geregistreerd: ${made.join(', ')}.` : 'Alle drie de webhooks stonden al goed.';
+    }
+    case 'sync': {
+      const last = await getConfigValue(ctx.store, 'last_sync_at');
+      const since = last ? new Date(new Date(last).getTime() - 2 * 86400_000) : new Date(ctx.now().getTime() - 60 * 86400_000);
+      const r = await syncOrders(ctx, since.toISOString());
+      await setConfigValue(ctx.store, 'last_sync_at', ctx.now().toISOString(), ctx.now());
+      return `Orders gesynchroniseerd sinds ${dt(since)}: ${r.scanned} bekeken, ${r.withCode} met een code, ${r.processed} commissies aangemaakt of bijgewerkt, ${r.skipped} overgeslagen.${r.errors.length ? ' Fouten: ' + r.errors.join('; ') : ''}`;
+    }
     default:
       return `Onbekende actie: ${action}`;
   }
@@ -338,9 +535,9 @@ export async function handleAdmin(req: Request, ctx: Ctx): Promise<Response> {
     await ctx.store.select('amb_config', 'select=key&limit=1');
     return new Response('ok', { headers: { 'cache-control': 'no-store' } });
   }
-  if (!ctx.env.ADMIN_KEY) {
-    return html(page('ADMIN_KEY ontbreekt', '<h1>ADMIN_KEY ontbreekt</h1><p>Zet het secret <code>ADMIN_KEY</code> in Supabase → Edge Functions → Secrets en herlaad deze pagina.</p>'), 503);
-  }
+
+  const reference = await keyReference(ctx);
+  const needsSetup = !reference;
 
   if (req.method === 'POST') {
     let form: FormData;
@@ -350,11 +547,33 @@ export async function handleAdmin(req: Request, ctx: Ctx): Promise<Response> {
       return html(page('Fout', '<p>Ongeldig formulier.</p>'), 400);
     }
     const action = String(form.get('action') ?? '');
+
+    if (action === 'setup') {
+      if (!needsSetup) return html(page('Al ingesteld', '<h1>Al ingesteld</h1><p>Er bestaat al een beheersleutel. <a href="?">Inloggen</a>.</p>'), 403);
+      const token = String(form.get('shopify_token') ?? '').trim();
+      const secret = String(form.get('webhook_secret') ?? '').trim();
+      const key = String(form.get('key') ?? '');
+      const key2 = String(form.get('key2') ?? '');
+      if (key.length < MIN_KEY_LENGTH) return html(setupPage(ctx, `De beheersleutel moet minstens ${MIN_KEY_LENGTH} tekens hebben.`, { webhook_secret: secret }), 400);
+      if (key !== key2) return html(setupPage(ctx, 'De twee sleutels verschillen.', { webhook_secret: secret }), 400);
+      if (!token) return html(setupPage(ctx, 'Het Shopify-token ontbreekt.', { webhook_secret: secret }), 400);
+      const v = await validateToken(token, ctx);
+      if (!v.ok) return html(setupPage(ctx, v.text, { webhook_secret: secret }), 401);
+      await ctx.secrets.set('shopify_admin_token', token);
+      if (secret) await ctx.secrets.set('shopify_webhook_secret', secret);
+      await storeNewKey(key, ctx);
+      const ref = await keyReference(ctx);
+      return redirect(`${v.text} Beheersleutel ingesteld. Registreer nu de webhooks bij Koppeling.`, {
+        'set-cookie': `${COOKIE}=${await cookieValue(ref)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${COOKIE_DAYS * 86400}`,
+      });
+    }
+    if (needsSetup) return html(setupPage(ctx), 401);
+
     if (action === 'login') {
       const key = String(form.get('key') ?? '');
-      if (!timingSafeEqual(key, ctx.env.ADMIN_KEY)) return html(loginPage('Verkeerde sleutel.'), 401);
+      if (!(await verifyKey(key, ctx))) return html(loginPage('Verkeerde sleutel.'), 401);
       return redirect('Ingelogd.', {
-        'set-cookie': `${COOKIE}=${await cookieValue(key)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${COOKIE_DAYS * 86400}`,
+        'set-cookie': `${COOKIE}=${await cookieValue(reference)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${COOKIE_DAYS * 86400}`,
       });
     }
     if (!(await isAuthed(req, ctx))) return html(loginPage(), 401);
@@ -368,6 +587,7 @@ export async function handleAdmin(req: Request, ctx: Ctx): Promise<Response> {
   }
 
   if (req.method !== 'GET') return new Response('method not allowed', { status: 405 });
+  if (needsSetup) return html(setupPage(ctx));
   if (!(await isAuthed(req, ctx))) return html(loginPage(), 401);
   if (url.searchParams.get('export') === 'uitbetaling') return csvPayouts(ctx);
   return html(await dashboard(ctx, url.searchParams.get('m')));

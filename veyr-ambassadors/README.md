@@ -1,98 +1,90 @@
 # VEYR Ambassadors
 
-Een ambassadorprogramma voor veyrjewelry.com zonder maandelijkse app-kosten: inschrijven op de site, een persoonlijke kortingscode, commissie per betaalde order, uitbetaling per overschrijving op een Belgisch IBAN.
+Een ambassadorprogramma voor veyrjewelry.com zonder maandelijkse app-kosten: inschrijven op de site, een persoonlijke kortingscode van 10 %, commissie per betaalde order, een eigen dashboard voor elke ambassador achter de Shopify-klantlogin, en een beheerpagina voor Serhat. Uitbetaling per overschrijving op een Belgisch IBAN.
 
-Status op 2026-09-21: **code klaar en getest (46 tests), nog niet uitgerold.** Zie "Uitrollen" hieronder.
+Status op 2026-09-22: **backend uitgerold en live getest** (Supabase-project `wfjajusprumtfeepjzhy`, functie `veyr-ambassadors` versie 2, migraties toegepast, cron-jobs actief, testdata opgeruimd). **Nog te doen door Serhat:** de custom app aanmaken en het token op de installatiepagina invullen, webhooks registreren met één klik, kostprijzen invullen of de basis op netto-omzet zetten, en de themadraft plus de twee verborgen pagina's publiceren. Zie "Uitrollen".
 
 ## Hoe het werkt
 
 ```
-storefront /pages/ambassadors          Supabase (project wfjajusprumtfeepjzhy, eu-west-1)
-┌──────────────────────────┐   POST    ┌────────────────────────┐
-│ sections/veyr-ambassador │ ────────▶ │ ambassador-signup      │──▶ amb_ambassadors (aangevraagd)
-└──────────────────────────┘           └────────────────────────┘        │ goedkeuren (dashboard) of auto
-                                                                          ▼
-Shopify Admin API  ◀──── discountCodeBasicCreate ────  code SARAH10 = 10 % korting, status actief
-
-Shopify webhooks (orders/paid, refunds/create, orders/cancelled)
-┌────────────────────────┐
-│ shopify-webhook        │──▶ amb_commissions: netto excl. btw − kostprijs = marge → 10 % → in_wacht (14 d) → uitbetaalbaar
-└────────────────────────┘
-
-┌────────────────────────┐
-│ ambassador-admin       │  Serhat: aanvragen goedkeuren, saldo's, CSV voor de bank, "markeer uitbetaald", instellingen
-└────────────────────────┘
+storefront (thema)                              Supabase-functie veyr-ambassadors (één functie, vier deuren)
+/pages/ambassadors  ── POST /signup ──────────▶ aanvraag in amb_ambassadors (status aangevraagd)
+                                                 │  Serhat keurt goed in /admin (of auto_goedkeuren)
+                                                 ▼
+                                                Shopify Admin API (custom-app-token uit Vault)
+                                                 ├─ discountCodeBasicCreate  → code SARAH10 = 10 % korting
+                                                 ├─ customer aanmaken/koppelen + tag veyr-ambassador
+                                                 └─ metafield veyr.ambassador (json) = cijfers voor het dashboard
+Shopify webhooks orders/paid, refunds/create,
+orders/cancelled ── POST /webhook (HMAC) ─────▶ amb_commissions: netto excl. btw − kostprijs = marge → 10 %
+                                                 → in_wacht (14 d) → uitbetaalbaar → uitbetaald (CSV + bankapp)
+/pages/ambassador-dashboard (na Shopify-login) ◀ leest alleen het metafield; geen IBAN, geen klantmails
+GET /admin  = Serhats dashboard (eerste keer: installatiepagina; daarna beheersleutel)
+GET /health = keepalive
 ```
-
-Alles staat in dit mapje:
 
 | Pad | Wat |
 |---|---|
-| `supabase/migrations/20260921000000_veyr_ambassadors.sql` | tabellen `amb_*`, RLS zonder policies (alleen de service role kan erbij), `amb_release()`, view `amb_v_saldo` |
-| `supabase/functions/_shared/core.ts` | pure logica: IBAN-check (mod 97), codes, HMAC, commissieberekening |
-| `supabase/functions/_shared/{signup,webhook,admin}.ts` | de drie handlers |
-| `supabase/functions/{ambassador-signup,shopify-webhook,ambassador-admin}/index.ts` | Deno-entrypoints |
-| `theme/sections/veyr-ambassador.liquid` + `theme/templates/page.ambassador.json` | de pagina in het thema |
-| `test/*.test.mjs` | `node --test 'test/*.test.mjs'` (Node 22, geen Deno nodig) |
-| `.github/workflows/veyr-ambassadors-keepalive.yml` (repo-root) | houdt het gratis Supabase-project wakker |
+| `supabase/functions/veyr-ambassadors/index.ts` + `_shared/router.ts` | de ene edge function met de routes `/signup`, `/webhook`, `/admin`, `/health` |
+| `_shared/core.ts` | pure logica: config, IBAN mod-97, codes, HMAC, commissieberekening, CORS |
+| `_shared/signup.ts`, `webhook.ts`, `admin.ts`, `portal.ts`, `program.ts` | inschrijving; webhooks + ordersync; beheerpagina; ambassador-dashboard (metafield); goedkeuren/pauzeren |
+| `_shared/shopify.ts`, `db.ts`, `secrets.ts`, `mail.ts`, `env.ts`, `context.ts` | Shopify Admin GraphQL-client, PostgREST-client + in-memory store voor tests, Vault-secrets, Resend, omgeving |
+| `supabase/migrations/*.sql` | tabellen `amb_*` (RLS zonder policies), Vault-RPC's, pg_cron-jobs, citext naar `extensions` |
+| `theme/sections/veyr-ambassador.liquid` + `theme/templates/page.ambassador.json` | inschrijfpagina |
+| `theme/sections/veyr-ambassador-dashboard.liquid` + `theme/templates/page.ambassador-dashboard.json` | dashboard van de ambassador |
+| `test/*.test.mjs` | `node --test 'test/*.test.mjs'` (33 tests, Node 22, geen Deno nodig) |
+| `.github/workflows/veyr-ambassadors-keepalive.yml` (repo-root) | tweede keepalive; draait alleen vanaf de standaardbranch |
 
-## Regels van het programma (instelbaar in het dashboard, tabel `amb_config`)
+## Regels van het programma (instelbaar in het beheer → Instellingen, tabel `amb_config`)
 
 | Sleutel | Standaard | Betekenis |
 |---|---|---|
 | `commissie_basis` | `marge` | `marge` = % van (prijs excl. btw − *Cost per item* uit Shopify); `netto_omzet` = % van de netto-omzet excl. btw |
 | `commissie_pct` | `10` | commissie voor de ambassador |
 | `korting_pct` | `10` | klantkorting op nieuwe codes |
-| `wachttijd_dagen` | `14` | retourtermijn; daarna wordt een commissie `uitbetaalbaar` |
+| `wachttijd_dagen` | `14` | retourtermijn; daarna wordt een commissie `uitbetaalbaar` (nachtelijke job 03:05 UTC, ook bij elke beheerpagina-load) |
 | `auto_goedkeuren` | `false` | `true` = code meteen bij inschrijving (dan kan iedereen zichzelf 10 % korting geven) |
 | `code_eenmalig_per_klant` | `false` | `true` = een klant kan een code maar één keer gebruiken |
 | `iban_landen` | `BE` | toegelaten IBAN-landen |
 | `min_uitbetaling_eur` | `10` | drempel voor een uitbetaling |
+| `notify_email` | leeg | jouw adres voor een melding per nieuwe aanvraag (alleen met Resend) |
 
-Vaste regels in de code: verzending, btw en giftcards tellen nooit mee; een order van de ambassador zelf (zelfde e-mailadres) levert niets op; een negatieve marge op één regel trekt niets af van de andere regels; refunds verlagen de commissie naar rato; een order zonder *Cost per item* komt op `nazien` tot je de kostprijs invult en op **Herbereken** klikt.
+Vaste regels: verzending, btw en giftcards tellen nooit mee; een order van de ambassador zelf (zelfde e-mailadres) levert niets op; een negatieve marge op één regel trekt niets af van de andere regels; refunds verlagen de commissie naar rato; een order zonder *Cost per item* komt op `nazien` tot je de kostprijs invult en op **Herbereken** klikt; een refund of annulering ná uitbetaling wordt alleen genoteerd als "te verrekenen".
 
 Statussen: ambassador `aangevraagd → actief | geweigerd`, `actief ⇄ gepauzeerd` (pauzeren deactiveert de code in Shopify). Commissie `in_wacht → uitbetaalbaar → uitbetaald`, of `nazien`, of `geannuleerd`.
 
-**Het dashboard verstuurt zelf geen geld.** Het maakt een CSV met naam, IBAN, bedrag en mededeling; jij doet de overschrijving in je bankapp en klikt daarna op "Markeer als uitbetaald".
+**Het beheer verstuurt zelf geen geld.** Het maakt een CSV met naam, IBAN, bedrag en mededeling; jij doet de overschrijving in je bankapp en klikt daarna op "Markeer als uitbetaald".
 
-## Uitrollen (eenmalig, ±30 minuten)
+## Uitrollen — wat Serhat nog doet (±20 minuten)
 
-1. **Supabase-project herstellen.** `wfjajusprumtfeepjzhy` staat op `INACTIVE` (gratis projecten pauzeren na 7 dagen zonder verkeer). Dashboard → project → *Restore*. Daarna kan Claude de migratie en de functies via MCP uitrollen, of jij via de CLI:
-   ```
-   supabase link --project-ref wfjajusprumtfeepjzhy
-   supabase db push
-   supabase functions deploy ambassador-signup --no-verify-jwt
-   supabase functions deploy shopify-webhook  --no-verify-jwt
-   supabase functions deploy ambassador-admin --no-verify-jwt
-   ```
-   `--no-verify-jwt` is nodig: de browser en Shopify sturen geen Supabase-JWT; elke functie controleert zelf (CORS + honeypot + rate limit, HMAC, ADMIN_KEY).
-2. **Shopify custom app** voor het token: Shopify admin → *Instellingen → Apps en verkoopkanalen → Apps ontwikkelen → App maken* "VEYR Ambassadors" → *Admin API-scopes*: `write_discounts`, `read_discounts`, `read_products`, `read_inventory` → installeren → het *Admin API access token* één keer tonen en meteen in Supabase zetten (stap 4). Nooit in een notitie of chat plakken.
-3. **Webhooks**: Shopify admin → *Instellingen → Meldingen → Webhooks* → drie webhooks, formaat JSON, nieuwste API-versie, URL telkens `https://wfjajusprumtfeepjzhy.supabase.co/functions/v1/shopify-webhook`:
-   - *Betaling van bestelling* (`orders/paid`)
-   - *Terugbetaling aanmaken* (`refunds/create`)
-   - *Annulering van bestelling* (`orders/cancelled`)
-   Onderaan die pagina staat de handtekeningsleutel ("Al je webhooks worden ondertekend met …"): dat is `SHOPIFY_WEBHOOK_SECRET`.
-4. **Secrets** in Supabase → *Edge Functions → Secrets*:
+1. **Custom app.** Shopify admin → *Instellingen → Apps en verkoopkanalen → Apps ontwikkelen → App maken* "VEYR Ambassadors" → *Admin API-scopes*: `write_discounts`, `read_discounts`, `read_products`, `read_inventory`, `write_customers`, `read_customers`, `read_orders` → installeren. Toon het *Admin API-toegangstoken* (één keer zichtbaar) en kopieer op het tabblad *API-gegevens* ook de *API-geheime sleutel*; daarmee ondertekent Shopify de webhooks die de app zelf registreert.
+2. **Installatiepagina.** Open `https://wfjajusprumtfeepjzhy.supabase.co/functions/v1/veyr-ambassadors/admin`. Zolang er geen beheersleutel bestaat toont de functie de installatiepagina: plak het token (het wordt live gecontroleerd tegen `nbiae0-3d.myshopify.com`), de API-geheime sleutel en kies een beheersleutel van minstens 12 tekens (wachtwoordmanager). Token en sleutel gaan rechtstreeks naar Supabase Vault; de beheersleutel wordt alleen als hash met salt bewaard. Niets hoeft via chat of notities.
+3. **Webhooks.** In het beheer bij *Koppeling* op **Webhooks registreren / controleren** klikken: de app maakt `orders/paid`, `refunds/create` en `orders/cancelled` aan op `…/veyr-ambassadors/webhook`. Het blok *Controle* bovenaan toont per topic ✓/✗.
+4. **Kostprijzen.** Voor basis `marge` moet elke variant een *Cost per item* hebben (Producten → variant → Kosten per artikel); op 21-09 had geen enkele van de 50 gecontroleerde varianten er een. Alternatief in *Instellingen*: basis `netto_omzet` met een lager percentage (bv. 5 %).
+5. **E-mail (optioneel).** Resend-sleutel + meldingsadres bij *Koppeling*. Zonder Resend gaan er geen mails uit; ambassadors zien hun code na goedkeuring in hun dashboard en jij ziet aanvragen in het beheer.
+6. **Thema en pagina's (publicatie, alleen Serhat).** Sectie en sjablonen staan op draft **`204946178382` "Fable + Ambassadors 21-09"**. De pagina's *Ambassadors* (`/pages/ambassadors`, `page.ambassador`) en *Ambassador dashboard* (`/pages/ambassador-dashboard`, `page.ambassador-dashboard`) bestaan als **verborgen** pagina's. Live zetten = de draft publiceren of de vier bestanden via *Code bewerken* naar MAIN overzetten, beide pagina's zichtbaar maken en de inschrijfpagina in footer of menu linken. Het dashboard werkt met de nieuwe klantaccounts van de winkel (login met e-mailcode, geen wachtwoord).
+7. **Testen.** Schrijf jezelf in met een testadres, keur goed in het beheer, controleer de code onder Shopify → Kortingen, log in op het dashboard met dat e-mailadres, plaats een testorder met de code en kijk of de commissie verschijnt (met basis `marge` en zonder kostprijs: `nazien`); refund de order en kijk of het bedrag zakt.
 
-   | Secret | Verplicht | Waarde |
-   |---|---|---|
-   | `ADMIN_KEY` | ja | lange willekeurige sleutel (wachtwoordmanager); dit is je login op het dashboard |
-   | `SHOPIFY_ADMIN_TOKEN` | ja | token uit stap 2 |
-   | `SHOPIFY_WEBHOOK_SECRET` | ja | sleutel uit stap 3 |
-   | `SHOPIFY_SHOP` | nee | standaard `nbiae0-3d.myshopify.com` |
-   | `RESEND_API_KEY`, `MAIL_FROM` | nee | zonder Resend worden geen mails gestuurd; codes staan dan op het scherm en in het dashboard. Resend gratis tot 3.000 mails/maand, vereist DNS-verificatie van veyrjewelry.com |
-   | `NOTIFY_EMAIL` | nee | jouw adres voor een melding per nieuwe aanvraag (alleen met Resend) |
-   | `ADMIN_URL` | nee | link naar het dashboard in die melding |
-   | `EXTRA_ORIGINS` | nee | extra origins voor CORS, komma-gescheiden (standaard veyrjewelry.com, www, en de myshopify-preview) |
+Heb je ooit een webhook gemist (project gepauzeerd, storing), klik dan bij *Koppeling* op **Orders synchroniseren**: de functie leest de orders van de afgelopen 60 dagen (daarna: sinds de vorige sync) uit Shopify en vult ontbrekende commissies aan. Met **Alle ambassador-dashboards bijwerken** worden de metafields opnieuw geschreven.
 
-   `SUPABASE_URL` en `SUPABASE_SERVICE_ROLE_KEY` zet Supabase zelf.
-5. **Thema en pagina.** De sectie en het sjabloon staan op de draft **`204946178382` "Fable + Ambassadors 21-09"** (kopie van MAIN Fable). De pagina *Ambassadors* (`/pages/ambassadors`, sjabloon `page.ambassador`) bestaat als **verborgen** pagina. Live zetten = (a) de draft publiceren of de twee bestanden via *Code bewerken* in MAIN zetten, en (b) de pagina op zichtbaar zetten en in het menu/de footer linken. Beide zijn publicaties: alleen jij.
-6. **Kostprijzen.** Voor basis `marge` moet elke variant een *Cost per item* hebben (Producten → variant → Kosten per artikel). Op 2026-09-21 had **geen enkele** van de 50 gecontroleerde varianten er een. Zonder kostprijs komt elke commissie op `nazien`. Alternatief: basis `netto_omzet` met een lager percentage (bv. 5 %); dat vult de ambassadors ook makkelijker in.
-7. **Testen.** Open `/pages/ambassadors` (preview van de draft), schrijf jezelf in met een testadres, keur goed in het dashboard (`…/functions/v1/ambassador-admin`), controleer de code in Shopify → Kortingen, plaats een testorder met de code en kijk of de commissie verschijnt; refund die order en kijk of het bedrag zakt.
+## Beheer en dashboard in het kort
+
+- `…/veyr-ambassadors/admin`: *Controle* (token, webhook-ondertekening, webhooks per topic, laatste events, Resend, meldingsadres), *Aanvragen* (goedkeuren + code maken, weigeren, ander codewoord bij conflict), *Ambassadors* (pauzeren/activeren, code opnieuw maken, dashboard bijwerken, markeer uitbetaald), *Uit te betalen* (CSV `?export=uitbetaling`), *Commissies* (herbereken), *Uitbetalingen*, *Instellingen*, *Koppeling* (token, sleutels, webhooks, sync, beheersleutel wijzigen). Cookie 30 dagen, `SameSite=Strict`, geen JavaScript nodig.
+- Ambassador: `/pages/ambassador-dashboard` toont na Shopify-login code, deellink (`/discount/CODE?redirect=/collections/all`), tegels uitbetaalbaar/in wacht/uitbetaald/orders, laatste 20 orders, laatste 12 uitbetalingen en de regels. Alles komt uit het metafield `veyr.ambassador` dat de functie bij elke wijziging schrijft; de pagina praat nooit met de backend.
+
+## Secrets en omgeving
+
+Secrets staan in Supabase Vault (`amb_*`) achter twee RPC's die alleen de service role mag aanroepen; je zet ze via de installatie- of beheerpagina. Een omgevingsvariabele in Supabase → Edge Functions → Secrets wint altijd: `SHOPIFY_ADMIN_TOKEN`, `SHOPIFY_WEBHOOK_SECRET`, `RESEND_API_KEY`, `ADMIN_KEY` (dan is de sleutel niet meer via het beheer te wijzigen). Optioneel: `SHOPIFY_SHOP` (standaard `nbiae0-3d.myshopify.com`), `SHOPIFY_API_VERSION` (`2025-07`), `SITE_URL`, `FUNCTION_URL`, `MAIL_FROM`, `EXTRA_ORIGINS` (extra CORS-origins, komma-gescheiden). `SUPABASE_URL` en `SUPABASE_SERVICE_ROLE_KEY` zet Supabase zelf.
+
+## Opnieuw uitrollen
+
+- Functie: via de Supabase-MCP (`deploy_edge_function` met alle 14 bestanden, `verify_jwt: false`) of via de CLI `supabase functions deploy veyr-ambassadors --no-verify-jwt`. `--no-verify-jwt` is nodig: browser en Shopify sturen geen Supabase-JWT; elke route controleert zelf (CORS + honeypot + rate limit, HMAC, beheersleutel). Controleer daarna `/health` (200 "ok") en, via `get_edge_function`, dat de bytes gelijk zijn aan Git; de bronnen bevatten bewust geen `\u`-escapes omdat de toollaag die naar letterlijke tekens omzet.
+- Database: de migraties in `supabase/migrations/` zijn op 22-09 via MCP toegepast; de remote geschiedenis draagt daarbij de versies `20260922022656` (`veyr_ambassadors`), `20260922023647` (`_v2`), `20260922023802` (`_cron`) en `20260922075513` (`_citext_schema`), niet de bestandsnamen hier. Voor een nieuw project volstaat `supabase db push`.
+- Keepalive: pg_cron-job `veyr-ambassadors-keepalive` (elke 2 dagen 06:17 UTC, `net.http_get` naar `/health`) plus de GitHub-workflow om de 3 dagen; het gratis tier pauzeert na 7 dagen zonder verkeer. Job `veyr-ambassadors-release` zet elke nacht 03:05 UTC commissies op `uitbetaalbaar`.
 
 ## Privacy en geld
 
-- IBAN's staan in Postgres (Supabase versleutelt de schijf); RLS zonder policies, dus alleen de edge functions lezen ze. Het dashboard toont ze gemaskeerd (`BE** **** **** 7034`); alleen de tabel "Uit te betalen" en de CSV tonen het volledige nummer, want dat heb je nodig voor de overschrijving.
-- Sinds oktober 2025 controleren banken bij een SEPA-overschrijving de naam tegen het IBAN (Verification of Payee); daarom vraagt het formulier voor- en achternaam en zegt het dat de rekening op hun naam moet staan.
+- IBAN's staan in Postgres (Supabase, EU-regio, versleutelde schijf) achter RLS zonder policies: alleen de edge function leest ze. Het beheer maskeert ze (`BE** **** **** 7034`), behalve in de tabel "Uit te betalen" en de CSV. Ambassadors zien nooit een IBAN of een klant-e-mail; klantmails van orders worden alleen als SHA-256-hash bewaard, IP-adressen alleen als hash voor de rate limit.
+- Sinds oktober 2025 controleren banken bij een SEPA-overschrijving de naam tegen het IBAN (Verification of Payee); daarom vraagt het formulier voor- en achternaam en moet de rekening op naam van de ambassador staan.
 - Commissies aan privépersonen zijn voor hen inkomen en voor jou een kost met mogelijke fiche-verplichting; bespreek de drempels met je boekhouder vóór de eerste uitbetaling.
-- De voorwaarden op de pagina zijn een **voorstel**; er is geen juridische controle gebeurd.
+- De voorwaarden op de inschrijfpagina zijn een **voorstel**; er is geen juridische controle gebeurd.

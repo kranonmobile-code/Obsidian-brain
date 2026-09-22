@@ -150,6 +150,8 @@ function cmp(a: unknown, b: string): number {
 export class MemoryStore implements Store {
   tables: Record<string, Row[]> = {};
   rpcs: Record<string, (args: Row, store: MemoryStore) => unknown> = {};
+  /** Clock for created_at/updated_at, so tests can pin time. */
+  now: () => Date = () => new Date();
   private seq = 0;
 
   constructor(seed: Record<string, Row[]> = {}) {
@@ -186,7 +188,7 @@ export class MemoryStore implements Store {
     if (full.id === undefined && table !== 'amb_config' && table !== 'amb_variant_costs' && table !== 'amb_webhook_events') {
       full.id = table === 'amb_signup_attempts' ? ++this.seq : `id-${table}-${++this.seq}`;
     }
-    if (full.created_at === undefined) full.created_at = new Date().toISOString();
+    if (full.created_at === undefined) full.created_at = this.now().toISOString();
     this.checkUnique(table, full);
     this.rows(table).push(full);
     return { ...full };
@@ -196,7 +198,7 @@ export class MemoryStore implements Store {
     const { filters } = parseQuery(query);
     const hits = this.rows(table).filter((r) => filters.every((f) => matches(r, f)));
     for (const r of hits) {
-      const next = { ...r, ...patch, updated_at: new Date().toISOString() };
+      const next = { ...r, ...patch, updated_at: this.now().toISOString() };
       this.checkUnique(table, next, r);
       Object.assign(r, next);
     }
@@ -222,4 +224,28 @@ export class MemoryStore implements Store {
     if (!impl) throw new Error(`MemoryStore: rpc ${fn} not registered`);
     return impl(args, this);
   }
+}
+
+/** Registers the RPCs the handlers call, backed by the in-memory tables. Tests only. */
+export function memoryRpcs(store: MemoryStore, now: () => Date = () => new Date()): void {
+  store.now = now;
+  store.rpcs.amb_get_secrets = (_args, s) => (s.tables.__secrets ?? []).map((r) => ({ name: r.name, value: r.value }));
+  store.rpcs.amb_set_secret = (args, s) => {
+    const rows = (s.tables.__secrets ??= []);
+    const hit = rows.find((r) => r.name === args.p_name);
+    if (hit) hit.value = args.p_value;
+    else rows.push({ name: args.p_name, value: args.p_value });
+    return null;
+  };
+  store.rpcs.amb_release = (_args, s) => {
+    const t = now().getTime();
+    let n = 0;
+    for (const c of s.tables.amb_commissions ?? []) {
+      if (c.status === 'in_wacht' && c.vrijgave_op && new Date(String(c.vrijgave_op)).getTime() <= t && Number(c.bedrag) > 0) {
+        c.status = 'uitbetaalbaar';
+        n++;
+      }
+    }
+    return n;
+  };
 }

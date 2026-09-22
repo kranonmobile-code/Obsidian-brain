@@ -7,15 +7,16 @@ knowledge_id: core-current-state
 type: current-state
 status: current
 confidence: confirmed
-updated: 2026-09-21
-verified_at: 2026-09-21
+updated: 2026-09-22
+verified_at: 2026-09-22
 verified_scopes:
   target_theme: 2026-09-21
   theme_roles: 2026-09-21
   live_homepage_html: 2026-09-21
   shop_plan: 2026-09-21
   variant_costs: 2026-09-21
-  ambassador_program: 2026-09-21
+  ambassador_program: 2026-09-22
+  ambassador_shopify_objects: 2026-09-22
   installed_apps: 2026-08-22
   shopify_admin: 2026-08-18T23:55:00Z
   public_storefront: 2026-08-24
@@ -44,7 +45,7 @@ authority_for:
 | **Prijsband** | **€20–40** reguliere collectie | 2026-08-18 |
 | **Doelgroep** | beslist; exacte definitie alleen in [[veyr-doelgroep]] | 2026-08-18 |
 | **Merkbesturing** | iedere VEYR-opdracht via [[veyr-merkkern]] en eerst *how should it feel?*; hoofdgedachte, volume-as en ongemarkeerd product zijn `beslist`; publiek lexicon blijft `voorstel` | 2026-08-22 |
-| **Ambassadorprogramma** | inschrijven via de site met e-mail; eigen code met **10 % klantkorting**; per order **10 % van de winstmarge** voor de ambassador; alleen een **Belgisch IBAN** nodig. Regels, code en uitrolstand: [[veyr-ambassadors]] | 2026-09-21 |
+| **Ambassadorprogramma** | inschrijven via de site met e-mail; eigen code met **10 % klantkorting**; per order **10 % van de winstmarge**; alleen een **Belgisch IBAN** nodig; eigen dashboard voor ambassadors achter de Shopify-klantlogin en een beheer voor Serhat. Backend live sinds 22-09, koppeling (custom-app-token) en publicatie zijn van Serhat. Regels, code en stand: [[veyr-ambassadors]] | 2026-09-22 |
 
 ## Shopify Admin — `shopify_admin` · 2026-08-18 23:55Z
 
@@ -106,19 +107,21 @@ authority_for:
 | Restanten van deze sessie | `snippets/veyr-write-test.liquid` (inerte schrijfprobe) staat nog in de draft; theme-bestanden verwijderen is via de MCP-poort geblokkeerd | open |
 | Niet gemeten | alle overige Fable-bestanden, een diff tegen MAIN of tegen `202653794638`, en previewcontrole van alle sjablonen behalve `index` en `product` | open |
 
-### Ambassadors — draft `204946178382` "Fable + Ambassadors 21-09" · `ambassador_program` · 2026-09-21
+### Ambassadors — backend live, thema op draft `204946178382` · `ambassador_program` · 2026-09-22
 
 | Feit | Gemeten waarde | Status |
 |---|---|---|
-| Nieuwe draft | `204946178382`, via `themeDuplicate` van MAIN Fable om 23:10:55Z, `UNPUBLISHED`; steekproef `layout/theme.liquid`, `sections/veyr-scroll-intro.liquid` en `templates/page.quality.json` checksum-identiek aan MAIN | `in-draft` |
-| `sections/veyr-ambassador.liquid` | 26.128 bytes, `md5 6c7313ded9addc7e304323ba30ed256f`, teruggelezen en gelijk aan `assets/site/theme-secties/veyr-ambassador-2026-09-21.liquid` | `in-draft` |
-| `templates/page.ambassador.json` | 127 bytes, `md5 e4670155a4c9ce283926eee8ec753db8` | `in-draft` |
-| Shopify-pagina *Ambassadors* | `gid://shopify/Page/749354647886`, handle `ambassadors`, sjabloon `page.ambassador`, **verborgen** (`isPublished: false`); een verborgen pagina geeft 404, ook met previewcookie | aangemaakt, niet gepubliceerd |
-| Sectie-render | via de Section Rendering API van de draft (`?section_id=veyr-ambassador`, HTTP 200, 20.921 bytes) offline gerenderd met gespiegelde CSS en fonts: geen horizontale overflow, nul sectiefouten in de console, fonts geladen, formulierflow met gemockt eindpunt geslaagd op 390 en 1280 px; detail en contrastcijfers in [[veyr-ambassadors]] | `live-geverifieerd op de draftpreview` (sectie), niet als pagina |
-| Backend | Supabase-project `wfjajusprumtfeepjzhy` (eu-west-1) **`INACTIVE`**; de restore via MCP is door de toolpolicy geweigerd; migratie en drie edge functions staan in de repo (`veyr-ambassadors/`), 32 tests groen, **niets uitgerold** | code klaar, `voorstel` tot uitrol |
-| Kortingscodes | `codeDiscountNodes` leeg: er bestaat nog geen enkele kortingscode in de winkel | gemeten |
-| Webhooks | `webhookSubscriptions` leeg | gemeten |
-| Kostprijzen (`variant_costs`) | 50/50 gecontroleerde actieve varianten `inventoryItem.unitCost: null` — commissie op marge is daardoor nu niet berekenbaar | gemeten |
+| Supabase-project `wfjajusprumtfeepjzhy` | `ACTIVE_HEALTHY` sinds de restore van 22-09 (eu-west-1, Postgres 17, gratis tier: pauzeert na 7 dagen stilte); keepalive via pg_cron `veyr-ambassadors-keepalive` (om de 2 dagen 06:17 UTC, laatste respons 200 "ok") en de GitHub-workflow om de 3 dagen (alleen vanaf de standaardbranch) | gemeten |
+| Migraties en data | remote geschiedenis `20260922022656 veyr_ambassadors`, `20260922023647 veyr_ambassadors_v2`, `20260922023802 veyr_ambassadors_cron`, `20260922075513 veyr_ambassadors_citext_schema`; alle tabellen `amb_*` leeg na opruimen (0 rijen), Vault-secrets `amb_*` zonder waarde | gemeten |
+| Edge function `veyr-ambassadors` | versie 2, `verify_jwt: false`, 14 bestanden byte-identiek aan `veyr-ambassadors/supabase/functions/veyr-ambassadors/` (md5 per bestand via `get_edge_function`); `/health` 200 "ok", `/` 200, onbekend pad 404, `/admin` 200 installatiepagina, `/signup` OPTIONS 204 met CORS-origin, ongeldige POST 400 met zes veldfouten, `/webhook` zonder sleutel 500 "webhook secret is not configured" | `gepubliceerd`; routes `live-geverifieerd` 22-09 ~08:13Z |
+| Live webhook-test 22-09 | met tijdelijke ondertekensleutel en testambassador: `orders/paid` → `commissie aangemaakt: 0 (nazien)` (basis marge, geen kostprijs, geen Shopify-token), `refunds/create` → herberekend, nog `nazien`, `orders/cancelled` → `commissie geannuleerd`, zelfde webhook-id opnieuw → `duplicate`; installatie met fout token en login vóór installatie geweigerd; daarna testrijen, events en tijdelijke sleutel verwijderd. Tussen 02:48 en 03:13Z gaf de functie 500 door Cloudflare 522 richting de eigen REST-API (vlak na de restore); nadien 6/6 rondes 200 | gemeten |
+| Niet live getest | alles wat een custom-app-token vereist: code aanmaken, klant + metafield schrijven, webhooks registreren, ordersync, Resend. Afgedekt door 33 Node-tests met nep-Shopify; bewijs volgt bij Serhats eerste goedkeuring | open |
+| Draft `204946178382` "Fable + Ambassadors 21-09" | `UNPUBLISHED`; `sections/veyr-ambassador.liquid` 26.162 bytes `md5 015f26b38de1161ea4e59f9997811f0f` (eindpunt `…/veyr-ambassadors/signup`, 07:52Z); `sections/veyr-ambassador-dashboard.liquid` 20.828 bytes `md5 fde8eb692556a7a64dce0fc2c935d6fd` (08:07Z); `templates/page.ambassador.json` 127 bytes `md5 e4670155a4c9ce283926eee8ec753db8`; `templates/page.ambassador-dashboard.json` 137 bytes `md5 f35f88e2a1713909945ec92b2d7d4524`; alle vier teruggelezen; kopieën in `assets/site/theme-secties/*-2026-09-21.*` en `*-2026-09-22.*` | `in-draft` |
+| Shopify-pagina's | *Ambassadors* `gid://shopify/Page/749354647886` (handle `ambassadors`, sjabloon `page.ambassador`) en *Ambassador dashboard* `gid://shopify/Page/749381615950` (handle `ambassador-dashboard`, sjabloon `page.ambassador-dashboard`), beide **verborgen** (`isPublished: false`); een verborgen pagina geeft 404, ook met previewcookie | aangemaakt, niet gepubliceerd |
+| Dashboardsectie-render | Section Rendering API van de draft (`?section_id=veyr-ambassador-dashboard`, HTTP 200, 8.394 bytes, niet-ingelogde toestand): H1 "Your dashboard", loginknop naar `/customer_authentication/redirect?…&return_url=…` met precies één `return_url` (dubbele parameter van de vorige versie gefixt), link naar `/pages/ambassadors`; theme-check 0 overtredingen. Inschrijfsectie: meting van 21-09 blijft gelden, alleen het eindpunt wijzigde | `live-geverifieerd op de draftpreview` (sectie), niet als pagina |
+| Klantaccounts | `routes.account_login_url` verwijst naar `/customer_authentication/redirect` → de winkel gebruikt de nieuwe klantaccounts (e-mailcode, geen wachtwoord), wat het ambassador-dashboard vereist | gemeten 22-09 |
+| Kortingscodes, webhooks, getagde klanten (`ambassador_shopify_objects`) | `codeDiscountNodes`, `webhookSubscriptions` en `customers(tag:veyr-ambassador)` alle leeg op 22-09 ~08:20Z: er bestaat nog geen enkele kortingscode of webhook in de winkel | gemeten |
+| Kostprijzen (`variant_costs`) | 50/50 gecontroleerde actieve varianten `inventoryItem.unitCost: null` — commissie op marge is daardoor nu niet berekenbaar | gemeten 21-09 |
 | Shopify Collabs | creators alleen uit de VS, Canada en het VK (Omnisend, Charle, Shopify Help Center, 21-09) — onbruikbaar voor Belgische ambassadors | derdenfeit |
 
 ## Doeldraft `202653794638` — meting 2026-08-23/24 (niet langer de nieuwste draft)

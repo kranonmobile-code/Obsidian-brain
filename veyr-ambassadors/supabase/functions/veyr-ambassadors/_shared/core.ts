@@ -1,4 +1,4 @@
-// Pure logic shared by the three edge functions.
+// Pure logic shared by the edge function's handlers (signup, webhook, admin, portal).
 // No Deno- or Supabase-specific imports here, so Node 22 can run the tests
 // (node --test) without a Deno toolchain.
 
@@ -116,7 +116,7 @@ export function formatIban(raw: string): string {
 export function sanitizeCodeWord(raw: string): string {
   return (raw ?? '')
     .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\p{M}/gu, '')
     .toUpperCase()
     .replace(/[^A-Z0-9]/g, '')
     .slice(0, 12);
@@ -233,7 +233,8 @@ export type CommissionCalc = {
 };
 
 export function round2(n: number): number {
-  return Math.round((n + Number.EPSILON) * 100) / 100;
+  // A tiny absolute nudge keeps exact half cents (18.585 stored as 18.58499999…) from rounding down.
+  return Math.round(n * 100 + 1e-9) / 100;
 }
 
 function num(v: string | number | undefined | null): number {
@@ -374,5 +375,7 @@ export function escapeHtml(s: unknown): string {
 
 export function eur(n: number | null | undefined): string {
   if (n == null || !Number.isFinite(n)) return '—';
-  return '€\u00a0' + n.toFixed(2).replace('.', ',');
+  // String.fromCharCode keeps the source free of unicode escapes: the upload tooling rewrites
+  // those into literal characters, which would make the deployed bytes differ from Git.
+  return '€' + String.fromCharCode(0xa0) + n.toFixed(2).replace('.', ',');
 }

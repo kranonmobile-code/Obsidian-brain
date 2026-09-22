@@ -1,4 +1,4 @@
-// Public sign-up endpoint used by the storefront form.
+// Public sign-up endpoint used by the storefront form (POST …/veyr-ambassadors/signup).
 
 import {
   buildCode, clientIp, corsHeaders, ibanCountry, isValidCodeWord, isValidEmail, isValidIban, json,
@@ -6,7 +6,7 @@ import {
 } from './core.ts';
 import { enc } from './db.ts';
 import { texts } from './mail.ts';
-import { activateAmbassador, loadConfig } from './program.ts';
+import { activateAmbassador, getConfigValue, loadConfig } from './program.ts';
 import type { Ctx } from './context.ts';
 
 const RATE_LIMIT_PER_HOUR = 5;
@@ -89,9 +89,11 @@ export async function handleSignup(req: Request, ctx: Ctx): Promise<Response> {
     throw e;
   }
 
-  if (ctx.mailer && ctx.env.NOTIFY_EMAIL) {
-    const m = texts.notifyOwner(voornaam, achternaam, email, instagram, code, ctx.env.ADMIN_URL ?? '');
-    ctx.mailer.send(ctx.env.NOTIFY_EMAIL, m.subject, m.text).catch((e) => console.error('notify failed', e));
+  const mailer = await ctx.mailer();
+  const notifyEmail = await getConfigValue(ctx.store, 'notify_email');
+  if (mailer && notifyEmail) {
+    const m = texts.notifyOwner(voornaam, achternaam, email, instagram, code, `${ctx.functionUrl}/admin`);
+    mailer.send(notifyEmail, m.subject, m.text).catch((e) => console.error('notify failed', e));
   }
 
   if (cfg.auto_goedkeuren) {
@@ -100,9 +102,9 @@ export async function handleSignup(req: Request, ctx: Ctx): Promise<Response> {
     // Shopify refused or is not configured: the application is kept and Serhat sees the error in the admin.
   }
 
-  if (ctx.mailer) {
+  if (mailer) {
     const m = texts.applied(voornaam);
-    ctx.mailer.send(email, m.subject, m.text).catch((e) => console.error('mail applied failed', e));
+    mailer.send(email, m.subject, m.text).catch((e) => console.error('mail applied failed', e));
   }
   return json({ ok: true, status: 'aangevraagd' }, 200, cors);
 }

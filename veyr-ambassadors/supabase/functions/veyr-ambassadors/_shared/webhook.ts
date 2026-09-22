@@ -1,6 +1,5 @@
-// Shopify webhook receiver: orders/paid, refunds/create, orders/cancelled.
-// Webhooks are created by hand in Shopify admin (Settings → Notifications → Webhooks);
-// the signing secret shown on that page is SHOPIFY_WEBHOOK_SECRET.
+// Shopify webhook receiver (POST …/veyr-ambassadors/webhook) for orders/paid,
+// refunds/create and orders/cancelled, plus the order sync that repairs missed webhooks.
 
 import {
   addDays, berekenCommissie, type Config, json, orderCodes, orderEmail, type OrderPayload, refundedQuantities, round2,
@@ -8,6 +7,7 @@ import {
 } from './core.ts';
 import { enc, type Row, type Store } from './db.ts';
 import { loadConfig } from './program.ts';
+import { syncPortal } from './portal.ts';
 import type { Ctx } from './context.ts';
 
 const COST_CACHE_DAYS = 30;
@@ -21,8 +21,8 @@ type Snapshot = {
 export async function handleWebhook(req: Request, ctx: Ctx): Promise<Response> {
   if (req.method !== 'POST') return new Response('method not allowed', { status: 405 });
   const raw = await req.text();
-  const secret = ctx.env.SHOPIFY_WEBHOOK_SECRET;
-  if (!secret) return new Response('SHOPIFY_WEBHOOK_SECRET is not configured', { status: 500 });
+  const secret = await ctx.secrets.get('shopify_webhook_secret');
+  if (!secret) return new Response('webhook secret is not configured', { status: 500 });
   if (!(await verifyShopifyHmac(secret, raw, req.headers.get('x-shopify-hmac-sha256')))) {
     return new Response('invalid hmac', { status: 401 });
   }
@@ -70,11 +70,11 @@ export async function handleWebhook(req: Request, ctx: Ctx): Promise<Response> {
 }
 
 /** Cost per item, from the cache when fresh, otherwise from Shopify (when a token is configured). */
-export async function resolveCosts(variantIds: number[], ctx: Ctx): Promise<Map<number, number | null>> {
+export async function resolveCosts(variantIds: number[], ctx: Ctx, opts: { ignoreCache?: boolean } = {}): Promise<Map<number, number | null>> {
   const ids = [...new Set(variantIds.filter((n) => Number.isFinite(n) && n > 0))];
   const out = new Map<number, number | null>();
   if (!ids.length) return out;
-  const cached = await ctx.store.select('amb_variant_costs', `variant_id=in.(${ids.join(',')})&select=variant_id,unit_cost,fetched_at`);
+  const cached = opts.ignoreCache ? [] : await ctx.store.select('amb_variant_costs', `variant_id=in.(${ids.join(',')})&select=variant_id,unit_cost,fetched_at`);
   const fresh = ctx.now().getTime() - COST_CACHE_DAYS * 86400_000;
   const missing: number[] = [];
   for (const id of ids) {
@@ -82,8 +82,9 @@ export async function resolveCosts(variantIds: number[], ctx: Ctx): Promise<Map<
     if (hit && hit.unit_cost != null && new Date(String(hit.fetched_at)).getTime() >= fresh) out.set(id, Number(hit.unit_cost));
     else missing.push(id);
   }
-  if (missing.length && ctx.shopify) {
-    const live = await ctx.shopify.variantUnitCosts(missing);
+  const shopify = missing.length ? await ctx.shopify() : null;
+  if (missing.length && shopify) {
+    const live = await shopify.variantUnitCosts(missing);
     const rows: Row[] = [];
     for (const id of missing) {
       const cost = live.get(id) ?? null;
@@ -104,15 +105,21 @@ function statusFor(calc: { bedrag: number; kost_ontbreekt: boolean }, eigenAanko
   return new Date(releaseAt).getTime() <= now.getTime() ? 'uitbetaalbaar' : 'in_wacht';
 }
 
-export async function onOrderPaid(order: OrderPayload, ctx: Ctx): Promise<string> {
+async function findAmbassadorForOrder(order: OrderPayload, store: Store): Promise<{ amb: Row | null; codes: string[] }> {
   const codes = orderCodes(order);
-  if (!codes.length) return 'geen kortingscode';
+  if (!codes.length) return { amb: null, codes };
   const list = codes.map((c) => `"${c.replace(/"/g, '')}"`).join(',');
-  const ambassadors = await ctx.store.select('amb_ambassadors', `code=in.(${enc(list)})&select=*`);
-  if (!ambassadors.length) return 'geen ambassadorcode';
-  const amb = ambassadors[0];
+  const ambassadors = await store.select('amb_ambassadors', `code=in.(${enc(list)})&select=*`);
+  return { amb: ambassadors[0] ?? null, codes };
+}
 
-  const existing = await ctx.store.select('amb_commissions', `order_id=eq.${order.id}&select=id,status,payout_id`);
+/** Records (or refreshes) the commission for a paid order. Shared by the webhook and the order sync. */
+export async function onOrderPaid(order: OrderPayload, ctx: Ctx, opts: { refunded?: Record<string, number>; cancelled?: boolean } = {}): Promise<string> {
+  const { amb, codes } = await findAmbassadorForOrder(order, ctx.store);
+  if (!codes.length) return 'geen kortingscode';
+  if (!amb) return 'geen ambassadorcode';
+
+  const existing = await ctx.store.select('amb_commissions', `order_id=eq.${order.id}&select=id,status,payout_id,terugbetalingen`);
   if (existing.length && existing[0].status === 'uitbetaald') return 'al uitbetaald, ongewijzigd';
 
   const cfg = await loadConfig(ctx.store);
@@ -120,11 +127,19 @@ export async function onOrderPaid(order: OrderPayload, ctx: Ctx): Promise<string
   const eigenAankoop = !!email && email === String(amb.email).toLowerCase();
   const variantIds = (order.line_items ?? []).filter((l) => !l.gift_card).map((l) => Number(l.variant_id)).filter((n) => n > 0);
   const costs = cfg.commissie_basis === 'marge' ? await resolveCosts(variantIds, ctx) : new Map<number, number | null>();
-  const calc = berekenCommissie(order, costs, cfg);
+  const refundedMap = new Map<number, number>();
+  const terug = opts.refunded ?? ((existing[0]?.terugbetalingen as Record<string, number>) ?? {});
+  for (const [k, v] of Object.entries(terug)) refundedMap.set(Number(k), Number(v));
+  const calc = berekenCommissie(order, costs, cfg, refundedMap);
   const orderCreated = order.created_at ?? ctx.now().toISOString();
   const releaseAt = addDays(orderCreated, cfg.wachttijd_dagen);
-  const status = amb.status !== 'actief' ? 'geannuleerd' : statusFor(calc, eigenAankoop, releaseAt, ctx.now());
-  const reden = amb.status !== 'actief' ? `ambassador is ${amb.status}` : eigenAankoop ? 'eigen aankoop' : calc.kost_ontbreekt ? 'kostprijs ontbreekt in Shopify voor minstens één regel' : null;
+  const inactive = amb.status !== 'actief';
+  let status = inactive ? 'geannuleerd' : statusFor(calc, eigenAankoop, releaseAt, ctx.now());
+  let reden = inactive ? `ambassador is ${amb.status}` : eigenAankoop ? 'eigen aankoop' : calc.kost_ontbreekt ? 'kostprijs ontbreekt in Shopify voor minstens één regel' : null;
+  if (opts.cancelled) {
+    status = 'geannuleerd';
+    reden = 'order geannuleerd';
+  }
 
   const snapshot: Snapshot = {
     taxes_included: order.taxes_included !== false,
@@ -147,7 +162,7 @@ export async function onOrderPaid(order: OrderPayload, ctx: Ctx): Promise<string
     netto_omzet: calc.netto_omzet,
     kostprijs: calc.kostprijs,
     marge: calc.marge,
-    bedrag: eigenAankoop || amb.status !== 'actief' ? 0 : calc.bedrag,
+    bedrag: status === 'geannuleerd' ? 0 : calc.bedrag,
     oorspronkelijk_bedrag: calc.bedrag,
     kost_ontbreekt: calc.kost_ontbreekt,
     status,
@@ -155,16 +170,21 @@ export async function onOrderPaid(order: OrderPayload, ctx: Ctx): Promise<string
     vrijgave_op: releaseAt,
     regels: calc.regels,
     snapshot,
+    terugbetalingen: terug,
   };
+  let result: string;
   if (existing.length) {
     await ctx.store.update('amb_commissions', `id=eq.${enc(String(existing[0].id))}`, row);
-    return `commissie bijgewerkt: ${row.bedrag} (${status})`;
+    result = `commissie bijgewerkt: ${row.bedrag} (${status})`;
+  } else {
+    await ctx.store.insert('amb_commissions', row);
+    result = `commissie aangemaakt: ${row.bedrag} (${status})`;
   }
-  await ctx.store.insert('amb_commissions', row);
-  return `commissie aangemaakt: ${row.bedrag} (${status})`;
+  await syncPortal(String(amb.id), cfg, ctx);
+  return result;
 }
 
-/** Recomputes a stored commission from its snapshot; used after refunds and from the admin "herbereken". */
+/** Recomputes a stored commission from its snapshot; used after refunds and from the admin "Herbereken". */
 export async function recalculate(commission: Row, cfg: Config, ctx: Ctx, opts: { refreshCosts?: boolean } = {}): Promise<Row> {
   const snap = commission.snapshot as Snapshot | null;
   if (!snap) return commission;
@@ -173,8 +193,7 @@ export async function recalculate(commission: Row, cfg: Config, ctx: Ctx, opts: 
   let costs = new Map<number, number | null>(Object.entries(snap.kosten ?? {}).map(([k, v]) => [Number(k), v]));
   if (opts.refreshCosts && cfg.commissie_basis === 'marge') {
     const ids = snap.line_items.filter((l) => !l.gift_card).map((l) => Number(l.variant_id)).filter((n) => n > 0);
-    // Force a live read: drop cached nulls first so resolveCosts asks Shopify again.
-    costs = await resolveCosts(ids, { ...ctx, store: new NoNullCache(ctx.store) });
+    costs = await resolveCosts(ids, ctx, { ignoreCache: true });
     snap.kosten = Object.fromEntries([...costs.entries()].map(([k, v]) => [String(k), v]));
   }
   const order: OrderPayload = { id: Number(commission.order_id), taxes_included: snap.taxes_included, line_items: snap.line_items };
@@ -202,22 +221,8 @@ export async function recalculate(commission: Row, cfg: Config, ctx: Ctx, opts: 
     patch.reden = calc.kost_ontbreekt ? 'kostprijs ontbreekt in Shopify voor minstens één regel' : refunded.size ? 'refund verwerkt' : null;
   }
   const rows = await ctx.store.update('amb_commissions', `id=eq.${enc(String(commission.id))}`, patch);
+  await syncPortal(String(commission.ambassador_id), cfg, ctx);
   return rows[0] ?? { ...commission, ...patch };
-}
-
-/** Store wrapper that hides cached rows so a recalculation re-reads costs from Shopify. */
-class NoNullCache implements Store {
-  private inner: Store;
-  constructor(inner: Store) {
-    this.inner = inner;
-  }
-  select(table: string, query: string) {
-    return table === 'amb_variant_costs' ? Promise.resolve([] as Row[]) : this.inner.select(table, query);
-  }
-  insert(t: string, r: Row) { return this.inner.insert(t, r); }
-  update(t: string, q: string, p: Row) { return this.inner.update(t, q, p); }
-  upsert(t: string, r: Row[], c: string) { return this.inner.upsert(t, r, c); }
-  rpc(f: string, a?: Row) { return this.inner.rpc(f, a); }
 }
 
 export async function onRefund(refund: Row, ctx: Ctx): Promise<string> {
@@ -230,13 +235,13 @@ export async function onRefund(refund: Row, ctx: Ctx): Promise<string> {
   const merged: Record<string, number> = { ...((commission.terugbetalingen as Record<string, number>) ?? {}) };
   for (const [lineId, qty] of add) merged[String(lineId)] = (merged[String(lineId)] ?? 0) + qty;
   const cfg = await loadConfig(ctx.store);
-  const updated = await recalculate({ ...commission, terugbetalingen: merged }, cfg, ctx);
   await ctx.store.update('amb_commissions', `id=eq.${enc(String(commission.id))}`, { terugbetalingen: merged });
+  const updated = await recalculate({ ...commission, terugbetalingen: merged }, cfg, ctx);
   return `refund verwerkt: bedrag ${updated.bedrag} (${updated.status})`;
 }
 
 export async function onCancelled(order: Row, ctx: Ctx): Promise<string> {
-  const found = await ctx.store.select('amb_commissions', `order_id=eq.${Number(order.id)}&select=id,status,bedrag`);
+  const found = await ctx.store.select('amb_commissions', `order_id=eq.${Number(order.id)}&select=id,status,bedrag,ambassador_id`);
   if (!found.length) return 'geen commissie voor deze order';
   const c = found[0];
   if (c.status === 'uitbetaald') {
@@ -244,5 +249,33 @@ export async function onCancelled(order: Row, ctx: Ctx): Promise<string> {
     return 'order geannuleerd na uitbetaling';
   }
   await ctx.store.update('amb_commissions', `id=eq.${enc(String(c.id))}`, { status: 'geannuleerd', bedrag: 0, reden: 'order geannuleerd' });
+  const cfg = await loadConfig(ctx.store);
+  await syncPortal(String(c.ambassador_id), cfg, ctx);
   return 'commissie geannuleerd';
+}
+
+const PAID_STATUSES = new Set(['PAID', 'PARTIALLY_REFUNDED', 'REFUNDED', 'PARTIALLY_PAID']);
+
+/** Replays orders from Shopify so a paused project or a dropped webhook never loses a commission. */
+export async function syncOrders(ctx: Ctx, sinceIso: string): Promise<{ scanned: number; withCode: number; processed: number; skipped: number; errors: string[] }> {
+  const shopify = await ctx.shopify();
+  if (!shopify) throw new Error('Geen Shopify-token');
+  const orders = await shopify.ordersSince(sinceIso);
+  const res = { scanned: orders.length, withCode: 0, processed: 0, skipped: 0, errors: [] as string[] };
+  for (const so of orders) {
+    if (!orderCodes(so.order).length) continue;
+    res.withCode += 1;
+    if (!PAID_STATUSES.has(so.financial_status) && !so.cancelled) {
+      res.skipped += 1;
+      continue;
+    }
+    try {
+      const r = await onOrderPaid(so.order, ctx, { refunded: so.refunded, cancelled: so.cancelled });
+      if (/aangemaakt|bijgewerkt/.test(r)) res.processed += 1;
+      else res.skipped += 1;
+    } catch (e) {
+      res.errors.push(`${so.order.name ?? so.order.id}: ${String((e as Error).message ?? e).slice(0, 160)}`);
+    }
+  }
+  return res;
 }

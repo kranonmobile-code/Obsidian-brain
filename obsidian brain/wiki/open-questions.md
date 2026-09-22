@@ -6,7 +6,7 @@ project_id: serhat-second-brain
 knowledge_id: core-open-questions
 type: open-questions
 status: current
-updated: 2026-09-21
+updated: 2026-09-22
 fact_carrier: false
 owner: Serhat
 review_after: 2026-08-25
@@ -121,4 +121,4 @@ Serhat heeft deze punten op 2026-08-18 zelf verklaard. Ze zijn daarmee geen open
 | Moeten de 9 niet-gepubliceerde producten op het Webshop-kanaal, en moeten drie ketens handmatig in de Chains-collectie? | [[current-state]] | open |
 | Ambassadorprogramma: commissie op de **brutomarge** (Serhats vraag; vereist *Cost per item* op elke variant, nu 0/50 gemeten) of op de **netto-omzet** (eenvoudiger, geen kostprijzen nodig)? | [[veyr-ambassadors]] | open, blokkeert de eerste commissie |
 | Ambassadorprogramma: de voorwaarden op de pagina goedkeuren of juridisch laten nakijken, en de fiscale behandeling van commissies aan privépersonen (fiche-plicht) met de boekhouder bespreken vóór de eerste uitbetaling? | [[veyr-ambassadors]] | open |
-| Ambassadorprogramma: Supabase-project herstellen en Claude de migratie en functies laten uitrollen, of zelf via de CLI? Daarna: draft `204946178382` en de pagina *Ambassadors* publiceren? | [[veyr-ambassadors]] · [[hot]] | open |
+| Ambassadorprogramma: wanneer maakt Serhat de custom app aan en vult hij token, API-geheime sleutel en beheersleutel in op de installatiepagina (backend draait sinds 22-09)? Daarna: draft `204946178382` en de verborgen pagina's *Ambassadors* en *Ambassador dashboard* publiceren? | [[veyr-ambassadors]] · [[hot]] | open, blokkeert de eerste code en de eerste webhook |

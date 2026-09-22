@@ -6,7 +6,7 @@
   cards, no badges, no earnings promises, no invented numbers.
 
   The form posts JSON to the Supabase edge function in `signup_endpoint`
-  (veyr-ambassadors/supabase/functions/ambassador-signup). Without JavaScript the
+  (veyr-ambassadors/supabase/functions/veyr-ambassadors, route /signup). Without JavaScript the
   form does nothing harmful: the submit button is disabled until the script runs.
 
   Every visible string is a setting. The terms are a richtext setting with a
@@ -347,7 +347,7 @@
   "class": "veyr-ambassador-section",
   "settings": [
     { "type": "header", "content": "Backend" },
-    { "type": "text", "id": "signup_endpoint", "label": "Sign-up endpoint (Supabase function URL)", "default": "https://wfjajusprumtfeepjzhy.supabase.co/functions/v1/ambassador-signup", "info": "The ambassador-signup edge function. Leave blank to disable the form." },
+    { "type": "text", "id": "signup_endpoint", "label": "Sign-up endpoint (Supabase function URL)", "default": "https://wfjajusprumtfeepjzhy.supabase.co/functions/v1/veyr-ambassadors/signup", "info": "The veyr-ambassadors edge function, /signup route. Leave blank to disable the form." },
     { "type": "range", "id": "korting_pct", "label": "Customer discount shown (%)", "min": 5, "max": 30, "step": 1, "default": 10, "info": "Only for the copy and the code preview; the real percentage lives in the admin settings." },
     { "type": "header", "content": "Header" },
     { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Ambassadors" },

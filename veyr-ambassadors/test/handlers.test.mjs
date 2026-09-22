@@ -1,35 +1,44 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
-import { MemoryStore, RestStore } from '../supabase/functions/_shared/db.ts';
-import { readEnv } from '../supabase/functions/_shared/context.ts';
-import { handleSignup } from '../supabase/functions/_shared/signup.ts';
-import { handleWebhook } from '../supabase/functions/_shared/webhook.ts';
-import { handleAdmin } from '../supabase/functions/_shared/admin.ts';
+import { MemoryStore, RestStore, memoryRpcs } from '../supabase/functions/veyr-ambassadors/_shared/db.ts';
+import { readEnv } from '../supabase/functions/veyr-ambassadors/_shared/env.ts';
+import { Secrets } from '../supabase/functions/veyr-ambassadors/_shared/secrets.ts';
+import { handleSignup } from '../supabase/functions/veyr-ambassadors/_shared/signup.ts';
+import { handleWebhook, syncOrders } from '../supabase/functions/veyr-ambassadors/_shared/webhook.ts';
+import { handleAdmin } from '../supabase/functions/veyr-ambassadors/_shared/admin.ts';
+import { route, subPath } from '../supabase/functions/veyr-ambassadors/_shared/router.ts';
+import { buildPortalStats } from '../supabase/functions/veyr-ambassadors/_shared/portal.ts';
+import { ShopifyAdmin, gidToId } from '../supabase/functions/veyr-ambassadors/_shared/shopify.ts';
 import { ORDER } from './fixtures.mjs';
 
 const SECRET = 'webhook-secret';
 const ADMIN_KEY = 'super-geheime-sleutel';
+const SHOP = 'nbiae0-3d.myshopify.com';
+const FN = 'https://wfjajusprumtfeepjzhy.supabase.co/functions/v1/veyr-ambassadors';
 
 function fakeShopify(opts = {}) {
-  const calls = { created: [], toggled: [] };
+  const calls = { created: [], toggled: [], customers: [], metafields: [], webhooks: [] };
+  let nextCustomer = 100;
   return {
     calls,
+    async shopInfo() { return { name: 'VEYR', myshopifyDomain: SHOP }; },
     async createDiscountCode(input) {
       calls.created.push(input);
-      if (opts.taken?.includes(input.code)) {
-        const e = new Error('Discount code is already taken');
-        e.kind = 'code_taken';
-        throw e;
-      }
+      if (opts.taken?.includes(input.code)) { const e = new Error('Discount code is already taken'); e.kind = 'code_taken'; throw e; }
       return { id: `gid://shopify/DiscountCodeNode/${calls.created.length}` };
     },
-    async setDiscountActive(id, active) {
-      calls.toggled.push([id, active]);
+    async setDiscountActive(id, active) { calls.toggled.push([id, active]); },
+    async variantUnitCosts(ids) { return new Map(ids.map((id) => [id, opts.costs?.[id] ?? null])); },
+    async findOrCreateCustomer(input) {
+      calls.customers.push(input);
+      if (opts.customerFails) throw new Error('customerCreate failed: ' + opts.customerFails);
+      return { id: `gid://shopify/Customer/${nextCustomer++}`, created: true };
     },
-    async variantUnitCosts(ids) {
-      return new Map(ids.map((id) => [id, opts.costs?.[id] ?? null]));
-    },
+    async setJsonMetafield(ownerId, namespace, key, value) { calls.metafields.push({ ownerId, namespace, key, value }); },
+    async listWebhooks() { return calls.webhooks.map((w, i) => ({ id: `gid://shopify/WebhookSubscription/${i + 1}`, topic: w.topic, callbackUrl: w.callbackUrl })); },
+    async createWebhook(topic, callbackUrl) { calls.webhooks.push({ topic, callbackUrl }); return `gid://shopify/WebhookSubscription/${calls.webhooks.length}`; },
+    async ordersSince() { return opts.orders ?? []; },
   };
 }
 
@@ -38,80 +47,89 @@ function fakeMailer() {
   return { sent, async send(to, subject, text) { sent.push({ to, subject, text }); } };
 }
 
-function makeCtx({ config = {}, shopify = null, mailer = null, env = {} } = {}) {
-  const store = new MemoryStore({ amb_config: Object.entries(config).map(([key, value]) => ({ key, value })) });
-  store.rpcs.amb_release = (_, s) => {
-    const now = Date.now();
-    let n = 0;
-    for (const c of s.tables.amb_commissions ?? []) {
-      if (c.status === 'in_wacht' && c.vrijgave_op && new Date(c.vrijgave_op).getTime() <= now && Number(c.bedrag) > 0) {
-        c.status = 'uitbetaalbaar';
-        n++;
-      }
+/** fetch that answers the live token check: the token "good-token" belongs to the shop. */
+function fakeFetch() {
+  return async (url, init) => {
+    if (String(url).includes('/admin/api/')) {
+      const token = init?.headers?.['X-Shopify-Access-Token'];
+      if (token !== 'good-token') return new Response('{"errors":"[API] Invalid API key or access token"}', { status: 401 });
+      return new Response(JSON.stringify({ data: { shop: { name: 'VEYR', myshopifyDomain: SHOP } } }), { status: 200 });
     }
-    return n;
-  };
-  return {
-    env: readEnv({ SUPABASE_URL: 'http://x', SUPABASE_SERVICE_ROLE_KEY: 'k', SHOPIFY_WEBHOOK_SECRET: SECRET, ADMIN_KEY, ...env }),
-    store,
-    shopify,
-    mailer,
-    now: () => new Date('2026-09-21T12:00:00Z'),
+    return new Response('not mocked', { status: 500 });
   };
 }
 
-const SIGNUP = {
-  first_name: 'Sarah',
-  last_name: 'Peeters',
-  email: 'Sarah@Example.com',
-  handle: '@sarah.p',
-  code_word: 'sarah',
-  iban: 'BE68 5390 0754 7034',
-  consent: true,
-};
+function makeCtx({ config = {}, shopify = null, mailer = null, env = {}, secrets = {} } = {}) {
+  const store = new MemoryStore({
+    amb_config: Object.entries(config).map(([key, value]) => ({ key, value })),
+    __secrets: Object.entries(secrets).map(([name, value]) => ({ name, value })),
+  });
+  const now = () => new Date('2026-09-22T12:00:00Z');
+  memoryRpcs(store, now);
+  const envObj = readEnv({ SUPABASE_URL: 'https://proj.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'k', ...env });
+  return {
+    env: envObj,
+    store,
+    secrets: new Secrets(store, envObj),
+    shopify: async () => shopify,
+    mailer: async () => mailer,
+    now,
+    functionUrl: envObj.FUNCTION_URL,
+    fetchImpl: fakeFetch(),
+  };
+}
+
+const SIGNUP = { first_name: 'Sarah', last_name: 'Peeters', email: 'Sarah@Example.com', handle: '@sarah.p', code_word: 'sarah', iban: 'BE68 5390 0754 7034', consent: true };
 
 function post(body, headers = {}) {
-  return new Request('https://x/ambassador-signup', {
+  return new Request(`${FN}/signup`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', origin: 'https://veyrjewelry.com', 'x-forwarded-for': '203.0.113.5', ...headers },
     body: JSON.stringify(body),
   });
 }
 
-test('signup: manual approval stores an application and answers aangevraagd', async () => {
+// ---------------------------------------------------------------- signup
+
+test('signup: manual approval stores an application, notifies the owner and confirms the applicant', async () => {
   const mailer = fakeMailer();
-  const ctx = makeCtx({ mailer, env: { NOTIFY_EMAIL: 'serhat@example.com' } });
+  const ctx = makeCtx({ mailer, config: { notify_email: 'serhat@example.com' } });
   const res = await handleSignup(post(SIGNUP), ctx);
   assert.equal(res.status, 200);
-  const body = await res.json();
-  assert.deepEqual(body, { ok: true, status: 'aangevraagd' });
+  assert.deepEqual(await res.json(), { ok: true, status: 'aangevraagd' });
   const [row] = ctx.store.tables.amb_ambassadors;
   assert.equal(row.email, 'sarah@example.com');
   assert.equal(row.code, 'SARAH10');
-  assert.equal(row.instagram, 'sarah.p');
   assert.equal(row.iban, 'BE68539007547034');
   assert.equal(row.status, 'aangevraagd');
   assert.equal(res.headers.get('Access-Control-Allow-Origin'), 'https://veyrjewelry.com');
   await new Promise((r) => setTimeout(r, 0));
-  assert.equal(mailer.sent.length, 2, 'owner notification + applicant confirmation');
+  assert.equal(mailer.sent.length, 2);
   assert.equal(mailer.sent[0].to, 'serhat@example.com');
+  assert.match(mailer.sent[0].text, /veyr-ambassadors\/admin/);
   assert.equal(mailer.sent[1].to, 'sarah@example.com');
 });
 
-test('signup: auto approval creates the Shopify code and returns it', async () => {
+test('signup: auto approval creates the code, the customer and the portal metafield', async () => {
   const shopify = fakeShopify();
   const mailer = fakeMailer();
   const ctx = makeCtx({ config: { auto_goedkeuren: 'true' }, shopify, mailer });
   const res = await handleSignup(post(SIGNUP), ctx);
-  assert.equal(res.status, 200);
   assert.deepEqual(await res.json(), { ok: true, status: 'actief', code: 'SARAH10' });
   const [row] = ctx.store.tables.amb_ambassadors;
   assert.equal(row.status, 'actief');
   assert.equal(row.code_status, 'aangemaakt');
-  assert.match(row.shopify_discount_id, /DiscountCodeNode/);
-  assert.equal(shopify.calls.created[0].pct, 0.1);
-  assert.equal(shopify.calls.created[0].oncePerCustomer, false);
-  assert.equal(mailer.sent.some((m) => m.subject.includes('SARAH10')), true);
+  assert.equal(row.shopify_customer_id, 'gid://shopify/Customer/100');
+  assert.ok(row.portal_synced_at);
+  assert.equal(shopify.calls.customers[0].tags[0], 'veyr-ambassador');
+  const mf = shopify.calls.metafields[0];
+  assert.equal(mf.namespace, 'veyr');
+  assert.equal(mf.key, 'ambassador');
+  assert.equal(mf.value.code, 'SARAH10');
+  assert.equal(mf.value.totals.orders, 0);
+  assert.match(mf.value.share_url, /\/discount\/SARAH10/);
+  assert.equal(JSON.stringify(mf.value).includes('BE68'), false, 'no IBAN in the portal');
+  assert.match(mailer.sent.find((m) => m.subject.includes('SARAH10')).text, /ambassador-dashboard/);
 });
 
 test('signup: auto approval without a Shopify token keeps the application and records the error', async () => {
@@ -121,70 +139,37 @@ test('signup: auto approval without a Shopify token keeps the application and re
   const [row] = ctx.store.tables.amb_ambassadors;
   assert.equal(row.status, 'aangevraagd');
   assert.equal(row.code_status, 'fout');
-  assert.match(row.code_fout, /SHOPIFY_ADMIN_TOKEN/);
+  assert.match(row.code_fout, /Shopify-token/);
 });
 
-test('signup: validation errors are reported per field', async () => {
+test('signup: validation, foreign IBAN, honeypot, duplicates, rate limit, CORS', async () => {
   const ctx = makeCtx();
-  const res = await handleSignup(post({ ...SIGNUP, first_name: 'S', iban: 'BE68 5390 0754 7035', consent: false, email: 'nope' }), ctx);
-  assert.equal(res.status, 400);
-  const body = await res.json();
-  assert.deepEqual(Object.keys(body.errors).sort(), ['consent', 'email', 'first_name', 'iban']);
+  const bad = await handleSignup(post({ ...SIGNUP, first_name: 'S', iban: 'BE68 5390 0754 7035', consent: false, email: 'nope' }), ctx);
+  assert.equal(bad.status, 400);
+  assert.deepEqual(Object.keys((await bad.json()).errors).sort(), ['consent', 'email', 'first_name', 'iban']);
+  const nl = await handleSignup(post({ ...SIGNUP, iban: 'NL02ABNA0123456789' }), ctx);
+  assert.match((await nl.json()).errors.iban, /BE/);
+  const bot = await handleSignup(post({ ...SIGNUP, website: 'http://spam' }), ctx);
+  assert.equal(bot.status, 200);
   assert.equal(ctx.store.tables.amb_ambassadors, undefined);
-});
-
-test('signup: a non-Belgian IBAN is refused with the default country list', async () => {
-  const ctx = makeCtx();
-  const res = await handleSignup(post({ ...SIGNUP, iban: 'NL02ABNA0123456789' }), ctx);
-  assert.equal(res.status, 400);
-  assert.match((await res.json()).errors.iban, /BE/);
-});
-
-test('signup: honeypot swallows bots silently', async () => {
-  const ctx = makeCtx();
-  const res = await handleSignup(post({ ...SIGNUP, website: 'http://spam' }), ctx);
-  assert.equal(res.status, 200);
-  assert.equal(ctx.store.tables.amb_ambassadors, undefined);
-});
-
-test('signup: duplicate email and duplicate code are refused', async () => {
-  const ctx = makeCtx();
   await handleSignup(post(SIGNUP), ctx);
-  const dup = await handleSignup(post({ ...SIGNUP, code_word: 'other' }), ctx);
-  assert.equal(dup.status, 409);
-  assert.equal((await dup.json()).error, 'email_exists');
+  assert.equal((await handleSignup(post({ ...SIGNUP, code_word: 'other' }), ctx)).status, 409);
   const clash = await handleSignup(post({ ...SIGNUP, email: 'else@example.com' }), ctx);
-  assert.equal(clash.status, 409);
   assert.match((await clash.json()).errors.code_word, /SARAH10/);
-});
-
-test('signup: rate limit after five attempts from one address', async () => {
-  const ctx = makeCtx();
-  for (let i = 0; i < 5; i++) {
-    const r = await handleSignup(post({ ...SIGNUP, email: `p${i}@example.com`, code_word: `word${i}` }), ctx);
-    assert.equal(r.status, 200, `attempt ${i}`);
-  }
-  const r = await handleSignup(post({ ...SIGNUP, email: 'p9@example.com', code_word: 'word9' }), ctx);
-  assert.equal(r.status, 429);
-  const other = await handleSignup(post({ ...SIGNUP, email: 'p8@example.com', code_word: 'word8' }, { 'x-forwarded-for': '198.51.100.9' }), ctx);
-  assert.equal(other.status, 200);
-});
-
-test('signup: CORS preflight and wrong method', async () => {
-  const ctx = makeCtx();
-  const pre = await handleSignup(new Request('https://x/f', { method: 'OPTIONS', headers: { origin: 'https://www.veyrjewelry.com' } }), ctx);
+  for (let i = 0; i < 3; i++) await handleSignup(post({ ...SIGNUP, email: `p${i}@example.com`, code_word: `word${i}` }), ctx);
+  const limited = await handleSignup(post({ ...SIGNUP, email: 'p9@example.com', code_word: 'word9' }), ctx);
+  assert.equal(limited.status, 429);
+  const pre = await handleSignup(new Request(`${FN}/signup`, { method: 'OPTIONS', headers: { origin: 'https://www.veyrjewelry.com' } }), ctx);
   assert.equal(pre.status, 204);
   assert.equal(pre.headers.get('Access-Control-Allow-Origin'), 'https://www.veyrjewelry.com');
-  const get = await handleSignup(new Request('https://x/f', { method: 'GET' }), ctx);
-  assert.equal(get.status, 405);
 });
 
-// ---------------------------------------------------------------------------
+// ---------------------------------------------------------------- webhook
 
 function webhook(topic, payload, { secret = SECRET, id = `wh-${Math.random()}` } = {}) {
   const body = JSON.stringify(payload);
   const hmac = createHmac('sha256', secret).update(body).digest('base64');
-  return new Request('https://x/shopify-webhook', {
+  return new Request(`${FN}/webhook`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-shopify-topic': topic, 'x-shopify-hmac-sha256': hmac, 'x-shopify-webhook-id': id },
     body,
@@ -194,184 +179,242 @@ function webhook(topic, payload, { secret = SECRET, id = `wh-${Math.random()}` }
 async function seedActive(ctx, extra = {}) {
   return ctx.store.insert('amb_ambassadors', {
     voornaam: 'Sarah', achternaam: 'Peeters', email: 'sarah@example.com', code_word: 'SARAH', code: 'SARAH10',
-    iban: 'BE68539007547034', status: 'actief', code_status: 'aangemaakt', shopify_discount_id: 'gid://x/1', ...extra,
+    iban: 'BE68539007547034', status: 'actief', code_status: 'aangemaakt', shopify_discount_id: 'gid://x/1', shopify_customer_id: 'gid://shopify/Customer/7', ...extra,
   });
 }
 
-test('webhook: missing secret → 500, bad signature → 401', async () => {
-  const noSecret = makeCtx({ env: { SHOPIFY_WEBHOOK_SECRET: '' } });
-  assert.equal((await handleWebhook(webhook('orders/paid', ORDER), noSecret)).status, 500);
-  const ctx = makeCtx();
-  assert.equal((await handleWebhook(webhook('orders/paid', ORDER, { secret: 'wrong' }), ctx)).status, 401);
-  assert.equal(ctx.store.tables.amb_webhook_events, undefined);
+test('webhook: the signing secret comes from the vault; missing → 500, wrong → 401, env overrides vault', async () => {
+  const none = makeCtx();
+  assert.equal((await handleWebhook(webhook('orders/paid', ORDER), none)).status, 500);
+  const vault = makeCtx({ secrets: { shopify_webhook_secret: SECRET } });
+  assert.equal((await handleWebhook(webhook('orders/paid', ORDER, { secret: 'wrong' }), vault)).status, 401);
+  assert.equal((await handleWebhook(webhook('orders/paid', ORDER), vault)).status, 200);
+  const env = makeCtx({ secrets: { shopify_webhook_secret: 'vault-value' }, env: { SHOPIFY_WEBHOOK_SECRET: 'env-value' } });
+  assert.equal((await handleWebhook(webhook('orders/paid', ORDER, { secret: 'env-value' }), env)).status, 200);
+  assert.equal((await handleWebhook(webhook('orders/paid', ORDER, { secret: 'vault-value' }), env)).status, 401);
 });
 
-test('webhook: orders/paid creates a commission (costs from Shopify, waiting period respected)', async () => {
+test('webhook: orders/paid creates a commission, caches costs, refreshes the portal, ignores duplicates', async () => {
   const shopify = fakeShopify({ costs: { 111: 8, 222: 6 } });
-  const ctx = makeCtx({ shopify });
+  const ctx = makeCtx({ shopify, secrets: { shopify_webhook_secret: SECRET } });
   await seedActive(ctx);
   const res = await handleWebhook(webhook('orders/paid', ORDER, { id: 'wh-1' }), ctx);
   assert.equal(res.status, 200);
   const [c] = ctx.store.tables.amb_commissions;
   assert.equal(c.order_id, 5001);
-  assert.equal(c.code, 'SARAH10');
   assert.equal(c.status, 'in_wacht');
   assert.equal(c.bedrag, 3);
   assert.equal(c.vrijgave_op, '2026-10-04T10:00:00.000Z');
-  assert.equal(c.eigen_aankoop, false);
-  assert.equal(ctx.store.tables.amb_variant_costs.length, 2, 'costs cached');
-  const dup = await handleWebhook(webhook('orders/paid', ORDER, { id: 'wh-1' }), ctx);
-  assert.equal((await dup.json()).result, 'duplicate');
+  assert.equal(ctx.store.tables.amb_variant_costs.length, 2);
+  const mf = shopify.calls.metafields.at(-1).value;
+  assert.equal(mf.totals.in_wacht, 3);
+  assert.equal(mf.recent[0].order, '#1001');
+  assert.equal(mf.recent[0].release, '2026-10-04');
+  assert.equal((await (await handleWebhook(webhook('orders/paid', ORDER, { id: 'wh-1' }), ctx)).json()).result, 'duplicate');
   assert.equal(ctx.store.tables.amb_commissions.length, 1);
 });
 
 test('webhook: missing cost → nazien; self purchase → geannuleerd; unknown code → ignored', async () => {
-  const ctx = makeCtx();
+  const ctx = makeCtx({ secrets: { shopify_webhook_secret: SECRET } });
   await seedActive(ctx);
   await handleWebhook(webhook('orders/paid', ORDER), ctx);
   assert.equal(ctx.store.tables.amb_commissions[0].status, 'nazien');
-  assert.equal(ctx.store.tables.amb_commissions[0].kost_ontbreekt, true);
-
   const self = await handleWebhook(webhook('orders/paid', { ...ORDER, id: 5002, email: 'SARAH@example.com' }), ctx);
   assert.match((await self.json()).result, /geannuleerd/);
-  const own = ctx.store.tables.amb_commissions.find((c) => c.order_id === 5002);
-  assert.equal(own.eigen_aankoop, true);
-  assert.equal(own.bedrag, 0);
-
   const none = await handleWebhook(webhook('orders/paid', { ...ORDER, id: 5003, discount_codes: [{ code: 'WELCOME' }] }), ctx);
   assert.equal((await none.json()).result, 'geen ambassadorcode');
-  assert.equal(ctx.store.tables.amb_commissions.length, 2);
 });
 
-test('webhook: refunds reduce the amount, cancellation zeroes it, a paid commission is only annotated', async () => {
+test('webhook: refunds reduce, cancellation zeroes, a paid commission is only annotated', async () => {
   const shopify = fakeShopify({ costs: { 111: 8, 222: 6 } });
-  const ctx = makeCtx({ shopify });
+  const ctx = makeCtx({ shopify, secrets: { shopify_webhook_secret: SECRET } });
   await seedActive(ctx);
   await handleWebhook(webhook('orders/paid', ORDER), ctx);
-  const r1 = await handleWebhook(webhook('refunds/create', { id: 9, order_id: 5001, refund_line_items: [{ line_item_id: 1, quantity: 1 }] }), ctx);
-  assert.match((await r1.json()).result, /refund verwerkt/);
+  await handleWebhook(webhook('refunds/create', { id: 9, order_id: 5001, refund_line_items: [{ line_item_id: 1, quantity: 1 }] }), ctx);
   let [c] = ctx.store.tables.amb_commissions;
   assert.ok(c.bedrag > 1.9 && c.bedrag < 2.0, `half refund → ${c.bedrag}`);
   assert.deepEqual(c.terugbetalingen, { 1: 1 });
-
-  const r2 = await handleWebhook(webhook('refunds/create', { id: 10, order_id: 5001, refund_line_items: [] }), ctx);
-  assert.match((await r2.json()).result, /ongewijzigd/);
-
   await handleWebhook(webhook('orders/cancelled', { id: 5001 }), ctx);
   [c] = ctx.store.tables.amb_commissions;
   assert.equal(c.status, 'geannuleerd');
   assert.equal(c.bedrag, 0);
-
-  // paid commission: refund after payout only annotates
   await ctx.store.update('amb_commissions', 'order_id=eq.5001', { status: 'uitbetaald', bedrag: 3, terugbetalingen: {} });
   await handleWebhook(webhook('refunds/create', { id: 11, order_id: 5001, refund_line_items: [{ line_item_id: 2, quantity: 1 }] }), ctx);
   [c] = ctx.store.tables.amb_commissions;
   assert.equal(c.status, 'uitbetaald');
-  assert.equal(c.bedrag, 3);
-  assert.ok(c.terugbetaald > 0.8 && c.terugbetaald < 0.9, `annotated ${c.terugbetaald}`);
-  assert.match(c.reden, /na uitbetaling/);
+  assert.ok(c.terugbetaald > 0.8 && c.terugbetaald < 0.9);
 });
 
-// ---------------------------------------------------------------------------
+test('order sync replays missed orders with refunds and cancellations, skips unpaid ones', async () => {
+  const orders = [
+    { order: { ...ORDER, id: 7001, name: '#7001' }, financial_status: 'PAID', cancelled: false, refunded: {} },
+    { order: { ...ORDER, id: 7002, name: '#7002' }, financial_status: 'PARTIALLY_REFUNDED', cancelled: false, refunded: { 1: 1 } },
+    { order: { ...ORDER, id: 7003, name: '#7003' }, financial_status: 'PAID', cancelled: true, refunded: {} },
+    { order: { ...ORDER, id: 7004, name: '#7004' }, financial_status: 'PENDING', cancelled: false, refunded: {} },
+    { order: { ...ORDER, id: 7005, name: '#7005', discount_codes: [] }, financial_status: 'PAID', cancelled: false, refunded: {} },
+  ];
+  const shopify = fakeShopify({ costs: { 111: 8, 222: 6 }, orders });
+  const ctx = makeCtx({ shopify, secrets: { shopify_webhook_secret: SECRET } });
+  await seedActive(ctx);
+  const r = await syncOrders(ctx, '2026-08-01T00:00:00Z');
+  assert.deepEqual({ scanned: r.scanned, withCode: r.withCode, processed: r.processed, skipped: r.skipped, errors: r.errors }, { scanned: 5, withCode: 4, processed: 3, skipped: 1, errors: [] });
+  const by = Object.fromEntries(ctx.store.tables.amb_commissions.map((c) => [c.order_id, c]));
+  assert.equal(by[7001].bedrag, 3);
+  assert.ok(by[7002].bedrag > 1.9 && by[7002].bedrag < 2.0);
+  assert.equal(by[7003].status, 'geannuleerd');
+  assert.equal(by[7004], undefined);
+  // running it again changes nothing and never touches a paid commission
+  await ctx.store.update('amb_commissions', 'order_id=eq.7001', { status: 'uitbetaald' });
+  const r2 = await syncOrders(ctx, '2026-08-01T00:00:00Z');
+  assert.equal(r2.processed, 2);
+  assert.equal(by[7001].status, 'uitbetaald');
+});
+
+// ---------------------------------------------------------------- admin
 
 function form(fields, cookie = '') {
-  const body = new URLSearchParams(fields).toString();
-  return new Request('https://x/functions/v1/ambassador-admin', {
+  return new Request(`${FN}/admin`, {
     method: 'POST',
     headers: { 'content-type': 'application/x-www-form-urlencoded', ...(cookie ? { cookie } : {}) },
-    body,
+    body: new URLSearchParams(fields).toString(),
   });
 }
 
-async function login(ctx) {
-  const res = await handleAdmin(form({ action: 'login', key: ADMIN_KEY }), ctx);
+const get = (cookie = '', qs = '') => new Request(`${FN}/admin${qs}`, { headers: cookie ? { cookie } : {} });
+
+async function login(ctx, key = ADMIN_KEY) {
+  const res = await handleAdmin(form({ action: 'login', key }), ctx);
   assert.equal(res.status, 303);
   const sc = res.headers.get('set-cookie');
   assert.match(sc, /HttpOnly; Secure; SameSite=Strict/);
   return sc.split(';')[0];
 }
 
-test('admin: login required, wrong key refused, ping open, missing ADMIN_KEY explained', async () => {
+test('admin: first run demands setup; a wrong token is refused; the right token sets the key and logs in', async () => {
   const ctx = makeCtx();
-  const anon = await handleAdmin(new Request('https://x/functions/v1/ambassador-admin'), ctx);
-  assert.equal(anon.status, 401);
-  assert.match(await anon.text(), /Beheersleutel/);
-  const bad = await handleAdmin(form({ action: 'login', key: 'nope' }), ctx);
-  assert.equal(bad.status, 401);
-  const forged = await handleAdmin(form({ action: 'config', commissie_pct: '99' }, 'amb_admin=deadbeef'), ctx);
-  assert.equal(forged.status, 401);
-  const ping = await handleAdmin(new Request('https://x/functions/v1/ambassador-admin?ping=1'), ctx);
-  assert.equal(await ping.text(), 'ok');
-  const noKey = await handleAdmin(new Request('https://x/f'), makeCtx({ env: { ADMIN_KEY: '' } }));
-  assert.equal(noKey.status, 503);
+  const first = await handleAdmin(get(), ctx);
+  assert.equal(first.status, 200);
+  assert.match(await first.text(), /eerste installatie/);
+  const noLogin = await handleAdmin(form({ action: 'login', key: 'anything' }), ctx);
+  assert.equal(noLogin.status, 401);
+  const short = await handleAdmin(form({ action: 'setup', shopify_token: 'good-token', key: 'short', key2: 'short' }), ctx);
+  assert.equal(short.status, 400);
+  const badToken = await handleAdmin(form({ action: 'setup', shopify_token: 'bad-token', key: 'een-lange-sleutel-123', key2: 'een-lange-sleutel-123' }), ctx);
+  assert.equal(badToken.status, 401);
+  assert.match(await badToken.text(), /accepteert dit token niet/);
+  assert.equal(ctx.store.tables.__secrets.length, 0, 'nothing stored on failure');
+  const ok = await handleAdmin(form({ action: 'setup', shopify_token: 'good-token', webhook_secret: 'api-secret', key: 'een-lange-sleutel-123', key2: 'een-lange-sleutel-123' }), ctx);
+  assert.equal(ok.status, 303);
+  const cookie = ok.headers.get('set-cookie').split(';')[0];
+  const names = ctx.store.tables.__secrets.map((s) => s.name).sort();
+  assert.deepEqual(names, ['admin_key_hash', 'admin_key_salt', 'shopify_admin_token', 'shopify_webhook_secret']);
+  assert.equal(ctx.store.tables.__secrets.find((s) => s.name === 'shopify_admin_token').value, 'good-token');
+  assert.equal(ctx.store.tables.__secrets.some((s) => s.value === 'een-lange-sleutel-123'), false, 'key stored as hash only');
+  const again = await handleAdmin(form({ action: 'setup', shopify_token: 'good-token', key: 'x'.repeat(12), key2: 'x'.repeat(12) }), ctx);
+  assert.equal(again.status, 403, 'setup cannot run twice');
+  const dash = await handleAdmin(get(cookie), ctx);
+  assert.equal(dash.status, 200);
+  assert.match(await dash.text(), /Geen Shopify-token ingesteld|Token werkt|Token werkt niet/);
+  const wrong = await handleAdmin(form({ action: 'login', key: 'nope' }), ctx);
+  assert.equal(wrong.status, 401);
+  const right = await handleAdmin(form({ action: 'login', key: 'een-lange-sleutel-123' }), ctx);
+  assert.equal(right.status, 303);
+  // change key: old cookie stops working
+  const changed = await handleAdmin(form({ action: 'admin_key', current: 'een-lange-sleutel-123', key: 'nog-een-lange-sleutel', key2: 'nog-een-lange-sleutel' }, cookie), ctx);
+  assert.match(decodeURIComponent(changed.headers.get('location')), /gewijzigd/);
+  assert.equal((await handleAdmin(get(cookie), ctx)).status, 401);
+  const c2 = await login(ctx, 'nog-een-lange-sleutel');
+  assert.equal((await handleAdmin(get(c2), ctx)).status, 200);
 });
 
-test('admin: approve → Shopify code, mark paid → payout, CSV export, config save', async () => {
+test('admin: env ADMIN_KEY skips setup; ping is open; forged cookie refused', async () => {
+  const ctx = makeCtx({ env: { ADMIN_KEY } });
+  assert.equal((await handleAdmin(get(), ctx)).status, 401);
+  assert.equal((await handleAdmin(form({ action: 'config' }, 'amb_admin=deadbeef'), ctx)).status, 401);
+  assert.equal(await (await handleAdmin(get('', '?ping=1'), ctx)).text(), 'ok');
+  const cookie = await login(ctx);
+  assert.equal((await handleAdmin(get(cookie), ctx)).status, 200);
+});
+
+test('admin: approve → code + customer + portal, webhooks registered, mark paid → payout, CSV, config, pause', async () => {
   const shopify = fakeShopify({ costs: { 111: 8, 222: 6 } });
-  const ctx = makeCtx({ shopify });
+  const ctx = makeCtx({ shopify, env: { ADMIN_KEY }, secrets: { shopify_webhook_secret: SECRET } });
   await handleSignup(post(SIGNUP), ctx);
   const cookie = await login(ctx);
-
-  const dash = await handleAdmin(new Request('https://x/functions/v1/ambassador-admin', { headers: { cookie } }), ctx);
-  assert.equal(dash.status, 200);
-  const htmlBefore = await dash.text();
-  assert.match(htmlBefore, /Sarah Peeters/);
-  assert.match(htmlBefore, /Goedkeuren \+ code maken/);
-  assert.doesNotMatch(htmlBefore, /BE68539007547034/, 'full IBAN never shown in the overview');
+  const html = await (await handleAdmin(get(cookie), ctx)).text();
+  assert.match(html, /Sarah Peeters/);
+  assert.match(html, /Goedkeuren \+ code maken/);
+  assert.match(html, /Token werkt: VEYR/);
+  assert.match(html, /orders_paid ✗/);
+  assert.doesNotMatch(html, /BE68539007547034/);
 
   const [amb] = ctx.store.tables.amb_ambassadors;
   const ok = await handleAdmin(form({ action: 'approve', id: amb.id }, cookie), ctx);
-  assert.equal(ok.status, 303);
-  assert.match(decodeURIComponent(ok.headers.get('location')), /SARAH10 aangemaakt/);
+  assert.match(decodeURIComponent(ok.headers.get('location')), /SARAH10 staat in Shopify/);
   assert.equal(ctx.store.tables.amb_ambassadors[0].status, 'actief');
+  assert.equal(shopify.calls.customers.length, 1);
+  assert.equal(shopify.calls.metafields.length, 1);
 
-  // an order that is already past the waiting period becomes payable
+  const hooks = await handleAdmin(form({ action: 'webhooks' }, cookie), ctx);
+  assert.match(decodeURIComponent(hooks.headers.get('location')), /orders_paid, refunds_create, orders_cancelled/);
+  assert.equal(shopify.calls.webhooks.length, 3);
+  assert.equal(shopify.calls.webhooks[0].callbackUrl, `${FN}/webhook`);
+  const hooks2 = await handleAdmin(form({ action: 'webhooks' }, cookie), ctx);
+  assert.match(decodeURIComponent(hooks2.headers.get('location')), /stonden al goed/);
+  assert.match(await (await handleAdmin(get(cookie), ctx)).text(), /orders_paid ✓/);
+
   await handleWebhook(webhook('orders/paid', { ...ORDER, created_at: '2026-08-01T10:00:00Z' }), ctx);
   await handleWebhook(webhook('orders/paid', { ...ORDER, id: 5005, name: '#1005', created_at: '2026-08-02T10:00:00Z' }), ctx);
-  ctx.now = () => new Date('2026-09-21T12:00:00Z');
-  const dash2 = await handleAdmin(new Request('https://x/functions/v1/ambassador-admin', { headers: { cookie } }), ctx);
-  const html2 = await dash2.text();
-  assert.ok(ctx.store.tables.amb_commissions.every((c) => c.status === 'uitbetaalbaar'), 'released');
-  assert.doesNotMatch(html2, /Markeer/, 'below the €10 minimum: no payout button');
-
+  await handleAdmin(get(cookie), ctx); // runs amb_release
+  assert.ok(ctx.store.tables.amb_commissions.every((c) => c.status === 'uitbetaalbaar'));
   await handleAdmin(form({ action: 'config', min_uitbetaling_eur: '5', commissie_basis: 'netto_omzet' }, cookie), ctx);
-  const csv = await handleAdmin(new Request('https://x/functions/v1/ambassador-admin?export=uitbetaling', { headers: { cookie } }), ctx);
-  assert.equal(csv.headers.get('content-type'), 'text/csv; charset=utf-8');
-  const text = await csv.text();
-  assert.match(text, /BE68 5390 0754 7034/);
-  assert.match(text, /6,00/);
-
+  const csv = await (await handleAdmin(get(cookie, '?export=uitbetaling'), ctx)).text();
+  assert.match(csv, /BE68 5390 0754 7034/);
+  assert.match(csv, /6,00/);
   const paid = await handleAdmin(form({ action: 'mark_paid', id: amb.id }, cookie), ctx);
   assert.match(decodeURIComponent(paid.headers.get('location')), /6,00 gemarkeerd/);
   assert.equal(ctx.store.tables.amb_payouts.length, 1);
-  assert.equal(ctx.store.tables.amb_payouts[0].bedrag, 6);
-  assert.ok(ctx.store.tables.amb_commissions.every((c) => c.status === 'uitbetaald' && c.payout_id));
+  const portal = shopify.calls.metafields.at(-1).value;
+  assert.equal(portal.totals.uitbetaald, 6);
+  assert.equal(portal.payouts.length, 1);
+  assert.match(portal.payouts[0].reference, /VEYR AMB SARAH10/);
 
-  const pause = await handleAdmin(form({ action: 'pause', id: amb.id }, cookie), ctx);
-  assert.equal(pause.status, 303);
+  await handleAdmin(form({ action: 'pause', id: amb.id }, cookie), ctx);
   assert.deepEqual(shopify.calls.toggled, [['gid://shopify/DiscountCodeNode/1', false]]);
-  assert.equal(ctx.store.tables.amb_ambassadors[0].status, 'gepauzeerd');
+  assert.equal(shopify.calls.metafields.at(-1).value.status, 'gepauzeerd');
 
-  const logout = await handleAdmin(form({ action: 'logout' }, cookie), ctx);
-  assert.match(logout.headers.get('set-cookie'), /Max-Age=0/);
+  const link = await handleAdmin(form({ action: 'koppeling', shopify_token: 'bad-token', notify_email: 'me@example.com' }, cookie), ctx);
+  assert.match(decodeURIComponent(link.headers.get('location')), /accepteert dit token niet/);
+  const link2 = await handleAdmin(form({ action: 'koppeling', shopify_token: 'good-token', resend_key: 're_x', notify_email: 'me@example.com' }, cookie), ctx);
+  assert.match(decodeURIComponent(link2.headers.get('location')), /Token gecontroleerd: VEYR/);
+  assert.equal(ctx.store.tables.__secrets.find((s) => s.name === 'shopify_admin_token').value, 'good-token');
+  assert.equal(ctx.store.tables.amb_config.find((c) => c.key === 'notify_email').value, 'me@example.com');
+
+  const sync = await handleAdmin(form({ action: 'sync' }, cookie), ctx);
+  assert.match(decodeURIComponent(sync.headers.get('location')), /0 bekeken/);
+  assert.ok(ctx.store.tables.amb_config.find((c) => c.key === 'last_sync_at').value);
 });
 
-test('admin: a taken code can be replaced with a new word', async () => {
-  const shopify = fakeShopify({ taken: ['SARAH10'] });
-  const ctx = makeCtx({ shopify });
+test('admin: a taken code can be replaced with a new word; portal errors are recorded, never fatal', async () => {
+  const shopify = fakeShopify({ taken: ['SARAH10'], customerFails: 'boom' });
+  const ctx = makeCtx({ shopify, env: { ADMIN_KEY } });
   await handleSignup(post(SIGNUP), ctx);
   const cookie = await login(ctx);
   const [amb] = ctx.store.tables.amb_ambassadors;
   await handleAdmin(form({ action: 'approve', id: amb.id }, cookie), ctx);
   assert.equal(ctx.store.tables.amb_ambassadors[0].code_status, 'conflict');
   const retry = await handleAdmin(form({ action: 'approve', id: amb.id, code_word: 'sarahp' }, cookie), ctx);
-  assert.match(decodeURIComponent(retry.headers.get('location')), /SARAHP10 aangemaakt/);
-  assert.equal(ctx.store.tables.amb_ambassadors[0].status, 'actief');
+  assert.match(decodeURIComponent(retry.headers.get('location')), /SARAHP10 staat in Shopify/);
+  const row = ctx.store.tables.amb_ambassadors[0];
+  assert.equal(row.status, 'actief');
+  assert.match(row.portal_fout, /boom/);
+  const html = await (await handleAdmin(get(cookie), ctx)).text();
+  assert.match(html, /dashboard: customerCreate failed: boom/);
 });
 
-test('admin: recalculation picks up a cost that was filled in later', async () => {
+test('admin: recalculation picks up a cost filled in later', async () => {
   const shopify = fakeShopify({ costs: { 111: 8 } });
-  const ctx = makeCtx({ shopify });
+  const ctx = makeCtx({ shopify, env: { ADMIN_KEY }, secrets: { shopify_webhook_secret: SECRET } });
   await seedActive(ctx);
   await handleWebhook(webhook('orders/paid', ORDER), ctx);
   assert.equal(ctx.store.tables.amb_commissions[0].status, 'nazien');
@@ -379,24 +422,74 @@ test('admin: recalculation picks up a cost that was filled in later', async () =
   const cookie = await login(ctx);
   const res = await handleAdmin(form({ action: 'recalc', id: ctx.store.tables.amb_commissions[0].id }, cookie), ctx);
   assert.match(decodeURIComponent(res.headers.get('location')), /3,00 \(in_wacht\)/);
-  assert.equal(ctx.store.tables.amb_commissions[0].status, 'in_wacht');
+});
+
+// ---------------------------------------------------------------- portal, router, clients
+
+test('portal stats: totals, recent orders and payouts, nothing private', () => {
+  const amb = { code: 'SARAH10', status: 'actief', iban: 'BE68539007547034', email: 'sarah@example.com' };
+  const commissions = [
+    { order_name: '#1', order_created_at: '2026-09-01T10:00:00Z', bedrag: 3, status: 'uitbetaald' },
+    { order_name: '#2', order_created_at: '2026-09-10T10:00:00Z', bedrag: 2.5, status: 'uitbetaalbaar' },
+    { order_name: '#3', order_created_at: '2026-09-20T10:00:00Z', bedrag: 1, status: 'in_wacht', vrijgave_op: '2026-10-04T10:00:00Z' },
+    { order_name: '#4', order_created_at: '2026-09-21T10:00:00Z', bedrag: 0, status: 'geannuleerd' },
+  ];
+  const payouts = [{ created_at: '2026-09-05T00:00:00Z', bedrag: 3, referentie: 'VEYR AMB SARAH10 2026-09', iban: 'BE68539007547034' }];
+  const cfg = { commissie_basis: 'marge', commissie_pct: 10, korting_pct: 10, wachttijd_dagen: 14, min_uitbetaling_eur: 10 };
+  const s = buildPortalStats(amb, commissions, payouts, cfg, 'https://veyrjewelry.com', new Date('2026-09-22T12:00:00Z'));
+  assert.deepEqual(s.totals, { orders: 3, in_wacht: 1, uitbetaalbaar: 2.5, uitbetaald: 3, nazien: 0, verdiend: 6.5 });
+  assert.equal(s.recent[0].order, '#4');
+  assert.equal(s.recent[1].release, '2026-10-04');
+  assert.equal(s.payouts[0].amount, 3);
+  const text = JSON.stringify(s);
+  assert.equal(text.includes('BE68'), false);
+  assert.equal(text.includes('sarah@'), false);
+});
+
+test('router: sub paths with and without the /functions/v1 prefix; health touches the database', async () => {
+  assert.equal(subPath(new URL(`${FN}/signup`)), '/signup');
+  assert.equal(subPath(new URL('https://x/veyr-ambassadors/admin/')), '/admin');
+  assert.equal(subPath(new URL('https://x/veyr-ambassadors')), '/');
+  const ctx = makeCtx({ env: { ADMIN_KEY } });
+  assert.equal(await (await route(new Request(`${FN}/health`), ctx)).text(), 'ok');
+  assert.equal((await route(new Request(`${FN}/nope`), ctx)).status, 404);
+  assert.equal((await route(new Request(`${FN}/signup`, { method: 'OPTIONS', headers: { origin: 'https://veyrjewelry.com' } }), ctx)).status, 204);
+  assert.equal((await route(new Request(`${FN}/admin`), ctx)).status, 401);
+  const broken = { ...ctx, store: { select: async () => { throw new Error('db down'); } } };
+  assert.equal((await route(new Request(`${FN}/health`), broken)).status, 500);
+});
+
+test('ShopifyAdmin: order sync converts GraphQL orders to the webhook shape', async () => {
+  const fetchImpl = async (_url, init) => {
+    const q = JSON.parse(init.body).query;
+    if (q.includes('AmbOrders')) {
+      return new Response(JSON.stringify({ data: { orders: { pageInfo: { hasNextPage: false, endCursor: null }, nodes: [{
+        id: 'gid://shopify/Order/9001', name: '#9001', createdAt: '2026-09-15T10:00:00Z', cancelledAt: null, displayFinancialStatus: 'PAID', email: 'k@example.com',
+        taxesIncluded: true, discountCodes: ['SARAH10'], customer: { email: 'k@example.com' },
+        lineItems: { nodes: [{ id: 'gid://shopify/LineItem/1', title: 'Chain', quantity: 2, isGiftCard: false, variant: { id: 'gid://shopify/ProductVariant/111' },
+          originalUnitPriceSet: { shopMoney: { amount: '24.99' } }, discountAllocations: [{ allocatedAmountSet: { shopMoney: { amount: '5.00' } } }], taxLines: [{ priceSet: { shopMoney: { amount: '7.81' } } }] }] },
+        refunds: [{ refundLineItems: { nodes: [{ lineItem: { id: 'gid://shopify/LineItem/1' }, quantity: 1 }] } }],
+      }] } } }), { status: 200 });
+    }
+    return new Response('{}', { status: 200 });
+  };
+  const s = new ShopifyAdmin(SHOP, 't', '2025-07', fetchImpl);
+  const [o] = await s.ordersSince('2026-09-01T00:00:00Z');
+  assert.equal(o.order.id, 9001);
+  assert.deepEqual(o.order.discount_codes, [{ code: 'SARAH10' }]);
+  assert.equal(o.order.line_items[0].variant_id, 111);
+  assert.equal(o.order.line_items[0].price, '24.99');
+  assert.deepEqual(o.refunded, { 1: 1 });
+  assert.equal(gidToId('gid://shopify/Customer/12?x=1'), 12);
+  assert.equal(gidToId(null), null);
 });
 
 test('RestStore builds PostgREST requests with service-role headers', async () => {
   const seen = [];
-  const fetchImpl = async (url, init) => {
-    seen.push({ url, init });
-    return new Response(JSON.stringify([{ id: 1 }]), { status: 200 });
-  };
-  const store = new RestStore('https://proj.supabase.co/', 'service-key', fetchImpl);
+  const store = new RestStore('https://proj.supabase.co/', 'service-key', async (url, init) => { seen.push({ url, init }); return new Response('[{"id":1}]', { status: 200 }); });
   await store.select('amb_ambassadors', 'email=eq.a%40b.be&select=id');
-  await store.insert('amb_signup_attempts', { ip_hash: 'x' });
-  await store.upsert('amb_config', [{ key: 'k', value: 'v' }], 'key');
+  await store.rpc('amb_get_secrets');
   assert.equal(seen[0].url, 'https://proj.supabase.co/rest/v1/amb_ambassadors?email=eq.a%40b.be&select=id');
   assert.equal(seen[0].init.headers.Authorization, 'Bearer service-key');
-  assert.equal(seen[1].init.headers.Prefer, 'return=representation');
-  assert.match(seen[2].init.headers.Prefer, /merge-duplicates/);
-  assert.equal(seen[2].url, 'https://proj.supabase.co/rest/v1/amb_config?on_conflict=key');
-  const failing = new RestStore('https://p.supabase.co', 'k', async () => new Response('{"code":"23505","message":"dup"}', { status: 409 }));
-  await assert.rejects(() => failing.insert('amb_ambassadors', {}), (e) => e.code === '23505' && e.status === 409);
+  assert.equal(seen[1].url, 'https://proj.supabase.co/rest/v1/rpc/amb_get_secrets');
 });

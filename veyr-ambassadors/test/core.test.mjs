@@ -4,7 +4,7 @@ import { createHmac } from 'node:crypto';
 import {
   berekenCommissie, buildCode, corsHeaders, DEFAULT_CONFIG, isValidCodeWord, isValidEmail, isValidIban, maskIban,
   normalizeIban, parseConfig, refundedQuantities, sanitizeCodeWord, shopifyHmac, verifyShopifyHmac, round2, addDays,
-} from '../supabase/functions/_shared/core.ts';
+} from '../supabase/functions/veyr-ambassadors/_shared/core.ts';
 
 test('IBAN: valid Belgian and Dutch numbers pass, corrupted ones fail', () => {
   assert.equal(isValidIban('BE68 5390 0754 7034'), true);
@@ -119,6 +119,15 @@ test('CORS only echoes known origins', () => {
   assert.equal(corsHeaders('https://veyrjewelry.com')['Access-Control-Allow-Origin'], 'https://veyrjewelry.com');
   assert.equal(corsHeaders('https://evil.example')['Access-Control-Allow-Origin'], 'https://veyrjewelry.com');
   assert.equal(corsHeaders('https://preview.example', ['https://preview.example'])['Access-Control-Allow-Origin'], 'https://preview.example');
+});
+
+test('round2 rounds exact half cents up, also when the float sits just below', () => {
+  assert.equal(round2(18.585), 18.59);
+  assert.equal(round2(37.17 * 0.5), 18.59);
+  assert.equal(round2(2.675), 2.68);
+  assert.equal(round2(1.005), 1.01);
+  assert.equal(round2(-1.005), -1);
+  assert.equal(round2(3), 3);
 });
 
 test('addDays', () => {
