@@ -13,7 +13,10 @@ import imageio_ffmpeg
 
 FF = imageio_ffmpeg.get_ffmpeg_exe()
 AW, AH = 160, 90                      # analyseresolutie
-ZONE = (0.38, 0.28, 1.00, 0.80)       # armbandzone x0,y0,x1,y1 in fracties
+ZONE = (0.40, 0.30, 0.94, 0.78)       # armbandzone x0,y0,x1,y1 in fracties
+# De rechterrand is bewust uitgesloten: daar hangt het meeste blad, en zodra
+# dat meebeweegt is het ruis. Gemeten 22-09 met een gesimuleerde bladzwaai van
+# 6 px: ruis 4,5% van het armbandsignaal op de oude zone, 3,4% op deze.
 UI_MS = 900                           # doelduur van een wissel op de site
 
 def run(args):
