@@ -289,3 +289,13 @@ Volgorde is bewust: schrappen vóór vereenvoudigen vóór automatiseren.
 7. **Doelgroep beslechten** → [[veyr-doelgroep]].
 
 ## Gerelateerd
+
+## Usage-limiet is een contextprobleem, geen creditprobleem (22-09)
+
+Serhat vroeg om de lijst `awesome-free-models` “op mij toe te passen” zodat de sessielimiet verdwijnt. Drie feiten, gemeten of gelezen op 22-09:
+
+1. **Het model van een Claude Code-sessie is niet van binnenuit te vervangen.** De limiet is Anthropics kant en hoort bij het abonnement. De routers in die lijst die “met Claude Code werken” (Requesty, OrcaRouter, 9Router, CloudCode.ONE) doen dat door `ANTHROPIC_BASE_URL` op de eigen machine naar hun proxy te zetten — dan draait Claude Code's gereedschap op GLM, DeepSeek of Qwen. Dat is een lokale keuze van de eigenaar en een kwaliteitsruil; dit brein leunt op oordeel over merk, wet en geld. Deze remote omgeving blokkeerde zelfs een leestest naar een derde-partij-endpoint als *Traffic Redirection*.
+2. **De grootste hefboom zit in dit brein zelf.** `current-state.md` is 46.284 tekens, ~12.900 tokens, en de SessionStart-hook injecteert hem **elke sessie** — ruim drie keer de T6-grens van 4.000. Elke turn draagt die bagage mee. De T6-alarm was al bindend; dit is de reden waarom hij de moeite is.
+3. **Wat wél legitiem uitbesteed kan worden:** mechanisch werk zonder oordeel (alt-teksten voor 42 afbeeldingen, eerste vertaalslag van policies, samenvatten van ruwe bronnen vóór ingest) naar een gratis werkmodel via een eigen `tools/`-script. Voorwaarden: EU-gehost en AVG-conform (in de lijst: OVHcloud AI Endpoints, 12 RPM, anoniem), nooit klantdata, sleutel alleen in `.env` of `CLAUDE.local.md` (beide al in `.gitignore`), en nooit voor vault-bepalende beslissingen. Gratis lagen trainen vaak op invoer (Mistral vraagt er expliciet opt-in voor); dat is een governancekeuze van de eigenaar. Accounts roteren om limieten te omzeilen valt buiten wat dit brein bouwt.
+
+Voor beeld en video bood de lijst niets nieuws op Seedance-niveau: Pollinations is beeld, FLUX Video Edit bewerkt bestaande clips, ComfyUI vraagt een eigen GPU. De JXP-trialroute uit [[aurelis-ravine-pipeline]] blijft de beste die er is.
