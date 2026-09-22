@@ -162,10 +162,10 @@ def main():
         for naam,t0,rust,t1,seg in manifest:
             fh.write("%-18s in=%s-in.mp4 uit=%s-uit.mp4 poster=%s-poster.jpg "
                      "bron=%.2f-%.2f\n" % (naam,naam,naam,naam,t0,rust))
-    print("\n%d kleuren -> %d clips + %d posters in %s/"
-          % (len(h), len(h)*4, len(h), out))
-    print("elke UIT sluit aan op elke IN: %d overgangen uit een render."
-          % (len(h)*(len(h)-1)))
+    n = len(manifest)
+    print("\n%d kleur(en) -> %d clips + %d poster(s) in %s/" % (n, n * 4, n, out))
+    if n > 1:
+        print("elke UIT sluit aan op elke IN: %d overgangen uit een render." % (n * (n - 1)))
 
 if __name__ == "__main__":
     main()
