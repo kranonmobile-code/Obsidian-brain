@@ -150,3 +150,9 @@ Serhat heeft deze punten op 2026-08-18 zelf verklaard. Ze zijn daarmee geen open
 **Beantwoord door Serhat op 21-09: het zijn zeven kleurstellingen.** Zijn woord is het assortiment ([[decisions]] 21-09). Wat overblijft is uitvoering, geen vraag: Shopify Admin toont op 21-09 nog **zes** `Colorway`-waarden. De zevende — de diepe koningsblauwe steen — moet als variant worden toegevoegd (naam, twee maten, prijs, hero-beeld) vóórdat de video die kleur mag tonen, anders belooft de sectie iets wat niet in de winkelwagen past.
 
 Welke plaat "Ice Blue" is, is gemeten: de tint van het bestaande Shopify-hero `04-zilver-blauwe-stenen` is 200°, de lichte cyaanplaat 203°, de diepe koningsblauwe 235°. Ice Blue = de lichte. **Open voor Serhat: de naam van de zevende** (voorstel: `Silver-tone / Royal Blue`) → [[veyr-seedance-recepten]].
+
+## Is de live winkel schoon? FABLE is gepubliceerd, de blockers zijn niet hermeten (22-09)
+
+`203734876494` staat sinds uiterlijk 12-09 op `MAIN` ([[current-state]] scope `themes`). Op 07-09 blokkeerden twee eigenaarskeuzes publicatie: `Limited offer while stock lasts` op elke PDP (per-se verboden schaarste) en de doorstreepprijzen met `Save 28–55%` zonder 30-dagenhistorie. Of die nog live staan is **niet gemeten**.
+
+Dit is geen verwijt over de publicatiekeuze — die is van Serhat. Het is een open feit: zolang het niet hermeten is, kan niemand zeggen wat een klant vandaag ziet. Eén meting van de live PDP en de overzichten beslecht het.

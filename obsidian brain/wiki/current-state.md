@@ -15,6 +15,7 @@ verified_scopes:
   fable_theme: 2026-09-07T23:42:00Z
   installed_apps: 2026-08-22
   higgsfield_account: 2026-09-20
+  themes: 2026-09-22
   shopify_admin: 2026-09-02T12:18:00Z
   public_storefront: 2026-09-02T12:21:00Z
   catalog: 2026-09-02T12:20:00Z
@@ -266,6 +267,25 @@ Deze meting dekt storefront, policies, kortingen en kanaalpublicatie op 24-08. Z
 ## Apps — `installed_apps` · 2026-08-22
 
 **NeuroViz Jewelry AI Retouching** is geïnstalleerd met brede lees-/schrijfrechten voor producten en Shopify Admin, maar niet voor orders, klanten of betalingen. Saldo: **160 credits**; uitgegeven: **€0**. Eén testoutput staat alleen in de app; niets is naar een product geschreven. Beoordeling: [[productfotografie]].
+
+## Themastaat — `themes` · gemeten 2026-09-22
+
+> [!danger] FABLE is niet langer een draft: het is de **live winkel**
+> Gemeten via `themes(first: 12)`: **`203734876494` “Fable ” heeft rol `MAIN`**, `updatedAt` 2026-09-12T15:37:08Z. De vorige MAIN, `202626138446`, staat nu op `UNPUBLISHED` met **exact dezelfde tijdstempel** — dat is het moment van de wissel. De publicatiepoort is dus tussen 07-09 en 12-09 buiten deze sessies om gepasseerd, net als op 22-08.
+>
+> Alles in deze notitie dat FABLE “`in-draft`” of “`UNPUBLISHED`” noemt, sloeg op de meting van 07-09 en is achterhaald. **Elke wijziging aan `203734876494` is vanaf nu een wijziging aan wat klanten zien**, geen draftwerk.
+
+| thema | id | rol | updatedAt |
+|---|---|---|---|
+| **Fable** | `203734876494` | **MAIN** | 2026-09-12T15:37:08Z |
+| Kopie van VEYR scroll-intro draft 21-08 (vorige MAIN) | `202626138446` | UNPUBLISHED | 2026-09-12T15:37:08Z |
+| **Fable + Ambassadors 21-09** (nieuw, buiten sessies gemaakt) | `204946178382` | UNPUBLISHED | 2026-09-22T08:07:41Z |
+| Kopie van Fable | `204210241870` | UNPUBLISHED | 2026-09-11T23:21:41Z |
+| Doeldraft | `202653794638` | UNPUBLISHED | 2026-09-02T15:36:13Z |
+
+Op FABLE zijn ook bestanden gegroeid sinds de meting van 07-09: `sections/veyr-material.liquid` 33.481 → **38.264** bytes en `sections/veyr-manifesto.liquid` → **59.427** bytes. Die wijzigingen zijn niet in deze sessies gemaakt en niet geverifieerd.
+
+**Niet gemeten en dus onbekend:** of de blockers die op 07-09 publicatie blokkeerden (`Limited offer while stock lasts`, de doorstreepprijzen met `Save 28–55%`, het PDP-claimblok) nog in de live versie staan. Dat vraagt een eigen meting vóór enige uitspraak over de winkel → [[open-questions]].
 
 ## Higgsfield-account — `higgsfield_account` · gemeten 2026-09-20
 

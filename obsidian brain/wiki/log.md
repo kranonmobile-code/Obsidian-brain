@@ -572,3 +572,13 @@ Het contactvel van de zinkfase wijst twee echte fouten aan. De armband **kantelt
 Waarom R1 clean **leek**: die probeerde het moeilijke deel niet. Daar fadete de armband weg, en een fade kan niet lelijk zijn omdat er niets gebeurt. R2 doet een echte poging en haalt hem voor zeventig procent. Dat is vooruitgang die er slechter uitziet.
 
 Prompt aangepast op precies die twee punten: een harde horizontale lock tijdens het dalen (de ellips houdt vorm en grootte tot het water hem bedekt), en @Image 3 definieert voortaan alleen de ringen en druppels, nooit de hoogte van het water, met een expliciet verbod op kolom, jet, spike en fontein. Keurlijstpunt 3 noemt de drie faalwijzen nu bij naam.
+
+## [2026-09-22] meting | FABLE staat live; er is een nieuwere draft; iconenopdracht kon niet starten
+
+Serhat vroeg nieuwe, geanimeerde SVG-iconen te plaatsen op “onze veyr store draft”. De bestanden kwamen niet mee in het bericht — de nieuwste upload is nog de videorender van vanochtend — dus er viel niets te plaatsen. Bij het opzoeken van de juiste plek bleek iets belangrijkers.
+
+**`203734876494` “Fable ” heeft rol `MAIN`.** De vorige MAIN `202626138446` staat op `UNPUBLISHED` met dezelfde tijdstempel, 2026-09-12T15:37:08Z: dat is de wissel. Op 07-09 mat ik FABLE nog als `UNPUBLISHED`, en heel [[current-state]] sprak sindsdien over een draft. Elke wijziging aan dat thema raakt vanaf nu klanten. Er is bovendien een nieuw thema “Fable + Ambassadors 21-09” (`204946178382`, gisteravond gemaakt, vanochtend bijgewerkt) dat ik nooit gezien heb, en `veyr-material.liquid` is op FABLE gegroeid van 33.481 naar 38.264 bytes buiten deze sessies om.
+
+Daarmee is “de draft” dubbelzinnig geworden en heb ik niets aangeraakt. Nieuwe scope `themes` in current-state met de volledige themalijst; als open punt genoteerd dat de twee publicatieblokkades van 07-09 niet zijn hermeten op de live winkel.
+
+Wel in kaart gebracht waar de iconen zóuden landen: `snippets/veyr-trust-strip.liquid` draagt zeven inline SVG's in één vaste vorm — `viewBox="0 0 24 24"`, uitsluitend `<path>`, en de CSS dwingt `fill: none; stroke: currentColor; stroke-width: 1.75` af plus twee eigen animaties (`veyrStripPulse` op opaciteit, `veyrStripStroke` op `stroke-dashoffset`). Iconen die `<circle>`, `<rect>` of `<line>` gebruiken krijgen die opmaak niet, en eigen animatie op `stroke-dashoffset` botst met de bestaande.
