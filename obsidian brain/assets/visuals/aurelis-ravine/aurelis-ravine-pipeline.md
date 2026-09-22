@@ -4,270 +4,142 @@ project_id: serhat-second-brain
 knowledge_id: aurelis-ravine-pipeline
 type: procedure
 status: in-draft
-updated: 2026-09-21
+updated: 2026-09-22
 fact_carrier: false
 owner: Serhat
 ---
 
-# AURELIS "Ravine" — drie renders van 10 s + knippijplijn
+# AURELIS "Ravine" — één kleur per render, knippen en plakken
 
-Context, meting en beslissingen: [[veyr-seedance-recepten]] · [[decisions]] 21-09 · [[open-questions]].
+Context, metingen en beslissingen: [[veyr-seedance-recepten]] · [[decisions]] 21-09 · [[open-questions]].
 
-## Waarom drie keer 10 s
+## De eenheid: één kleur per render van 10 s
 
-De gratis trial op JXP.com (Seedance 2.5, referentiebeelden, 16:9, 480p) geeft
-**10 s per account**. Zeven kleuren plus een opening zijn zeven keer "oprijzen";
-dat verdeelt zich als **3 + 2 + 2**. Elke render eindigt op een stilhangende
-kleur en de volgende begint op diezelfde plaat, dus ze sluiten aan. De site
-speelt die naad nooit: hij knipt op de scharnieren (armband onder water), en die
-zijn in alle drie de renders op dezelfde splashplaat verankerd.
+Render 1 (drie kleuren in 10 s) leerde twee dingen: het model perst opkomsten
+tot 0,5 s als het te veel gebeurtenissen krijgt, en wat je niet beschrijft
+fadet. Met onbeperkte accounts is de eenheid daarom **één kleur per render**:
 
-Getest op drie animatics van 10 s (`animatic3.py`): naden 0,000, posters 100 %
-op het rustplateau, 7 kleuren → 28 clips + 7 posters.
-
-## Platen (bestandsnamen = upload-hash, bij Serhat)
-
-| rol | hash | kleur |
+| tijd | gebeurtenis | eindtoestand |
 |---|---|---|
-| lege stille plas | `9bf47222` | — |
-| opengebroken water | `73a88fe2` | — |
-| kleur 1 | `aeaafb3c` | Silver-tone / Clear |
-| kleur 2 | `3f7ede48` | Silver-tone / Black |
-| kleur 3 | `a15021ae` | Silver-tone / Red |
-| kleur 4 | `2381c076` | Silver-tone / Ice Blue (tint 203°, matcht shop-hero 200°) |
-| kleur 5 | `18401abe` | Silver-tone / Green |
-| kleur 6 | `c7953579` | koningsblauw, tint 235° — **nog geen Colorway in Shopify** |
-| kleur 7 | `4fc730ce` | Gold-tone / Clear (shop-hero, slotframe) |
+| 0–1 | leeg kalm water, oppervlak begint te bollen | gebold, niets boven water |
+| 1–3,5 | opkomst: stenen breken door, sluiers, druppels, uitzakken | = kleurplaat |
+| 3,5–6 | rust: roerloos, water wordt volledig kalm | = kleurplaat (posterzone) |
+| 6–9 | zinken: langzaam, half onder zichtbaar, kroon, sluit | niets boven water |
+| 9–10 | kringen sterven uit | = lege plaat |
 
-## Instellingen (alle drie gelijk)
+Elke render begint en eindigt op dezelfde lege plaat. Gevolgen: elke clip is op
+zichzelf geldig, geen render hangt van een andere af, een mislukking kost één
+kleur, en de renders zijn in elke volgorde tot een film te plakken.
 
-Model Seedance 2.5 · 16:9 (vergrendeld door @Image 1) · duur **10 s** · hoogste
-resolutie die de trial toelaat (480p getoond) · audio uit als dat kan.
+Getest op één-kleur-animatics: knipper vindt precies één kleur per render, echt
+zink aanvaard, poster op 100 % plateau; filmplakker kort per render het lege
+water in en plakt met een crossfade van 0,4 s op leeg water.
 
-## Render 1 — opening, helder, zwart, rood
+## Platen
 
-Upload in deze volgorde: `9bf47222`, `73a88fe2`, `aeaafb3c`, `3f7ede48`, `a15021ae`.
+| rol | hash | kleur | `{COLOUR}` in de prompt |
+|---|---|---|---|
+| lege stille plas | `9bf47222` | — | — |
+| opengebroken water | `73a88fe2` | — | — |
+| kleur | `aeaafb3c` | Silver / Clear | `a silver-tone setting and clear stones` |
+| kleur | `3f7ede48` | Silver / Black | `a silver-tone setting and black stones` |
+| kleur | `a15021ae` | Silver / Red | `a silver-tone setting and deep red stones` |
+| kleur | `2381c076` | Silver / Ice Blue (tint 203°) | `a silver-tone setting and pale ice-blue stones — light and bright, like clear ice` |
+| kleur | `18401abe` | Silver / Green | `a silver-tone setting and deep green stones` |
+| kleur | `c7953579` | koningsblauw (tint 235°, nog geen Colorway) | `a silver-tone setting and deep royal blue stones — dark and saturated, like sapphire` |
+| kleur | `4fc730ce` | Gold / Clear (shop-hero) | `a gold-tone setting and clear stones` |
 
-```
-Use @Image 1 through @Image 5 as keyframes in this order.
+## Per render: drie uploads, in deze volgorde
 
-@Image 1 is the first frame. It defines the opening composition: an empty dark
-pool in a stone ravine, red foliage on the left and right, pale blue light
-shafts at the back, a calm water surface with nothing above it, and the locked
-camera direction.
+1. `9bf47222` lege plas → @Image 1 (eerste én laatste frame)
+2. de kleurplaat → @Image 2 (rustpositie, midden)
+3. `73a88fe2` opengebroken water → @Image 3 (intredekroon, bij het zinken)
 
-@Image 2 defines the recurring hinge state, used three times: the same ravine
-and the same camera, with the water surface broken open in the right half of
-the frame — a rising crown of water with separate airborne droplets and
-concentric rings spreading outward. No jewellery is visible in this state.
+Instellingen: Seedance 2.5 · 16:9 · 10 s · hoogste resolutie die de trial toelaat.
 
-@Image 3 defines the first settled state: one tennis bracelet with a
-silver-tone setting and clear stones, suspended horizontally above the pool in
-exactly the position, angle and tilt shown.
-@Image 4 defines the second settled state: the same bracelet with black stones,
-in the identical position, angle and tilt.
-@Image 5 is the last frame. It defines the closing composition: the same
-bracelet with deep red stones, in the identical position, angle and tilt, its
-stones mirrored in a calm pool.
-
-@Image 3 to @Image 5 are three colourways of ONE bracelet, not three different
-bracelets. Exactly one bracelet is visible at any moment; during each water
-exchange no bracelet is visible at all. Never show two bracelets at the same
-time. Do not use the backgrounds of @Image 3 to @Image 5 as separate scenes —
-the entire video happens in the one ravine defined by @Image 1.
-
-0-3 seconds: the pool is calm as in @Image 1. The surface domes in the right
-half, breaks upward into the crown defined by @Image 2, and the bracelet with
-clear stones rises out of the water with water sheeting off it, and settles.
-End state: the frame matches @Image 3 — one silver-tone bracelet with clear
-stones, motionless in the air.
-
-3-6.5 seconds: that bracelet sinks straight back down into the pool and
-disappears under the surface. The surface closes, then breaks open again into
-the crown defined by @Image 2, and the black-stone version rises out in its
-place and settles. End state: the frame matches @Image 4.
-
-6.5-10 seconds: the same exchange, ending with the deep red stone version.
-The last rings spread outward and the water returns to calm. End state: the
-frame is identical to @Image 5 — one bracelet with deep red stones,
-motionless, its stones mirrored in a settling pool.
-
-Maintain throughout: the same ravine walls, the same red foliage on both sides,
-the same pale light shafts, the same water level, the same colour grade, and a
-completely locked-off camera. No push in, no pull out, no pan, no tilt, no
-orbit, no handheld shake, no focus change. The focal plane stays exactly where
-it is in @Image 1. Every version appears at the identical position, height,
-angle and tilt — only the stone colour differs. The reflection in the water
-always takes the colour of the stones currently above it.
-
-The jewel must remain exactly the product in the references: identical link
-shape, identical stone count, identical four-prong settings, identical box
-clasp, identical proportions and thickness. Improving light and material is
-allowed; redesigning is not. The links, clasp and settings must never morph,
-melt or change shape. The bracelet never opens, never bends out of its closed
-loop and never splits. It enters and leaves only through the water surface —
-never by fading, dissolving or appearing out of the air.
-
-Do not add text, logos, watermarks, subtitles or interface elements. Do not add
-hands, people, animals, fish, smoke, sparkles, lens flares, extra jewellery or
-floating gemstones. Do not cut at any point: the entire video is one continuous
-locked-off take.
-
-(No music)
-<Water breaks upward and falls back into a still pool>
-<Droplets patter on the surface>
-No subtitles.
-```
-
-## Render 2 — rood, ijsblauw, groen
-
-Upload in deze volgorde: `a15021ae`, `9bf47222`, `73a88fe2`, `2381c076`, `18401abe`.
+## De prompt (vervang alleen `{COLOUR}`)
 
 ```
-Use @Image 1 through @Image 5 as keyframes in this order.
+Use @Image 1 through @Image 3 as keyframes in this order, then return to
+@Image 1 as the last frame. The video passes through:
+@Image 1 -> @Image 2 -> @Image 3 -> @Image 1.
 
-@Image 1 is the first frame. It defines the opening composition: one tennis
-bracelet with a silver-tone setting and deep red stones, suspended
-horizontally above a dark pool in a stone ravine, in exactly the position,
-angle and tilt shown; red foliage on the left and right, pale blue light
-shafts at the back, its stones mirrored in calm water, and the locked camera
+@Image 1 is the first frame and also the last frame. It defines the
+composition the video starts from and returns to: an empty dark pool in a
+stone ravine, red foliage on the left and right, pale blue light shafts at the
+back, a calm water surface with nothing above it, and the locked camera
 direction.
 
-@Image 2 defines the recurring closed-surface state, used twice: the same
-ravine and the same camera with a calm, empty water surface and nothing above
-it. No jewellery is visible in this state.
+@Image 2 is the settled keyframe, reached once, in the middle: one tennis
+bracelet with {COLOUR}, suspended horizontally above the pool in exactly the
+position, angle and tilt shown, its stones mirrored in the water below.
 
-@Image 3 defines the recurring broken-surface state, used twice: the same
-ravine and the same camera, with the water surface broken open in the right
-half of the frame — a rising crown of water with separate airborne droplets
-and concentric rings spreading outward. No jewellery is visible in this state.
+@Image 3 is the entry-splash keyframe, reached once, near the end: the same
+ravine and the same camera at the moment the bracelet has just gone under —
+the water surface thrown upward in the right half of the frame as a crown
+with separate airborne droplets, and concentric rings spreading outward. No
+jewellery is visible in this state because it is already below the surface.
 
-@Image 4 defines the second settled state: the same bracelet with pale
-ice-blue stones — light and bright, like clear ice — in the identical
-position, angle and tilt.
-@Image 5 is the last frame. It defines the closing composition: the same
-bracelet with deep green stones, in the identical position, angle and tilt,
-its stones mirrored in a calm pool.
+There is exactly one bracelet in this video. It is visible only while it is
+above the water surface; before it rises and after it descends, no jewellery
+is visible anywhere. Do not use the background of @Image 2 as a separate
+scene — the entire video happens in the one ravine defined by @Image 1.
 
-@Image 1, @Image 4 and @Image 5 are three colourways of ONE bracelet, not
-three different bracelets. Exactly one bracelet is visible at any moment;
-during each water exchange no bracelet is visible at all. Never show two
-bracelets at the same time. The entire video happens in the one ravine.
+0-1 seconds: the pool is calm, exactly as in @Image 1. In the last part of
+this range the surface begins to swell in the right half of the frame. End
+state: the surface is domed but unbroken, and nothing is above the water.
 
-0-1 seconds: the red-stone bracelet hangs motionless above the calm pool,
-exactly as in @Image 1. End state: unchanged from @Image 1.
+1-3.5 seconds: the top row of stones breaks through the surface and the
+bracelet lifts steadily out of the water, keeping its horizontal orientation,
+with water running off the settings in vertical sheets and droplets falling
+from the stones back into the pool. It slows and settles. End state: the
+frame matches @Image 2 — the bracelet motionless in the air, the last
+droplets falling from it, rings spreading below.
 
-1-5 seconds: the bracelet sinks straight down into the pool and disappears
-under the surface. The surface closes to the calm state defined by @Image 2,
-then breaks open into the crown defined by @Image 3, and the ice-blue stone
-version rises out in its place with water sheeting off it, and settles.
-End state: the frame matches @Image 4.
+3.5-6 seconds: the bracelet hangs completely motionless. It does not rotate,
+swing, drift, grow or shrink. The droplets stop, the rings fade to the edges
+of the frame, the water becomes fully calm and the reflection of the stones
+resolves into a steady mirrored line. End state: identical to @Image 2.
 
-5-9 seconds: the same exchange, ending with the deep green stone version.
-End state: the frame matches @Image 5.
+6-9 seconds: the bracelet descends. It lowers slowly and steadily over the
+whole of this time range, keeping its horizontal orientation. Its lowest
+stones touch the water first; the surface dimples and climbs the settings.
+Halfway through, the bracelet is half submerged: its top row of stones is
+still above the surface, fully sharp, with water rising around the links. As
+the last stones go under, the surface throws up the crown of water defined by
+@Image 3 with droplets in the air. The crown falls back, rings spread outward
+and the surface closes over it. End state: no part of the bracelet is above
+the water; rings are still spreading.
 
-9-10 seconds: no further exchange. The last rings spread outward and the water
-returns to calm. End state: the frame is identical to @Image 5.
+9-10 seconds: the rings fade and the water returns to complete calm. End
+state: the frame is identical to @Image 1 — calm, empty water, nothing above
+it.
 
-Maintain throughout: the same ravine walls, the same red foliage on both sides,
-the same pale light shafts, the same water level, the same colour grade, and a
-completely locked-off camera. No push in, no pull out, no pan, no tilt, no
-orbit, no handheld shake, no focus change. Every version appears at the
-identical position, height, angle and tilt — only the stone colour differs.
-The reflection in the water always takes the colour of the stones currently
-above it.
+At every moment, whatever part of the bracelet is above the water surface is
+fully opaque and sharp. The bracelet is never removed from the frame by
+fading, dissolving, blurring, becoming transparent or cutting away, and it
+never appears by fading in. The only way it leaves the frame is by physically
+descending through the water surface, and the only way it appears is by
+physically rising through it.
 
-The jewel must remain exactly the product in the references: identical link
-shape, identical stone count, identical four-prong settings, identical box
-clasp, identical proportions and thickness. Improving light and material is
-allowed; redesigning is not. The links, clasp and settings must never morph,
-melt or change shape. The bracelet never opens, never bends out of its closed
-loop and never splits. It enters and leaves only through the water surface —
-never by fading, dissolving or appearing out of the air.
+Maintain throughout: the same ravine walls, the same red foliage on both
+sides, the same pale light shafts, the same water level, the same colour
+grade, and a completely locked-off camera. No push in, no pull out, no pan,
+no tilt, no orbit, no handheld shake, no focus change. The focal plane stays
+exactly where it is in @Image 1. The reflection in the water takes the colour
+of the stones above it.
 
-Do not add text, logos, watermarks, subtitles or interface elements. Do not add
-hands, people, animals, fish, smoke, sparkles, lens flares, extra jewellery or
-floating gemstones. Do not cut at any point: the entire video is one continuous
-locked-off take.
+The jewel must remain exactly the product in @Image 2: identical link shape,
+identical stone count, identical four-prong settings, identical box clasp,
+identical proportions and thickness, identical stone colour and metal tone.
+Improving light and material is allowed; redesigning is not. The links, clasp
+and settings must never morph, melt or change shape. The bracelet never
+opens, never bends out of its closed loop and never splits.
 
-(No music)
-<Water breaks upward and falls back into a still pool>
-<Droplets patter on the surface>
-No subtitles.
-```
-
-## Render 3 — groen, koningsblauw, goud
-
-Upload in deze volgorde: `18401abe`, `9bf47222`, `73a88fe2`, `c7953579`, `4fc730ce`.
-
-```
-Use @Image 1 through @Image 5 as keyframes in this order.
-
-@Image 1 is the first frame. It defines the opening composition: one tennis
-bracelet with a silver-tone setting and deep green stones, suspended
-horizontally above a dark pool in a stone ravine, in exactly the position,
-angle and tilt shown; red foliage on the left and right, pale blue light
-shafts at the back, its stones mirrored in calm water, and the locked camera
-direction.
-
-@Image 2 defines the recurring closed-surface state, used twice: the same
-ravine and the same camera with a calm, empty water surface and nothing above
-it. No jewellery is visible in this state.
-
-@Image 3 defines the recurring broken-surface state, used twice: the same
-ravine and the same camera, with the water surface broken open in the right
-half of the frame — a rising crown of water with separate airborne droplets
-and concentric rings spreading outward. No jewellery is visible in this state.
-
-@Image 4 defines the second settled state: the same bracelet with deep royal
-blue stones — dark and saturated, like sapphire — in the identical position,
-angle and tilt.
-@Image 5 is the last frame. It defines the closing composition: the same
-bracelet with a gold-tone setting and clear stones, in the identical position,
-angle and tilt, its stones mirrored in a calm pool.
-
-@Image 1, @Image 4 and @Image 5 are three colourways of ONE bracelet, not
-three different bracelets. Exactly one bracelet is visible at any moment;
-during each water exchange no bracelet is visible at all. Never show two
-bracelets at the same time. The entire video happens in the one ravine.
-
-0-1 seconds: the green-stone bracelet hangs motionless above the calm pool,
-exactly as in @Image 1. End state: unchanged from @Image 1.
-
-1-5 seconds: the bracelet sinks straight down into the pool and disappears
-under the surface. The surface closes to the calm state defined by @Image 2,
-then breaks open into the crown defined by @Image 3, and the royal blue stone
-version rises out in its place with water sheeting off it, and settles.
-End state: the frame matches @Image 4.
-
-5-9 seconds: the same exchange, ending with the gold-tone version with clear
-stones. Note that here the metal changes from silver-tone to gold-tone as
-well as the stones. End state: the frame matches @Image 5.
-
-9-10 seconds: no further exchange. The last rings spread outward and the water
-returns to complete calm, the reflection resolving into a steady mirrored
-line. End state: the frame is identical to @Image 5.
-
-Maintain throughout: the same ravine walls, the same red foliage on both sides,
-the same pale light shafts, the same water level, the same colour grade, and a
-completely locked-off camera. No push in, no pull out, no pan, no tilt, no
-orbit, no handheld shake, no focus change. Every version appears at the
-identical position, height, angle and tilt — only the stone colour and, in the
-last exchange, the metal tone differ. The reflection in the water always takes
-the colour of the stones currently above it.
-
-The jewel must remain exactly the product in the references: identical link
-shape, identical stone count, identical four-prong settings, identical box
-clasp, identical proportions and thickness. Improving light and material is
-allowed; redesigning is not. The links, clasp and settings must never morph,
-melt or change shape. The bracelet never opens, never bends out of its closed
-loop and never splits. It enters and leaves only through the water surface —
-never by fading, dissolving or appearing out of the air.
-
-Do not add text, logos, watermarks, subtitles or interface elements. Do not add
-hands, people, animals, fish, smoke, sparkles, lens flares, extra jewellery or
-floating gemstones. Do not cut at any point: the entire video is one continuous
-locked-off take.
+Do not add text, logos, watermarks, subtitles or interface elements. Do not
+add hands, people, animals, fish, smoke, sparkles, lens flares, extra
+jewellery or floating gemstones. Do not cut at any point: the entire video is
+one continuous locked-off take.
 
 (No music)
 <Water breaks upward and falls back into a still pool>
@@ -275,16 +147,27 @@ locked-off take.
 No subtitles.
 ```
 
-## Knippen zodra de renders er zijn
+## Keuren (per render, in deze volgorde)
+
+1. Sluiting en schakels heel, steenaantal gelijk — anders afkeuren, wat de rest ook doet.
+2. Opkomst fysiek: sluiers en druppels, geen fade-in.
+3. Zinken fysiek: half onder zichtbaar, kroon, sluit. Mechanisch: `slice.py` meldt `ECHT ZINK gebruikt`; meldt hij `klif`, dan is het een fade.
+4. Camera stil; blad en lichtschachten blijven staan.
+5. Eindframe = leeg kalm water (nodig voor de film).
+
+Aantal: minimaal 7 (één per kleur). Aanbevolen: 2 per kleur, de betere wordt
+gemeten gekozen. Goud (de ruststand van de sectie) verdient de meeste zorg.
+
+## Knippen en plakken
 
 ```
-pip install imageio-ffmpeg          # levert een statische ffmpeg 7
-python3 slice.py R1.mp4 <lege-plaat.png> web-r1 01-zilver-helder,02-zilver-zwart,03-zilver-rood
-python3 slice.py R2.mp4 <lege-plaat.png> web-r2 04-zilver-ijsblauw,05-zilver-groen
-python3 slice.py R3.mp4 <lege-plaat.png> web-r3 06-zilver-koningsblauw,07-goud-helder
+pip install imageio-ffmpeg
+python3 slice.py <render>.mp4 <lege-plaat>.png web-<kleur> <nn-kleurnaam>
+python3 film.py film.mp4 0.4 <lege-plaat>.png <renders in gewenste volgorde>
 ```
 
-Per kleur: `-in.mp4/.webm` (scharnier → rust, 0,90 s), `-uit.*` (omgekeerd),
-`-poster.jpg` (rustframe uit het plateau). Het vierde account is de herkansing
-voor de render die mislukt; render 1 (drie keer rijzen, opening uit niets) is
-de waarschijnlijkste.
+`slice.py` levert per kleur `-in`, `-uit` (omgekeerde opkomst, terugval),
+`-uit-echt` (het werkelijke zinken, als het een helling is) en `-poster`.
+`film.py` kort per render kop en staart leeg water in tot 0,4 s rond de actie en
+plakt met een crossfade van 0,4 s. Filmvolgorde (voorstel): helder → zwart →
+rood → ijsblauw → groen → koningsblauw → goud.

@@ -540,3 +540,9 @@ Serhat genereerde render 1 op JXP en zag dat de armbanden bij het terugzakken �
 De oorzaak is de prompt, niet het model. De opkomst had drie zinnen fysica en kreeg fysica terug; het zinken had één woord, *disappears*, en kreeg een fade. Vastgelegd in [[veyr-seedance-recepten]] als regel: elke uitgang krijgt hetzelfde tijdvak, dezelfde tussentoestand en dezelfde eindtoestand als een ingang, plus een opaciteitsregel. De splashplaat gaat naar het zinken, waar hij fysisch hoort.
 
 Twee eigen fouten gevangen. `slice.py` draaide `main()` bij import en las de fps-tag van de container (24,06) terwijl ffmpeg 60 tbr decodeert; nu een `__main__`-guard en frames tellen. Daarna bleek de render voor de site al bruikbaar: de UIT-clip is de omgekeerde opkomst, dus de fade raakt geen webasset — helder, zwart en rood staan klaar. De herkansing dient alleen de doorlopende film, en dat is Serhats keuze met de accounts die hij nog heeft.
+
+## [2026-09-22] regie | Ravijn: onbeperkte accounts, dus één kleur per render
+
+Serhat kan onbeperkt trial-accounts maken. Daarmee kantelt het ontwerp van zuinig naar goed: niet drie kleuren in 10 s maar **één**, met 2,5 s voor de opkomst en 3 s voor het zinken — de ruimte die render 1 miste. Elke render begint en eindigt op de lege plaat, dus elke clip staat op zichzelf en de renders plakken in elke volgorde tot een film.
+
+Eerst getest, toen opgeschreven: op één-kleur-animatics vindt de knipper precies één kleur, aanvaardt het echte zinken en legt de poster op het plateau; een nieuwe `film.py` kort per render het lege water in en plakt met een crossfade van 0,4 s op leeg water. Twee randgevallen gevangen: de staart leeg water werd als extra kleur geteld, en zonder inkorten zat er drie seconden niets tussen twee kleuren. Prompt-sjabloon met zeven kleurvakken, keurlijst en scripts in [[aurelis-ravine-pipeline]].

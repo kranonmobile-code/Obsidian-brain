@@ -103,6 +103,8 @@ def main():
         naam = namen[k] if k < len(namen) else "%02d-extra" % (k+1)
         seg = sig[h[k]:randen[k+1]]
         smax, smin = max(seg), min(seg)
+        if smax < min(sig) + 0.30 * (max(sig) - min(sig)):
+            continue                           # leeg water aan kop of staart
         # plateau: alle frames binnen 10% van de segmentpiek; rust = het midden
         plat = [i for i, v in enumerate(seg) if v >= smin + 0.90 * (smax - smin)]
         rust = (h[k] + plat[len(plat)//2]) / fps

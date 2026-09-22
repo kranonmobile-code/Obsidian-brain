@@ -215,7 +215,11 @@ Serhat leverde tien 16:9-platen van 1672×941 aan: één lege stille plas, één
 
 **Wat dat uitsluit:** de armband uitsnijden als PNG en over één bewegende achtergrondvideo leggen. Dat gooit precies de reflectie weg die het beeld duur maakt, en een PNG kan niet meebewegen met water dat ronder golft. Hele frames houden is dus geen luxe maar een eis.
 
-### HERZIEN 21-09 (avond): drie renders van 10 s, want de trial geeft 10 s per account
+### HERZIEN 22-09: één kleur per render — accounts zijn onbeperkt
+
+Serhat kan onbeperkt trial-accounts maken. Dan is de eenheid niet meer “zo veel mogelijk in 10 s” maar “zo goed mogelijk in 10 s”: **één kleur per render**, leeg water → opkomst → rust → zinken → leeg water. Twee fysieke gebeurtenissen met elk 2,5–3 s ruimte, precies wat render 1 miste. Elke render begint en eindigt op dezelfde lege plaat: elke clip staat op zichzelf, een mislukking kost één kleur, en de renders plakken in elke volgorde tot een film. Prompt-sjabloon, kleurvakken, keurlijst en `film.py` in [[aurelis-ravine-pipeline]]. Minimaal 7 renders, aanbevolen 2 per kleur.
+
+### Vervangen 21-09 (avond): drie renders van 10 s, want de trial gaf 10 s per account
 
 JXP.com geeft één gratis Seedance 2.5-render van 10 s per account; Serhat maakt er drie of vier. Zeven kleuren plus opening = zeven keer oprijzen = **3 + 2 + 2**. Elke render eindigt op een stilhangende kleur en de volgende begint op diezelfde plaat. Getest op drie animatics: naden 0,000, posters op het plateau. Prompts, uploadvolgorde en de knippijplijn staan nu in `assets/visuals/aurelis-ravine/` ([[aurelis-ravine-pipeline]]). Het vierde account is de herkansing.
 
