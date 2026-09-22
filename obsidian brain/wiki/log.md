@@ -550,3 +550,13 @@ Eerst getest, toen opgeschreven: op één-kleur-animatics vindt de knipper preci
 ## [2026-09-22] analyse | “Oneindig credits” bestaat niet; de limiet is contextgewicht
 
 Serhat wilde `awesome-free-models` op mij toepassen tegen de sessielimiet. Gelezen (66 KB, 327 links, geverifieerd 20-09) en gemeten: het model van een sessie is niet van binnenuit te vervangen, de routers die “met Claude Code werken” ruilen Claude in voor een open model via `ANTHROPIC_BASE_URL` op de eigen machine, en deze omgeving blokkeerde een leestest naar een derde-partij-endpoint als *Traffic Redirection*. De echte hefboom staat in ons eigen huis: `current-state.md` weegt ~12.900 tokens en wordt elke sessie geïnjecteerd. Wat wél kan — mechanisch werk naar een EU-gehost gratis werkmodel — staat met voorwaarden in [[brein-architectuur]]. Niets gebouwd; eerst de eigenaarskeuze over data en provider.
+
+## [2026-09-22] regie | Levende achtergrond in de ravijnprompt, met een sluitende bladcyclus
+
+Serhat wil blad en wind in beweging zien terwijl de clip nog op @Image 1 terugkomt. Dat is een echte spanning: beweging die niet sluit breekt de aansluiting tussen renders, en bewegend blad is ruis voor de scharnierdetectie van `slice.py`.
+
+Eerst gemeten, toen geschreven. Een gesimuleerde bladzwaai van 6 px over de lege plaat levert 4,5 % van het armbandsignaal in de oude detectiezone; de drempel ligt op 35 %, dus het overleeft ruim. De zone is toch versmald tot `x .40–0,94` — de rechterrand draagt het meeste blad — wat de verhouding naar 3,4 % brengt en het signaal versterkt. Op de echte render R1 blijven de scharnieren identiek (0,00 / 3,83 / 7,17 s) en werken de klif- en hellingpoort ongewijzigd.
+
+In de prompt is de stilstand-instructie vervangen door een levende achtergrond met drie grenzen: kleine amplitude, geen blad dat binnenkomt, vertrekt of valt, en een cyclus die in de laatste seconde terugkeert naar de beginstand zodat het slotframe het openingsframe blijft. Ravijnwand, rots, waterpeil en kadrering blijven expliciet onbewogen.
+
+Eigen fout onderweg: mijn eerste bewerking zocht op koppeltekens waar het bestand em-streepjes heeft, en omdat de commit als losse opdracht achter het script stond werd `228d758` alsnog gemaakt met alleen de zonewijziging erin — de boodschap claimde meer dan de commit bevatte. Rechtgezet in de volgende commit; de bewerking is nu regelgebaseerd en aan het slagen geketend.

@@ -99,7 +99,8 @@ droplets falling from it, rings spreading below.
 3.5-6 seconds: the bracelet hangs completely motionless. It does not rotate,
 swing, drift, grow or shrink. The droplets stop, the rings fade to the edges
 of the frame, the water becomes fully calm and the reflection of the stones
-resolves into a steady mirrored line. End state: identical to @Image 2.
+resolves into a steady mirrored line. End state: the bracelet and the framing
+match @Image 2 exactly; only the foliage and the light have moved on.
 
 6-9 seconds: the bracelet descends. It lowers slowly and steadily over the
 whole of this time range, keeping its horizontal orientation. Its lowest
@@ -111,9 +112,10 @@ the last stones go under, the surface throws up the crown of water defined by
 and the surface closes over it. End state: no part of the bracelet is above
 the water; rings are still spreading.
 
-9-10 seconds: the rings fade and the water returns to complete calm. End
-state: the frame is identical to @Image 1 — calm, empty water, nothing above
-it.
+9-10 seconds: the rings fade and the water returns to complete calm, and the
+foliage arrives back at the positions it holds in @Image 1. End state: the
+closing frame matches the opening frame of @Image 1 — calm, empty water,
+nothing above it, the leaves back where they started.
 
 At every moment, whatever part of the bracelet is above the water surface is
 fully opaque and sharp. The bracelet is never removed from the frame by
@@ -122,12 +124,35 @@ never appears by fading in. The only way it leaves the frame is by physically
 descending through the water surface, and the only way it appears is by
 physically rising through it.
 
-Maintain throughout: the same ravine walls, the same red foliage on both
-sides, the same pale light shafts, the same water level, the same colour
-grade, and a completely locked-off camera. No push in, no pull out, no pan,
-no tilt, no orbit, no handheld shake, no focus change. The focal plane stays
-exactly where it is in @Image 1. The reflection in the water takes the colour
-of the stones above it.
+The background is alive for the whole ten seconds, at an amplitude small
+enough that it never competes with the bracelet:
+
+The red foliage on both sides sways gently and continuously, as if a slow
+draught were moving through the ravine. Individual leaves rock and turn a few
+degrees on their stems, catching and losing the light as they turn. The
+branches barely move; the motion lives in the leaves.
+
+The pale blue light shafts at the back of the ravine drift and shimmer
+slowly, brightening and dimming a little as they move.
+
+Beyond the rings the bracelet makes, the water surface carries a constant
+fine texture, and the small red leaves already floating on it bob and turn
+slowly in place without drifting away.
+
+The sway is continuous but it closes: by the final second the foliage has
+returned to the positions it holds in @Image 1, so the closing frame matches
+the opening frame.
+
+The sway is small — a leaf moves about its own width, never further. No leaf
+ever enters the frame from outside and no leaf ever leaves it. No leaf
+detaches from a branch or falls.
+
+Maintain throughout: the same ravine walls, the same rock, the same water
+level, the same framing, the same colour grade, and a completely locked-off
+camera. No push in, no pull out, no pan, no tilt, no orbit, no handheld
+shake, no focus change. The focal plane stays exactly where it is in
+@Image 1. The reflection in the water takes the colour of the stones above
+it.
 
 The jewel must remain exactly the product in @Image 2: identical link shape,
 identical stone count, identical four-prong settings, identical box clasp,
@@ -144,6 +169,7 @@ one continuous locked-off take.
 (No music)
 <Water breaks upward and falls back into a still pool>
 <Droplets patter on the surface>
+<A faint draught moves through the leaves>
 No subtitles.
 ```
 
@@ -152,11 +178,30 @@ No subtitles.
 1. Sluiting en schakels heel, steenaantal gelijk — anders afkeuren, wat de rest ook doet.
 2. Opkomst fysiek: sluiers en druppels, geen fade-in.
 3. Zinken fysiek: half onder zichtbaar, kroon, sluit. Mechanisch: `slice.py` meldt `ECHT ZINK gebruikt`; meldt hij `klif`, dan is het een fade.
-4. Camera stil; blad en lichtschachten blijven staan.
-5. Eindframe = leeg kalm water (nodig voor de film).
+4. Camera stil; ravijnwand, rots, waterpeil en kadrering onbewogen.
+5. Blad beweegt **zacht** en trekt de aandacht niet van de armband weg; geen blad valt, komt binnen of verdwijnt.
+6. Eindframe = leeg kalm water met het blad terug op zijn beginplek (nodig voor de film).
+7. Meer beweging is meer entropie: let extra op de sluiting en de schakels. Faalt de productlock, dan is de rest irrelevant.
 
 Aantal: minimaal 7 (één per kleur). Aanbevolen: 2 per kleur, de betere wordt
 gemeten gekozen. Goud (de ruststand van de sectie) verdient de meeste zorg.
+
+## Gemeten: bewegend blad breekt de scharnierdetectie niet
+
+`slice.py` meet de aanwezigheid van de armband als het verschil met de lege plaat
+binnen een zone. Bewegend blad zit deels in die zone en is dus ruis. Gemeten op
+22-09 met een gesimuleerde bladzwaai over de lege plaat:
+
+| zone | ruis 3 px | ruis 6 px | armbandsignaal | ruis/signaal |
+|---|---|---|---|---|
+| oud `x .38–1.00` | 0,53 | 0,97 | 21,5 | 4,5 % |
+| **nieuw `x .40–0,94`** | 0,47 | 0,90 | 26,1 | **3,4 %** |
+
+De rechterrand is nu uitgesloten: daar hangt het meeste blad. De drempel voor een
+scharnier ligt op 35 % van het bereik, dus 3,4 % ruis is ruim veilig. Getoetst op
+de echte render R1: identieke scharnieren (0,00 / 3,83 / 7,17 s), klif-poort en
+helling-poort ongewijzigd.
+
 
 ## Knippen en plakken
 
