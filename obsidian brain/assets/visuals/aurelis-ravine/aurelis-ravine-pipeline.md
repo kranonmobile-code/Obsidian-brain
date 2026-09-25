@@ -179,6 +179,60 @@ one continuous locked-off take.
 No subtitles.
 ```
 
+## HERZIEN 25-09 (avond): bevroren ankers — de enige werkwijze die plakken toelaat
+
+Serhat leverde een Gemini Omni Flash 1.1-render die er beter uitziet dan alles daarvoor
+(ijsblauw → groen → goud, vloeiend, echt water), maar die niet te plakken is. Gemeten:
+
+| wat | meting |
+|---|---|
+| achtergrondbeweging frame-op-frame | **0,68 tot 6,38** — nooit in de buurt van nul |
+| rustigste punt in de hele clip | nog altijd **1,16** |
+| eerste frame vs laatste frame | **16,98** — de clip keert niet terug naar zijn begin |
+
+Daarmee is het probleem exact benoemd: **er bestaat geen frame waarop geknipt kan worden.**
+Mijn eerdere instructie — “de bladcyclus sluit in de laatste seconde” — was te zwak. Sluiten
+is niet genoeg; op het ankerpunt moet het beeld **stilstaan**.
+
+### De regel die alles oplost
+
+> Een clip heeft drie **bevroren ankers**. Daar staat het héle kader stil: geen rimpeling,
+> geen blad, geen lichtverschuiving. Beweging bestaat alleen *tussen* de ankers.
+
+- **Anker E** — de lege plas, glad als glas. Eerste én laatste frame van elke clip.
+- **Anker H(kleur)** — de zweefstand, alles stil. Het midden van elke clip.
+
+“Levende achtergrond” en “plakbaar” zijn tegenstrijdig; de verzoening is dat de achtergrond
+leeft *tijdens* de beweging en rust *op* de ankers.
+
+### Wat dat aan bouwstenen oplevert
+
+Eenheid: **één kleur per clip van 10 s**, `E → opkomst → H → val → E`. Daaruit knip ik:
+
+| deel | van → tot | gebruik |
+|---|---|---|
+| `in_X` | E → H(X) | de kleur arriveert |
+| `hold_X` | het bevroren venster op H(X) | ruststand van de sectie |
+| `out_X` | H(X) → E | de kleur vertrekt |
+
+Omdat elke clip op hetzelfde bevroren E begint en eindigt, sluit **elke `out` op elke `in`**
+aan. Zeven clips dekken alle 42 overgangen, en de film is een willekeurige volgorde.
+
+### Scènelijn: kies er één
+
+De Gemini-scène is een **andere wereld** dan de Seedance-platen — andere rots, andere mist,
+ander blad. Mengen geeft een scènewissel midden in de film. De Gemini-scène wint op kwaliteit,
+dus de ankerframes zijn daaruit geëxporteerd op 1280x720 en liggen hier als
+`anker-leeg.png`, `anker-ijsblauw.png`, `anker-groen.png`, `anker-goud.png`. Die vervangen de
+oude platen als referentie. Voor helder, zwart, rood en koningsblauw bestaat nog geen
+anker in deze scène.
+
+### Zweefloop: pas daarna
+
+Een bewegende ruststand is een aparte generatie per kleur, naadloos van H(X) naar H(X).
+Doe dat pas als de bevroren ruststand dood aanvoelt — niet ervoor. Een stilstaand frame met
+wat glans in post kost niets en is vaak genoeg.
+
 ## BESLIST 25-09: drie kleuren per render van 10 s, met een snelle val
 
 Serhat koos na het zien van beide vormen voor het formaat van render 1 — drie kleuren in

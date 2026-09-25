@@ -602,3 +602,13 @@ Daarmee is de vorm beslist: drie kleuren per 10 s. Dat dwingt een correctie op w
 Kleurkeuze voor render 2 op gemeten grond: **ijsblauw → groen → goud**, niet koningsblauw. Goud is het producthero-beeld in Shopify; koningsblauw bestaat daar nog niet als `Colorway`.
 
 Randgeval onderweg: de container was een verse kloon en had deze branch nog niet opgehaald, waardoor `git log` alleen `main` toonde en het leek of tien commits weg waren. Een `fetch` bracht ze terug; de lokale branch is met `merge --ff-only` bijgetrokken, zonder iets te verwijderen.
+
+## [2026-09-25] regie | Bevroren ankers: waarom “sluiten” niet genoeg was
+
+Serhat leverde een Gemini Omni Flash 1.1-render die er beter uitziet dan alles daarvoor, en stelde zelf de goede diagnose: de achtergrond beweegt continu, dus er is geen moment om op te knippen. Gemeten en bevestigd: de achtergrondbeweging loopt van 0,68 tot 6,38 frame-op-frame en het rustigste punt in de hele clip zit nog op 1,16; eerste tegen laatste frame verschilt 16,98, dus de clip keert niet terug naar zijn begin.
+
+Dat legt een fout in mijn eigen instructie bloot. Ik vroeg dat de bladcyclus “in de laatste seconde terugkeert naar de beginstand”. Sluiten is te zwak: op een knippunt moet het beeld **stilstaan**, niet terugkeren. De regel is nu drie **bevroren ankers** per clip — lege plas aan begin en eind, zweefstand in het midden — waar het hele kader stilstaat, en beweging bestaat alleen ertussen. Levende achtergrond en plakbaarheid zijn tegenstrijdig; de verzoening is dat de achtergrond leeft tijdens de beweging en rust op de ankers.
+
+Daarmee levert elke clip drie bouwstenen (`in`, `hold`, `out`) en sluit elke `out` op elke `in` aan, dus zeven clips dekken alle 42 overgangen.
+
+Tweede vondst: de Gemini-scène is een andere wereld dan de Seedance-platen. Mengen zou een scènewissel midden in de film geven. De ankerframes zijn daarom uit Serhats eigen video geëxporteerd op 1280x720 — leeg, ijsblauw, groen, goud — en vervangen de oude platen als referentie. Voor helder, zwart, rood en koningsblauw bestaat nog geen anker in deze scène.
