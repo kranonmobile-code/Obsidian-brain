@@ -630,3 +630,23 @@ test('client credentials: a refused grant stops before the Admin API is called',
   assert.equal(adminCalls, 0, 'zonder token wordt de Admin API niet aangeroepen');
   clearTokenCache();
 });
+
+test('ShopifyAdmin: de kortingscode stuurt geen abonnementsvelden mee', async () => {
+  // Een winkel zonder abonnementen weigert appliesOnOneTimePurchase en
+  // appliesOnSubscription met "field is not permitted without the shop using
+  // subscriptions"; weggelaten past Shopify de code toe op gewone aankopen.
+  let gezien = null;
+  const fetchImpl = async (_url, init) => {
+    const body = JSON.parse(init.body);
+    gezien = body.variables.basicCodeDiscount;
+    return new Response(JSON.stringify({ data: { discountCodeBasicCreate: {
+      codeDiscountNode: { id: 'gid://shopify/DiscountCodeNode/55' }, userErrors: [],
+    } } }), { status: 200 });
+  };
+  const s = new ShopifyAdmin(SHOP, 't', '2025-07', fetchImpl);
+  const res = await s.createDiscountCode({ code: 'SERHAT10', title: 'Ambassador SERHAT10', pct: 0.1, oncePerCustomer: false, startsAt: '2026-09-25T00:00:00Z' });
+  assert.equal(res.id, 'gid://shopify/DiscountCodeNode/55');
+  assert.deepEqual(Object.keys(gezien.customerGets).sort(), ['items', 'value']);
+  assert.equal(gezien.customerGets.value.percentage, 0.1);
+  assert.equal(gezien.customerGets.items.all, true);
+});

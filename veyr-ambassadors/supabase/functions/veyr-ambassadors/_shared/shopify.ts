@@ -129,11 +129,13 @@ export class ShopifyAdmin {
         usageLimit: null,
         appliesOncePerCustomer: input.oncePerCustomer,
         context: { all: 'ALL' },
+        // appliesOnOneTimePurchase / appliesOnSubscription are rejected outright on a shop
+        // without subscriptions ("field is not permitted without the shop using
+        // subscriptions"). Omitted, Shopify applies the code to one-time purchases, which
+        // is exactly what an ambassador code needs.
         customerGets: {
           value: { percentage: input.pct },
           items: { all: true },
-          appliesOnOneTimePurchase: true,
-          appliesOnSubscription: false,
         },
         combinesWith: { orderDiscounts: false, productDiscounts: false, shippingDiscounts: true },
       },
