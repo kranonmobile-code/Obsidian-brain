@@ -179,6 +179,26 @@ one continuous locked-off take.
 No subtitles.
 ```
 
+## BESLIST 25-09: drie kleuren per render van 10 s, met een snelle val
+
+Serhat koos na het zien van beide vormen voor het formaat van render 1 — drie kleuren in
+10 s — en niet voor één kleur per render. Het één-kleur-sjabloon hieronder blijft staan als
+naslag, maar is niet langer de productievorm.
+
+**Gevolg voor het zinken, en een correctie op mijn eigen instructie.** Bij 3,3 s per kleur is
+er geen ruimte voor de trage daling van drie seconden die het één-kleur-sjabloon vraagt. Die
+eis vocht bovendien tegen de fysica: een sieraad dat in water valt gáát snel. De gemeten fout
+in render 1 was nooit de snelheid maar dat de armband **fadete** in plaats van bewoog. De eis
+is daarom omgedraaid — **snel en fysiek** in plaats van traag en fysiek. Een val van ongeveer
+een halve seconde met een lage brede inslag is geloofwaardiger én haalbaar binnen het formaat.
+De horizontale lock en het verbod op kolom, jet, spike en fontein blijven onverkort gelden.
+
+**Kleurvolgorde.** Render 1 dekte helder, zwart en rood (bevestigd op het contactvel van
+25-09). Render 2 wordt **ijsblauw → groen → goud**, niet ijsblauw-groen-koningsblauw: goud is
+het producthero-beeld in Shopify en hoort in de eerste helft van de serie, terwijl
+koningsblauw daar nog steeds geen verkoopbare `Colorway` is ([[open-questions]]). Werk aan een
+kleur die niet in de winkelwagen past, wacht.
+
 ## Keuren (per render, in deze volgorde)
 
 1. Sluiting en schakels heel, steenaantal gelijk — anders afkeuren, wat de rest ook doet.

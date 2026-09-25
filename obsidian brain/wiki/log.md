@@ -592,3 +592,13 @@ De iconen mappen 1:1 op de zeven drum-items, maar passen niet zomaar in het slot
 Twee eigen fouten onderweg, allebei door een poort gevangen. De eerste poort sloeg aan op mijn eigen commentaar, waar ik beschrijf welke regels verwijderd zijn — vals alarm, gate toetst nu de code zonder het commentaarblok. De tweede was echt: mijn CSS-selectorregel raakte naderhand ook de `url(#...)`-verwijzingen, waardoor het id-achtervoegsel er twee keer stond terwijl de definitie het een keer had. Geen enkele gradient zou zijn opgelost en alle zeven iconen hadden zwart gerenderd. De lookahead bevatte `{`, precies het eerste teken van het achtervoegsel. Volgorde omgedraaid, `{` eruit, en er is nu een poort die een dubbel achtervoegsel afvangt.
 
 Gebouwd, lokaal gerenderd op 1440 en 390 (gradienten lossen op, negen defs per icoon), geschreven naar de draft en byte-exact teruggelezen: 62.543 bytes, md5 `407ef7ba9b183fcbb59970772863f30a`, gzip 11.058. Bron, bouwscript en de twee schermafdrukken staan in [[veyr-jewel-icons]]; de aangeleverde preview als immutable bron in [[sources]]. Niets gepubliceerd, niets live geverifieerd.
+
+## [2026-09-25] regie | Drie kleuren per render blijft; de val wordt snel in plaats van traag
+
+Serhat stuurde render 1 terug met “deze vond ik goed” en vroeg de volgende drie. Geïdentificeerd op bestandsgrootte (12.979.189) en Seedance-id: dezelfde render als 21-09. Het contactvel bevestigt helder → zwart → rood.
+
+Daarmee is de vorm beslist: drie kleuren per 10 s. Dat dwingt een correctie op wat ik zelf eerder voorschreef. Ik vroeg een **trage** daling van drie seconden; bij 3,3 s per kleur past die niet, en ze vocht sowieso tegen de fysica — een sieraad dat in water valt gaat snel. De gemeten fout in render 1 was nooit de snelheid maar dat de armband fadete in plaats van bewoog. De eis is nu snel en fysiek: een val van ongeveer een halve seconde met een lage brede inslag. Horizontale lock en het verbod op waterkolom blijven.
+
+Kleurkeuze voor render 2 op gemeten grond: **ijsblauw → groen → goud**, niet koningsblauw. Goud is het producthero-beeld in Shopify; koningsblauw bestaat daar nog niet als `Colorway`.
+
+Randgeval onderweg: de container was een verse kloon en had deze branch nog niet opgehaald, waardoor `git log` alleen `main` toonde en het leek of tien commits weg waren. Een `fetch` bracht ze terug; de lokale branch is met `merge --ff-only` bijgetrokken, zonder iets te verwijderen.
