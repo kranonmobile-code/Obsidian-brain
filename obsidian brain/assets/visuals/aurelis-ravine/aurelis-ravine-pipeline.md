@@ -179,6 +179,52 @@ one continuous locked-off take.
 No subtitles.
 ```
 
+## HERZIEN 25-09 (nacht): bevriezen kan niet — de naad gaat naar de montage
+
+Twee clips met de bevriezingsinstructie gemeten. Beide falen, en op dezelfde manier:
+
+| | clip A | clip B |
+|---|---|---|
+| frames onder de knipdrempel (0,35) | **0 van 239** | **0 van 239** |
+| rustigste moment | 0,44 | 0,46 |
+| eerste vs laatste frame | 24,44 | 24,83 |
+
+En de beslissende meting: **de clips beginnen niet eens op hetzelfde beeld.** A(0) tegen B(0)
+verschilt 10,01; A(0) tegen de meegegeven lege plaat 10,73. De oorzaak is structureel —
+**Gemini Omni Flash kent geen `start_image`/`end_image`-vergrendeling**, alleen
+`image_references`. Hij interpreteert de referentie, hij reproduceert hem niet. Seedance 2.0
+en 2.5 hebben die vergrendeling wél. Bevriezing vragen aan Gemini is dus geen prompt-kwestie
+maar een modelkenmerk; blijven vragen kost generaties zonder uitzicht.
+
+### De naad hoort in de montage, niet in het model
+
+Gemeten op de echte clips: een **dissolve van 0,60 s op leeg water** brengt de sprong van
+**10,01** (harde knip) naar **2,98**, tegen een normale beeldbeweging van 1,0–1,7 per 0,1 s.
+Korter (0,30 s) geeft 4,80; langer wordt weer slechter (1,00 s → 5,18; 1,60 s → 7,65) omdat de
+dissolve dan over de armbandbeweging valt in plaats van over stil water. **0,60 s is het
+optimum**, en water en mist zijn precies het soort beeld dat een dissolve verbergt.
+
+### Wat we nog aan het model vragen: alleen de opkomst
+
+Vraag het model uitsluitend wat het goed doet: `leeg → opkomst → zweven`, één kleur, 10 s.
+Alles daarna is montage:
+
+| bouwsteen | hoe |
+|---|---|
+| `in_X` | de opkomst zelf |
+| `out_X` | diezelfde opkomst **achteruit** |
+| `hold_X` | de zweefstaart |
+| naad | dissolve 0,60 s op leeg water |
+
+Eén clip per kleur volstaat. Zeven clips dekken alle 42 overgangen en de film.
+
+### Referentievideo: ja, maar de nieuwe
+
+Serhats voorstel om een bestaande clip als `video_reference` te gebruiken is juist — dat is
+waar die rol voor bestaat, en het maakt de beweging over alle kleuren gelijk. Maar neem de
+**Gemini-clip van 25-09** (ijsblauw/groen/goud), niet de Seedance-clip van 21-09: die laatste
+heeft een fade als uitgang, en beweging érven betekent de fade érven.
+
 ## HERZIEN 25-09 (avond): bevroren ankers — de enige werkwijze die plakken toelaat
 
 Serhat leverde een Gemini Omni Flash 1.1-render die er beter uitziet dan alles daarvoor

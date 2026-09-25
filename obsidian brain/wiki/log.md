@@ -612,3 +612,11 @@ Dat legt een fout in mijn eigen instructie bloot. Ik vroeg dat de bladcyclus “
 Daarmee levert elke clip drie bouwstenen (`in`, `hold`, `out`) en sluit elke `out` op elke `in` aan, dus zeven clips dekken alle 42 overgangen.
 
 Tweede vondst: de Gemini-scène is een andere wereld dan de Seedance-platen. Mengen zou een scènewissel midden in de film geven. De ankerframes zijn daarom uit Serhats eigen video geëxporteerd op 1280x720 — leeg, ijsblauw, groen, goud — en vervangen de oude platen als referentie. Voor helder, zwart, rood en koningsblauw bestaat nog geen anker in deze scène.
+
+## [2026-09-25] meting | Bevriezen kan Gemini niet; de naad verhuist naar de montage
+
+Twee clips met de bevriezingsinstructie gemeten: nul frames onder de knipdrempel, rustigste moment 0,44 en 0,46, eerste tegen laatste frame 24,4 en 24,8. De beslissende meting was een andere: de clips beginnen niet op hetzelfde beeld — A(0) tegen B(0) verschilt 10,01, A(0) tegen de meegegeven lege plaat 10,73. **Gemini Omni Flash heeft geen `start_image`/`end_image`-vergrendeling**, alleen `image_references`; hij interpreteert de referentie in plaats van hem te reproduceren. Seedance heeft die vergrendeling wel. Bevriezing blijven vragen was dus generaties uitgeven aan iets wat het model niet kan.
+
+Omgedraaid: de naad hoort in de montage. Gemeten op de echte clips brengt een dissolve van 0,60 s op leeg water de sprong van 10,01 (harde knip) naar 2,98, bij een normale beeldbeweging van 1,0 tot 1,7 per 0,1 s. Korter geeft 4,80, langer wordt weer slechter omdat de dissolve dan over de armbandbeweging valt. Aan het model vragen we voortaan alleen de opkomst; `out` is die opkomst achteruit, `hold` de zweefstaart, en één clip per kleur volstaat.
+
+Serhats eigen voorstel om een clip als `video_reference` te gebruiken is juist en wordt overgenomen — maar met de Gemini-clip van vandaag, niet met de Seedance-clip van 21-09: die heeft een fade als uitgang, en beweging erven betekent de fade erven.
