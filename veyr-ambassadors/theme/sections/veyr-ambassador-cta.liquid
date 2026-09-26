@@ -182,8 +182,9 @@
   }
 
   #veyr-amb-cta-{{ amb_id }}.ac-js.ac-in-view .ac-rise { opacity: 1; transform: none; }
-  #veyr-amb-cta-{{ amb_id }}.ac-js.ac-in-view .ac-rise:nth-child(2) { transition-delay: .06s; }
-  #veyr-amb-cta-{{ amb_id }}.ac-js.ac-in-view .ac-rise:nth-child(3) { transition-delay: .12s; }
+  /* The tag leads, the headline follows. Targeted by class, not by nth-child: the
+     optional eyebrow and note shift the child indexes. */
+  #veyr-amb-cta-{{ amb_id }}.ac-js .ac-h.ac-rise { transition-delay: .09s; }
 
   @media (prefers-reduced-motion: reduce) {
     #veyr-amb-cta-{{ amb_id }} .ac-cta { transition: none; }

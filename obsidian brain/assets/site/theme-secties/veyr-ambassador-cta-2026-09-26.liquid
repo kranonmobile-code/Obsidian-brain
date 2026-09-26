@@ -1,0 +1,289 @@
+{%- comment -%}
+  VEYR Ambassador CTA — homepage band that hands off to /pages/ambassadors.
+
+  Merkkern: the jewel carries no logo, so THE MARK lives in image and language.
+  An ambassador code is exactly that: the mark, made personal and public. The
+  headline says the product truth; the code chip is the single focal point and
+  teaches the mechanic without a claim. Loud in image, quiet in assertion —
+  the only numbers here are Serhat's own declared terms.
+
+  No product is shown, so there is nothing that can drift from product fidelity,
+  and no asset has to be produced.
+{%- endcomment -%}
+
+{%- liquid
+  assign amb_bg        = section.settings.bg_color
+  assign amb_text      = section.settings.text_color
+  assign amb_muted     = section.settings.muted_color
+  assign amb_accent    = section.settings.accent_color
+  assign amb_code      = section.settings.code_example | strip | upcase
+  assign amb_pct       = section.settings.discount_pct
+  assign amb_link      = section.settings.button_link
+  assign amb_emblem    = section.settings.emblem_url | strip
+  assign amb_id        = section.id
+-%}
+
+<style>
+  #veyr-amb-cta-{{ amb_id }} {
+    --ac-bg: {{ amb_bg }};
+    --ac-text: {{ amb_text }};
+    --ac-muted: {{ amb_muted }};
+    --ac-accent: {{ amb_accent }};
+    --ac-pad: clamp(64px, 11vw, 132px);
+    position: relative;
+    isolation: isolate;
+    background: var(--ac-bg);
+    color: var(--ac-text);
+    padding: var(--ac-pad) 20px;
+    overflow: hidden;
+  }
+
+  /* Depth, not decoration: one soft pool of light under the focal point. */
+  #veyr-amb-cta-{{ amb_id }}::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background: radial-gradient(58% 52% at 50% 34%, {{ amb_accent }}1f 0%, transparent 72%);
+    pointer-events: none;
+  }
+
+  {%- if amb_emblem != blank %}
+  /* THE MARK as a watermark: it should be felt, not read. It sits behind the tag
+     only, so the section keeps exactly one dominant focal point. */
+  #veyr-amb-cta-{{ amb_id }}::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: clamp(140px, 27%, 300px);
+    left: 50%;
+    width: min(420px, 62%);
+    aspect-ratio: 1 / 1;
+    transform: translate(-50%, -50%);
+    background: url({{ amb_emblem }}) center / contain no-repeat;
+    opacity: .035;
+    pointer-events: none;
+  }
+  {%- endif %}
+
+  #veyr-amb-cta-{{ amb_id }} .ac-in {
+    max-width: 780px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  #veyr-amb-cta-{{ amb_id }} .ac-eyebrow {
+    margin: 0 0 clamp(26px, 5vw, 38px);
+    font-family: var(--font-body--family, "Instrument Sans", Helvetica, Arial, sans-serif);
+    font-size: clamp(10px, 2.5vw, 12px);
+    font-weight: 500;
+    letter-spacing: .26em;
+    text-transform: uppercase;
+    color: var(--ac-muted);
+  }
+
+  /* The focal point: a struck metal tag. The mechanic, shown rather than told. */
+  #veyr-amb-cta-{{ amb_id }} .ac-chip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: .06em;
+    padding: clamp(14px, 3.4vw, 20px) clamp(20px, 5vw, 34px);
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, .14);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, .11) 0%, rgba(255, 255, 255, .03) 42%, rgba(0, 0, 0, .25) 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .28),
+      inset 0 -1px 0 rgba(0, 0, 0, .5),
+      0 22px 48px -26px rgba(0, 0, 0, .9);
+    font-family: var(--font-body--family, "Instrument Sans", Helvetica, Arial, sans-serif);
+    font-size: clamp(26px, 7.4vw, 46px);
+    font-weight: 600;
+    letter-spacing: .1em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  #veyr-amb-cta-{{ amb_id }} .ac-chip .ac-word { color: var(--ac-text); }
+  #veyr-amb-cta-{{ amb_id }} .ac-chip .ac-pct  { color: var(--ac-accent); }
+
+  #veyr-amb-cta-{{ amb_id }} .ac-chip-note {
+    margin: 14px 0 clamp(30px, 6vw, 44px);
+    font-family: var(--font-body--family, "Instrument Sans", Helvetica, Arial, sans-serif);
+    font-size: clamp(11px, 2.7vw, 13px);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ac-muted);
+  }
+
+  #veyr-amb-cta-{{ amb_id }} .ac-h {
+    margin: 0;
+    font-family: var(--font-heading--family, "Instrument Serif", Georgia, serif);
+    font-size: clamp(32px, 8.2vw, 60px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -.02em;
+  }
+
+  #veyr-amb-cta-{{ amb_id }} .ac-h span { display: block; }
+  #veyr-amb-cta-{{ amb_id }} .ac-h .ac-h2 { color: var(--ac-accent); }
+
+  #veyr-amb-cta-{{ amb_id }} .ac-body {
+    margin: clamp(18px, 3.6vw, 24px) auto 0;
+    max-width: 30em;
+    font-family: var(--font-body--family, "Instrument Sans", Helvetica, Arial, sans-serif);
+    font-size: clamp(15px, 3.7vw, 18px);
+    line-height: 1.55;
+    text-wrap: balance;
+    color: var(--ac-muted);
+  }
+
+  #veyr-amb-cta-{{ amb_id }} .ac-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    margin-top: clamp(26px, 5vw, 36px);
+    padding: 14px 34px;
+    min-height: 50px;
+    border-radius: 999px;
+    background: var(--ac-accent);
+    color: #fff;
+    font-family: var(--font-body--family, "Instrument Sans", Helvetica, Arial, sans-serif);
+    font-size: clamp(14px, 3.4vw, 16px);
+    font-weight: 600;
+    letter-spacing: .02em;
+    text-decoration: none;
+    transition: transform .18s ease, filter .18s ease;
+  }
+
+  #veyr-amb-cta-{{ amb_id }} .ac-cta:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  #veyr-amb-cta-{{ amb_id }} .ac-cta:focus-visible { outline: 2px solid var(--ac-text); outline-offset: 3px; }
+
+  #veyr-amb-cta-{{ amb_id }} .ac-fine {
+    margin: clamp(16px, 3.2vw, 20px) 0 0;
+    font-family: var(--font-body--family, "Instrument Sans", Helvetica, Arial, sans-serif);
+    max-width: 34em;
+    margin-inline: auto;
+    font-size: clamp(11px, 2.8vw, 13px);
+    line-height: 1.5;
+    text-wrap: balance;
+    /* No extra opacity here: the muted colour on the near-black ground already sits at
+       6.3:1, and dimming it further drops the fine print under 4.5:1. Hierarchy comes
+       from size, not from making the terms harder to read. */
+    color: var(--ac-muted);
+  }
+
+  /* Reveal. Nothing is hidden without JS: the class is what opts a visitor in. */
+  #veyr-amb-cta-{{ amb_id }}.ac-js .ac-rise {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity .6s ease, transform .6s cubic-bezier(.22, .61, .36, 1);
+  }
+
+  #veyr-amb-cta-{{ amb_id }}.ac-js.ac-in-view .ac-rise { opacity: 1; transform: none; }
+  /* The tag leads, the headline follows. Targeted by class, not by nth-child: the
+     optional eyebrow and note shift the child indexes. */
+  #veyr-amb-cta-{{ amb_id }}.ac-js .ac-h.ac-rise { transition-delay: .09s; }
+
+  @media (prefers-reduced-motion: reduce) {
+    #veyr-amb-cta-{{ amb_id }} .ac-cta { transition: none; }
+    #veyr-amb-cta-{{ amb_id }}.ac-js .ac-rise { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+
+<section id="veyr-amb-cta-{{ amb_id }}" class="veyr-amb-cta" aria-labelledby="ac-h-{{ amb_id }}">
+  <div class="ac-in">
+    {%- if section.settings.eyebrow != blank -%}
+      <p class="ac-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+    {%- endif -%}
+
+    <div class="ac-chip ac-rise" aria-hidden="true">
+      <span class="ac-word">{{ amb_code }}</span><span class="ac-pct">{{ amb_pct }}</span>
+    </div>
+    {%- if section.settings.chip_note != blank -%}
+      <p class="ac-chip-note">{{ section.settings.chip_note | escape }}</p>
+    {%- endif -%}
+
+    <h2 class="ac-h ac-rise" id="ac-h-{{ amb_id }}">
+      <span>{{ section.settings.heading_1 | escape }}</span>
+      <span class="ac-h2">{{ section.settings.heading_2 | escape }}</span>
+    </h2>
+
+    {%- if section.settings.body != blank -%}
+      <p class="ac-body">{{ section.settings.body | escape }}</p>
+    {%- endif -%}
+
+    <a class="ac-cta" href="{{ amb_link | default: '/pages/ambassadors' }}">
+      {{ section.settings.button_label | escape }}
+    </a>
+
+    {%- if section.settings.fine_print != blank -%}
+      <p class="ac-fine">{{ section.settings.fine_print | escape }}</p>
+    {%- endif -%}
+  </div>
+</section>
+
+<script>
+  (function () {
+    var el = document.getElementById('veyr-amb-cta-{{ amb_id }}');
+    if (!el || !('IntersectionObserver' in window)) return;
+    el.classList.add('ac-js');
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        el.classList.add('ac-in-view');
+        io.disconnect();
+      });
+    }, { threshold: 0.3 });
+    io.observe(el);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "VEYR Ambassador CTA",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Ambassadors" },
+    {
+      "type": "text",
+      "id": "code_example",
+      "label": "Example code word",
+      "info": "Shown on the tag. Keep it a placeholder, never a real ambassador's name.",
+      "default": "YOURNAME"
+    },
+    { "type": "text", "id": "discount_pct", "label": "Discount on the tag", "default": "10" },
+    { "type": "text", "id": "chip_note", "label": "Line under the tag", "default": "Your word, your code" },
+    { "type": "text", "id": "heading_1", "label": "Heading line 1", "default": "No logo on the piece." },
+    { "type": "text", "id": "heading_2", "label": "Heading line 2", "default": "Your name on the code." },
+    {
+      "type": "textarea",
+      "id": "body",
+      "label": "Body",
+      "default": "Your people get 10% off. You get a share of every order they place."
+    },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Become an ambassador" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    {
+      "type": "text",
+      "id": "fine_print",
+      "label": "Fine print",
+      "default": "Belgian bank account, for now · paid out after the 14-day return window"
+    },
+    { "type": "header", "content": "Look" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#050505" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#d9dde2" },
+    { "type": "color", "id": "muted_color", "label": "Muted text", "default": "#8b9096" },
+    { "type": "color", "id": "accent_color", "label": "Accent", "default": "#d65543" },
+    {
+      "type": "text",
+      "id": "emblem_url",
+      "label": "Watermark emblem URL",
+      "info": "Optional. Sits at 5% opacity behind the tag; leave empty to drop it.",
+      "default": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-logo-emblem-transparent.png?v=1785714462"
+    }
+  ],
+  "presets": [{ "name": "VEYR Ambassador CTA" }]
+}
+{% endschema %}

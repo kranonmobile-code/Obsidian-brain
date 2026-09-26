@@ -520,3 +520,19 @@ Oorzaak: `discountCodeBasicCreate` stuurde `appliesOnOneTimePurchase: true` en `
 Niet aangenomen maar bewezen, tegen de echte winkel: dezelfde mutatie zonder die twee velden gaf **nul `userErrors`** en een `DiscountCodeNode`. Die wegwerpcode is in dezelfde minuut weer verwijderd; de winkel telt na de test nul kortingscodes. Daarnaast 41/41 Node-tests groen, met een nieuwe regressietest die afdwingt dat `customerGets` alleen `value` en `items` bevat. Uitgerold als **v6**; `get_edge_function` bevestigt 17/17 bestanden byte-identiek aan Git.
 
 Wat nog open staat aan Serhats kant: opnieuw op Goedkeuren klikken bij de openstaande aanvraag, daarna **Webhooks registreren** (de drie topics staan alle drie nog op ✗) en een eigen testorder. Zonder die webhooks komt er geen enkele commissie binnen.
+
+## [2026-09-26] bouw | Homepagesectie op de draft die naar de ambassadorpagina leidt
+
+Serhat vroeg een doorverwijzing op de homepage van de nieuwste draft, en vroeg er eerst goed over na te denken: kort, krachtig, aantrekkelijk.
+
+De valkuil was voorspelbaar. "Verdien 10% commissie, meld je aan" werkt letterlijk voor elk merk — de substitutietoets uit de merkkern breekt er niet op. Dan is het geen VEYR-sectie maar een affiliate-blokje dat toevallig bij VEYR staat. De haak zit in een beslissing die al genomen is: **het juweel draagt geen logo**, dus THE MARK leeft in beeld en taal. Een ambassadorcode ís dat teken, persoonlijk en publiek gemaakt. Vandaar de kop **"No logo on the piece. Your name on the code."** — acht woorden die het hele programma uitleggen en die alleen een merk kan zeggen dat zijn product ongemarkeerd laat.
+
+Volume-as letterlijk toegepast: luid in beeld (zwarte band, grote serif, één geslagen tag `YOURNAME10` als enig focuspunt), stil in bewering (precies twee feiten, allebei Serhats eigen verklaring). Bewust weggelaten: ambassadorstellingen, beperkte plaatsen, verdienbeloftes, elk selectiegevoel — de makkelijke dopamine is hier ofwel verzonnen ofwel de minderwaardigheidsknop waar de merkkern niet op drukt. Wat er wél staat is de fijndruk: Belgische rekening, uitbetaling na de retourtermijn. Geen product in beeld, dus nul productgetrouwheidsrisico en nul beeldkosten.
+
+Plaatsing tussen `veyr_categories` en `veyr_seo_faq`: bovenaan zou het de koopweg wegdrukken — je vraagt om distributie voordat je iets hebt laten zien. Wie tot voorbij de categorieën scrolt, heeft elke kooproute gezien; dán is een tweede deur logisch, en de zwarte band is meteen de adempauze vóór de FAQ.
+
+Twee eigen fouten onderweg gevonden en hersteld vóór upload: de stagger stond op `:nth-child`, waardoor de kop vóór de tag verscheen (de optionele eyebrow verschuift de indexen — nu op klasse), en de fine print haalde met `opacity: .72` maar 3,7:1 contrast, onder de 4,5:1 die leesbare tekst hoort te halen.
+
+Gemeten, niet aangenomen. Beide bestanden na upload teruggelezen: `veyr-ambassador-cta.liquid` 10.698 B `defb40e9…` en `index.json` 13.447 B `66d597a0…`, allebei byte-identiek aan de repo. Het nieuwe `index.json` is rekenkundig teruggerekend naar het origineel van 12.460 B — exact gelijk, dus er is nergens anders per ongeluk iets gewijzigd. In een echte Chromium op 390 en 1280 px staat de sectie op de juiste plek in de sectievolgorde, resolveert de knop naar `/pages/ambassadors` en zijn er geen Liquid-fouten; de enige consolefouten komen van Shopify's eigen `shop.app`-frame.
+
+Staat op de draft, is **niet gepubliceerd**. Bij publicatie wordt de 10% op de homepage publiek terwijl de programmaregels in de vault nog `voorstel` zijn — bevestigen of het getal uit de bodyregel halen.
