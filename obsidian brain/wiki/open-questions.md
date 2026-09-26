@@ -165,3 +165,14 @@ Welke plaat "Ice Blue" is, is gemeten: de tint van het bestaande Shopify-hero `0
 
 Dit is geen verwijt over de publicatiekeuze — die is van Serhat. Het is een open feit: zolang het niet hermeten is, kan niemand zeggen wat een klant vandaag ziet. Eén meting van de live PDP en de overzichten beslecht het.
 
+## Nameting 26-09 — gesloten en nieuw geopend
+
+**Gesloten.** *Staat de 1.200/4,9-fabricatie nog live?* Nee. Zes onafhankelijke routes plus de geserveerde HTML van drie paginatypes geven nul treffers. De vaulttegenspraak ging over *bestaan* versus *renderen*. Wat overblijft is geen vraag maar een taak: de preset in `sections/veyr-reviews.liquid` regel 752-753 haalt de getallen met één klik terug.
+
+| Vraag | Route | Status |
+|---|---|---|
+| `/pages/quality` geeft **404** terwijl hij het BACL-labrapport, de gehedgde materiaaltekst en de wettelijke garantie draagt. Publiceren (en dan de honesty-link zichtbaar maken), of de harde claims op de PDP afzwakken zodat er niets te nuanceren valt? Dit zijn twee heel verschillende merkkeuzes. | Serhat; [[veyr-materiaalbewijs]] · [[veyr-merkkern]] | open, **blokkeert legaal verkopen vandaag** |
+| De draft-trust-strip noemt `Tiffany-blue`, `enamel` en `cherry-burgundy` in screenreader-tekst. Was dat bedoeld als kleurbeschrijving van de iconen, of is het per ongeluk uit een promptbeschrijving meegekomen? Het eigen claimregister verbiedt concurrentnamen. | Serhat; [[veyr-brand]] | open, blokkeert de push |
+| De adminsleutel van het ambassadeursprogramma reist als `x-amb-key`-header vanaf een publieke storefront-pagina. Hoe bewaart die pagina de sleutel — elke keer intypen, `sessionStorage` of `localStorage`? Dat bepaalt of de blootstelling vluchtig of permanent is, en het is niet gemeten. | Serhat kan het zeggen; anders één meting van de page-body | open |
+| Mag ik de pass-the-hash-cookie en de ontbrekende pogingbegrenzing in de adminlogin repareren in `veyr-ambassadors/`? Het is broncode van een **live** systeem; de reparatie is klein, het uitrollen is een aparte handeling en blijft van Serhat. | Serhat; [[veyr-ambassadors]] | open |
+

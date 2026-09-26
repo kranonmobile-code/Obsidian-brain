@@ -622,3 +622,14 @@ Twee eigen fouten onderweg gevonden en hersteld vóór upload: de stagger stond 
 Gemeten, niet aangenomen. Beide bestanden na upload teruggelezen: `veyr-ambassador-cta.liquid` 10.698 B `defb40e9…` en `index.json` 13.447 B `66d597a0…`, allebei byte-identiek aan de repo. Het nieuwe `index.json` is rekenkundig teruggerekend naar het origineel van 12.460 B — exact gelijk, dus er is nergens anders per ongeluk iets gewijzigd. In een echte Chromium op 390 en 1280 px staat de sectie op de juiste plek in de sectievolgorde, resolveert de knop naar `/pages/ambassadors` en zijn er geen Liquid-fouten; de enige consolefouten komen van Shopify's eigen `shop.app`-frame.
 
 Staat op de draft, is **niet gepubliceerd**. Bij publicatie wordt de 10% op de homepage publiek terwijl de programmaregels in de vault nog `voorstel` zijn — bevestigen of het getal uit de bodyregel halen.
+
+## [2026-09-26] build | Drie vaultversies samengevoegd, Tesseract erbij, backend en themeclaims gemeten
+
+`main`, PR #7 en `claude/fable-shopify-redesign-63yp80` beweerden elk een andere staat (14.147 / 48.522 / 29.474 bytes; plan Advanced / Basic / beide). Van 125 gewijzigde bestanden raakten er maar zes allebei, dus al het disjuncte kon heel mee en alleen die zes zijn met de hand gemengd — per sectie en per feit, niet per branch. `AGENTS.md` bleek door geen van beide geraakt. De Log ging daardoor naar 82 KB en is met `split-log.py` naar 26 KB geroteerd met alle 151 koppen intact. Router 46 → 49/49, driftkopieën 3 → 0, `verified_at` van 727 naar 14 uur.
+
+Tesseract (motion graphics + video) geïnstalleerd en **bewezen werkend**: CLI 0.2.0 tegen de pin, checksum geverifieerd, Vulkan-lavapipe erbij, en een 1080×1920-project met twee keyframed tekstlagen exporteerde naar H.264 (90 frames, 30 fps). Vendorcode blijft lokaal, alleen de declaratie en de hash staan in Git.
+
+Twee metingen die de prioriteit verlegden. **Ambassadeurs-backend:** nul aanmeldingen van derden — de ene rij is Serhats eigen test — en de datalaag is dubbel afgesloten (RLS aan én geen GRANT voor `anon`/`authenticated`), secrets in Vault achter ingetrokken RPC's, webhook-HMAC over de ruwe body vóór parse. Vier zwaktes, geen kritiek: rate limit op een stuurbare header, geen e-mailverificatie, adminlogin zonder pogingbegrenzing met een pass-the-hash-cookie, en de adminsleutel die als header vanaf een publieke origin reist. **Themeclaims:** de 1.200/4,9-fabricatie rendert nergens — zes routes plus nul treffers in de geserveerde HTML — maar de preset in `veyr-reviews.liquid` zet haar met één klik terug. En `/pages/quality` geeft **404**, dus de pagina die de harde PDP-claims nuanceert is voor niemand bereikbaar terwijl die claims wél live staan, byte-identiek in de te pushen draft.
+
+Volledige backlog, weerlegde bevindingen en toegangsgrenzen: [[veyr-optimalisatie-backlog-2026-09-26]]. Techniekinventaris: [[technieken-index]].
+

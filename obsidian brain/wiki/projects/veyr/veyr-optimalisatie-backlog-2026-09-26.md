@@ -712,6 +712,14 @@ Nog 264 losse items die de samenvoeging overleefden, gesorteerd op impact. Deze 
 - [ ] Schrap de Amerikaanse CCPA-passage uit de privacyverklaring — *minuten, **Serhat beslist**, scope `policies-legaal`*
 - [ ] Zet de sms-marketingconsent bij checkout uit of ga hem gebruiken — *minuten, **Serhat voert uit**, scope `apps-account-kosten`*
 
+## Nameting 26-09 (avond) — de vier bronnen die de audit niet had gelezen
+
+Vier agents, elk met een verifier die mocht verwerpen (`wf_1bc6de20-349` ging verloren bij een containerherstart; `wf_36acf59b-385` voltooide). Van de 27 gelezen risico's overleefden er 33 na correctie, en **24 bevindingen zijn weerlegd**.
+
+**Beslecht:** de verzonnen social proof rendert nergens (zes routes, nul treffers in geserveerde HTML) — maar de preset in `veyr-reviews.liquid` regel 752-753 zet `4.9` en `1,200+` met één klik terug in `index.json`. **Nieuw en zwaarder dan gerapporteerd:** MAIN draagt 18 ongebruikte `veyr-`secties, waarvan `veyr-daily-wear-test.liquid` een tweede exemplaar van de afgekeurde trustbar bevat en `veyr-316l-science-compact.liquid` normaanduidingen (`ASTM G48 / ISO 9227`, `ASTM A240 / A276`) citeert die het eigen claimregister verbiedt. **Kritiek:** `/pages/quality` geeft 404, dus de nuance bij de harde PDP-claims is voor niemand bereikbaar. **Nieuw risico in de draft:** zeven `<desc>`-teksten noemen `Tiffany-blue`, `enamel` en `cherry-burgundy` — concurrentnaam plus onautoriseerde materiaalbeschrijving in screenreader-tekst, plus `aria-hidden` weg op alle zeven icoonspans.
+
+De ambassadeurs-backend bleek beter gebouwd dan de audit vermoedde: webhook-HMAC over de ruwe body vóór `JSON.parse` met constant-tijd-vergelijking, secrets in Vault achter `SECURITY DEFINER`-RPC's met ingetrokken `EXECUTE`, dubbel afgesloten datalaag, `security_invoker=true` op de enige view die e-mail en IBAN samenbrengt, replay-bescherming op een databasegarantie, `citext` voor case-insensitieve uniciteit, echte mod-97-IBAN-validatie, gehashte IP's en `numeric` voor geld. De vier openstaande zwaktes staan in [[current-state]] onder `ambassador_backend`.
+
 ## Weerlegd — niet als probleem registreren
 
 De verificatiepassen verwierpen deze bevindingen. Ze staan hier zodat een volgende sessie ze niet opnieuw als nieuw ontdekt.

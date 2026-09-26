@@ -90,6 +90,22 @@ authority_for:
 > [!warning] `installed_apps` is **niet** hermeten — geen toegang
 > `appInstallations` gaf `access denied` op de huidige MCP-token, dus de app-scope blijft bewust op de meting van 22-08 staan en het T2-alarm daarvoor blijft terecht rood. Dit is een toegangsgrens, geen meting. Alleen de Shopify Admin-UI of een token met de juiste scope kan dit sluiten.
 
+## Publieke routes — gemeten 2026-09-26 (avond)
+
+| Route | HTTP | Betekenis |
+|---|---|---|
+| `/pages/quality` | **404** | De pagina die de materiaalclaims nuanceert — met het BACL-labrapport en de wettelijke garantie — is **onbereikbaar voor iedereen**. De harde claims staan wél live op elke PDP. |
+| `/pages/veyr-beheer` | 200 | Publiek bereikbaar; `robots.txt` zet `User-agent: * / Allow: /`, dus crawlbaar. |
+| `/pages/ambassadors` · `/pages/ambassador-dashboard` · `/pages/contact` | 200 | idem |
+
+> [!success] De verzonnen social proof rendert nergens — definitief beslecht
+> Langs zes onafhankelijke routes gecontroleerd: geen van de 13 JSON-order-arrays noemt het sectietype, beide section-groups niet, **beide** layouts niet (`theme.liquid` én `password.liquid`), `veyr-product-main.liquid` bevat nul render-/section-tags, en — beslissend — `1,200` en `verified reviews` komen **nul keer** voor in de werkelijk geserveerde HTML van homepage, collectiepagina en PDP. De vault-tegenspraak "verwijderd op 18-08" tegenover "hardgecodeerd op 02-09" ging over *bestaan* versus *renderen*; beide hadden gelijk over hun eigen ding.
+>
+> **Wat wél openstaat:** `sections/veyr-reviews.liquid` draagt op regel 752-753 een **preset** met `"rating_average": "4.9"` en `"rating_count": "1,200+"` hard ingebakken. De sectie via haar preset toevoegen schrijft die verzonnen getallen rechtstreeks in `index.json`, zonder dat iemand een veld aanraakt. Dat is de werkelijke één-klik-route, en die staat nog open.
+
+> [!danger] 18 ongebruikte `veyr-`secties op het **gepubliceerde** theme
+> MAIN heeft 31 `sections/veyr-*.liquid`; slechts 13 types komen in een order-array voor. Twee ongebruikte dragen zwaardere claims dan wat eerder gerapporteerd was: `veyr-daily-wear-test.liquid` bevat een tweede exemplaar van de afgekeurde trustbar inclusief dezelfde retourbelofte, en `veyr-316l-science-compact.liquid` citeert `ASTM G48 / ISO 9227` en `ASTM A240 / A276` — normaanduidingen die het eigen claimregister in `veyr-material.liquid` regel 59-62 uitdrukkelijk als **verboden** aanmerkt; geen van beide strings is vrijgegeven. Elk daarvan is één klik in de theme-editor van terugkeer verwijderd.
+
 ## Themastaat — `themes` · `theme_roles` · gemeten 2026-09-26 03:32Z
 
 > [!danger] FABLE is niet langer een draft: het is de **live winkel**
@@ -189,6 +205,24 @@ De werkdraft `204946178382` is **die nacht nog bewerkt** (02:51:07Z, ruim vier u
 | Kortingscodes, webhooks, getagde klanten (`ambassador_shopify_objects`) | `codeDiscountNodes`, `webhookSubscriptions` en `customers(tag:veyr-ambassador)` alle leeg op 22-09 ~08:20Z: er bestaat nog geen enkele kortingscode of webhook in de winkel | gemeten |
 | Kostprijzen (`variant_costs`) | 50/50 gecontroleerde actieve varianten `inventoryItem.unitCost: null` — commissie op marge is daardoor nu niet berekenbaar | gemeten 21-09 |
 | Shopify Collabs | creators alleen uit de VS, Canada en het VK (Omnisend, Charle, Shopify Help Center, 21-09) — onbruikbaar voor Belgische ambassadors | derdenfeit |
+
+## Ambassadeurs-backend — `ambassador_backend` · gemeten 2026-09-26 16:30Z
+
+Supabase-project `wfjajusprumtfeepjzhy` (eu-west-1, Postgres 17). Volledige broncode van de edge function v6 gelezen (17 bestanden, ~126 KB) plus read-only DB-metingen. Geen enkele IBAN-, e-mail-, token- of sleutelwaarde gelezen.
+
+| Feit | Gemeten waarde | Status |
+|---|---|---|
+| Aanmeldingen | **1** — code `SERHAT10`, aangemaakt 25-09 23:14Z, `status: actief`. Dit is Serhats **eigen test**; **nul aanmeldingen van derden** | `live-geverifieerd` 26-09 |
+| Datalaag | RLS aan op alle 7 tabellen **zonder policies**, én `anon`/`authenticated` hebben op geen enkele `amb_`-tabel en op de view `amb_v_saldo` ook maar één GRANT. PostgREST weigert dus op privilegegrond vóór RLS. De advisory `rls_enabled_no_policy` (level INFO) is hier terecht geen gat | `live-geverifieerd` 26-09 |
+| Secrets | Shopify-credentials, webhook-secret en adminhash+salt in **Supabase Vault**, achter `SECURITY DEFINER`-RPC's met `SET search_path`; `EXECUTE` ingetrokken voor `anon` en `authenticated` (proacl gemeten) | `live-geverifieerd` 26-09 |
+| Adminpoort | Sleutel bestaat in Vault sinds 22-09 11:10Z, dus de bootstrap-tak `action=setup` staat **dicht**: onbekenden krijgen 401, en een setup-poging 403. Die tak eist bovendien een live bewijs van bezit van de Shopify client-credentials | `live-geverifieerd` 26-09 |
+| IBAN | gevalideerd met echte ISO 13616 mod-97 + lengtetabel per land, maar **onversleuteld** opgeslagen in `amb_ambassadors.iban` en nogmaals in `amb_payouts.iban` bij uitbetaling | `live-geverifieerd` 26-09 |
+| Geld | Postgres `numeric` (geen float) door één `round2` met halve-cent-correctie; btw, verzending en giftcards uitgesloten; refunds via quantity-map; snapshot per order | `live-geverifieerd` 26-09 |
+| Privacy-by-default | IP nooit ruw maar `sha256('ip:'+ip)`; klant-e-mails uit orders alleen als `klant_email_hash`; de statistieken-shaper geeft bewust geen IBAN en geen klantadressen | `live-geverifieerd` 26-09 |
+| Webhooks | HMAC-SHA256 over de **ruwe** body vóór `JSON.parse`, constant-tijd vergeleken; replay-bescherming via `webhook_id` als PRIMARY KEY met 23505-afhandeling | `live-geverifieerd` 26-09 |
+
+> [!warning] Vier zwaktes, geen enkele kritiek
+> **(1)** De rate limit van 5/uur hangt aan de **eerste waarde van `X-Forwarded-For`**, een header die de client zelf stuurt; laat de gateway die staan, dan kiest een aanvaller zijn eigen bucket. **(2)** Geen e-mail-eigendomsverificatie, plus een enumeratie-orakel (409 `email_exists` tegenover 200). **(3)** De adminlogin heeft **geen** pogingbegrenzing, en de sessiecookie is `sha256('amb-admin-cookie:hash:' + admin_key_hash)` — wie alleen de hash ziet berekent de cookie en is binnen (pass-the-hash). **(4)** De adminsleutel wordt door een storefront-pagina als `x-amb-key`-header meegestuurd, dus hij leeft in JavaScript op een publieke origin. Volledige analyse en herstelvolgorde: [[veyr-optimalisatie-backlog-2026-09-26]] · [[veyr-ambassadors]].
 
 ## FABLE-draft — `fable_theme` · bestanden 2026-09-07 12:56Z · preview 13:00Z
 
