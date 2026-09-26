@@ -1,0 +1,490 @@
+{%- comment -%}
+  VEYR trust strip — animated rope chains + a rotating 3D drum of USP items.
+
+  Two variants share this one source of truth:
+    variant: 'overlay'  -> transparent, sits inside the hero over the background video
+    variant: 'section'  -> standalone band with its own dark backdrop
+
+  Params: variant, chain_url, ticker_speed (s = one full revolution of the drum), chain_speed (s)
+
+  Owner instruction (04-09): the text gets a 3D effect — items turn on a drum and the
+  item in the middle is the largest, so the eye is led to one place. Implemented as a
+  pure-CSS cylinder: every item runs the same orbit keyframe, offset by a negative
+  animation-delay of -i * T / n. No per-frame layout reads, no JavaScript. The item
+  facing the viewer is nearest the camera (largest, brightest); neighbours recede;
+  items behind the drum are hidden (backface + opacity). Reduced motion degrades to a
+  static, fully legible, horizontally scrollable row.
+
+  Owner instruction (09-09): "much closer together, more filled — it is too slow and too
+  empty". The drum, the seven items and the 3D effect all stay; only density and pace changed.
+  See the note above @keyframes veyrStripOrbit and the speed defaults below.
+
+  Owner delivery (22-09): the seven flat stroke icons are replaced by the seven VEYR
+  jewel icons — polished silver, cherry-burgundy enamel and Tiffany-blue highlights,
+  each carrying its own gradients, filter and CSS animation. Three consequences:
+
+    1. The old rules `.veyr-strip__icon path { fill: none; stroke: currentColor }` and
+       the green pill chrome are GONE. They would have stripped every fill and painted
+       the whole icon as a green outline.
+    2. The slot grew from 19px to 46px (36px under 640px). The icons are drawn for
+       120-140px; at 19px the facets and the enamel were invisible mush. The band
+       height is unchanged, so the hero's --veyr-hero-strip contract still holds.
+    3. Every id inside an icon is suffixed with the render variant, because a gradient
+       is referenced by id: two instances on one page would otherwise share one set of
+       defs and the CSS would animate both through a single selector.
+
+  The icons animate themselves (float / tilt / pulse / glint / orbit / drive / speed /
+  return / ripple). The strip's own veyrStripPulse and veyrStripStroke were removed:
+  stacking them on top produced two competing rhythms on the same element.
+
+  Copy rule (19-08): every claim in this ticker must be true today.
+  Brand voice items carry the world (voltage / landing / worn); commerce
+  items carry only facts we actually honour (shipping, returns, tracking).
+  Copy change (05-09): "Silver-tone steel / built for every day" replaced by the exact
+  owner-authorized strings STAINLESS STEEL / MADE FOR DAILY WEAR (two separate strings,
+  never fused; evidence_status unverified — see veyr-brand.md).
+
+  Chain art (20-08): gold/silver twisted rope with sparkles, cut seamless from
+  Serhat's reference and keyed to transparency. Tile is 225x48, so the CSS
+  tile width must stay at chain-height x 4.69 to keep the aspect true.
+
+  Height contract: --veyr-strip-h (104 / 84 at <=640px) is reserved by veyr-hero.liquid as
+  --veyr-hero-strip. The drum lives inside that band; do not grow it without changing both.
+{%- endcomment -%}
+
+{%- liquid
+  assign variant = variant | default: 'section'
+  assign chain = chain_url
+  if chain == blank
+    assign chain = 'https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-chain-rope-bling.png?v=1787185875'
+  endif
+  assign t_speed = ticker_speed | default: 16
+  assign c_speed = chain_speed | default: 14
+  assign icon_uid = variant | prepend: '-'
+-%}
+
+<div
+  class="veyr-strip veyr-strip--{{ variant }}"
+  style="
+    --veyr-strip-chain: url('{{ chain }}');
+    --veyr-strip-ticker-speed: {{ t_speed }}s;
+    --veyr-strip-chain-speed: {{ c_speed }}s;
+    --veyr-strip-n: 7;
+  "
+>
+  <span class="veyr-strip__chain veyr-strip__chain--top" aria-hidden="true"></span>
+
+  <div class="veyr-strip__viewport" aria-label="VEYR quality and trust highlights">
+    <div class="veyr-strip__ring" role="list">
+      <div class="veyr-strip__item" role="listitem" style="--i: 0;">
+        <span class="veyr-strip__icon">{{ICON:v-full-voltage}}</span>
+        <span class="veyr-strip__copy"><strong>Full voltage</strong><small>the current collection</small></span>
+      </div>
+
+      <div class="veyr-strip__item" role="listitem" style="--i: 1;">
+        <span class="veyr-strip__icon">{{ICON:v-presence}}</span>
+        <span class="veyr-strip__copy"><strong>Where it lands, it stays</strong><small>jewelry with presence</small></span>
+      </div>
+
+      <div class="veyr-strip__item" role="listitem" style="--i: 2;">
+        <span class="veyr-strip__icon">{{ICON:v-daily-rotation}}</span>
+        <span class="veyr-strip__copy"><strong>Worn, not displayed</strong><small>made for daily rotation</small></span>
+      </div>
+
+      <div class="veyr-strip__item" role="listitem" style="--i: 3;">
+        <span class="veyr-strip__icon">{{ICON:v-stainless-steel}}</span>
+        <span class="veyr-strip__copy"><strong>STAINLESS STEEL</strong><small>MADE FOR DAILY WEAR</small></span>
+      </div>
+
+      <div class="veyr-strip__item" role="listitem" style="--i: 4;">
+        <span class="veyr-strip__icon">{{ICON:v-free-shipping}}</span>
+        <span class="veyr-strip__copy"><strong>Free shipping</strong><small>over &euro;30</small></span>
+      </div>
+
+      <div class="veyr-strip__item" role="listitem" style="--i: 5;">
+        <span class="veyr-strip__icon">{{ICON:v-returns}}</span>
+        <span class="veyr-strip__copy"><strong>14-day returns</strong><small>try it at home</small></span>
+      </div>
+
+      <div class="veyr-strip__item" role="listitem" style="--i: 6;">
+        <span class="veyr-strip__icon">{{ICON:v-tracked-delivery}}</span>
+        <span class="veyr-strip__copy"><strong>Tracked delivery</strong><small>across Europe</small></span>
+      </div>
+    </div>
+  </div>
+
+  <span class="veyr-strip__chain veyr-strip__chain--bottom" aria-hidden="true"></span>
+</div>
+
+<style>
+  .veyr-strip {
+    --veyr-strip-green: #86e49b;
+    --veyr-strip-red: #ee7468;
+    --veyr-strip-h: 104px;
+    --veyr-strip-chain-h: 22px;
+    --veyr-strip-chain-tile: 103px;
+    /* drum geometry: camera distance, drum radius, gap between items in degrees = 360 / n */
+    --veyr-strip-persp: 780px;
+    --veyr-strip-r: 300px;
+    --veyr-strip-icon: 46px;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: var(--veyr-strip-h);
+    color: #f5f5f5;
+  }
+
+  /* ---- overlay: lives inside the hero, on top of the background video ---- */
+  .veyr-strip--overlay {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+    background: transparent;
+  }
+
+  /* the only thing between the drum and the video: a soft legibility scrim */
+  .veyr-strip--overlay::before {
+    content: "";
+    position: absolute;
+    inset: -18px 0 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgba(5, 4, 4, 0) 0%,
+      rgba(5, 4, 4, 0.26) 34%,
+      rgba(5, 4, 4, 0.52) 68%,
+      rgba(5, 4, 4, 0.66) 100%
+    );
+  }
+
+  /* ---- section: standalone band, keeps its own backdrop ---- */
+  .veyr-strip--section {
+    background:
+      radial-gradient(circle at 50% 50%, rgba(154, 44, 36, 0.18) 0%, rgba(154, 44, 36, 0) 42%),
+      linear-gradient(180deg, #050505 0%, #0a0a0a 52%, #050505 100%);
+  }
+
+  .veyr-strip--section::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0.32;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: radial-gradient(circle at 50% 50%, #000 0%, transparent 74%);
+  }
+
+  /* ---- rope chains ---- */
+  .veyr-strip__chain {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: var(--veyr-strip-chain-h);
+    z-index: 2;
+    overflow: hidden;
+    pointer-events: none;
+    filter:
+      drop-shadow(0 0 10px rgba(255, 208, 140, 0.26))
+      drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
+  }
+
+  .veyr-strip__chain::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: calc(100% + var(--veyr-strip-chain-tile));
+    background-image: var(--veyr-strip-chain);
+    background-repeat: repeat-x;
+    background-size: var(--veyr-strip-chain-tile) 100%;
+    will-change: transform;
+  }
+
+  .veyr-strip__chain--top { top: 0; }
+  .veyr-strip__chain--bottom { bottom: 0; }
+
+  /* ---- the drum ---- */
+  .veyr-strip__viewport {
+    position: relative;
+    z-index: 1;
+    min-height: var(--veyr-strip-h);
+    overflow: hidden;
+    perspective: var(--veyr-strip-persp);
+    perspective-origin: 50% 50%;
+    mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
+  }
+
+  /* a warm pool of light where the front item lands: the eye goes here */
+  .veyr-strip__viewport::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(560px, 70vw);
+    height: 100%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 50%, rgba(255, 110, 80, 0.11) 0%, rgba(255, 110, 80, 0) 68%);
+  }
+
+  .veyr-strip__ring {
+    position: absolute;
+    inset: var(--veyr-strip-chain-h) 0;
+    transform-style: preserve-3d;
+  }
+
+  .veyr-strip__item {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 2px;
+    white-space: nowrap;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    /* resting state (no motion / before the keyframe takes over): the front of the drum */
+    transform: translate(-50%, -50%) rotateY(0deg) translateZ(var(--veyr-strip-r)) rotateY(0deg);
+    will-change: transform, opacity;
+  }
+
+  /* The jewel icons carry their own colour, gradients, filter and motion. This slot only
+     reserves the space and gets out of the way: no pill, no tint, no stroke override.
+     overflow stays visible because each icon's float animation lifts it a few px. */
+  .veyr-strip__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--veyr-strip-icon);
+    height: var(--veyr-strip-icon);
+    flex: 0 0 auto;
+    overflow: visible;
+  }
+
+  .veyr-strip__icon svg {
+    width: var(--veyr-strip-icon);
+    height: var(--veyr-strip-icon);
+    display: block;
+    overflow: visible;
+  }
+
+  .veyr-strip__copy {
+    display: grid;
+    gap: 3px;
+    line-height: 1;
+  }
+
+  .veyr-strip__copy strong {
+    color: #f7f7f7;
+    font-size: 13.5px;
+    font-weight: 850;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .veyr-strip__copy small {
+    color: rgba(255, 255, 255, 0.62);
+    font-size: 11.5px;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* over live video the copy needs its own contrast, not a panel behind it */
+  .veyr-strip--overlay .veyr-strip__copy strong { text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85); }
+  .veyr-strip--overlay .veyr-strip__copy small {
+    color: rgba(255, 255, 255, 0.72);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .veyr-strip__chain--top::before {
+      animation: veyrStripChain var(--veyr-strip-chain-speed) linear infinite;
+    }
+
+    .veyr-strip__chain--bottom::before {
+      animation: veyrStripChain var(--veyr-strip-chain-speed) linear infinite reverse;
+    }
+
+    /* every item runs the same orbit; the negative delay spreads them evenly around the drum */
+    .veyr-strip__item {
+      animation: veyrStripOrbit var(--veyr-strip-ticker-speed) linear infinite;
+      animation-delay: calc(var(--veyr-strip-ticker-speed) / var(--veyr-strip-n) * var(--i) * -1);
+    }
+  }
+
+  /* One revolution, right to left across the front. Perspective does the scaling: the
+     item at 0deg sits nearest the camera and reads largest; its neighbours at +-51.4deg are
+     smaller, dimmer and softly out of focus. The trailing rotateY turns each item partly back
+     towards the camera (55% of its own angle) so the drum still curves but the copy stays
+     legible; its keyframes are chosen so the tilt is symmetric on both sides and the item
+     faces the camera exactly at 0% and 100%.
+
+     Density (09-09, owner instruction "much closer together, more filled, less slow"):
+     14.3% of the cycle is exactly 51.4deg, i.e. where a neighbour actually sits, so its
+     opacity is pinned there at 0.55 instead of the old 0.06 (narrow) / 0.43 (wide). That,
+     not the geometry, is what left the bar looking empty on a phone. The blur is the depth
+     cue that lets a neighbour overlap the front item without reading as a collision.
+     One curve now serves every width; the separate narrow-screen curve, which deliberately
+     showed a single item at a time, has been retired. */
+  @keyframes veyrStripOrbit {
+    0%    { transform: translate(-50%, -50%) rotateY(0deg)    translateZ(var(--veyr-strip-r)) rotateY(0deg);     opacity: 1;    filter: brightness(1.12) blur(0); }
+    8%    { opacity: 0.86; filter: brightness(1.04) blur(0.42px); }
+    14.3% { opacity: 0.55; filter: brightness(0.94) blur(1.2px); }
+    20%   { opacity: 0.14; filter: brightness(0.9) blur(1.68px); }
+    24%   { opacity: 0; }
+    25%   { transform: translate(-50%, -50%) rotateY(-90deg)  translateZ(var(--veyr-strip-r)) rotateY(49.5deg);  opacity: 0; }
+    50%   { transform: translate(-50%, -50%) rotateY(-180deg) translateZ(var(--veyr-strip-r)) rotateY(99deg);    opacity: 0; }
+    75%   { transform: translate(-50%, -50%) rotateY(-270deg) translateZ(var(--veyr-strip-r)) rotateY(310.5deg); opacity: 0; }
+    76%   { opacity: 0; }
+    80%   { opacity: 0.14; filter: brightness(0.9) blur(1.68px); }
+    85.7% { opacity: 0.55; filter: brightness(0.94) blur(1.2px); }
+    92%   { opacity: 0.86; filter: brightness(1.04) blur(0.42px); }
+    100%  { transform: translate(-50%, -50%) rotateY(-360deg) translateZ(var(--veyr-strip-r)) rotateY(360deg);   opacity: 1;    filter: brightness(1.12) blur(0); }
+  }
+
+  @keyframes veyrStripChain {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(calc(var(--veyr-strip-chain-tile) * -1), 0, 0); }
+  }
+
+  /* keep this breakpoint in sync with veyr-hero.liquid — the hero reserves
+     --veyr-hero-strip px of padding for this strip, so both must switch together */
+  @media screen and (max-width: 640px) {
+    .veyr-strip {
+      --veyr-strip-h: 84px;
+      --veyr-strip-chain-h: 18px;
+      --veyr-strip-chain-tile: 84px;
+      --veyr-strip-persp: 720px;
+      --veyr-strip-r: 190px;
+      --veyr-strip-icon: 36px;
+    }
+
+    /* a narrow fade only: at 22% the neighbours dissolved before they could be read,
+       which is what made the bar look empty on a phone */
+    .veyr-strip__viewport {
+      mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+    }
+
+    .veyr-strip__viewport::after {
+      width: 86vw;
+    }
+
+    .veyr-strip__item { gap: 8px; }
+
+    .veyr-strip__copy strong {
+      font-size: 10.2px;
+      letter-spacing: 0.1em;
+    }
+
+    .veyr-strip__copy small {
+      font-size: 8.8px;
+      letter-spacing: 0.03em;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .veyr-strip__chain::before,
+    .veyr-strip__item {
+      animation: none !important;
+      transition-duration: 0.01ms !important;
+    }
+
+    /* the jewel icons animate themselves from inside their own <style>; that motion has
+       to stop here too, or reduced motion would still get seven moving things */
+    .veyr-strip__icon svg,
+    .veyr-strip__icon svg * {
+      animation: none !important;
+      transition-duration: 0.01ms !important;
+    }
+
+    /* the drum flattens into a plain, fully legible row you can scroll */
+    .veyr-strip__viewport {
+      perspective: none;
+      mask-image: none;
+      overflow-x: auto;
+      scrollbar-width: none;
+      display: flex;
+      align-items: center;
+    }
+
+    .veyr-strip__viewport::-webkit-scrollbar {
+      display: none;
+    }
+
+    .veyr-strip__viewport::after {
+      display: none;
+    }
+
+    .veyr-strip__ring {
+      position: static;
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      padding: 0 24px;
+      width: max-content;
+      transform: none;
+    }
+
+    .veyr-strip__item {
+      position: static;
+      transform: none;
+      opacity: 1;
+      will-change: auto;
+    }
+  }
+</style>
+
+<script>
+  /* A scroll container with no focusable content cannot be reached by keyboard (WCAG 2.1.1).
+     At reduced motion the drum flattens into a horizontally scrolling row, so that row needs
+     a tab stop — but only while it can really be scrolled, so the animated drum (which clips
+     with overflow:hidden) adds no useless stop. Re-checked on resize, on a reduced-motion
+     change and once the fonts have settled. */
+  (function () {
+    var sync = function () {
+      var list = document.querySelectorAll('.veyr-strip__viewport');
+      for (var i = 0; i < list.length; i++) {
+        var vp = list[i];
+        var ox = getComputedStyle(vp).overflowX;
+        var scrollable = (ox === 'auto' || ox === 'scroll') && vp.scrollWidth > vp.clientWidth + 1;
+        if (scrollable) {
+          vp.setAttribute('tabindex', '0');
+          vp.setAttribute('role', 'group');
+        } else {
+          vp.removeAttribute('tabindex');
+          vp.removeAttribute('role');
+        }
+      }
+    };
+
+    sync();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(sync);
+    }
+
+    if (!window.veyrStripA11yBound) {
+      window.veyrStripA11yBound = true;
+      window.addEventListener('resize', sync, { passive: true });
+      if (window.matchMedia) {
+        var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+        if (mq.addEventListener) {
+          mq.addEventListener('change', sync);
+        } else if (mq.addListener) {
+          mq.addListener(sync);
+        }
+      }
+    }
+  })();
+</script>

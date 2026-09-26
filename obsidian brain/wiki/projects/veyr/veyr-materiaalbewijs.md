@@ -91,6 +91,11 @@ Getest zijn 13 metalen onderdelen afzonderlijk plus de steen: hele ketting, stra
 3. **Dit rapport verifieert 316L, waterproof of tarnish-copy niet.** Serhat heeft het gebruik van een exacte claimlijst op 22-08 als zakelijke risicoacceptatie toegestaan; dat maakt deze termen `owner_authorized`, niet report-backed of `verified`.
 4. **Vraag de leverancier het ontbrekende op:** legeringscertificaat (316L of niet), en of er een corrosie-/zoutneveltest bestaat. Dat kan de bewijsstatus later veranderen, maar is onder de staande eigenaarbeslissing geen voorwaarde om de exact geautoriseerde risicocopy in een draft te plaatsen.
 
+## Materiaalklasse versus productbewijs
+
+Wat 316L, PVD, sterling zilver en verguld messing *als klasse* zijn — samenstelling, passieve chroomoxidehuid, nikkelafgifte in de literatuur, wat slijt en wat het elders kost — staat sinds 05-09 gegradeerd en met externe bronnen in [[materiaalkennis-316l]]. Die kennis bewijst niet wat VEYR's leverancier levert en is geen productbewijs; deze pagina blijft de enige eigenaar van de productbewijsstatus.
+
 ## Gerelateerd
 
 - [[veyr-brand]] — bezit de actuele eigenaarregel voor copy; deze pagina blijft eigenaar van de afzonderlijke bewijsstatus.
+- [[materiaalkennis-316l]] — materiaalklasse-kennis met bronnen; geen productbewijs.

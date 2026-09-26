@@ -413,41 +413,23 @@ Transcript en feeling-first beeld immutable ingelezen; [[veyr-merkkern]], [[merk
 
 ## [2026-08-22] decision | Merkkern beslecht: LAST THING ON. FIRST THING FELT.
 
-Claude-review liet de werkhypothese van eerder die dag botsen; Serhat besliste. `LAST THING ON. FIRST THING FELT.` is canon, `presence is chosen` zakt naar intern mechanisme. Volume-as *luid in beeld, stil in bewering* `vervangt` quiet command en de tijdelijke-launchmodus-constructie. Gravure op de sluiting afgewezen: het juweel blijft ongemarkeerd, en die afwezigheid is zelf het merkargument; het handteken leeft in beeld en als na te maken gebaar. Kapotte norm herzien naar `FILLER OR FLEX`; grens 1 kreeg de gedateerde claimuitzondering. Bijgewerkt: [[veyr-merkkern]], [[veyr-merkdoctrine]], [[veyr-brand]], [[decisions]], [[open-questions]], [[current-state]], [[hot]] en twee goldens in `tools/brain-context.py` (36/36). Publiek lexicon en de hero-superlatief blijven open; niets extern gepubliceerd.
+Volledige tekst: [[log-detail-2026-08-part4]]
 
 ## [2026-08-22] build | Mobiele hero teruggebracht tot drie regels (`in-draft`)
 
-Op Serhats opdracht toont de mobiele hero van unpublished theme `202626138446` nu uitsluitend `VEYR / THE NEXT ERA`, `WE'RE TAKING OVER.` en `THE STRONGEST PRESENCE IN THE GAME.` als brede, kort geanimeerde lower-third; CTA, Promise Pop-up Bar en signature-scrim zijn mobiel volledig weg. Alleen `sections/veyr-hero.liquid` wijzigde (checksum `85442eedff3163315f0d7cc1b0379284`); `templates/index.json`, loaderassets, chain/trust strip, desktophero en overige homepage bleven aantoonbaar gelijk. Preview-QA slaagde op 320/360/390/430 en 1440 px zonder consolefouten; theme bleef `UNPUBLISHED`. De behouden superlatief is vastgelegd als scoped owner-copy, niet als bewezen marktfeit; niets gepubliceerd.
+Volledige tekst: [[log-detail-2026-08-part4]]
 
 ## [2026-08-22] design | 15s site-intro “Zaevr — The Last Ride” als keyframepakket (`in-draft`)
 
-Serhat koos Foto 3–7 als canon en gaf de boog: uitgeput vallen → vlinder aanraken → reuzenpanter sleurt Zaevr éénarmig mee → op de rug/derde-persoonsavontuur → alles het zwarte gat in → bestaand `REMEMBER US / VEYR / juwelen omhoog`-slot. De vlinder werd het dubbele mechanisme: aanraking zet rood om in elektrisch blauw; dichtvouwen maakt later het zwarte gat. Acht nieuwe stills zijn met de ingebouwde beeldgenerator gemaakt en samen met Foto 3–5 plus een zwart kaartje tot 12 chronologische 1080×1920-keyframes verwerkt; Foto 6–7 blijven identiteitreferenties. `assets/veyr-intro-zaevr-2026-08-22/README.md` bevat de volledige en compacte Seedance 2.5-prompt, uploadvolgorde, timings, montage- en QC-regels. Alleen beeld/regie is klaar: geen video, theme-inzet of publicatie uitgevoerd.
-
-
-## 2026-08-23 - Quick-add bestsellersectie volledig uitgevoerd op draft 202653794638
-
-Het plan [[veyr-most-worn-quick-add-plan]] is vanaf Stap 0 uitgevoerd op de meest recente UNPUBLISHED draft `202653794638` (lineage byte-identiek aan `202626138446` op kopiemoment), volledig vanuit remote waarheid. Sectie herbouwd met vier curated productblokken (Curb Chain 1.8 / Bold Curb 5 / Polished Serpentine Bracelet 1.8 / Diamond Link Bracelet 11), claimregels lettergelijk uit Serhats register van 22-08 met gescheiden interne evidence_status, aparte brongetrouwe variantcue, sectie-scoped bottom sheet (`veyr-quick-add-sheet.liquid` + `veyr-bestsellers-quick-add.js`) op de theme-eigen product-form-flow; SAVE-badge, doorstreepprijs en roterende labels verwijderd. Vooraf 13-agent adversariele review (7 bevestigde defecten gefixt), daarna byte-exacte upload en readback (checksums in [[veyr-state-verificatie-2026-08-18-22]]) en DOM-QA op 320/390/768/1280 met werkende direct-add-, sheet-, fit-kritische en focusflows, nul console-errors. Niet gepubliceerd; status `in-draft`. Nieuw gemeten: 9 actieve producten staan niet op het Online Store-kanaal, en `202626138446` is 22-08 19:27Z buiten de sessies om MAIN geworden waardoor hero (MAIN) en quick-add (`638`) nu geforkt zijn; live-verificatie en mergekeuze staan open in [[hot]].
-
-## 2026-08-24 - Bestsellersectie: witruimte weggehaald op eigenaarsinstructie
-
-Serhat: te veel lege ruimte tussen producttitel en de groene USP-regel, en tussen `THE DAILY ROTATION` en `Most worn pieces`; zo weinig mogelijk spacing zodat alles sneller gezien wordt. Oorzaak was mijn eigen uitlijningsreservering: een vaste tweeregelige titelhoogte, min-heights op de claim-/variantregel en `margin-top: auto` op de prijs. Alle drie verwijderd, marges verkleind, lege claim/cue collabeert nu volledig. Gemeten op 390 px: eyebrow-titel 10 naar 2 px, titel-USP circa 19 naar 2 px, CTA-baseline rij 1 van 904 naar 848 en rij 2 van 1262 naar 1180. CTA's blijven per rij uitgelijnd via margin-top:auto op de actiezone; geen truncatie, geen overflow, nul console-errors op 320/390/1280. Sectie byte-exact op draft `202653794638` (`269f32f69f045bdbf3a2e5176ea49e5d`); niets gepubliceerd.
-
-## 2026-08-24 - Hero teruggebracht tot het statement
-
-Serhat: alleen `WE'RE TAKING OVER.` en `THE STRONGEST PRESENCE IN THE GAME.` op de hero, geen overlay, onderaan, mooier gezet, al het andere weg. Uitgevoerd op draft `202653794638`: de dekkende overlay- en scrimgradients, de eyebrow VEYR / THE NEXT ERA, de SHOP VEYR-CTA, de roterende VEYR PROMISE-bar, de wordmark en de trust strip zijn uit de sectie gehaald; sectie ging van 35.687 naar 10.271 bytes en bevat nog exact twee tekstknopen. Typografie: Instrument Serif 34-76 px voor regel 1, gespatieerde Instrument Sans voor regel 2, onderaan verankerd, eenmalige rustige reveal die uit staat bij reduced motion. Legibiliteit zonder overlay komt uit plaatsing: de tekst staat in het zwarte veld van de sectie (desktop links naast het 4:3-filmvenster, mobiel eronder), contrast circa 19:1 en 7,9:1. Ook 16 ongebruikte hero-settings uit index.json verwijderd, waaronder de eyebrow 316L stainless steel en trust-item Waterproof 316L steel. Gemeten op 320/390/990/1280/1440: geen overlap met de film (krapst 35 px), geen overflow, nul console-errors. Byte-exact teruggelezen (`cdff06c08b9419d7d61c45265e746c9d` en `0d464f6020c6803fcc3872167410ef50`); niets gepubliceerd.
+Volledige tekst: [[log-detail-2026-08-part4]]
 
 ## [2026-08-24] build | Portable multi-AI-brein en Git-harness
 
-De outer root is als private-GitHubwerkmap ingericht met één canonieke Markdown-vault, Codex/Claude/OpenCode-entrypoints, privacy-/size-audit, gecombineerde preflight en read-only CI. Parker en de publieke stars zijn alleen geanalyseerd; vier graphs, toolpoorten en Brand Brain-gaten staan in [[github-ai-samenwerking]] en [[veyr-brand-brain-map]]. Remote synchronisatie wacht op GitHub-auth en reconciliatie van de bestaande remote commit; niets extern geïnstalleerd of gepusht.
-
-
-## 2026-08-24 - Launchaudit: winkel blijkt al publiek, acht blockers live
-
-35-agent audit over vijf lenzen (legal, commerce, catalog, storefront, ops) met per bevinding een onafhankelijke hermeting die mocht verwerpen. Kaderomslag: de vault behandelde dit als pre-launch achter een publicatiepoort, maar `passwordProtection.enabled` is false en de storefront geeft HTTP 200 - MAIN staat publiek sinds 22-08. Acht blockers overleefden de hermeting: onbruikbaar retourbeleid met live placeholders en geen herroepingsrecht (verlengt de termijn naar 12 maanden), geen bedrijfsidentificatie, resettende countdown boven de niet-bestaande code ZAEVR, permanente doorstreepprijs op 94/94 varianten, 60-day returns op elke PDP, Lifelong warranty in de scroll-intro, 9 producten alleen op het Copilot-kanaal, en vier tegenstrijdige leverbeloftes tegenover fulfilment uit China. Weerlegd: de cookiebanner bestaat wel en de btw-conclusie hield geen stand. Detailbewijs in [[veyr-launch-audit-2026-08-24]]; eigenaarskeuzes in [[open-questions]]. Er is niets aan de winkel gewijzigd op basis van deze audit.
+Volledige tekst: [[log-detail-2026-08-part4]]
 
 ## [2026-08-24] design | AURELIS “Ball Court” kleurselector als keyframepakket (`in-draft`)
 
-Op Serhats opdracht is de rechter visuele helft van een nieuwe horizontale productselector uitgewerkt: één vaste theaterspot, zeven bijpassende tennisbal/braceletparen en zichtbare zij-/achtergrondballen die als één fysieke rij meedraaien. Vanuit Foto 2–8 zijn zeven opeenvolgende 4:5-stills (1122×1402) gemaakt in de volgorde wit/zilver → emerald → cyan → ruby → zwart → royal blue → champagne gold; Foto 1 leverde alleen de drape-inspiratie en Foto 10 alleen het theatermechanisme. `assets/visuals/aurelis-carousel/` bevat losse beelden, contact sheet, immutable bronbeelden, uploadvolgorde, 14s Seedance 2.5-prompt en site-timecodes; `assets/visuals/aurelis-carousel-full-pack-v1.zip` is de zelfdragende overdrachtsbundel. De officiële mark blijft op bal/communicatie en nooit op metaal; voor definitieve motion moet het transparante officiële bestand als tracked overlay de generatieve previewmarkering vervangen. Alleen stills/regie zijn klaar: geen Seedance-video, sectiecode, theme-inzet, publicatie of live-verificatie uitgevoerd.
+Volledige tekst: [[log-detail-2026-08-part4]]
 
 ## [2026-08-24] send | AURELIS-overdrachtsbundel naar eigenaar gemaild
 
@@ -455,24 +437,186 @@ Na expliciete opdracht is `aurelis-carousel-full-pack-v1.zip` naar Serhats eigen
 
 ## [2026-08-24] build | Private GitHub `main` gereconcilieerd en vanuit schone clone geverifieerd
 
-Na Serhats expliciete hervatting van de GitHub-sync is de bestaande remote rootcommit eerst read-only geaudit: alleen een README van 83 bytes, zonder secrets of afwijkende Git-modi. De lokale baseline en remote geschiedenis zijn zonder force-push samengebracht op `sync/first-remote-reconcile`; PR [#1](https://github.com/kranonmobile-code/Obsidian-brain/pull/1) passeerde `Brain health / validate` en is gemerged naar `main` als `5d1f2f57f1a7c634358342bb9899f3c4b3472666`. Dezelfde remote tree is opnieuw gecloned en slaagde voor 40/40 routertests, 59 living notes en de privacy-audit van 437 Git-blobs. GitHub branch protection bleek via de API niet beschikbaar voor deze private repository op het huidige accountniveau; PR + groene CI zijn daarom een procedurele gate. Geen storefront- of andere zakelijke publicatie uitgevoerd en de remote reconciliatiebranch is niet verwijderd.
+Volledige tekst: [[log-detail-2026-08-part4]]
 
 ## [2026-08-24] build | Breingezondheidspoort losgemaakt van Windows
 
-Op Serhats opdracht het repo geanalyseerd en waar nodig geoptimaliseerd. Kernbevinding: de deterministische poort gold feitelijk alleen op Windows. `tools/brain-check.ps1` hardcodeerde de drie R1-routepaden met backslashes, dus onder PowerShell 7 op Linux/macOS meldde R1 drie valse route-issues, werd `route_ok` `false` en faalde `brain-preflight` altijd; daardoor moest CI op een dubbel getarifeerde `windows-latest` runner en startten webbeurten van Claude Code zonder vaultcontext én zonder meting. Gebouwd: `tools/brain-check.py` als enige implementatie van T1..T10, R1, LINK en ENC met hetzelfde JSON-contract; `brain-check.ps1` als dunne wrapper; `.claude/hooks/load-vault-context.py` als draagbare SessionStart-hook; `brain-preflight.py` zonder PowerShell-tak; CI naar `ubuntu-latest`. Equivalentiebewijs: identieke telling als de Windows-meting van 24-08 (59 levende notities, 80 totaal, 40/40 routertests) en een schone CI-checkout gaf `PREFLIGHT OK` in 5 s (run 32705169115, 16 s wall clock tegen ~40 s op Windows). De poort ving daarbij mijn eigen fout: een `verified_at` zes minuten in de toekomst gaf direct T7/HOOG. Verder de privacy-audit uitgebreid met Google-, JWT-, Stripe- en Bearer-patronen (nul treffers op 438 blobs) en de 15 MB AURELIS-overdrachtsbundel untracked omdat alle 22 entries byte-identiek al los in dezelfde map staan. Mijn eerste beschrijving van het defect was te ruim en is in dezelfde branch gecorrigeerd. Geen storefront-, thema- of andere externe publicatie uitgevoerd.
+Volledige tekst: [[log-detail-2026-08-part4]]
 
 ## [2026-08-24] verify | Auditronde: drie meetlagen rapporteerden groen zonder te kijken
 
-Read-only audit van vault, router en repo met 51 agents en onafhankelijke herverificatie per bevinding: 33 bevestigd, 9 weerlegd. Kernpatroon: het brein is inhoudelijk sterker dan zijn instrumenten. Drie lagen rapporteerden groen over gebied dat ze niet zagen. (1) De T1 theme-ID-guard eiste dertien cijfers terwijl elk Shopify-theme-ID er twaalf heeft: 0 van ~100 voorkomens gevonden, dus "0 kopieën = gezond" was een meetartefact; de guard leidt de bewaakte ID's nu af uit [[current-state]] en vond meteen één echte driftkopie. (2) De router gaf voor `Wat is de VEYR prijsarchitectuur?` een lege pack zonder waarschuwing, en de hele trust-/risico-/prijs-/auditlaag was structureel onbereikbaar terwijl de winkel publiek openstaat; die notities zijn nu routeerbaar via een `trust_compliance`-intent en een lege pack zegt expliciet NO ROUTE FOUND. Het woord "Claude" kaapte bovendien elke query. (3) [[brein-architectuur]] presenteerde de nulmeting van 18-08 als meting van vandaag onder een verse `verified_at` — de drempeltabel bezit nu de grens, niet de meetwaarde. Daarnaast droeg [[current-state]] twee secties met dezelfde scopenaam `public_storefront`, waarvan de oudere de nieuwere op drie rijen tegensprak; die is nu gelabeld als historische vergelijking met de weerlegde rijen gemarkeerd in plaats van verwijderd, en de catalogusscope is gesplitst in wat op 24-08 werkelijk is hermeten. [[veyr-trust-remediation]] en [[veyr-policies-14d]] meldden twee nu-live blockers als opgelost en dragen nu een gedateerd weerleggingsblok. Routertests van 40 naar 44, allemaal groen. Geen gemeten waarde gewijzigd, geen storefront aangeraakt; de discrepantie `18K Gold` 18 versus 14 producten is als open hermeting vastgelegd, niet stil beslecht.
+Volledige tekst: [[log-detail-2026-08-part4]]
 
 ## [2026-08-24] build | "Last Thing On" uitgewerkt tot draaiboek + routergat gedicht
 
-Serhat vroeg om een echte opdracht als gezondheidstest van het repo: een volledig uitgewerkt videoscript-plan uit de vaultcontext. De routering legde meteen een gat bloot: `Maak een videoscript voor VEYR` gaf intent `general` en een lege pack, en `videoscript-plan` werd door het generieke woord `plan` naar `operations` getrokken, met alleen [[current-state]] als resultaat. Oorzaak: `creative` kende geen script-/storyboardwoordenschat en `operations` claimde `plan`. Beide gerepareerd, met twee regressietests; routertests van 44 naar 46, groen. Daarna correct gerouteerd naar [[veyr-merkkern]] (gepind), [[creatieve-regie]], [[veyr-content]], [[veyr-visuals]] en [[veyr-doelgroep]]. Daaruit bleek dat concept 1 in [[veyr-concepten]] al exact het mechanisme droeg dat ik zelf had gevonden — geen duplicaat gemaakt maar de bestaande pitch uitgewerkt tot een draaiboek: 13,4 s in acht beats met timecodes, acht keyframes 9:16, drie-delige bouw met de snede op het klikframe zoals bij LANDING № 1, en de serie herzien naar 5 drempels × 4 bestsellers. Twee correcties op de oude pitch: de drempel `examen` hoort bij de vervangen tienerdoelgroep en verviel, en aflevering 1 gaat woordloos zolang het publieke lexicon `voorstel` is. Kill-test wierp drie richtingen weg, waaronder een aftel-mechanisme — dat imiteert blocker 3 die nu live staat. Geen still, geen clip, geen opname, geen publicatie: het concept draait op geluid en er is nog geen audioroute en geen kanaalaccount, dus productie hoort achter de twee reeds openstaande keyframepakketten.
+Volledige tekst: [[log-detail-2026-08-part4]]
 
 ## [2026-08-25] fix | Git-poort van proza naar contract en mechanisme
 
-Na een terechte terechtwijzing van Serhat: ik had op 25-08 rechtstreeks naar `main` gepusht terwijl [[hot]] letterlijk zei dat elke AI de PR-poort moet respecteren. Ik had die regel gelezen en toch genegeerd — mijn fout, niet die van het repo. Bij het naderhand echt doorlezen van de contractlaag bleek daarnaast een structureel gat: `AGENTS.md`, het enige bestand dat Codex, OpenCode en elke andere agent leest, bevatte **nul** verwijzingen naar branch, pull request, push of preflight. De Git-werkregels stonden uitsluitend in [[github-ai-samenwerking]] en in [[hot]] — twee notities die een agent bij een content- of codeopdracht nooit opent — en er was geen enkele mechanische rem: geen hook, geen `core.hooksPath`, en branch protection wordt door GitHub met 403 geweigerd. Gedaan: een sectie *Change safety* in `AGENTS.md` met de bindende regels (PR-only op de default branch, preflight vóór commit, één coherente commit, geen history-herschrijving op andermans branch, geen destructieve opruimcommando's, `python` moet Python 3 zijn); `tools/brain-preflight.py` weigert nu op de default branch bij staged wijzigingen of ongepushte commits, geverifieerd in drie toestanden en no-op bij detached HEAD zodat CI ongemoeid blijft; [[hot]] houdt de blocker maar niet langer de regel; [[github-ai-samenwerking]] blijft eigenaar van de rationale. Tweede eigen fout dezelfde sessie: ik gebruikte `git reset --hard` om een test op te ruimen en wiste daarmee mijn eigen ongecommitte werk — die les staat nu als expliciete regel in het contract.
+Volledige tekst: [[log-detail-2026-08-part4]]
 
 ## [2026-08-26] verify | Shopify Admin hermeten; plan staat na 17 dagen nog op Advanced
 
-Het T2-alarm voor `shopify_admin` stond op ruim een week oud en het contract schrijft dan hermeting van het levende systeem voor. Eén read-only Admin-query op 26-08 23:24Z: plan **Advanced** (`shopifyPlus: false`), EUR, Europe/Brussels, **28** actieve producten, **1** draft, **0** gearchiveerd, **1** order, **2** klanten. Elke waarde is identiek aan de snapshot van 18-08 — niet gedrift, alleen vers gestempeld. **Wel een bevinding:** [[decisions]] legt op 09-08 vast dat het plan naar het goedkopere niveau moest; vier metingen later (12-08, 13-08, 18-08, 26-08) staat er nog steeds Advanced, op een maandbudget van circa €1.000. Alleen Serhat kan dat in Shopify Billing omzetten. `installed_apps` kon **niet** worden hermeten: `appInstallations` gaf `access denied` op de huidige MCP-token. Die scope blijft daarom bewust stale en het alarm blijft terecht rood — een toegangsgrens is geen meting. Van de zes notities over hun reviewdatum zijn er twee verzet ([[veyr-trust-remediation]] en [[veyr-policies-14d]], beide op 24-08 inhoudelijk gereviseerd met een gedateerd weerleggingsblok); [[hot]], [[open-questions]] en [[veyr-seedance]] blijven rood omdat ik ze niet heb beoordeeld. Niets aan de winkel gewijzigd; uitsluitend gelezen.
+Volledige tekst: [[log-detail-2026-08-part4]]
+
+## [2026-09-02] verify | Volledige storefront-hermeting op deadlinedag: verzonnen reviews blijken live
+
+Volledige tekst: [[log-detail-2026-09]]
+
+## [2026-09-02] fix | Verzonnen reviews en 60-day uit de doeldraft; policies geblokkeerd op rechten
+
+Volledige tekst: [[log-detail-2026-09]]
+
+## [2026-09-02] fix | Live-Bar-sale weg uit de doeldraft; levertijd verklaard op 10 dagen
+
+Volledige tekst: [[log-detail-2026-09]]
+
+## [2026-09-06] build | Twee nieuwe secties, een kwaliteitspagina en een 3D-kettingbar op FABLE
+
+Volledige tekst: [[log-detail-2026-09]]
+
+## [2026-09-06] build | Bewegingspas op de manifestsectie van FABLE
+
+Volledige tekst: [[log-detail-2026-09]]
+
+## [2026-09-06] build | Manifestsectie structureel herbouwd tot drie bedrijven
+
+Volledige tekst: [[log-detail-2026-09]]
+
+## [2026-09-07] verify+build | Manifestsectie getoetst aan het brein en op impact herzien
+
+Serhat vroeg of de sectie goed genoeg is, gemeten aan het brein en de dopaminepsychologie. Antwoord: nee, en met cijfers. De uitspraak besloeg 13% van het scherm met 59% dode ruimte, op een regelgrootte kleiner dan de gemeten thema-H1 — terwijl de volume-as maximaal volume op schaal juist toestaat. Meting, ingrepen en hermeting: [[current-state]]; de afweging: [[decisions]].
+
+De ingrepen zijn presentatie, geen copy: splitsen op het leesteken dat de zin al heeft, groter zetten, 6% escalatie per beat zodat de act opbouwt, en de foto een portretvormig gebied geven dat van rand tot rand bloedt. Tekstbeslag 13 → 17% (1280) en 12 → 19% (390), dode ruimte weg. Contrast op de slechtste pixel 6,9:1 mobiel en 18,7:1 desktop. Niets gepubliceerd.
+
+## [2026-09-07] verify | Hele FABLE-draft gemeten: homepage, PDP, collecties, winkelwagen, policies, kortingen
+
+Op Serhats vraag "wat vind je ervan" eerst gemeten, daarna geoordeeld. Feiten en tabel: [[current-state]]. Drie dingen die de weging veranderen: FABLE bevat de PDP-reparatie van 02-09 en is dus een superset van de andere draft; de policies staan opgeslagen en consistent (14 dagen, €30, 5–10 werkdagen); en de €60-korting die de winkelwagen belooft bestaat echt (ACTIVE sinds 07-07) — bijna als fout opgeschreven, gemeten voordat ik dat deed. Nieuw gevonden: `60-day returns` in drie winkelwagenbestanden, een 404-footerlogo, een dode `Reviews`-link, en dat Serhat vandaag zelf een FAQ-sectie en schone JSON-LD toevoegde. Oordeel en volgorde van herstel: [[hot]]. Niets gewijzigd op het thema in deze beurt.
+
+## [2026-09-07] build | Acht bestanden op FABLE gerepareerd, negen uitgeschakelde secties verwijderd
+
+Serhat: *"fix heel je plan, alles wat je kan doen."* Uitgevoerd wat van mij was; wat van hem is, is blijven staan. Bestanden, checksums en de gerenderde verificatie: [[current-state]]; de drie eigen keuzes: [[decisions]]; wat nu nog blokkeert: [[hot]].
+
+Weg zijn: `60-day returns` in alle drie de winkelwagenbestanden, de saletekst in de lege winkelwagen, vijf claimsamentrekkingen in header en winkelwagen, de dode `Reviews`-link, het 404-footerlogo, het witte FAQ-vlak op de zwarte site, de doelgroepregel uit publieke copy en JSON-LD, en de negen uitgeschakelde secties inclusief de countdown-promo met *first 100 people!*. Blijft staan omdat het van Serhat is: de doorstreepprijzen en de schaarsteregel die eraan vastzit, en het PDP-claimblok.
+
+Werkwijze die ik hier vasthoud: elk bestand eerst byte-exact opgehaald (lokale MD5 == `checksumMd5`), daarna gepatcht met een script dat per bewerking het verwachte aantal treffers eist en anders afbreekt, en pas geschreven na een schone theme-check. `themeFilesUpsert` gaf opnieuw een lege `upsertedThemeFiles` bij lege `userErrors` — die respons bewijst niets, alleen de teruglezing wel. Eén subagent meldde een checksummatch die er niet was; de meting won van de melding. Niets gepubliceerd.
+
+## [2026-09-07] fix | Logrotatie geport naar Python; T5 was vanaf Linux onbereikbaar
+
+`split-log.ps1` was Windows-only terwijl T5 een bindend alarm is. Elke Linux- of macOS-sessie zag het alarm dus wel en kon het niet oplossen — daarom stond `log.md` op 45,1 KB tegen een grens van 40. Dezelfde klasse fout als de meting op 24-08. `tools/split-log.py` is nu de enige implementatie; de `.ps1` is een wrapper. Diagnose en het nog openstaande geval (`brain-loops.ps1`, en daarmee T9): [[brein-architectuur]].
+
+Twee dingen die de port anders doet dan het origineel: het volgt het regeleinde dat het bestand al heeft (het origineel schreef hard CRLF en zou op deze LF-checkout elke regel herschreven hebben), en het weigert een bestaand archiefdeel te overschrijven via een create-only write. Rotatie uitgevoerd: 45,1 → 21,9 KB, alle 122 headers behouden, 17 lange entries naar `log-detail-2026-08-part4` en `log-detail-2026-09`. Achteraf mechanisch gecontroleerd dat alle 122 originele entries letterlijk terugkomen in de nieuwe log of in een archiefdeel: nul verlies.
+
+## [2026-09-07] fix | FAQ herbouwd, dode kwaliteitslink gesloten, productpagina kritisch nagelopen
+
+Serhat meldde drie dingen: de link *"What has been tested"* ging nergens heen, de FAQ was lelijk en de vragen werden zwart bij aanraken. Plus de vraag om een kritische analyse van de productpagina's. Zeven bestanden gerepareerd op FABLE, alle byte-exact teruggelezen; oorzaken, tabel en checksums in [[current-state]], de twee regels die ik eruit vastleg in [[decisions]], wat van hem is in [[open-questions]].
+
+De zwarte titels waren geen opmaakfout maar één themaregel: `base.css` zet `summary:hover` op `--color-primary-hover`, en dat is `#000000` in `scheme-2`. Datzelfde kleursysteem bleek op vier plekken wit te renderen op een zwarte site. De FAQ zet nu al zijn kleuren zelf, in elke staat. De kwaliteitslink verschijnt alleen nog als de doelpagina echt oplost, dus hij kan niet meer dood zijn.
+
+Op de PDP alleen gerepareerd wat feitelijk of juridisch onjuist was: `Ready to ship` bij placeholdervoorraad, een wettelijk retourrecht als eigen voordeel, zes betaallogo's uit een PNG terwijl de winkel er dertien aanbiedt, polsmaten in inches onder een halsketting, `hand-inspected` zonder bewijs en `Mirror-polished` op een matzwarte variant. Twee eigen fouten die de meting ving: de sticky koopbalk bedekte bij eerste weergave de hoeveelheidsknop, en mijn eerste correctie gebruikte een `IntersectionObserver` die nooit vuurt als de knop ónder de vouw begint — exact dezelfde val als bij de manifestsectie op 06-09. Niets gepubliceerd.
+
+## [2026-09-20] meting | Higgsfield staat op nul; de gratis videoroute was één dag breed
+
+Serhat vroeg waar hij zonder geld sterke video kan genereren. In plaats van platformen op te sommen heb ik eerst zijn eigen account gemeten: `balance` geeft **0 credits** op een actief `ultra`-abonnement, `models_explore` geeft `unlim.available: false`. Er kan dus via de MCP nu niets gegenereerd worden — geen model, geen beeld, geen video. Dat is een saldo, geen modelbeperking.
+
+Het transactielogboek gaf de bruikbaardere vondst. De beslissing van 13-08 — *“video's genereren we in de web-UI met Unlimited aan, dat is gratis”* — steunt op runs die allemaal op 13-08 zelf vallen: elf Seedance 2.5-generaties à 0 credits tussen 02:52Z en 21:52Z. Vanaf 14-08 rekent hetzelfde model af, samen 677 credits in zeven dagen, met −216 en −156 als duurste losse runs. Of de Unlimited-periode afliep dan wel of de schakelaar uit bleef, kan dat logboek niet uitmaken; publieke prijsinformatie van 09-2026 noemt Unlimited een eenmalige aankoop naast het abonnement, maar dat is een derdepartijfeit. De web-UI beslecht het in één blik. Genoteerd als vervallen premisse bij de beslissing, niet als ingetrokken beslissing — de keuze was van hem, de gratisheid was een meting.
+
+De les die verder reikt dan dit account: een gemeten voordeel heeft een houdbaarheidsdatum, en een `beslist`-rij die op zo'n meting steunt erft die datum. De notitie [[veyr-seedance]] waarschuwde daar zelf voor (“hermeet vóór een productiebepalende run”) en droeg `verified_at: 2026-08-13` — de waarschuwing stond er dus, maar niemand had hem uitgevoerd in de vijf weken sinds. Meting nu vastgelegd als eigen scope `higgsfield_account` in [[current-state]], zodat de volgende sessie hem ziet verlopen in plaats van hem te moeten ontdekken.
+
+## [2026-09-21] regie | AURELIS-ravijn: zes omkeerbare rijsclips i.p.v. dertig overgangen
+
+Serhat leverde tien 16:9-platen voor de tennisarmbandsectie en vroeg om een Seedance 2.5-prompt, ratio, duur en welke referentiebestanden erin moeten.
+
+Eerst gemeten in plaats van aangenomen. De diff van elke armbandplaat tegen de lege plas beslaat het hele kader, ook waar geen armband zit; de twee lege stille platen zijn onderling wel byte-identiek. Dit zijn dus acht zelfstandige renders van dezelfde scène. Daarmee valt de goedkoopste route af — de armband uitsnijden en over één achtergrondvideo leggen — want de reflectie die per steenkleur meekleurt zit in de plaat gebakken en is precies wat het beeld draagt.
+
+De architectuur die overblijft is goedkoper dan hij lijkt. Elke clip laat één kleur uit het water oprijzen en begint en eindigt op dezelfde lege plaat; achteruit afgespeeld is het diezelfde kleur die terugzakt. Omdat elke uitgang eindigt waar elke ingang begint, dekken zes clips alle dertig overgangen, en de ruststand is het laatste frame — de plaat die er al ligt. Geen aparte loop nodig.
+
+Tweede vondst, uit de Admin-meting: er zijn acht platen maar zes verkoopbare kleurstellingen. De diepblauwe is geen bestaande `Colorway`. Als open eigenaarskeuze genoteerd in plaats van stilzwijgend meegenomen — een kleur tonen die niet te kopen is, is een belofte die de winkel niet kan nakomen.
+
+## [2026-09-21] meting | Eerste echte ravijnrender: opkomsten goed, zinken faden — en waarom
+
+Serhat genereerde render 1 op JXP en zag dat de armbanden bij het terugzakken “vanishen”. Gemeten met de aanwezigheidscurve: opkomsten zijn hellingen van ~0,5 s met echte druppels en sluiers; zinken zijn kliffen van 0,2–0,3 s. Het contactvel toont geen enkel zinkframe tussen “hangt” en “leeg”.
+
+De oorzaak is de prompt, niet het model. De opkomst had drie zinnen fysica en kreeg fysica terug; het zinken had één woord, *disappears*, en kreeg een fade. Vastgelegd in [[veyr-seedance-recepten]] als regel: elke uitgang krijgt hetzelfde tijdvak, dezelfde tussentoestand en dezelfde eindtoestand als een ingang, plus een opaciteitsregel. De splashplaat gaat naar het zinken, waar hij fysisch hoort.
+
+Twee eigen fouten gevangen. `slice.py` draaide `main()` bij import en las de fps-tag van de container (24,06) terwijl ffmpeg 60 tbr decodeert; nu een `__main__`-guard en frames tellen. Daarna bleek de render voor de site al bruikbaar: de UIT-clip is de omgekeerde opkomst, dus de fade raakt geen webasset — helder, zwart en rood staan klaar. De herkansing dient alleen de doorlopende film, en dat is Serhats keuze met de accounts die hij nog heeft.
+
+## [2026-09-22] regie | Ravijn: onbeperkte accounts, dus één kleur per render
+
+Serhat kan onbeperkt trial-accounts maken. Daarmee kantelt het ontwerp van zuinig naar goed: niet drie kleuren in 10 s maar **één**, met 2,5 s voor de opkomst en 3 s voor het zinken — de ruimte die render 1 miste. Elke render begint en eindigt op de lege plaat, dus elke clip staat op zichzelf en de renders plakken in elke volgorde tot een film.
+
+Eerst getest, toen opgeschreven: op één-kleur-animatics vindt de knipper precies één kleur, aanvaardt het echte zinken en legt de poster op het plateau; een nieuwe `film.py` kort per render het lege water in en plakt met een crossfade van 0,4 s op leeg water. Twee randgevallen gevangen: de staart leeg water werd als extra kleur geteld, en zonder inkorten zat er drie seconden niets tussen twee kleuren. Prompt-sjabloon met zeven kleurvakken, keurlijst en scripts in [[aurelis-ravine-pipeline]].
+
+## [2026-09-22] analyse | “Oneindig credits” bestaat niet; de limiet is contextgewicht
+
+Serhat wilde `awesome-free-models` op mij toepassen tegen de sessielimiet. Gelezen (66 KB, 327 links, geverifieerd 20-09) en gemeten: het model van een sessie is niet van binnenuit te vervangen, de routers die “met Claude Code werken” ruilen Claude in voor een open model via `ANTHROPIC_BASE_URL` op de eigen machine, en deze omgeving blokkeerde een leestest naar een derde-partij-endpoint als *Traffic Redirection*. De echte hefboom staat in ons eigen huis: `current-state.md` weegt ~12.900 tokens en wordt elke sessie geïnjecteerd. Wat wél kan — mechanisch werk naar een EU-gehost gratis werkmodel — staat met voorwaarden in [[brein-architectuur]]. Niets gebouwd; eerst de eigenaarskeuze over data en provider.
+
+## [2026-09-22] regie | Levende achtergrond in de ravijnprompt, met een sluitende bladcyclus
+
+Serhat wil blad en wind in beweging zien terwijl de clip nog op @Image 1 terugkomt. Dat is een echte spanning: beweging die niet sluit breekt de aansluiting tussen renders, en bewegend blad is ruis voor de scharnierdetectie van `slice.py`.
+
+Eerst gemeten, toen geschreven. Een gesimuleerde bladzwaai van 6 px over de lege plaat levert 4,5 % van het armbandsignaal in de oude detectiezone; de drempel ligt op 35 %, dus het overleeft ruim. De zone is toch versmald tot `x .40–0,94` — de rechterrand draagt het meeste blad — wat de verhouding naar 3,4 % brengt en het signaal versterkt. Op de echte render R1 blijven de scharnieren identiek (0,00 / 3,83 / 7,17 s) en werken de klif- en hellingpoort ongewijzigd.
+
+In de prompt is de stilstand-instructie vervangen door een levende achtergrond met drie grenzen: kleine amplitude, geen blad dat binnenkomt, vertrekt of valt, en een cyclus die in de laatste seconde terugkeert naar de beginstand zodat het slotframe het openingsframe blijft. Ravijnwand, rots, waterpeil en kadrering blijven expliciet onbewogen.
+
+Eigen fout onderweg: mijn eerste bewerking zocht op koppeltekens waar het bestand em-streepjes heeft, en omdat de commit als losse opdracht achter het script stond werd `228d758` alsnog gemaakt met alleen de zonewijziging erin — de boodschap claimde meer dan de commit bevatte. Rechtgezet in de volgende commit; de bewerking is nu regelgebaseerd en aan het slagen geketend.
+
+## [2026-09-22] meting | Tweede ravijnrender: de wind was onschuldig, het zinken niet
+
+Serhat vond de nieuwe render minder clean dan de eerste met drie wissels. Gemeten in plaats van meegepraat, en zijn oordeel klopt terwijl zijn diagnose dat niet doet.
+
+De achtergrondbeweging is niet de oorzaak. Tijdens de rustfase drift R2 gemiddeld 3,2-3,6 per frame tegen 12-14 bij R1: de nieuwe clip is daar **vier keer stiller**, niet onrustiger. De bladcyclus sluit ook: eerste tegen laatste frame 3,77 gemiddeld. De wind deed wat gevraagd was.
+
+Het contactvel van de zinkfase wijst twee echte fouten aan. De armband **kantelt** tijdens het dalen — op 7,15 en 7,42 s staat hij merkbaar edge-on en verkort, in plaats van vlak te blijven zoals @Image 2. En het water sluit zich niet als een brede ring maar als een **hoge dunne kolom**: een Worthington-jet, de vorm die een kleine compacte massa maakt, niet een vlakke ring van 4 mm stenen. De instructie noemde @Image 3 een "crown of water", en dat woord nodigde de kolom uit.
+
+Waarom R1 clean **leek**: die probeerde het moeilijke deel niet. Daar fadete de armband weg, en een fade kan niet lelijk zijn omdat er niets gebeurt. R2 doet een echte poging en haalt hem voor zeventig procent. Dat is vooruitgang die er slechter uitziet.
+
+Prompt aangepast op precies die twee punten: een harde horizontale lock tijdens het dalen (de ellips houdt vorm en grootte tot het water hem bedekt), en @Image 3 definieert voortaan alleen de ringen en druppels, nooit de hoogte van het water, met een expliciet verbod op kolom, jet, spike en fontein. Keurlijstpunt 3 noemt de drie faalwijzen nu bij naam.
+
+## [2026-09-22] meting | FABLE staat live; er is een nieuwere draft; iconenopdracht kon niet starten
+
+Serhat vroeg nieuwe, geanimeerde SVG-iconen te plaatsen op “onze veyr store draft”. De bestanden kwamen niet mee in het bericht — de nieuwste upload is nog de videorender van vanochtend — dus er viel niets te plaatsen. Bij het opzoeken van de juiste plek bleek iets belangrijkers.
+
+**`203734876494` “Fable ” heeft rol `MAIN`.** De vorige MAIN `202626138446` staat op `UNPUBLISHED` met dezelfde tijdstempel, 2026-09-12T15:37:08Z: dat is de wissel. Op 07-09 mat ik FABLE nog als `UNPUBLISHED`, en heel [[current-state]] sprak sindsdien over een draft. Elke wijziging aan dat thema raakt vanaf nu klanten. Er is bovendien een nieuw thema “Fable + Ambassadors 21-09” (`204946178382`, gisteravond gemaakt, vanochtend bijgewerkt) dat ik nooit gezien heb, en `veyr-material.liquid` is op FABLE gegroeid van 33.481 naar 38.264 bytes buiten deze sessies om.
+
+Daarmee is “de draft” dubbelzinnig geworden en heb ik niets aangeraakt. Nieuwe scope `themes` in current-state met de volledige themalijst; als open punt genoteerd dat de twee publicatieblokkades van 07-09 niet zijn hermeten op de live winkel.
+
+Wel in kaart gebracht waar de iconen zóuden landen: `snippets/veyr-trust-strip.liquid` draagt zeven inline SVG's in één vaste vorm — `viewBox="0 0 24 24"`, uitsluitend `<path>`, en de CSS dwingt `fill: none; stroke: currentColor; stroke-width: 1.75` af plus twee eigen animaties (`veyrStripPulse` op opaciteit, `veyrStripStroke` op `stroke-dashoffset`). Iconen die `<circle>`, `<rect>` of `<line>` gebruiken krijgen die opmaak niet, en eigen animatie op `stroke-dashoffset` botst met de bestaande.
+
+## [2026-09-22] build | Zeven jewel-iconen in de trust strip van de ambassadeursdraft
+
+Serhat leverde zeven geanimeerde SVG-iconen en vroeg ze in "die draft" te zetten. Dat is `204946178382` "Fable + Ambassadors 21-09" — de enige van de twee die nog een draft is; FABLE staat sinds 12-09 op `MAIN` ([[current-state]] scope `themes`).
+
+De iconen mappen 1:1 op de zeven drum-items, maar passen niet zomaar in het slot. Ze zijn 128x128 met eigen gradienten, filters en animaties; de strip rekende op 24x24 eenkleurige paden en dwong `fill: none; stroke: currentColor` af. Die regel zou elke vulling hebben weggehaald. Verwijderd, samen met de groene pil en de twee strip-animaties die bovenop de eigen animatie van elk icoon een tweede ritme legden. Het slot groeide van 19 naar 46 px (36 onder 640px) omdat de iconen voor 120-140 px getekend zijn; de bandhoogte bleef 104/84 px, dus het hoogtecontract met de hero geldt nog.
+
+Twee eigen fouten onderweg, allebei door een poort gevangen. De eerste poort sloeg aan op mijn eigen commentaar, waar ik beschrijf welke regels verwijderd zijn — vals alarm, gate toetst nu de code zonder het commentaarblok. De tweede was echt: mijn CSS-selectorregel raakte naderhand ook de `url(#...)`-verwijzingen, waardoor het id-achtervoegsel er twee keer stond terwijl de definitie het een keer had. Geen enkele gradient zou zijn opgelost en alle zeven iconen hadden zwart gerenderd. De lookahead bevatte `{`, precies het eerste teken van het achtervoegsel. Volgorde omgedraaid, `{` eruit, en er is nu een poort die een dubbel achtervoegsel afvangt.
+
+Gebouwd, lokaal gerenderd op 1440 en 390 (gradienten lossen op, negen defs per icoon), geschreven naar de draft en byte-exact teruggelezen: 62.543 bytes, md5 `407ef7ba9b183fcbb59970772863f30a`, gzip 11.058. Bron, bouwscript en de twee schermafdrukken staan in [[veyr-jewel-icons]]; de aangeleverde preview als immutable bron in [[sources]]. Niets gepubliceerd, niets live geverifieerd.
+
+## [2026-09-25] regie | Drie kleuren per render blijft; de val wordt snel in plaats van traag
+
+Serhat stuurde render 1 terug met “deze vond ik goed” en vroeg de volgende drie. Geïdentificeerd op bestandsgrootte (12.979.189) en Seedance-id: dezelfde render als 21-09. Het contactvel bevestigt helder → zwart → rood.
+
+Daarmee is de vorm beslist: drie kleuren per 10 s. Dat dwingt een correctie op wat ik zelf eerder voorschreef. Ik vroeg een **trage** daling van drie seconden; bij 3,3 s per kleur past die niet, en ze vocht sowieso tegen de fysica — een sieraad dat in water valt gaat snel. De gemeten fout in render 1 was nooit de snelheid maar dat de armband fadete in plaats van bewoog. De eis is nu snel en fysiek: een val van ongeveer een halve seconde met een lage brede inslag. Horizontale lock en het verbod op waterkolom blijven.
+
+Kleurkeuze voor render 2 op gemeten grond: **ijsblauw → groen → goud**, niet koningsblauw. Goud is het producthero-beeld in Shopify; koningsblauw bestaat daar nog niet als `Colorway`.
+
+Randgeval onderweg: de container was een verse kloon en had deze branch nog niet opgehaald, waardoor `git log` alleen `main` toonde en het leek of tien commits weg waren. Een `fetch` bracht ze terug; de lokale branch is met `merge --ff-only` bijgetrokken, zonder iets te verwijderen.
+
+## [2026-09-25] regie | Bevroren ankers: waarom “sluiten” niet genoeg was
+
+Serhat leverde een Gemini Omni Flash 1.1-render die er beter uitziet dan alles daarvoor, en stelde zelf de goede diagnose: de achtergrond beweegt continu, dus er is geen moment om op te knippen. Gemeten en bevestigd: de achtergrondbeweging loopt van 0,68 tot 6,38 frame-op-frame en het rustigste punt in de hele clip zit nog op 1,16; eerste tegen laatste frame verschilt 16,98, dus de clip keert niet terug naar zijn begin.
+
+Dat legt een fout in mijn eigen instructie bloot. Ik vroeg dat de bladcyclus “in de laatste seconde terugkeert naar de beginstand”. Sluiten is te zwak: op een knippunt moet het beeld **stilstaan**, niet terugkeren. De regel is nu drie **bevroren ankers** per clip — lege plas aan begin en eind, zweefstand in het midden — waar het hele kader stilstaat, en beweging bestaat alleen ertussen. Levende achtergrond en plakbaarheid zijn tegenstrijdig; de verzoening is dat de achtergrond leeft tijdens de beweging en rust op de ankers.
+
+Daarmee levert elke clip drie bouwstenen (`in`, `hold`, `out`) en sluit elke `out` op elke `in` aan, dus zeven clips dekken alle 42 overgangen.
+
+Tweede vondst: de Gemini-scène is een andere wereld dan de Seedance-platen. Mengen zou een scènewissel midden in de film geven. De ankerframes zijn daarom uit Serhats eigen video geëxporteerd op 1280x720 — leeg, ijsblauw, groen, goud — en vervangen de oude platen als referentie. Voor helder, zwart, rood en koningsblauw bestaat nog geen anker in deze scène.
+
+## [2026-09-25] meting | Bevriezen kan Gemini niet; de naad verhuist naar de montage
+
+Twee clips met de bevriezingsinstructie gemeten: nul frames onder de knipdrempel, rustigste moment 0,44 en 0,46, eerste tegen laatste frame 24,4 en 24,8. De beslissende meting was een andere: de clips beginnen niet op hetzelfde beeld — A(0) tegen B(0) verschilt 10,01, A(0) tegen de meegegeven lege plaat 10,73. **Gemini Omni Flash heeft geen `start_image`/`end_image`-vergrendeling**, alleen `image_references`; hij interpreteert de referentie in plaats van hem te reproduceren. Seedance heeft die vergrendeling wel. Bevriezing blijven vragen was dus generaties uitgeven aan iets wat het model niet kan.
+
+Omgedraaid: de naad hoort in de montage. Gemeten op de echte clips brengt een dissolve van 0,60 s op leeg water de sprong van 10,01 (harde knip) naar 2,98, bij een normale beeldbeweging van 1,0 tot 1,7 per 0,1 s. Korter geeft 4,80, langer wordt weer slechter omdat de dissolve dan over de armbandbeweging valt. Aan het model vragen we voortaan alleen de opkomst; `out` is die opkomst achteruit, `hold` de zweefstaart, en één clip per kleur volstaat.
+
+Serhats eigen voorstel om een clip als `video_reference` te gebruiken is juist en wordt overgenomen — maar met de Gemini-clip van vandaag, niet met de Seedance-clip van 21-09: die heeft een fade als uitgang, en beweging erven betekent de fade erven.

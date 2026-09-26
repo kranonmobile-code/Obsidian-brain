@@ -204,3 +204,68 @@ Het hele blok eindigt boven y≈950 van 1920, ruim buiten de TikTok-UI onderaan 
 
 > [!failure] `veedstudio/open-edit` werkt niet op deze machine
 > De skill is geïnstalleerd via `npx skills add veedstudio/open-edit` en laadt correct, maar zijn renderer `veed-engine-cli` is **uitsluitend een macOS-arm64-binary**. Preflight stopt op Windows met `unsupported platform MINGW64_NT-10.0/x86_64`. Er is geen Windows-pad; de hele eindkaartroute van die skill valt weg. Eindkaarten bouwen we met Pillow + ffmpeg — gratis, volledig deterministisch en met echte letterspatiëring, wat `drawtext` niet kan.
+
+## AURELIS "Ravine" variantwissel — architectuur + prompts (`voorstel`, 2026-09-21)
+
+Serhat leverde tien 16:9-platen van 1672×941 aan: één lege stille plas, één plas met een opengebroken wateroppervlak, en zeven kleurstellingen van de AURELIS-tennisarmband die boven datzelfde water zweeft. Donkere ravijnwanden, rood blad links en rechts, bleke lichtschachten achterin.
+
+### Gemeten, niet aangenomen
+
+`ImageChops`-diff van elke plaat tegen de lege plaat: het verschil beslaat **het hele kader**, ook de zones waar geen armband zit (gemiddeld ~3, piek ~250 op 0-255). De twee lege stille platen zijn onderling wél byte-identiek (diff 0,000). Conclusie: dit zijn acht **zelfstandige renders** van dezelfde scène, geen één plaat met een ingeplakt product. Het water rimpelt overal anders en de reflectie kleurt mee met de steen — de groene armband werpt groen licht tot diep in de plas, de rode karmijn.
+
+**Wat dat uitsluit:** de armband uitsnijden als PNG en over één bewegende achtergrondvideo leggen. Dat gooit precies de reflectie weg die het beeld duur maakt, en een PNG kan niet meebewegen met water dat ronder golft. Hele frames houden is dus geen luxe maar een eis.
+
+### HERZIEN 22-09: één kleur per render — accounts zijn onbeperkt
+
+Serhat kan onbeperkt trial-accounts maken. Dan is de eenheid niet meer “zo veel mogelijk in 10 s” maar “zo goed mogelijk in 10 s”: **één kleur per render**, leeg water → opkomst → rust → zinken → leeg water. Twee fysieke gebeurtenissen met elk 2,5–3 s ruimte, precies wat render 1 miste. Elke render begint en eindigt op dezelfde lege plaat: elke clip staat op zichzelf, een mislukking kost één kleur, en de renders plakken in elke volgorde tot een film. Prompt-sjabloon, kleurvakken, keurlijst en `film.py` in [[aurelis-ravine-pipeline]]. Minimaal 7 renders, aanbevolen 2 per kleur.
+
+### Vervangen 21-09 (avond): drie renders van 10 s, want de trial gaf 10 s per account
+
+JXP.com geeft één gratis Seedance 2.5-render van 10 s per account; Serhat maakt er drie of vier. Zeven kleuren plus opening = zeven keer oprijzen = **3 + 2 + 2**. Elke render eindigt op een stilhangende kleur en de volgende begint op diezelfde plaat. Getest op drie animatics: naden 0,000, posters op het plateau. Prompts, uploadvolgorde en de knippijplijn staan nu in `assets/visuals/aurelis-ravine/` ([[aurelis-ravine-pipeline]]). Het vierde account is de herkansing.
+
+Bij die test kwam een fout in de knipper aan het licht: het posterframe werd 0,35 s vóór het volgende scharnier genomen, dus midden in het zinken. Nu: het midden van het plateau waar de aanwezigheid ≥ 90 % van de segmentpiek is. De IN-clip start bovendien pas waar het water begint te bollen.
+
+### Les uit de eerste echte render (21-09, JXP, 10 s, 854×480, 60 fps)
+
+Gemeten met de aanwezigheidscurve van `slice.py`: de drie **opkomsten zijn hellingen van ~0,5 s** met echte druppels en watersluiers die van de zettingen stromen; de twee **zinken zijn kliffen van 0,2–0,3 s** (−24 % per 0,04 s) — de armband fadet weg. Oorzaak is niet het model maar de prompt: de opkomst kreeg *“water sheeting off, droplets falling”*, het zinken kreeg één woord, *“disappears”*, en dat woord is met een fade te bevredigen. **Wat je niet beschrijft, fadet.** Elke toestandswissel — ook de uitgang — heeft een eigen tijdvak, een zichtbare tussentoestand en een zichtbare eindtoestand nodig, plus een opaciteitsregel: “whatever part is still above the surface is fully opaque and sharp at every moment.”
+
+Tweede les: de splashplaat is fysisch een **intredekroon** (een voorwerp dat het water in gaat), niet een uittredekroon. In v2 van de prompt is hij daarom het keyframe midden in het zinken; de opkomst krijgt alleen nog de sluier- en druppelbeschrijving die al werkte.
+
+Derde punt, en dat scheelt een account: de site gebruikt voor de UIT-clip de **omgekeerde opkomst** (zo is `slice.py` gebouwd), dus de mislukte zinken raken de webassets niet. Uit deze render komen helder, zwart en rood al bruikbaar (IN 0,90 s, UIT 0,90 s, posters op plateau 99–100 %). De herkansing is alleen nodig voor de doorlopende film.
+
+JXP-eigenaardigheid: de container zegt 24,06 fps, ffmpeg decodeert 60 tbr; `slice.py` telt nu frames in plaats van de tag te geloven.
+
+### Eerdere versie: één render van 30 s (vervangen, logica blijft gelden)
+
+Serhat heeft één gratis trial en wil daar één film van 30 s uit halen. Dat is niet minder dan de zes losse clips hieronder — het is meer, want Seedance 2.5 rendert tot 30 s in één take en de zes wissels zitten er dan allemaal in. De knip gebeurt achteraf lokaal met ffmpeg en kost niets.
+
+**Waarom het werkt:** elke kleurwissel gaat door het water, dus elke wissel bevat een frame waarin de armband volledig weg is. Dat frame is het scharnier. `tools/`-losse pijplijn `slice.py` vindt die scharnieren zelf door elk frame te diffen tegen de lege plaat binnen de armbandzone en de lokale minima te nemen — geen handmatige tijdcodes.
+
+**Getest op een animatic vóór de echte render** (30 s uit de stills gebouwd, dissolves door de splashplaat): zes scharnieren correct gevonden op 1,38 / 7,42 / 11,92 / 16,42 / 20,92 / 25,04 s. Output: 24 clips van exact 0,90 s (in + uit, mp4 + webm) en zes posters, samen 8,4 MB op 1280×720. ffmpeg 7.0.2 via `imageio-ffmpeg`; `reverse`, `setpts`, libx264 en libvpx-vp9 alle aanwezig.
+
+**Ritme (herzien voor zeven, 21-09):** wissels starten op 1,2 / 5,2 / 9,1 / 13,0 / 16,9 / 20,8 / 24,7 s, elke wissel duurt 1,45 s, elke kleur hangt ~2,45 s stil en de slotkleur 3,85 s — het slotframe is waar de site op blijft staan, dus dat krijgt de langste rust.
+
+### De onderliggende logica: elke uitgang sluit op elke ingang (ongewijzigd)
+
+Een variantkiezer is interactief — de klant springt van groen naar goud. Zes kleuren betekent dertig overgangen; die pre-renderen is onbetaalbaar. Oplossing: **elke clip begint en eindigt op dezelfde lege plaat.**
+
+- **Voorwaarts** = die kleur rijst uit het water op en blijft hangen. **Achteruit afgespeeld** = diezelfde kleur zakt terug en verdwijnt.
+- Omdat elke OUT eindigt waar elke IN begint, dekken **zes clips alle dertig overgangen**.
+- De ruststand is het laatste frame van de IN-clip — en dat is exact de plaat die er al ligt. Er is dus **geen aparte loop nodig**.
+
+Waarom rijzen en niet croosfaden: de duik maakt een gat waarin het product er even niet is. Dat gat is de spanning; een crossfade heeft er geen en levert dus ook geen beloning op ([[creatieve-regie]]).
+
+### Parameters
+
+| | |
+|---|---|
+| Beeldverhouding | **16:9, vergrendeld** — bij first/last-frame en keyframe-taken erft Seedance de ratio van @Image 1 en is hij niet instelbaar |
+| Duur | **5 s** per rijsclip (0-1 aanzwellen · 1-2 doorbreken · 2-3,5 oprijzen · 3,5-5 uitzakken) |
+| Mobiel | `reframe` naar 9:16 snijdt beide uiteinden van de armband af (hij beslaat 41-92% van de breedte). Voor mobiel eerst de platen op 4:5 hergenereren, dan een tweede set clips |
+| Kosten 720p | 6,5 cr/s → 32,5 per clip, 195 voor de zes. Verkennen kan op `seedance_2_0_mini` (12,5 gemeten) |
+
+De twee volledige prompts (rijsclip en naadloze loop) staan in de sessie van 21-09; de vaste VEYR-blokken B en C uit [[veyr-seedance]] zijn er letterlijk in verwerkt.
+
+### Zeven kleuren, beslist 21-09
+
+Serhat verklaarde zeven kleurstellingen; Shopify telde er zes. De zevende (koningsblauw, tint 235°) moet als `Colorway` worden aangemaakt vóór publicatie → [[decisions]] · [[open-questions]]. Kleurvolgorde in de film: helder → zwart → rood → ijsblauw → groen → koningsblauw → goud. De twee blauwen staan bewust niet naast elkaar, rood zit rond seconde 11 als hoogtepunt, goud sluit af omdat dat het producthero in Shopify is.

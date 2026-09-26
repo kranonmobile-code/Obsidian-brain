@@ -11,7 +11,7 @@ knowledge_id: knowledge-consumer-psych
 type: kennisbank
 status: current
 confidence: graded
-updated: 2026-08-18
+updated: 2026-09-05
 verified_at: 2026-08-18
 fact_carrier: false
 owner: Serhat
@@ -71,6 +71,10 @@ Praktische regel: zie je een spectaculair psychologie-cijfer in een marketingart
 4. **De eerste vijf reviews zijn de hele winst.** Concentreer ze op één of twee producten in plaats van ze te spreiden — en toon het *aantal*, niet het gemiddelde, zolang het er minder dan vijf zijn.
 5. **Herhaal je merkcode, maar niet eindeloos.** Mere exposure werkt volgens een omgekeerde U; er bestaat een punt waarop herhaling gaat tegenwerken.
 6. **A/B-testen kan nu niet.** Bij één order is het wiskundig onmogelijk. Het bruikbare alternatief kost niets: vijf mensen hardop door de checkout laten lopen.
+
+## Toegepast kader voor VEYR-copy
+
+Hoe deze bewijsklassen in concrete VEYR-copy landen — WIIFM-first, identiteitslijnen, frictielijst en de copy-QC-vragen, met Joanna Wiebe's vijf niveaus als structuur en deze ranglijst als rem — staat sinds 05-09 in [[veyr-overtuigingskader]]. Wiebe's advies om verliesaversie in copy te gebruiken botst met de ZWAK-graad hierboven; het kader kiest daarom de eerlijke vorm (eigen ervaring van de lezer, zichtbare aannames) en verbiedt angst, urgentie en concurrentiesmaad.
 
 ## Wat blijft staan uit de vorige versie
 
