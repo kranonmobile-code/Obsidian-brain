@@ -1,0 +1,11 @@
+{
+  "sections": {
+    "main": {
+      "type": "veyr-ambassador",
+      "settings": {}
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

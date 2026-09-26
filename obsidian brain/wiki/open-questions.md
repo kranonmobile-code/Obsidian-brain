@@ -6,10 +6,10 @@ project_id: serhat-second-brain
 knowledge_id: core-open-questions
 type: open-questions
 status: current
-updated: 2026-09-07
+updated: 2026-09-26
 fact_carrier: false
 owner: Serhat
-review_after: 2026-09-20
+review_after: 2026-10-03
 ---
 
 # ❓ Open vragen
@@ -145,6 +145,14 @@ Serhat heeft deze punten op 2026-08-18 zelf verklaard. Ze zijn daarmee geen open
 | Blijft de ZAEVR-promotie bestaan (dan een echte code met vaste einddatum) of verdwijnt de sectie? | [[veyr-launch-audit-2026-08-24]] | open |
 | Moeten de 9 niet-gepubliceerde producten op het Webshop-kanaal, en moeten drie ketens handmatig in de Chains-collectie? | [[current-state]] | open |
 
+## Ambassadeursprogramma — eigenaarsbeslissingen (22-09)
+
+| Vraag | Route | Status |
+|---|---|---|
+| Ambassadorprogramma: commissie op de **brutomarge** (Serhats vraag; vereist *Cost per item* op elke variant, nu 0/50 gemeten) of op de **netto-omzet** (eenvoudiger, geen kostprijzen nodig)? | [[veyr-ambassadors]] | open, blokkeert de eerste commissie |
+| Ambassadorprogramma: de voorwaarden op de pagina goedkeuren of juridisch laten nakijken, en de fiscale behandeling van commissies aan privépersonen (fiche-plicht) met de boekhouder bespreken vóór de eerste uitbetaling? | [[veyr-ambassadors]] | open |
+| Ambassadorprogramma: wanneer klikt Serhat op **Webhooks registreren** en doet hij een eigen testorder? De koppeling zelf is op 25-09 gedaan en groen, en de organisatievraag is daarmee beantwoord: app en winkel zitten in dezelfde Shopify-organisatie. Zonder de drie webhooks komt er geen commissie binnen. Publicatie van draft `204946178382` en de twee verborgen pagina's is sinds de losse `veyr`-functie **optioneel** | [[veyr-ambassadors]] · [[hot]] | open, blokkeert de eerste code en de eerste webhook |
+
 ## AURELIS: zevende kleurstelling ontbreekt nog in Shopify (21-09, beslist door Serhat)
 
 **Beantwoord door Serhat op 21-09: het zijn zeven kleurstellingen.** Zijn woord is het assortiment ([[decisions]] 21-09). Wat overblijft is uitvoering, geen vraag: Shopify Admin toont op 21-09 nog **zes** `Colorway`-waarden. De zevende — de diepe koningsblauwe steen — moet als variant worden toegevoegd (naam, twee maten, prijs, hero-beeld) vóórdat de video die kleur mag tonen, anders belooft de sectie iets wat niet in de winkelwagen past.
@@ -156,3 +164,4 @@ Welke plaat "Ice Blue" is, is gemeten: de tint van het bestaande Shopify-hero `0
 `203734876494` staat sinds uiterlijk 12-09 op `MAIN` ([[current-state]] scope `themes`). Op 07-09 blokkeerden twee eigenaarskeuzes publicatie: `Limited offer while stock lasts` op elke PDP (per-se verboden schaarste) en de doorstreepprijzen met `Save 28–55%` zonder 30-dagenhistorie. Of die nog live staan is **niet gemeten**.
 
 Dit is geen verwijt over de publicatiekeuze — die is van Serhat. Het is een open feit: zolang het niet hermeten is, kan niemand zeggen wat een klant vandaag ziet. Eén meting van de live PDP en de overzichten beslecht het.
+

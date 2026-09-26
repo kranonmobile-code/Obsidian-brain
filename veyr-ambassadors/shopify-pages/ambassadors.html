@@ -1,0 +1,156 @@
+<div id="veyr-amb">
+<style>
+#veyr-amb{--c:#ee7468;--b:#0b0b0b;background:#050505;color:#f5f5f5;margin:0 calc(50% - 50vw);padding:8px 20px 72px;font-size:16px;line-height:1.65}
+#veyr-amb *{box-sizing:border-box}
+#veyr-amb .w{width:min(100%,620px);margin:0 auto}
+#veyr-amb .eb{margin:0 0 16px;color:rgba(238,116,104,.9);font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase}
+#veyr-amb h2{margin:0 0 20px;font-family:var(--font-heading--family,"Instrument Serif",Georgia,serif);font-weight:400;font-size:clamp(32px,6vw,52px);line-height:1;letter-spacing:-.03em;color:#f5f5f5}
+#veyr-amb h3{margin:0 0 8px;font-family:var(--font-heading--family,"Instrument Serif",Georgia,serif);font-weight:400;font-size:clamp(21px,3vw,26px);line-height:1.1;color:#f5f5f5}
+#veyr-amb p{margin:0 0 14px;color:rgba(255,255,255,.72)}
+#veyr-amb .sm{color:rgba(255,255,255,.55);font-size:13.5px;line-height:1.6}
+#veyr-amb ol{list-style:none;margin:32px 0 0;padding:0;border-top:1px solid rgba(255,255,255,.12)}
+#veyr-amb ol li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding:20px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+#veyr-amb ol .n{font-family:var(--font-heading--family,"Instrument Serif",Georgia,serif);font-size:27px;line-height:1;color:rgba(238,116,104,.85)}
+#veyr-amb ol p{margin:0;font-size:15px}
+#veyr-amb form{margin:36px 0 0}
+#veyr-amb .f{margin:0 0 18px}
+#veyr-amb label{display:block;margin:0 0 6px;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+#veyr-amb input[type=text],#veyr-amb input[type=email]{width:100%;min-height:50px;padding:13px 14px;border:1px solid rgba(255,255,255,.22);border-radius:10px;background:var(--b);color:#f5f5f5;font:inherit;font-size:16px}
+#veyr-amb input::placeholder{color:rgba(255,255,255,.3)}
+#veyr-amb input:focus-visible{outline:2px solid rgba(238,116,104,.9);outline-offset:2px;border-color:transparent}
+#veyr-amb .hint{margin:6px 0 0;color:rgba(255,255,255,.52);font-size:13px}
+#veyr-amb .err{margin:6px 0 0;color:#ff9d90;font-size:13.5px}
+#veyr-amb .f.bad input{border-color:#ff9d90}
+#veyr-amb .opt{color:rgba(255,255,255,.5);font-weight:400;letter-spacing:.04em;text-transform:none}
+#veyr-amb .row{display:grid;grid-template-columns:1fr;gap:0}
+#veyr-amb .ck{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;align-items:start;margin:0 0 20px}
+#veyr-amb .ck input{width:24px;height:24px;margin:0;accent-color:#b8443a}
+#veyr-amb .ck label{margin:0;font-size:14px;font-weight:400;letter-spacing:0;text-transform:none;line-height:1.55;color:rgba(255,255,255,.78)}
+#veyr-amb .hp{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;overflow:hidden}
+#veyr-amb button,#veyr-amb .cta{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:14px 28px;border:0;border-radius:999px;background:linear-gradient(180deg,#b8443a 0%,#8c2820 100%);color:#f4ece2;font:inherit;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer;box-shadow:0 10px 26px rgba(140,40,32,.3)}
+#veyr-amb button[disabled]{opacity:.55;cursor:default}
+#veyr-amb .pn{margin:28px 0 0;padding:24px 20px;border:1px solid rgba(238,116,104,.4);border-radius:16px;background:var(--b)}
+#veyr-amb .lb{display:block;margin:0 0 8px;font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+#veyr-amb .code{margin:0 0 16px;font-size:clamp(30px,8vw,46px);font-weight:600;letter-spacing:.12em;line-height:1;color:#f5f5f5;word-break:break-all}
+#veyr-amb .link{display:block;padding:12px 14px;border:1px solid rgba(255,255,255,.18);border-radius:10px;background:#050505;color:#f5f5f5;font-size:13px;word-break:break-all;text-decoration:none}
+#veyr-amb .msg{margin:0 0 20px;padding:14px 16px;border:1px solid rgba(238,116,104,.45);border-radius:12px;background:var(--b);color:rgba(255,255,255,.85);font-size:14.5px}
+#veyr-amb .tm{margin:48px 0 0;padding-top:32px;border-top:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.6);font-size:14px}
+#veyr-amb .tm strong{color:#f5f5f5}
+#veyr-amb a{color:#f5f5f5;text-decoration:underline;text-decoration-color:rgba(238,116,104,.7);text-underline-offset:3px}
+#veyr-amb [hidden]{display:none!important}
+@media(min-width:560px){#veyr-amb .row{grid-template-columns:1fr 1fr;gap:0 16px}}
+@media(max-width:560px){#veyr-amb button,#veyr-amb .cta{width:100%}}
+</style>
+
+<div class="w">
+  <p class="eb">Ambassadors</p>
+  <h2>Your people. Your code. Your cut.</h2>
+  <p>Get a personal code. Everyone who uses it at checkout gets 10% off, and every paid order earns you a commission, paid to your bank account.</p>
+
+  <ol>
+    <li><span class="n">1</span><div><h3>Apply</h3><p>Fill in the form below. We read every application ourselves and your code appears on your dashboard once it is approved.</p></div></li>
+    <li><span class="n">2</span><div><h3>Share your code</h3><p>Stories, bio, group chats: wherever your people are. Say it is your ambassador code, that is all the disclosure we ask for.</p></div></li>
+    <li><span class="n">3</span><div><h3>Get paid</h3><p>Commissions unlock once the 14-day return window has passed, and we transfer your balance to your IBAN.</p></div></li>
+  </ol>
+
+  <form id="veyr-amb-form" novalidate>
+    <p class="msg" id="va-msg" hidden></p>
+    <div class="row">
+      <div class="f"><label for="va-fn">First name</label><input id="va-fn" name="first_name" type="text" maxlength="60" autocomplete="given-name" required><p class="err" hidden></p></div>
+      <div class="f"><label for="va-ln">Last name</label><input id="va-ln" name="last_name" type="text" maxlength="80" autocomplete="family-name" required><p class="err" hidden></p></div>
+    </div>
+    <div class="f"><label for="va-em">Email</label><input id="va-em" name="email" type="email" maxlength="254" autocomplete="email" required><p class="hint">Where we reach you about your code and your payouts.</p><p class="err" hidden></p></div>
+    <div class="f"><label for="va-hd">Instagram or TikTok <span class="opt">optional</span></label><input id="va-hd" name="handle" type="text" maxlength="60" placeholder="@yourname" autocomplete="off"><p class="err" hidden></p></div>
+    <div class="f"><label for="va-cw">Your code word</label><input id="va-cw" name="code_word" type="text" maxlength="24" autocomplete="off" spellcheck="false" required><p class="hint">We add the discount to it, so SARAH becomes SARAH10. Letters and digits, 3 to 12.</p><p class="err" hidden></p></div>
+    <div class="f"><label for="va-ib">IBAN (Belgian bank account)</label><input id="va-ib" name="iban" type="text" maxlength="40" placeholder="BE00 0000 0000 0000" autocomplete="off" spellcheck="false" required><p class="hint">Only used to pay you. Belgian accounts for now; the name on the account must be yours.</p><p class="err" hidden></p></div>
+    <div class="ck"><input id="va-cs" name="consent" type="checkbox"><label for="va-cs">I am 18 or older and I agree to the ambassador terms below.</label></div>
+    <p class="err" id="va-cs-err" hidden></p>
+    <div class="hp" aria-hidden="true"><label for="va-ws">Website</label><input id="va-ws" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+    <button type="submit">Send my application</button>
+  </form>
+
+  <div id="veyr-amb-done" hidden>
+    <div class="pn">
+      <span class="lb" id="va-done-lb">Your code word</span>
+      <p class="code" id="va-done-code"></p>
+      <span class="lb">Your dashboard, keep this link</span>
+      <a class="link" id="va-done-link" href="#"></a>
+      <p class="sm" style="margin-top:14px">This link is personal and it is how you reach your numbers. Bookmark it now.</p>
+    </div>
+    <p style="margin-top:28px"><a class="cta" id="va-done-cta" href="#">Open my dashboard</a></p>
+  </div>
+
+  <div class="tm">
+    <h3>The terms, in plain words</h3>
+    <p><strong>Your code.</strong> It is personal and gives 10% off to whoever enters it at checkout. We can pause or end a code at any time, for example when it turns up on coupon sites or in ads.</p>
+    <p><strong>Your commission.</strong> A 10% share of the margin on every paid order placed with your code, excluding shipping, taxes, gift cards and your own orders. Refunds and cancellations reduce it.</p>
+    <p><strong>Payout.</strong> A commission becomes payable 14 days after the order. We pay out by bank transfer to the IBAN you gave us once your balance reaches &euro;10, at least once a month. You are responsible for declaring what you earn.</p>
+    <p><strong>How you share.</strong> Say that it is your ambassador code where you post it. No paid ads on the VEYR name, no coupon sites, no spam, no claims about the products we have not made ourselves.</p>
+    <p><strong>Your data.</strong> We store your name, email, handle and IBAN only to run this program and pay you, and delete them when you leave. See our <a href="/policies/privacy-policy">privacy policy</a>.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  var API='https://wfjajusprumtfeepjzhy.supabase.co/functions/v1/veyr-ambassadors/signup';
+  var DASH='/pages/ambassador-dashboard';
+  var f=document.getElementById('veyr-amb-form');
+  if(!f) return;
+  var msg=document.getElementById('va-msg');
+  function fieldOf(name){var el=f.elements[name];return el?el.closest('.f'):null;}
+  function setErr(name,text){
+    if(name==='consent'){var ce=document.getElementById('va-cs-err');ce.textContent=text||'';ce.hidden=!text;return;}
+    var w=fieldOf(name); if(!w) return;
+    var p=w.querySelector('.err'); p.textContent=text||''; p.hidden=!text; w.classList.toggle('bad',!!text);
+  }
+  function clearErrs(){['first_name','last_name','email','handle','code_word','iban','consent'].forEach(function(n){setErr(n,'');});msg.hidden=true;}
+  function showMsg(t){msg.textContent=t;msg.hidden=false;msg.scrollIntoView({block:'nearest',behavior:'smooth'});}
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    clearErrs();
+    var btn=f.querySelector('button[type=submit]'), label=btn.textContent;
+    var body={
+      first_name:f.elements.first_name.value.trim(),
+      last_name:f.elements.last_name.value.trim(),
+      email:f.elements.email.value.trim(),
+      handle:f.elements.handle.value.trim(),
+      code_word:f.elements.code_word.value.trim(),
+      iban:f.elements.iban.value.trim(),
+      consent:f.elements.consent.checked,
+      website:f.elements.website.value
+    };
+    var bad=false;
+    if(body.first_name.length<2){setErr('first_name','Please enter your first name.');bad=true;}
+    if(body.last_name.length<2){setErr('last_name','Please enter your last name.');bad=true;}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(body.email)){setErr('email','Please enter a valid email address.');bad=true;}
+    if(!body.iban){setErr('iban','Please enter your IBAN.');bad=true;}
+    if(!body.consent){setErr('consent','Please confirm you are 18 or older and agree to the terms.');bad=true;}
+    if(bad){var first=f.querySelector('.f.bad input');if(first)first.focus();return;}
+    btn.disabled=true; btn.textContent='Sending...';
+    fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){return r.json().then(function(d){return{s:r.status,d:d};});})
+      .then(function(res){
+        btn.disabled=false; btn.textContent=label;
+        var d=res.d||{};
+        if(d.ok){
+          var token=(d.dashboard||'').split('k=')[1]||'';
+          var url=DASH+'?k='+encodeURIComponent(token);
+          document.getElementById('va-done-lb').textContent=d.status==='actief'?'Your code':'Your code word';
+          document.getElementById('va-done-code').textContent=d.code||'';
+          var a=document.getElementById('va-done-link'); a.textContent=location.origin+url; a.href=url;
+          document.getElementById('va-done-cta').href=url;
+          f.hidden=true;
+          document.getElementById('veyr-amb-done').hidden=false;
+          document.getElementById('veyr-amb-done').scrollIntoView({block:'start',behavior:'smooth'});
+          return;
+        }
+        if(d.errors){Object.keys(d.errors).forEach(function(k){setErr(k,d.errors[k]);});
+          var fb=f.querySelector('.f.bad input'); if(fb)fb.focus();
+          showMsg('Please check the highlighted fields.'); return;}
+        showMsg(d.message||'Something went wrong. Please try again in a moment.');
+      })
+      .catch(function(){ btn.disabled=false; btn.textContent=label; showMsg('We could not reach the server. Please check your connection and try again.'); });
+  });
+})();
+</script>
+</div>

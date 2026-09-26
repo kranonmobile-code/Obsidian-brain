@@ -60,6 +60,7 @@ Machinepaden blijven lokaal in `CLAUDE.local.md`; de vault gebruikt stabiele sou
 | Content, concept en formats | [[veyr-content]] · [[veyr-concepten]] · [[veyr-contentformule]] · [[veyr-shotbibliotheek]] |
 | Generatieve video | [[veyr-seedance]] · [[veyr-seedance-recepten]] |
 | Store, homepage/PDP en publicatie | [[veyr-store]] · [[veyr-trust-remediation]] · [[veyr-most-worn-quick-add-plan]] |
+| Ambassadors, affiliate en commissies | [[veyr-ambassadors]] |
 | Bewijs, risico en vertrouwen | [[veyr-materiaalbewijs]] · [[veyr-risicoladder]] · [[veyr-vertrouwensladder]] |
 | Product, prijs en SEO | [[veyr-catalog]] · [[veyr-prijsarchitectuur]] · [[veyr-seo]] |
 | Groei, bereik, ambitie en planning | [[veyr-growth]] · [[veyr-bereikplan]] · [[veyr-ambitie]] · [[veyr-roadmap]] |

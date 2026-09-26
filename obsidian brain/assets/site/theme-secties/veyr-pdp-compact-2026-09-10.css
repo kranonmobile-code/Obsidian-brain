@@ -1,0 +1,47 @@
+/* VEYR — compactere verticale ritmiek op de productpagina.
+   Eigenaarsinstructie 2026-09-10: "wat compacter, verticaal dichter op elkaar";
+   vier plekken aangewezen waar op het eerste zicht onnodige lege ruimte stond.
+
+   Waarom dit bestand en niet sections/veyr-product-main.liquid, waar deze regels
+   vandaan komen: die sectie is 60 kB en mijn schrijfprimitief vervangt altijd het
+   hele bestand. Veertien getallen wijzigen zou betekenen dat 60 kB productiecode
+   opnieuw door een handmatige overname moet — nodeloos risico voor puur spacing.
+   Deze laag is klein, leesbaar en in één keer terug te draaien. Wil je ze later
+   toch in de sectie zelf hebben, dan verhuizen ze een-op-een.
+
+   De sectie zet zijn CSS inline in de body; een stylesheet in de head verliest
+   dan bij gelijke specificiteit. Daarom staat overal .shopify-section voor.
+   Gemeten effect (iPhone-breedte 390): pagina 4924 -> 4640 px.
+
+   Elke regel hieronder vervangt exact een bestaande waarde; er komt geen nieuwe
+   eigenschap bij en er verandert niets aan kleur, tekst of layoutstructuur. */
+
+/* Story: het blok met de foto en "THE PIECE". Boven de foto stond 76 px lucht,
+   onder de tekst 48 px voor de kaarten. */
+.shopify-section .veyr-story          { padding: 16px 0 28px; }   /* was 20px 0 40px */
+.shopify-section .veyr-eyebrow        { margin: 0 0 10px; }       /* was 0 0 14px   */
+.shopify-section .veyr-story__heading { margin: 0 0 14px; }       /* was 0 0 20px   */
+/* :not(:last-child) is nodig: de sectie zet de marge van de laatste alinea op nul,
+   en zonder deze uitzondering zou de hogere specificiteit hier 10 px terugzetten. */
+.shopify-section .veyr-story__body:not(:last-child) { margin: 0 0 10px; }  /* was 0 0 14px */
+
+/* De vier eigenschapkaarten en "Pairs well with". */
+.shopify-section .veyr-benefits       { padding: 0 0 22px; }      /* was 0 0 36px      */
+.shopify-section .veyr-look           { padding: 16px 0 34px; }   /* was 24px 0 56px   */
+.shopify-section .veyr-look__heading  { margin: 0 0 18px; }       /* was 0 0 28px      */
+
+/* Accordeon. De samenvattingsregel blijft een tapdoel van ruim 44 px:
+   15 px padding boven en onder plus de regelhoogte. */
+.shopify-section .veyr-acc            { padding: 0 0 40px; }      /* was 0 0 80px  */
+.shopify-section .veyr-acc__summary   { padding: 15px 0; }        /* was 18px 0    */
+.shopify-section .veyr-acc__body      { padding: 0 0 16px; }      /* was 0 0 22px  */
+
+/* Koopblok: de regel onder de titel stond 10 px los. */
+.shopify-section .veyr-pdp__lead      { margin: 4px 0 0; }        /* was 10px 0 0 */
+
+@media screen and (max-width: 749px) {
+  .shopify-section .veyr-story          { padding: 26px 0; }              /* was 48px 0            */
+  .shopify-section .veyr-story__inner   { gap: 22px; }                    /* was 36px              */
+  .shopify-section .veyr-benefits__card { padding: 16px 14px; }           /* was 20px 14px         */
+  .shopify-section .veyr-pdp__info      { gap: 11px; padding: 18px 16px 16px; } /* was 13px / 18px 16px 20px */
+}
