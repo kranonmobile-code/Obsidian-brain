@@ -4,6 +4,10 @@ CLAUDE.local.md
 .claude/launch.json
 .claude/skills/open-edit/
 .agents/skills/open-edit/
+.claude/skills/tesseract-motion
+.agents/skills/tesseract-motion/
+.claude/skills/tesseract-video
+.agents/skills/tesseract-video/
 .codex-tmp/
 .env
 .env.*
