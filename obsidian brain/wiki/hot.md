@@ -32,6 +32,21 @@ review_after: 2026-08-25
 
 11. **Ambassadorprogramma staat live op de winkel; alleen de Shopify-koppeling ontbreekt.** Drie pagina's op veyrjewelry.com: aanmelden (`/pages/ambassadors`), het dashboard van een ambassador (`/pages/ambassador-dashboard?k=<token>`) en Serhats beheer (`/pages/veyr-beheer`). Ze staan in het body-veld van de pagina, niet in het thema, omdat Supabase geen HTML mag serveren op zijn eigen domein; de functies leveren alleen data. Alles is op 22-09 in een echte browser doorlopen en de testdata is gewist. **Koppeling staat sinds 25-09 groen** (Serhat heeft de app vrijgegeven, geïnstalleerd en Klant-ID + Geheim ingevuld; verbinding en webhook-ondertekening allebei ✓). Daarna bleef "Goedkeuren + code maken" hangen op twee Shopify-velden die een winkel zonder abonnementen weigert; dat is in v6 gefixt en live bewezen. **Open, alleen Serhat:** (a) opnieuw op **Goedkeuren + code maken** klikken bij de openstaande aanvraag; **26-09:** op draft `204946178382` staat nu ook een homepagesectie die naar `/pages/ambassadors` doorverwijst — kop "No logo on the piece. Your name on the code.", tussen de categorieën en de FAQ. Staat op de draft, is **niet gepubliceerd**; publiceren blijft een aparte beslissing van Serhat, en bij publicatie wordt de 10% op de homepage publiek terwijl de programmaregels nog `voorstel` zijn. Stappen → [[veyr-ambassadors]] · `veyr-ambassadors/README.md`.
 
+
+## 🔴 Hermeting 11-11 — de stand is: geen publiek, geen verkoop
+
+Na 6,5 week stilte opnieuw gemeten. Dit verdringt alles wat hieronder staat.
+
+1. **Het verkeer stort in en er is nooit een tweede order geweest.** 142 → 711 → 318 → **61** → **13** sessies per maand (juli t/m 11 november). Eén order ooit: `#1001` op 07-08, € 27,88. Van 1.245 sessies in 120 dagen kwamen er **13 van alle social samen** en 39 van Google; de rest is `direct` en is vrijwel zeker Serhat plus de bouwsessies → [[current-state]].
+2. **Dit is geen conversieprobleem maar een bereikprobleem.** Met enkele tientallen echte bezoekers per maand is de conversie niet gemeten, alleen afwezig. Site-optimalisatie vóór bereik herhaalt de afgelopen drie maanden.
+3. **De plannen bestaan al en zijn nooit uitgevoerd.** [[veyr-bereikplan]] (18-08), [[veyr-contentformule]] (19-08) en [[veyr-growth]] (22-08) staan alle drie nog op `voorstel`. Er is geen vierde plan nodig; er is uitvoering nodig.
+4. **Ambassadors is het enige kanaal dat wérkt zonder publiek**, want het leent dat van anderen. Het staat live en werkt — maar er is nog nul ambassador behalve Serhat zelf.
+5. 🚨 **Stille storing: er is geen enkele webhook geregistreerd.** `webhookSubscriptions` is leeg. Code `SERHAT10` is ACTIVE, maar een order ermee registreert **nul commissie** en niemand merkt het. Eén klik bij *Koppeling → Webhooks registreren* lost het op → [[veyr-ambassadors]].
+6. **9 actieve producten zijn onzichtbaar** (geen `onlineStoreUrl`): Bar Pendant, Curb Bracelet 10, Franco 8, Gunmetal Box 7, Hammered Cuff 6, Paperclip Bracelet + Chain, Rope 6, Round Box 2.5. Onveranderd sinds de audit van 24-08 — bijna een derde van de catalogus.
+7. **De intro kost meetbaar.** Een eerste mobiel bezoek haalt **32,8 MB binnen waarvan 29,6 MB video**, de scroll staat vergrendeld (`veyr-oi-lock`, `body{overflow:hidden}`) en het eerste scherm toont "SWIPE UP!" zonder juweel of product. Dát de intro er is en onskipbaar is, is Serhats beslissing van 12-09 en blijft staan; de 30 MB en de vergrendeling voor bezoekers die vanaf een ambassadorlink of social binnenkomen zijn dat niet.
+8. **Twee oude blockers zijn wél weg:** `ZAEVR` staat alleen nog in een bestandsnaam, en er loopt geen countdown meer (alle `countdown_end` leeg).
+9. Onbekend: theme `206910947662` "VEYR optimization review 15-10" — op 15-10 aangemaakt en binnen 16 minuten voor het laatst aangeraakt. Van Serhat? Een bureau? Een app? **Vraag open.**
+
 ## Beslissingen die Serhat nog bezit
 
 | Keuze | Route |

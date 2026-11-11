@@ -7,23 +7,24 @@ knowledge_id: core-current-state
 type: current-state
 status: current
 confidence: confirmed
-updated: 2026-09-22
-verified_at: 2026-09-22
+updated: 2026-11-11
+verified_at: 2026-11-11
 verified_scopes:
-  target_theme: 2026-09-21
-  theme_roles: 2026-09-21
-  live_homepage_html: 2026-09-21
+  target_theme: 2026-11-11
+  theme_roles: 2026-11-11
+  live_homepage_html: 2026-11-11
   shop_plan: 2026-09-21
   variant_costs: 2026-09-21
-  ambassador_program: 2026-09-25
-  ambassador_shopify_objects: 2026-09-22
+  traffic: 2026-11-11
+  ambassador_program: 2026-11-11
+  ambassador_shopify_objects: 2026-11-11
   installed_apps: 2026-08-22
   shopify_admin: 2026-08-18T23:55:00Z
   public_storefront: 2026-08-24
-  catalog: 2026-08-24
+  catalog: 2026-11-11
   policies: 2026-08-24
   discounts: 2026-08-24
-  channel_publication: 2026-08-24
+  channel_publication: 2026-11-11
 owner: Serhat
 review_after: 2026-08-25
 authority_for:
@@ -106,6 +107,27 @@ authority_for:
 | Tijdelijk overdrachtsbestand opgeruimd | `veyr-material-v2.txt` (Shopify Files, `GenericFile/73578289103182`), op 08-09 door mij gemaakt om de materiaalsectie over te zetten, is op 09-09 verwijderd via `fileDelete`. Bron bevestigt: node `null` en filenamezoekopdracht leeg; de CDN-URL gaf nog even 200 door randcache | opgelost |
 | Restanten van deze sessie | `snippets/veyr-write-test.liquid` (inerte schrijfprobe) staat nog in de draft; theme-bestanden verwijderen is via de MCP-poort geblokkeerd | open |
 | Niet gemeten | alle overige Fable-bestanden, een diff tegen MAIN of tegen `202653794638`, en previewcontrole van alle sjablonen behalve `index` en `product` | open |
+
+## Hermeting 2026-11-11 — na 6,5 week stilte · `traffic` · `theme_roles` · `catalog`
+
+> [!danger] Eén order ooit, en het verkeer stort in
+> Dit is de beslissende meting van dit kwartaal. Alles hieronder komt uit de Shopify Admin API en ShopifyQL op 11-11.
+
+| Feit | Gemeten waarde | Status |
+|---|---|---|
+| Sessies per maand | juli 142 · augustus 711 · september 318 · **oktober 61** · november (11 dagen) **13**. Totaal 1.245 over 120 dagen | gemeten |
+| Verkeersbron (120 d) | `direct` **1.178** · google 39 · fulfiz 7 · facebook 4 · twitter 4 · chatgpt 4 · tiktok 4 · bing 2 · instagram 1. **Alle social samen: 13 sessies in vier maanden** | gemeten |
+| Interpretatie van `direct` | Afgeleid, geen meting: het overgrote deel is Serhat zelf plus de bouwsessies. Bewijs: `/pages/veyr-beheer` kreeg 7 sessies (alleen hij en Claude openen die), de piek valt samen met de bouwweken in augustus, en er liep geen campagne. Echte externe bezoekers in 120 dagen liggen daarmee in de orde van **enkele tientallen** | afgeleide analyse |
+| Orders | **1 order ooit**: `#1001`, 2026-08-07, € 27,88, PAID + FULFILLED, zonder kortingscode. Sindsdien nul | gemeten |
+| Landingspagina's (60 d) | `/` 197 · `/nl` 16 · `/pages/veyr-beheer` 7 · productpagina's 1–4 elk. Niemand landt via zoek op een product | gemeten |
+| MAIN-theme | **Serhat heeft gepubliceerd.** `204946178382` "Fable + Ambassadors 21-09" is sinds ±30-09 MAIN; `203734876494` "Fable " staat nu UNPUBLISHED. De ambassador-CTA van 26-09 staat dus **live** op de homepage | `gepubliceerd` |
+| Onbekend theme | `206910947662` "VEYR optimization review 15-10", UNPUBLISHED, aangemaakt én voor het laatst gewijzigd op 15-10 binnen 16 minuten. Herkomst niet vastgesteld — vraag aan Serhat | open vraag |
+| Eerste mobiele bezoek | Gemeten in Chromium op 390×844: **32,8 MB transfer waarvan 29,6 MB video**, 226 requests, FCP 1,16 s, load 2,06 s op een datacenterlijn. `body` staat op `overflow: hidden` en het bovenste element is `veyr-oi__logolayer` met klasse `veyr-oi-lock`: de scroll is vergrendeld tot de bezoeker door de intro veegt. Eerste scherm toont "SWIPE UP! — ONE SWIPE PER SCENE", geen juweel, geen product | `live-geverifieerd` |
+| Catalogus | 29 producten. **9 ACTIEVE producten hebben geen `onlineStoreUrl`** en zijn dus onzichtbaar in de winkel: Bar Pendant Chain 58 CM, Curb Bracelet 10 MM, Franco Bracelet 8 MM, Gunmetal Box Bracelet 7 MM, Hammered Cuff 6 MM, Paperclip Bracelet 2 MM, Paperclip Chain 2 MM, Rope Bracelet 6 MM, Round Box Chain 2.5 MM. Plus `everyday-bracelet-duo` op DRAFT. Onveranderd sinds de audit van 24-08 | gemeten |
+| Voorraad — correctie | `totalInventory: 0` op elf producten is een **artefact**: de varianten zijn `tracked: false` met `availableForSale: true` en 9999 per variant. Er is géén voorraadprobleem en de homepage toont geen uitverkochte producten | gemeten, eerdere zorg weerlegd |
+| ZAEVR en countdown — opgelost | `ZAEVR` komt op de live homepage alleen nog voor in de bestandsnaam van de hero-poster, niet als zichtbare code. De countdown is alleen nog JavaScript; alle vier de live-bar-berichten hebben een lege `countdown_end`. Twee van de acht blockers van 24-08 zijn daarmee weg | gemeten |
+| Ambassadorprogramma | Koppeling werkt, code **`SERHAT10` bestaat en is ACTIVE** (0 keer gebruikt), klant `serhat sahin` draagt de tag `veyr-ambassador`, beide edge functions geven 200. **Maar: `webhookSubscriptions` is leeg.** Geen enkele webhook geregistreerd, dus een order met een ambassadorcode levert stil nul commissie op | gemeten — **actieve storing** |
+| Shopify Admin API | Staat inmiddels op 2026-10. `codeDiscountNodes`, `WebhookSubscription.endpoint`, `Product.publishedOnCurrentPublication` en `Publication.name` zijn vervallen. De edge function pint `2025-07` en draait nog, maar `listWebhooks()` gebruikt het vervallen `endpoint`-veld — dat breekt zodra 2025-07 uitgefaseerd wordt | derdenfeit, nog geen storing |
 
 ### Ambassadors — live op de winkel, wacht alleen op de Shopify-koppeling · `ambassador_program` · 2026-09-22
 

@@ -536,3 +536,23 @@ Twee eigen fouten onderweg gevonden en hersteld vóór upload: de stagger stond 
 Gemeten, niet aangenomen. Beide bestanden na upload teruggelezen: `veyr-ambassador-cta.liquid` 10.698 B `defb40e9…` en `index.json` 13.447 B `66d597a0…`, allebei byte-identiek aan de repo. Het nieuwe `index.json` is rekenkundig teruggerekend naar het origineel van 12.460 B — exact gelijk, dus er is nergens anders per ongeluk iets gewijzigd. In een echte Chromium op 390 en 1280 px staat de sectie op de juiste plek in de sectievolgorde, resolveert de knop naar `/pages/ambassadors` en zijn er geen Liquid-fouten; de enige consolefouten komen van Shopify's eigen `shop.app`-frame.
 
 Staat op de draft, is **niet gepubliceerd**. Bij publicatie wordt de 10% op de homepage publiek terwijl de programmaregels in de vault nog `voorstel` zijn — bevestigen of het getal uit de bodyregel halen.
+
+## [2026-11-11] meting | Zes weken stilte hermeten: geen publiek, geen verkoop
+
+Serhat kwam terug na 6,5 week en vroeg een refresh. De vault stond op 22–26 september, dus vrijwel elke externe scope was verlopen. Niet voorgelezen maar hermeten.
+
+De beslissende cijfers. Sessies per maand: juli 142, augustus 711, september 318, **oktober 61**, november tot de 11e **13**. Over 120 dagen 1.245 sessies, waarvan `direct` 1.178, Google 39 en **alle social samen 13**. Eén order ooit, `#1001` op 07-08 voor € 27,88, zonder kortingscode. Dat `direct`-cijfer is vrijwel zeker Serhat plus onze bouwsessies — `/pages/veyr-beheer` kreeg 7 sessies en die pagina opent niemand anders — dus het echte externe bezoek ligt in de orde van enkele tientallen in vier maanden.
+
+Daarmee verschuift de diagnose. Dit is geen conversieprobleem: met dit volume ís er geen conversie gemeten. Het is een bereikprobleem, en de plannen ervoor liggen al klaar sinds augustus — bereikplan, contentformule en growth staan alle drie nog op `voorstel`. Er is geen vierde plan nodig.
+
+Wat er intussen wél is gebeurd: Serhat heeft rond 30-09 gepubliceerd. `204946178382` is MAIN, dus de ambassador-CTA van 26-09 staat live. De Shopify-koppeling werkt: `SERHAT10` bestaat en is ACTIVE, de klant draagt de tag `veyr-ambassador`, beide edge functions geven 200 en de keepalive heeft het project wakker gehouden. **Maar `webhookSubscriptions` is leeg** — een order met die code registreert stil nul commissie. Dat is een actieve storing achter één klik.
+
+Twee metingen corrigeerden mijn eigen eerste lezing. `totalInventory: 0` op elf producten leek op uitverkochte artikelen in de bestsellers-sectie, maar de varianten zijn `tracked: false` met `availableForSale: true` — geen voorraadprobleem. En `ZAEVR` en de resettende countdown, twee van de acht launch-blockers van 24-08, blijken opgelost: `ZAEVR` zit alleen nog in een bestandsnaam en alle `countdown_end` zijn leeg.
+
+Wat wél open staat uit die audit: **9 actieve producten hebben geen `onlineStoreUrl`** en zijn dus onzichtbaar — bijna een derde van de catalogus, onveranderd sinds 24 augustus.
+
+De zwaarste meting is de intro. Een eerste mobiel bezoek haalt **32,8 MB binnen waarvan 29,6 MB video** over 226 requests, de scroll staat vergrendeld (`veyr-oi-lock`, `body{overflow:hidden}`) en het eerste scherm toont "SWIPE UP! — ONE SWIPE PER SCENE": geen juweel, geen product. Dát er een onskipbare intro is, is Serhats beslissing van 12-09 en die blijft staan; de 30 MB payload is nooit door hem besloten en is de duurste kant ervan.
+
+Ook genoteerd: de Shopify Admin API staat nu op 2026-10 en heeft `codeDiscountNodes`, `WebhookSubscription.endpoint` en twee andere velden vervallen verklaard. De edge function pint `2025-07` en draait nog, maar `listWebhooks()` leunt op het vervallen `endpoint`-veld — dat breekt bij uitfasering. Geen storing vandaag, wel een datum die eraan komt.
+
+Onbekend gebleven: theme `206910947662` "VEYR optimization review 15-10", op 15 oktober aangemaakt en binnen zestien minuten voor het laatst aangeraakt. Herkomst niet vastgesteld; als vraag aan Serhat genoteerd in plaats van ingevuld.
