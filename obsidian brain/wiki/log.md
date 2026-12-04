@@ -620,3 +620,21 @@ Twee clips met de bevriezingsinstructie gemeten: nul frames onder de knipdrempel
 Omgedraaid: de naad hoort in de montage. Gemeten op de echte clips brengt een dissolve van 0,60 s op leeg water de sprong van 10,01 (harde knip) naar 2,98, bij een normale beeldbeweging van 1,0 tot 1,7 per 0,1 s. Korter geeft 4,80, langer wordt weer slechter omdat de dissolve dan over de armbandbeweging valt. Aan het model vragen we voortaan alleen de opkomst; `out` is die opkomst achteruit, `hold` de zweefstaart, en één clip per kleur volstaat.
 
 Serhats eigen voorstel om een clip als `video_reference` te gebruiken is juist en wordt overgenomen — maar met de Gemini-clip van vandaag, niet met de Seedance-clip van 21-09: die heeft een fade als uitgang, en beweging erven betekent de fade erven.
+
+## [2026-12-03] build | AURELIS DREMPEL: de bracelet-chooser als interactieve 3D-sectie, in een eigen draft
+
+Na Ravine (september, commit `3c3346c`, inmiddels met MAIN `204946178382` meegepubliceerd) vroeg Serhat dezelfde keuze in 3D: draaibaar, en bij een kleurkeuze gaat de armband het water in en komt de andere eruit. Blender bouwt één schakel procedureel; three.js zet de ring met dezelfde oplosser (pariteit 3,6·10⁻⁷) en rendert de stenen met een eigen straaltrace, gekalibreerd op de productfoto's in drie Cycles-rondes. Het water is een echte planaire spiegel met een golfhoogteveld op de GPU.
+
+Drie metingen veranderden het ontwerp. De magenta-test toonde de ongedocumenteerde buitenkant van de sluiting al vanaf 50° (27–64 px bij 65°), dus de draaigrens is 48° in plaats van 65°. Met de briefdemping verschoof het spiegelbeeld hooguit 2 px; nu breekt het zichtbaar en heelt het daarna. En een slapende scene plande keuzes op haar oude klok, waardoor de hele duik werd overgeslagen.
+
+Uitrol: niet in `206910947662` (herkomst onbekend) maar in een nieuwe kopie van MAIN, `211644678478`, met Ravine daar op `disabled`. `themeFilesUpsert` met body `URL` faalt stil en de Files-CDN minificeert `.css`/`.js`; daarom gaan de themabestanden als `TEXT` in variabelen, en staat de bundel in Files met `file_url`. Alles is byte-exact teruggelezen. In de draft-preview: 3D laadt in 1,6 s, wissel 749 ms, sluiting boven 816 ms, en de slide voegt via het eigen formulier exact Royal Blue 19 cm toe (testwagen daarna geleegd). `in-draft`; publicatie en de waterbeeldvraag liggen bij Serhat → [[hot]] · [[open-questions]] · [[veyr-store]].
+
+## [2026-12-04] build | AURELIS DREMPEL v2: volledig rond, korter, lichter water, nieuwe sluiting
+
+Serhats feedback op v1, met vier foto's van de binnenkant van de sluiting (open en dicht): volledig 360° op x en y, een beetje zoom, de sectie korter op gsm (liefst ~1:1), het water lichtblauw met een duidelijke zon van links-midden-boven, de stenen en zettingen houden, de sluiting beter en het zilver gepolijst.
+
+Uitvoering: quaternion-rotatie zonder grens met traagheid en zachte terugkeer, zoom 0,8–1,5×, en de lus tilt zich zelf boven de waterlijn (rechtop zoomt de camera uit); een kleurkeuze draait eerst terug naar rust en duikt dan. Mobiel 375 × 442. De sluiting is in Blender opnieuw gebouwd naar de foto's, alle randen met een bevel; het metaal is gepolijst (ruwheid 0,05) in een wereldvaste studio met contrast, en de stenen fonkelen per steen wanneer een van twintig terugkaatsrichtingen de zon naar het oog kaatst. Lucht en water delen één kleurfunctie, zodat de horizon geen naad meer heeft.
+
+Twee keuzes uit metingen: het zilver werd donker zolang de studio onder de horizon donker was (de voorvlakken spiegelen de bodem), dus de bodem is nu zonbeschenen water. En op gsm draait een horizontale veeg alleen rond de verticale as tot je tikt, anders kaapt de 3D het scrollen van de pagina.
+
+Uitrol in dezelfde draft `211644678478`: vier themabestanden en 30 Files byte-exact teruggelezen; in de draft-preview draaien, zoomen en kleurwissel gemeten, geen consolefouten. De buitenkant van de sluiting is afgeleid, niet gefotografeerd. `in-draft`; publicatie en de waterbeeldvraag liggen bij Serhat → [[hot]] · [[open-questions]] · [[veyr-store]].

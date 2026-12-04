@@ -7,15 +7,15 @@ knowledge_id: core-current-state
 type: current-state
 status: current
 confidence: confirmed
-updated: 2026-09-20
-verified_at: 2026-09-20T00:00:00Z
+updated: 2026-12-04
+verified_at: 2026-12-04T22:02:00Z
 verified_scopes:
   git_remote: 2026-08-24T08:40:47+02:00
   target_theme: 2026-09-02T15:36:00Z
   fable_theme: 2026-09-07T23:42:00Z
   installed_apps: 2026-08-22
   higgsfield_account: 2026-09-20
-  themes: 2026-09-22
+  themes: 2026-12-04T22:02:00Z
   shopify_admin: 2026-09-02T12:18:00Z
   public_storefront: 2026-09-02T12:21:00Z
   catalog: 2026-09-02T12:20:00Z
@@ -268,24 +268,28 @@ Deze meting dekt storefront, policies, kortingen en kanaalpublicatie op 24-08. Z
 
 **NeuroViz Jewelry AI Retouching** is geïnstalleerd met brede lees-/schrijfrechten voor producten en Shopify Admin, maar niet voor orders, klanten of betalingen. Saldo: **160 credits**; uitgegeven: **€0**. Eén testoutput staat alleen in de app; niets is naar een product geschreven. Beoordeling: [[productfotografie]].
 
-## Themastaat — `themes` · gemeten 2026-09-22
+## Themastaat — `themes` · gemeten 2026-12-04 22:02Z
 
-> [!danger] FABLE is niet langer een draft: het is de **live winkel**
-> Gemeten via `themes(first: 12)`: **`203734876494` “Fable ” heeft rol `MAIN`**, `updatedAt` 2026-09-12T15:37:08Z. De vorige MAIN, `202626138446`, staat nu op `UNPUBLISHED` met **exact dezelfde tijdstempel** — dat is het moment van de wissel. De publicatiepoort is dus tussen 07-09 en 12-09 buiten deze sessies om gepasseerd, net als op 22-08.
->
-> Alles in deze notitie dat FABLE “`in-draft`” of “`UNPUBLISHED`” noemt, sloeg op de meting van 07-09 en is achterhaald. **Elke wijziging aan `203734876494` is vanaf nu een wijziging aan wat klanten zien**, geen draftwerk.
+> [!danger] MAIN is opnieuw gewisseld: **`204946178382` "Fable + Ambassadors 21-09"** is de live winkel
+> Gemeten via `themes(first: 20)`: rol `MAIN`, `updatedAt` 2026-09-30T08:13:55Z; FABLE `203734876494` staat met **dezelfde tijdstempel** op `UNPUBLISHED` — dat is de wissel, buiten deze sessies om. Daarmee staat de AURELIS-Ravine-sectie, die in september in deze draft werd gebouwd, op MAIN: de kopie van MAIN draagt `sections/veyr-aurelis-ravine.liquid` (md5 `baeb2770…`) en `assets/veyr-aurelis-ravine.js` (`066c8420…`), gelijk aan wat toen werd uitgerold, en `templates/index.json` zet `veyr_aurelis_ravine` direct na de hero. Status: `gepubliceerd`, **niet** live-geverifieerd met een schone bezoeker.
 
 | thema | id | rol | updatedAt |
 |---|---|---|---|
-| **Fable** | `203734876494` | **MAIN** | 2026-09-12T15:37:08Z |
-| Kopie van VEYR scroll-intro draft 21-08 (vorige MAIN) | `202626138446` | UNPUBLISHED | 2026-09-12T15:37:08Z |
-| **Fable + Ambassadors 21-09** (nieuw, buiten sessies gemaakt) | `204946178382` | UNPUBLISHED | 2026-09-22T08:07:41Z |
+| **Fable + Ambassadors 21-09** | `204946178382` | **MAIN** | 2026-09-30T08:13:55Z |
+| Fable (vorige MAIN) | `203734876494` | UNPUBLISHED | 2026-09-30T08:13:55Z |
+| **VEYR AURELIS 3D draft 03-12** (kopie van MAIN) | `211644678478` | UNPUBLISHED | 2026-12-04T21:56:28Z |
+| VEYR optimization review 15-10 (buiten sessies, inhoud onbekend) | `206910947662` | UNPUBLISHED | 2026-10-15T13:35:53Z |
 | Kopie van Fable | `204210241870` | UNPUBLISHED | 2026-09-11T23:21:41Z |
+| Kopie van VEYR scroll-intro draft 21-08 | `202626138446` | UNPUBLISHED | 2026-09-12T15:37:08Z |
 | Doeldraft | `202653794638` | UNPUBLISHED | 2026-09-02T15:36:13Z |
 
-Op FABLE zijn ook bestanden gegroeid sinds de meting van 07-09: `sections/veyr-material.liquid` 33.481 → **38.264** bytes en `sections/veyr-manifesto.liquid` → **59.427** bytes. Die wijzigingen zijn niet in deze sessies gemaakt en niet geverifieerd.
+Daarnaast vijf oudere ongepubliceerde kopieën uit augustus (`202048012622`, `202140418382`, `202437263694`, `202546741582`, `202548609358`): twaalf thema's in totaal, de nieuwe 3D-draft meegerekend.
 
-**Niet gemeten en dus onbekend:** of de blockers die op 07-09 publicatie blokkeerden (`Limited offer while stock lasts`, de doorstreepprijzen met `Save 28–55%`, het PDP-claimblok) nog in de live versie staan. Dat vraagt een eigen meting vóór enige uitspraak over de winkel → [[open-questions]].
+**In de 3D-draft `211644678478` (`in-draft`, v2 sinds 04-12):** sectie `veyr-aurelis-3d` op de plek van Ravine; Ravine blijft in de template op `disabled: true`. Op 04-12 vervangen door v2 (volledig 360° op twee assen, zoom, mobiel 375 × 442, lichtblauw water met zon links, nieuwe sluiting, gepolijst zilver). Byte-exact teruggelezen 04-12: sectie `3b9a9b96…` (23.728 B), boot-script `7e24fc6d…`, CSS `51e90dc7…`, `templates/index.json` `4738d425…`; v2-bundel, v2-GLB en 28 v2-posters in Files. In de draft-preview gemeten 04-12: tier A, v2-bestanden geladen, draaien op beide assen, wiel-zoom 1,49 zonder paginascroll, Royal Blue 17 cm geeft `60959465767246`, geen consolefouten. Toevoegen aan de winkelwagen is alleen op 03-12 (v1) gemeten. MAIN ongewijzigd. Details en bewijs: [[veyr-store]] en `assets/visuals/aurelis-3d/README.md`.
+
+**Product AURELIS (`catalog`-deel, 03-12):** optie 1 `Colorway` met zeven waarden in deze volgorde (Gold-tone / Clear … Silver-tone / Royal Blue), optie 2 `Size` (17 CM, 19 CM), veertien varianten, alle `availableForSale`, €39,99; de twaalf oudere varianten dragen nog `compareAtPrice` €89,99, de twee Royal Blue-varianten niet.
+
+**Claimsleutels in de MAIN-template (niet in de 3D-sectie):** `veyr_bestsellers` geeft slot 1 `claim_key: "waterproof"` en slot 3 `"tarnish-resistant"`. Dat valt onder Serhats geaccepteerde claimlijst van 22-08 ([[veyr-brand]] · [[decisions]]); hoe de sleutels op de pagina renderen is niet gemeten.
 
 ## Higgsfield-account — `higgsfield_account` · gemeten 2026-09-20
 

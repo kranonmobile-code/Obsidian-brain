@@ -6,7 +6,7 @@ project_id: serhat-second-brain
 knowledge_id: core-open-questions
 type: open-questions
 status: current
-updated: 2026-09-07
+updated: 2026-12-03
 fact_carrier: false
 owner: Serhat
 review_after: 2026-09-20
@@ -77,6 +77,14 @@ review_after: 2026-09-20
 - **Toegevoegd 02-09:** de op 02-09 verklaarde levertijd van *maximaal 10 dagen* — zijn dat 10 **kalenderdagen** of 10 **werkdagen**? Ik heb de verklaring als kalenderdagen vastgelegd, omdat een consument een onbepaalde "dagen" zo leest en dat de striktste lezing is. Bedoelt Serhat werkdagen (circa 14 kalenderdagen), dan is dat één woord in [[current-state]] en in de geleverde verzendtekst. De waarde zelf is een eigenaarsverklaring en staat niet ter discussie → [[current-state]] · [[veyr-trust-remediation]].
 - ~~Waar staat de pre-redactieversie van de policyteksten?~~ **Beantwoord 18-08:** de back-up was diezelfde dag verplaatst van de projectroot naar `obsidian-brain-backups\` om de zoekpadvervuiling weg te nemen; `CLAUDE.local.md` wijst nu naar het nieuwe pad. → [[veyr-policies-14d]].
 - Blijft de contentserie **"STEEL TEST"** als creatieve serienaam bestaan? Serhat staat `STAINLESS STEEL`/`316L` sinds 22-08 als exacte risicocopy toe, maar het labrapport verifieert de legering nog steeds niet ([[veyr-materiaalbewijs]]). Als de naam blijft, mag zij dus niet als lab-/bewijsstatus worden uitgelegd; alternatieven blijven bv. "PROOF" of "SHINE TEST" → [[veyr-growth]].
+
+## AURELIS 3D-sectie - toegevoegd 2026-12-03
+
+| Vraag | Eigenaar/route | Status |
+|---|---|---|
+| Vervangt de 3D-sectie in draft `211644678478` de live Ravine-sectie, na een test op een echte telefoon? Publicatie is een aparte poort met daarna een schone live-controle. | Serhat; bouw en metingen in [[veyr-store]] | open |
+| Mag een armband die in water duikt het beeld van AURELIS zijn? De sectie zegt niets over water, maar beeld kan als "waterbestendig" gelezen worden. Waterbestendigheid is een leveranciersfeit; Serhats claimkeuze van 22-08 dekt copy, en of ze ook dit beeld dekt is zijn beslissing. | Serhat; [[veyr-brand]] · [[decisions]] | open |
+| Sinds v2 (04-12) draait de lus volledig rond, op Serhats vraag en met zijn foto's van de binnenkant van de sluiting; de **buitenkant** van de sluiting en de onderste bandrand zijn daarbij afgeleid, niet gefotografeerd. Steendiameter, aantal stenen per maat, steek en sluitingslengte zijn afgeleid, niet gemeten. Een foto van de buitenkant of een schuifmaatmeting maakt beide hard. | Serhat (foto, schuifmaat of leveranciersvraag) | open |
 
 ## Nachtwinkel — geparkeerd
 
