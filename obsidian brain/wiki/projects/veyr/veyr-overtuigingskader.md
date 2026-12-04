@@ -176,7 +176,7 @@ Beslissing aan Serhat: superlatieven publiek = expliciete kernwijziging van de v
 
 ## 7b. Wat er op 05–06-09 mee gebouwd is
 
-Het kader is toegepast op drie plekken op draft FABLE `203734876494`. De bestanden, checksums en de gemeten preview horen bij [[current-state]]; hier staat alleen de copyredenering.
+Het kader is toegepast op drie plekken op draft FABLE `203734876494`. De bestanden, checksums en de gemeten preview staan in [[veyr-state-verificatie-2026-09-07-fable]] (de actuele conclusie in [[current-state]]); hier staat alleen de copyredenering.
 
 | Plek | Niveau uit §1 | Wat er staat | Status van de copy |
 |---|---|---|---|
