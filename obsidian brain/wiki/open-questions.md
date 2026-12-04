@@ -18,7 +18,7 @@ review_after: 2026-09-20
 > Check deze pagina vóór je een aanname doet. Zodra een antwoord is geverifieerd: verwerk het in de juiste duurzame pagina, voeg zo nodig een beslissing toe en verwijder de vraag hier. Oude beantwoorde formuleringen blijven via [[log]], [[decisions]] en de back-up bewaard.
 
 > [!warning] Deze pagina stelt vragen, ze beweert geen feiten
-> Een vraag hier is nooit bewijs dat het bevraagde feit waar of onwaar is. De geldende waarden staan uitsluitend in [[current-state]], [[veyr-brand]] en [[veyr-doelgroep]]. Een vraag die beantwoord is, hoort niet meer in de vragenlijsten hieronder maar in [[#Beantwoord — uit de lijst gehaald op 2026-08-18]].
+> Een vraag hier is nooit bewijs dat het bevraagde feit waar of onwaar is. De geldende waarden staan uitsluitend in [[current-state]], [[veyr-brand]] en [[veyr-doelgroep]]. Een vraag die beantwoord is, hoort niet meer in de vragenlijsten hieronder maar in [[open-questions-beantwoord]].
 
 ## Serhat en werkcapaciteit
 
@@ -28,10 +28,7 @@ review_after: 2026-09-20
 
 ## VEYR — merk en positionering
 
-- ~~Wordt `PRESENCE IS CHOSEN` beslist, herschreven of vervangen?~~ **GESLOTEN 22-08:** de canon is `LAST THING ON. FIRST THING FELT.`; `presence is chosen` blijft intern mechanisme → [[veyr-merkkern]] · [[decisions]].
-- ~~Gaat het officiële teken op product, sluiting of gravure leven?~~ **GESLOTEN 22-08:** nee. Het juweel blijft ongemarkeerd; het teken leeft in beeld, als patroon/overlay, op verpakking en als handgebaar → [[veyr-brand]].
 - **Welke kerntermen worden publiek** — `LAST THING ON. FIRST THING FELT.`, `THE MARK` — en welke blijven interne redactietaal? Advies: niets publiek maken vóór de storefront live geverifieerd is. → [[veyr-merkkern]]
-- ~~Blijft `THE STRONGEST PRESENCE IN THE GAME.` in de hero?~~ **GESLOTEN 22-08 voor de huidige doeldrafthero:** ja; Serhat liet de regel exact behouden in de mobiele lower-third. Zij blijft een scoped eigenaaruitzondering die met de stille volume-as schuurt, geen bewezen marktfeit en geen publicatiebesluit → [[veyr-brand]] · [[veyr-store]] · [[decisions]].
 - **Hoe wordt het handgebaar concreet in beeld gebracht** zodat het overneembaar wordt, zonder AI-reconstructie van de logo-geometrie? Echte opname is de veilige route → [[veyr-brand]] · [[veyr-visuals]].
 - Blijft de gewikkelde figuur naamloos, of krijgt VEYR één benoemde hoofdfiguur? Als hij benoemd wordt: Character A of B, en blijft “Iedereen kan hem zijn” dan bestaan? → [[veyr-zaevr]].
 - Als “Zaevr” blijft: alleen interne redactienorm/wereldnaam of publiek merkpersonage?
@@ -75,7 +72,6 @@ review_after: 2026-09-20
 - Hoe lopen IOSS, btw en invoerrechten bij CN→EU-zendingen; wie betaalt en wat ziet de klant?
 - Mag het privéadres publiek gebruikt worden of komt er een zakelijk/KBO-adres?
 - **Toegevoegd 02-09:** de op 02-09 verklaarde levertijd van *maximaal 10 dagen* — zijn dat 10 **kalenderdagen** of 10 **werkdagen**? Ik heb de verklaring als kalenderdagen vastgelegd, omdat een consument een onbepaalde "dagen" zo leest en dat de striktste lezing is. Bedoelt Serhat werkdagen (circa 14 kalenderdagen), dan is dat één woord in [[current-state]] en in de geleverde verzendtekst. De waarde zelf is een eigenaarsverklaring en staat niet ter discussie → [[current-state]] · [[veyr-trust-remediation]].
-- ~~Waar staat de pre-redactieversie van de policyteksten?~~ **Beantwoord 18-08:** de back-up was diezelfde dag verplaatst van de projectroot naar `obsidian-brain-backups\` om de zoekpadvervuiling weg te nemen; `CLAUDE.local.md` wijst nu naar het nieuwe pad. → [[veyr-policies-14d]].
 - Blijft de contentserie **"STEEL TEST"** als creatieve serienaam bestaan? Serhat staat `STAINLESS STEEL`/`316L` sinds 22-08 als exacte risicocopy toe, maar het labrapport verifieert de legering nog steeds niet ([[veyr-materiaalbewijs]]). Als de naam blijft, mag zij dus niet als lab-/bewijsstatus worden uitgelegd; alternatieven blijven bv. "PROOF" of "SHINE TEST" → [[veyr-growth]].
 
 ## Nachtwinkel — geparkeerd
@@ -85,22 +81,6 @@ review_after: 2026-09-20
 - Welke concrete KPI-targets horen bij de bestaande KPI-lijst?
 - Welk POS/kassasysteem moet integreren?
 - De 14 productbeslissingen uit de mastercontext blijven open: genre, navigatie, NightCoins-denominatie, gamecaps, couponvaliditeit, mascotte, uren/leverzone, social en overige §15-keuzes → [[nachtwinkel]].
-
-## Beantwoord — uit de lijst gehaald op 2026-08-18
-
-Serhat heeft deze punten op 2026-08-18 zelf verklaard. Ze zijn daarmee geen open vraag meer en ook geen aanname. De waarden staan alleen bij de eigenaar; hieronder staat wat er ná het antwoord nog te doen valt.
-
-| Beantwoorde vraag | Waarde staat bij | Wat resteert |
-|---|---|---|
-| Wat is de geldende retourtermijn? | [[current-state]] | De storefront toont op meerdere plaatsen nog de oude, langere termijn. Dat is een **uitvoeringsfout**, geen open beleidsvraag → [[veyr-trust-remediation]] |
-| Welke levertijd beloven we de klant? | [[current-state]] | Operationeel waarmaken en met tracking aantoonbaar maken; leverancierszijde blijft open (zie supplier-sectie) |
-| Binnen welke prijsband ligt de reguliere collectie? | [[current-state]] | Het prijsanker/de referentieprijs per SKU is nog wél een beslissing → [[hot]], [[veyr-store]] |
-| Wie is de doelgroep? | Enige eigenaar: [[veyr-doelgroep]], door Serhat verklaard op 18-08 | Doorvertaling naar copy, prijszetting en content; de status staat correct op `beslist` |
-| Mag VEYR materiaal-, dagelijkse-draag- en kwaliteitscopy zonder nieuw per-SKU-bewijs gebruiken? | [[veyr-brand]] · gedateerde keuze in [[decisions]] | **Beantwoord 22-08:** Serhat koos expliciet risico-optie (b) en gaf een staande exacte claimlijst vrij. Alleen de copyvraag is gesloten; basismetaal, 316L, water-/verkleurbestendigheid en technische juistheid van `18K` blijven derdenfeitvragen in de suppliersectie hierboven |
-
-> [!warning] Beslist is niet live-geverifieerd
-> Dat een termijn vastligt, bewijst niet dat de winkel hem toont. Publicatie en live-verificatie blijven aparte stappen.
-
 
 ## Theme en kanaal - toegevoegd 2026-08-23
 
@@ -118,21 +98,19 @@ Serhat heeft deze punten op 2026-08-18 zelf verklaard. Ze zijn daarmee geen open
 | De identiteitslijn **`Noticed, not loud.`** staat als eyebrow op FABLE. In de vault bestond geen exacte Engelse regel voor *"valt op maar schreeuwt niet"*; deze is door mij voorgesteld, niet door Serhat verklaard. Wordt hij de vaste identiteitslijn, dan hoort hij in [[veyr-merkkern]]. | Serhat beslist; redenering in [[veyr-overtuigingskader]] | `voorstel` |
 | Serhats briefing van 04-09 vraagt superlatieven ("de beste in de markt", "top top top kwaliteit", "highest proven quality on the market"). Die botsen met de **beslissen** volume-as van [[veyr-merkkern]] en zijn bovendien niet te bewijzen. Ik heb ze niet gebouwd. Wint de volume-as, of wijzigt Serhat de merkkern expliciet? | Serhat; [[veyr-merkkern]] · [[veyr-overtuigingskader]] | open |
 | De levenslange garantie: wat is de reikwijdte (welke gebreken, welke uitsluitingen, overdraagbaar of niet) en welke juridische naam en welk adres van de garant komen in de verklaring? Zonder die twee velden kan art. 17 Richtlijn 2019/771 niet worden gehaald en blijft hoofdstuk *Our own guarantee* uitgeschakeld. | Serhat; concepttekst is geleverd | open, blokkeert publicatie van dat hoofdstuk |
-| ~~Het navigatiepaneel toont **`Waterproof 316L`**~~ — **gesloten 07-09:** gesplitst in `Waterproof` · `316L stainless steel`, beide exacte strings; hetzelfde voor `Premium stainless steel` in de topbar. Als Serhat de samentrekking alsnog als toegestane variant wil, hoort dat een expliciete uitbreiding van de lijst in [[veyr-brand]] te zijn. | Serhat; lijst in [[veyr-brand]] | gesloten |
 | Mag het BACL-testrapport als geredigeerde PDF publiek op de kwaliteitspagina, of blijft het "kopie op aanvraag"? Nu staat de mildere formulering er. | Serhat; [[veyr-materiaalbewijs]] | open |
 | Is de AURELIS-leverancier dezelfde partij als die van het BACL-rapport? Zolang dat niet bevestigd is, mag de kwaliteitspagina het rapport niet aan een eigen artikel koppelen. | Serhat; derdenfeit | open |
 | De drie onschadelijk gemaakte diagnosebestanden op FABLE (`sections/veyr-mf-v3.liquid`, `snippets/veyr-mf-probe2.liquid`, `snippets/veyr-upsert-probe.liquid`) kunnen alleen in Admin verwijderd worden. Nu opruimen of laten staan tot de publicatiekeuze? | Serhat in Admin; meting in [[current-state]] | open |
-| Blijft de intro-hindernisbaan bij het eerste bezoek (orb → store-intro met scroll-lock → scroll-intro *Tap me / Swipe up*)? Drie overlays vóór de eerste sectie; scrollen geblokkeerd tot de intro klaar is. Meting: [[current-state]]. | Serhat; [[veyr-merkkern]] grens 2 | open, weegt zwaar |
+| Blijft de intro-hindernisbaan bij het eerste bezoek (orb → store-intro met scroll-lock → scroll-intro *Tap me / Swipe up*)? Drie overlays vóór de eerste sectie; scrollen geblokkeerd tot de intro klaar is. Meting: [[veyr-state-verificatie-2026-09-07-fable]]. | Serhat; [[veyr-merkkern]] grens 2 | open, weegt zwaar |
 | ~~De FAQ-sectie rendert wit op een zwarte site en zet *"men 22–30 in BE/NL"* in publieke copy~~ — **gesloten 07-09:** `scheme-2` in plaats van `scheme-1`, en de doelgroepregel is uit zichtbare copy én JSON-LD. **Nog open:** `18K gold finish` staat er bewust nog. Het is een variant van de exacte string, maar een verzwakkende variant; terug naar de kale `18K Gold` zou de claim juist versterken tegen een `contradicted` bewijsstand. Wil Serhat de variant expliciet toevoegen aan de lijst, of blijft het een gedoogde afzwakking? | Serhat; [[veyr-brand]] · [[veyr-materiaalbewijs]] | open (alleen nog `18K gold finish`) |
 | **De twee laatste publicatieblokkades op FABLE hangen aan elkaar:** `Limited offer while stock lasts` rendert alleen bij een doorstreepprijs. Wie de doorstreepprijzen op de 94 varianten wist, haalt die verboden schaarsteregel automatisch mee weg; wie ze houdt, moet 30 dagen prijshistorie kunnen tonen én de schaarsteregel apart schrappen. Welke van de twee? | Serhat; [[veyr-prijsarchitectuur]] · [[current-state]] | open, laatste blokkade vóór publicatie |
 | De manifestsectie beslaat 4.621 px van een homepage van 8.795 px (52,5%, elf viewports). Dat is mijn eigen bouwwerk en mijn eigen meting. `beat_height` terug van 130 naar ~100 zou het naar ongeveer een derde brengen; ook de sectievolgorde (material vóór de ball court) is een open smaakkeuze. Ik heb geen van beide eigenmachtig gewijzigd omdat het zijn homepage-indeling is. | Serhat; instelling staat in de theme-editor | open |
-| **Productpagina — de vouw.** De koopknop staat op 836 px bij een scherm van 844: net eronder. Ik heb er 133 px afgehaald (betaalstrip verplaatst, nepkeuze weggehaald), maar de resterende winst zit in dingen die van jou zijn: de hoeveelheidsstepper weghalen bij een ketting van €22,99, of de drie claimbadges boven de titel verplaatsen. Beide zijn ontwerpkeuzes, geen defecten. | Serhat; meting in [[current-state]] | open |
+| **Productpagina — de vouw.** De koopknop staat op 836 px bij een scherm van 844: net eronder. Ik heb er 133 px afgehaald (betaalstrip verplaatst, nepkeuze weggehaald), maar de resterende winst zit in dingen die van jou zijn: de hoeveelheidsstepper weghalen bij een ketting van €22,99, of de drie claimbadges boven de titel verplaatsen. Beide zijn ontwerpkeuzes, geen defecten. | Serhat; meting in [[veyr-state-verificatie-2026-09-07-fable]] | open |
 | **Productpagina — geen enkel beeld op het lichaam.** Zeven foto's van de Curb Chain 1,8 MM, allemaal het juweel op leisteen. Breedte (1,8 mm) en lengte (55 cm) zijn precies wat een koper wil zien en zonder hals is geen van beide te beoordelen; de Bold Curb 5 MM heeft die opname wél en wint daardoor visueel op zijn eigen cross-sellkaart. Eén halsopname per kleur, onder de productlock (schakels, sluiting, proporties exact). | Serhat levert of keurt het beeld | open, grootste conversiehefboom van de PDP |
 | **Productpagina — *Pairs well with* en *Shop The Full Collection* tonen dezelfde vier producten.** Beide vullen zich uit collectie `all`, dus dezelfde vier alfabetisch eerste artikelen staan twee keer op één pagina, de tweede keer met `Save %`-badges. De beschrijving noemt de échte combinatie zelf (*layered with the Bold Curb Chain 5 MM*). Route: Shopify Search & Discovery complementary products invullen (gratis, ±10 min voor 28 producten), of één van de twee secties weghalen. Ik heb geen sectie verwijderd — dat is je pagina-indeling. | Serhat; app of theme-editor | open |
 | **Themakleurschema's.** `scheme-2` heeft zwarte knoptekst op een zwarte knop en zwarte invoertekst op een zwart invoerveld; winkelwagenlade, quick-add en popovers draaien daarop. `scheme-1` is wit op een zwarte site, waardoor de knop *Continue shopping* in de lege winkelwagen saliegroen is. En de productkaarten verwijzen naar een schema dat niet in `settings_data.json` bestaat. Alledrie op te lossen in de theme-editor onder Kleuren; ik heb themabrede kleuren bewust niet zelf herschreven. | Serhat in de theme-editor | open |
 | **Productpagina — de wisselknop voor kleur verwisselt de foto niet.** Wie *18K Gold* kiest moet zelf zeven thumbnails afzoeken. De code kan dat oplossen, maar alleen als per variant een beeld is toegewezen in Admin (Producten → Media → variant koppelen). Twee minuten werk per product; zonder die koppeling heeft de codewijziging niets om naartoe te springen. | Serhat koppelt de beelden, daarna is het code | open |
 | Bestaat de mailbox `support@veyrjewelry.com` die FAQ, JSON-LD en footer nu noemen, en wordt hij gelezen? | Serhat; derdenfeit (DNS/mailbox) | open, blokkeert de FAQ-belofte |
-| ~~Header: `Reviews` linkt naar een niet-bestaand anker en `Bracelet sale` naar een collectie zonder gedateerde sale~~ — **gesloten 07-09:** beide `Reviews`-links en de bijbehorende anker-JS zijn weg, en `Sale`/`Bracelet sale` zijn verwijderd omdat ze naar dezelfde collectie wezen als `Bracelets`. Komt er een echte gedateerde promotie, dan hoort er een eigen collectie of landingspagina bij, geen dubbele link. | Serhat; menu in Admin | gesloten |
 
 ## Launchaudit 24-08 - eigenaarsbeslissingen
 
