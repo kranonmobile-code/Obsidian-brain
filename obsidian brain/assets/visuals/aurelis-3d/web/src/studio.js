@@ -36,6 +36,9 @@ const GRADIENT_FRAG = /* glsl */`
   uniform float uHorizon;
   uniform float uSky;
   uniform float uZenith;
+  uniform float uBands;
+  uniform vec3 uWarm;
+  uniform float uWarmAmt;
   void main() {
     float f = clamp(vDir.y * 0.5 + 0.5, 0.0, 1.0);
     // onder de horizon: zonbeschenen water, helder vlak onder de horizon en
@@ -49,6 +52,18 @@ const GRADIENT_FRAG = /* glsl */`
     // het metaal links oplicht en rechts dieper staat - een leesbare lichtrichting
     float zon = clamp(0.5 - 0.6 * vDir.x, 0.0, 1.0);
     v *= 0.5 + 0.8 * zon;
+    // (v6) zachte lichtbanden, zoals de lange softboxen van een sieradenstudio:
+    // helder, dan een donkere naad, dan weer helder. Op de licht gebolde wanden
+    // van de zetting worden dat verlopen en scherpe lichtlijnen die meelopen
+    // als de armband draait, in plaats van egale grijze spiegelingen.
+    float b = exp(-pow((f - 0.405) / 0.03, 2.0)) + 0.75 * exp(-pow((f - 0.30) / 0.022, 2.0))
+            + 0.55 * exp(-pow((f - 0.19) / 0.03, 2.0)) + 0.9 * exp(-pow((f - 0.63) / 0.028, 2.0))
+            + 0.6 * exp(-pow((f - 0.80) / 0.035, 2.0));
+    v *= mix(1.0, 0.32 + 1.25 * b, uBands);
+    // (v6) de zonsondergang achter de lus kleurt de achterkant van de wereld warm:
+    // het zilver blijft zilver, maar vangt aan de randen de gloed van de scène
+    float achter = smoothstep(0.1, 0.9, -vDir.z) * (1.0 - smoothstep(0.47, 0.62, f)) * smoothstep(0.2, 0.46, f);
+    v = mix(v, uWarm, uWarmAmt * achter);
     gl_FragColor = vec4(v, 1.0);
   }`;
 
@@ -64,7 +79,8 @@ const wit = (k) => new Color(k, k, k);
 export function buildStudio(o = {}) {
   const cfg = {
     floor: [0.72, 0.78, 0.84], deep: [0.16, 0.2, 0.24], horizon: 0.02, sky: 0.12, zenith: 0.3,
-    sun: 16, sunCore: 100, fill: 5, top: 4, rim: 6, front: 4, glowCard: 7, ...o,
+    sun: 16, sunCore: 100, fill: 5, top: 4, rim: 6, front: 4, glowCard: 7,
+    bands: 0.75, warm: [1.4, 0.32, 0.12], warmAmt: 0.15, ...o,
   };
   const scene = new Scene();
   scene.background = new Color(0, 0, 0);
@@ -76,6 +92,7 @@ export function buildStudio(o = {}) {
         uFloor: { value: new Vector3(...cfg.floor) }, uDeep: { value: new Vector3(...cfg.deep) },
         uHorizon: { value: cfg.horizon },
         uSky: { value: cfg.sky }, uZenith: { value: cfg.zenith },
+        uBands: { value: cfg.bands }, uWarm: { value: new Vector3(...cfg.warm) }, uWarmAmt: { value: cfg.warmAmt },
       },
     }),
   ));

@@ -249,12 +249,12 @@ def bouw_zetting(p):
     eps = 0.002 * d
 
     # buitenlijf: afgerond vierkant van achterplaat tot rand
-    body = hulpvorm('VEYR_Setting', lambda bm: afgeronde_prisma(bm, h, p.corner_r, 0.0, p.h_rim, seg=3))
+    body = hulpvorm('VEYR_Setting', lambda bm: afgeronde_prisma(bm, h, p.corner_r, 0.0, p.h_rim, seg=12))
 
     # holte: binnenmaat vanaf de bovenzijde van de achterplaat, tot boven de rand
     hi = h - p.wall
     holte = hulpvorm('_holte', lambda bm: afgeronde_prisma(
-        bm, hi, max(p.corner_r - p.wall, 0.01 * d), p.plate, p.h_rim + eps, seg=2))
+        bm, hi, max(p.corner_r - p.wall, 0.01 * d), p.plate, p.h_rim + eps, seg=8))
     snij(body, holte)
 
     # zitting: 45-graden afschuining binnen de rand, zodat de steen (Ø = w) op de
@@ -275,7 +275,7 @@ def bouw_zetting(p):
 
     # rond lichtgat door de achterplaat
     def gat(bm):
-        bmesh.ops.create_cone(bm, cap_ends=True, segments=16, radius1=p.aperture / 2,
+        bmesh.ops.create_cone(bm, cap_ends=True, segments=40, radius1=p.aperture / 2,
                               radius2=p.aperture / 2, depth=p.plate * 3,
                               matrix=Matrix.Translation((0, 0, p.plate / 2)))
     snij(body, hulpvorm('_gat', gat))
@@ -296,7 +296,11 @@ def bouw_zetting(p):
             bpy.data.objects.remove(o, do_unlink=True)
     # Afgeronde randen (04-12): dezelfde blokjes, maar de buitenranden, de rand
     # en het lichtgat krijgen een smalle ronding die het licht vangt.
-    rond_af(body, 0.022 * p.d, seg=2)
+    # (v6, 05-12) Serhat: "bij weerkaatsing zie je echt de low poly mesh": de
+    # hoeken van 3 naar 12 stappen (7,5 graden, onder de bevelgrens, dus glad
+    # gearceerd), ronding iets breder en met 4 segmenten, pootjes en koppen
+    # rond in plaats van achthoekig. Alleen de zetting; de sluiting blijft exact.
+    rond_af(body, 0.026 * p.d, seg=4)
 
     # kopie van het lijf zonder pootjes: de pootjes klemmen de steen bewust vast,
     # dus de overlapcontrole moet alleen de wanden en de zitting meten
@@ -318,11 +322,11 @@ def bouw_zetting(p):
                       z_rondist + p.prong_above))
         as_ = kop - voet
         rot = Vector((0, 0, 1)).rotation_difference(as_.normalized()).to_matrix().to_4x4()
-        bmesh.ops.create_cone(bm, cap_ends=False, segments=8,
+        bmesh.ops.create_cone(bm, cap_ends=False, segments=18,
                               radius1=p.prong_wire / 2, radius2=p.prong_wire * 0.42,
                               depth=as_.length,
                               matrix=Matrix.Translation((voet + kop) / 2) @ rot)
-        bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=7, radius=p.prong_head / 2,
+        bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=14, radius=p.prong_head / 2,
                                   matrix=Matrix.Translation(kop))
     poot = mesh_object('_pootjes', bm)
     for f in poot.data.polygons:
@@ -606,7 +610,7 @@ def main():
     bpy.data.objects.remove(bpy.data.objects['_lijf'], do_unlink=True)
     rapport['ring_17'] = ring_json(p.n17, p, os.path.join(uitmap, 'ring_17.json'))
     rapport['ring_19'] = ring_json(p.n19, p, os.path.join(uitmap, 'ring_19.json'))
-    glb = os.path.join(uitmap, 'veyr-aurelis-link-v4.glb')
+    glb = os.path.join(uitmap, 'veyr-aurelis-link-v5.glb')
     exporteer(glb, [steen, zetting, sluiting, beugel])
     rapport['glb_bytes'] = os.path.getsize(glb)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(uitmap, 'veyr-aurelis-parts.blend'))

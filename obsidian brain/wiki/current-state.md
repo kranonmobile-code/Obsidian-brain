@@ -8,14 +8,14 @@ type: current-state
 status: current
 confidence: confirmed
 updated: 2026-12-05
-verified_at: 2026-12-05T12:10:00Z
+verified_at: 2026-12-05T14:12:00Z
 verified_scopes:
   git_remote: 2026-08-24T08:40:47+02:00
   target_theme: 2026-09-02T15:36:00Z
   fable_theme: 2026-09-07T23:42:00Z
   installed_apps: 2026-08-22
   higgsfield_account: 2026-09-20
-  themes: 2026-12-05T12:10:00Z
+  themes: 2026-12-05T14:12:00Z
   shopify_admin: 2026-09-02T12:18:00Z
   public_storefront: 2026-09-02T12:21:00Z
   catalog: 2026-09-02T12:20:00Z
@@ -285,7 +285,7 @@ Deze meting dekt storefront, policies, kortingen en kanaalpublicatie op 24-08. Z
 
 Daarnaast vijf oudere ongepubliceerde kopieën uit augustus (`202048012622`, `202140418382`, `202437263694`, `202546741582`, `202548609358`): twaalf thema's in totaal, de nieuwe 3D-draft meegerekend.
 
-**In de 3D-draft `211644678478` (`in-draft`, v5 sinds 05-12 ~12:05Z):** sectie `veyr-aurelis-3d` op de plek van Ravine; Ravine blijft in de template op `disabled: true`. v5 op Serhats vraag van 05-12: sluiting even dik als de schakelblokjes (GLB v4), karmijnrode zonsondergang met de zon midden in de lus (geen roze/mauve meer), donkerder Tiffany-blauw water met zonnepad, zwaardere plons met spatwater en wit water, rotsen met structuur op alle partijen (atlas v2 met tegenlichtpas) en op mobiel dichtere, grotere rotsen met een vrije lus. Vóór het schrijven bevestigd dat de drie gewijzigde draftbestanden nog gelijk waren aan de lokale v4-kopieën. Teruggelezen 05-12 12:05Z, identiek aan de lokale bron: sectie `bb5e1ab2…` (26.601 B), CSS `aea91c4d…` (16.597 B), `templates/index.json` `d6f19f8c…` (20.291 B), boot-script `194e0075…` (ongewijzigd). In Files (READY, 05-12 ~12:02Z, originele groottes exact): bundel v5 `e1562354…` (688.404 B) en GLB v4 `b510056a…` (80.404 B), beide CDN byte-exact; rotsatlassen v2 basis/gloed/zon (163.686 / 155.394 / 46.474 B; de beeld-CDN codeert per browser opnieuw); 28 v5-posters. v3- en v4-bestanden staan er nog. In de draft-preview gemeten 05-12 ~12:09Z (413 × 837, tabblad op de voorgrond): config wijst naar bundel v5, GLB v4 en de drie atlassen v2, poster v5; tier A, live, 12 s zonder contextverlies, geen consolefouten. In een achtergrondtabblad verloor dezelfde pagina twee keer de WebGL-context en viel ze terug op de poster met “View in 3D”; lokaal op de voorgrond niet reproduceerbaar. Alleen emulatie: echte telefoon niet getest. Winkelwagen en variant-ID niet opnieuw gemeten (formulierlogica ongewijzigd; laatste meting 04-12, v2). MAIN `204946178382` ongewijzigd (`updatedAt` 2026-09-30T08:13:55Z, hermeten 12:06Z). Details en bewijs: [[veyr-store]] en `assets/visuals/aurelis-3d/README.md`.
+**In de 3D-draft `211644678478` (`in-draft`, v6 sinds 05-12 ~14:08Z):** sectie `veyr-aurelis-3d` op de plek van Ravine; Ravine blijft in de template op `disabled: true`. v6 op Serhats vraag van 05-12: donkerdere zonsondergang (zwarte bovenlucht, rode band alleen vlak boven de horizon, fellere zon) met sterren en af en toe een vallende ster; het water spiegelt bewust nog de v5-lucht en bleef zo goed als gelijk; de bovenkant start in de achtergrondkleur van de sectie erboven (`--a3d-prev`); gladdere zetting (GLB v5, 6.324 in plaats van 1.640 driehoeken per schakel, plus kussennormalen) en een studio met lichtbanden; helderdere stenen met dezelfde tint per colorway; sluiting en klep ongewijzigd. Vóór het schrijven bevestigd dat de draft sinds v5 onveranderd was. Teruggelezen 05-12 ~14:09Z, identiek aan de lokale bron: sectie `664290a9…` (27.039 B), CSS `26ba7f2f…` (17.829 B), boot-script `0063e752…` (26.169 B), `templates/index.json` `dcc876a4…` (20.291 B). In Files (READY, 05-12): bundel v6 `5f45bfe4…` (695.207 B) en GLB v5 `fc341a5d…` (173.148 B), beide CDN byte-exact; 28 v6-posters (`?v=1796479503`); rotsatlas v2 ongewijzigd. v3–v5-bestanden staan er nog. In de draft-preview gemeten 05-12 ~14:10Z (413 × 837 en 1440 × 900 emulatie, tabblad op de voorgrond): bundel v6, GLB v5, atlassen v2 en poster v6 geladen; tier A, live; `--a3d-prev` = `rgb(5, 5, 5)` onder de hero. Alleen emulatie: echte telefoon niet getest. Winkelwagen en variant-ID niet opnieuw gemeten (formulierlogica ongewijzigd; laatste meting 04-12, v2). MAIN `204946178382` ongewijzigd (`updatedAt` 2026-09-30T08:13:55Z, hermeten ~14:09Z). Details en bewijs: [[veyr-store]] en `assets/visuals/aurelis-3d/README.md`.
 
 **Product AURELIS (`catalog`-deel, 03-12):** optie 1 `Colorway` met zeven waarden in deze volgorde (Gold-tone / Clear … Silver-tone / Royal Blue), optie 2 `Size` (17 CM, 19 CM), veertien varianten, alle `availableForSale`, €39,99; de twaalf oudere varianten dragen nog `compareAtPrice` €89,99, de twee Royal Blue-varianten niet.
 

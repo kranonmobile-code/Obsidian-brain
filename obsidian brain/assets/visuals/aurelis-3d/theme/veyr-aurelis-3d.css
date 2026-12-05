@@ -3,7 +3,8 @@
    De sectie is het beeld. Poster en canvas liggen op inset 0; de UI ligt er
    als sibling bovenop met pointer-events:none, alleen de bediening vangt
    invoer. Sinds v4 (05-12): bordeaux lucht met een rode gloed links achter,
-   mist op de horizon, turkoois water onder. De achtergrond van de scene volgt
+   mist op de horizon, turkoois water onder. Sinds v6: zwarte sterrennacht
+   bovenaan die aansluit op de sectie erboven (--a3d-prev). De achtergrond van de scene volgt
    dat verloop, zodat een poster die smaller is dan het scherm zonder naad in
    de rand overgaat. Onderaan loopt het water uit in de kleur van de volgende
    sectie (--a3d-next, gezet door de boot; zwart als terugval).
@@ -29,6 +30,7 @@
   --chip-bg: rgba(8, 11, 15, .62);
   --chip-line: rgba(255, 255, 255, .14);
   --a3d-next: #000;
+  --a3d-prev: #000;
   display: block;
   color: var(--txt);
 }
@@ -39,7 +41,7 @@
   position: relative;
   height: var(--h);
   overflow: hidden;
-  background: linear-gradient(to bottom, #050001 0%, #1e0103 14%, #4a0204 25%, #8a1a0a 31%, #3a0806 33%, #08262c 37%, #0b3c44 58%, #0c4850 80%, var(--a3d-next) 100%);
+  background: linear-gradient(to bottom, var(--a3d-prev) 0%, #030001 12%, #1a0102 22%, #5a0604 27%, #8a1a0a 30%, #3a0806 33%, #08262c 37%, #0b3c44 58%, #0c4850 80%, var(--a3d-next) 100%);
   isolation: isolate;
 }
 
@@ -88,10 +90,18 @@
   pointer-events: none;
 }
 
+/* (v6) Bovenrand: de sectie begint in de kleur van de sectie erboven
+   (--a3d-prev, gezet door de boot) en zakt zacht de sterrennacht in. Geen
+   lijn, geen band: dezelfde niet-lineaire curve als onderaan. */
 .veyr-a3d__veil--top {
   top: 0;
-  height: 84px;
-  background: linear-gradient(to bottom, rgba(5, 0, 1, .7), rgba(5, 0, 1, 0));
+  height: 16%;
+  background: linear-gradient(to bottom,
+    var(--a3d-prev) 0%,
+    color-mix(in srgb, var(--a3d-prev) 82%, transparent) 18%,
+    color-mix(in srgb, var(--a3d-prev) 50%, transparent) 42%,
+    color-mix(in srgb, var(--a3d-prev) 20%, transparent) 70%,
+    color-mix(in srgb, var(--a3d-prev) 0%, transparent) 100%);
 }
 
 /* (v4) Onderrand: het water zakt weg in de kleur van de volgende sectie, met
@@ -498,7 +508,7 @@
 @media (min-width: 1024px) {
   .veyr-a3d { --h: clamp(560px, 56.25vw, 780px); }
 
-  .veyr-a3d__veil--top { display: none; }
+  .veyr-a3d__veil--top { height: 14%; }
   .veyr-a3d__veil--bottom { height: 30%; }
 
   .veyr-a3d__stage {

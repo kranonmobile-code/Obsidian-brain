@@ -61,6 +61,32 @@ export const FRAMES = {
   D: { fov: 24, k: 0.5, elev: 4.5, water: 0.5 },
 };
 
+/**
+ * (v6, 05-12) Serhat: "materiaal van onze bandjes niet smooth genoeg, bij
+ * weerkaatsing zie je de low poly mesh". Naast fijnere geometrie (GLB v5)
+ * krijgen de vlakke wanden van de zetting een lichte bolling in hun normalen,
+ * zoals gepolijst gietzilver: een reflectie loopt dan als verloop over het
+ * vlak in plaats van het hele vlak egaal grijs te kleuren. Alleen arcering;
+ * silhouet en maten blijven exact gelijk aan het model. De sluiting niet.
+ * k: kanteling per meter afstand tot het hart van de schakel (70 = ~8 graden
+ * aan de buitenrand van een wand; v6 gebruikt 120).
+ */
+function kussen(geo, k) {
+  const p = geo.attributes.position;
+  const n = geo.attributes.normal;
+  n.array.set(geo.userData.n0);
+  const hart = new Vector3(0, 0, GEOM.cup.w / 2);
+  const v = new Vector3(), m = new Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i).sub(hart);
+    m.fromBufferAttribute(n, i);
+    v.addScaledVector(m, -v.dot(m));
+    m.addScaledVector(v, k).normalize();
+    n.setXYZ(i, m.x, m.y, m.z);
+  }
+  n.needsUpdate = true;
+}
+
 // Bouwmaten (d = 4 mm), gelijk aan veyr_aurelis_build.py.
 const D_MM = 4.0;
 const GEOM = {
@@ -194,6 +220,11 @@ export class AurelisScene {
     this.studio = buildStudio(c.studio);
     const pmrem = new PMREMGenerator(r);
     this.envRT = pmrem.fromScene(this.studio.scene, 0, 0.1, 100, { size: 256 });
+    // (v6) de sluiting en haar klep houden de studio van v5, zonder lichtbanden
+    // en warme horizon (Serhat 05-12: "de clasp is perfect")
+    const s5 = buildStudio({ ...c.studio, bands: 0, warmAmt: 0 });
+    this.envRT5 = pmrem.fromScene(s5.scene, 0, 0.1, 100, { size: 256 });
+    disposeStudio(s5);
     pmrem.dispose();
     scene.environment = this.envRT.texture;
     this.cubeRT = new WebGLCubeRenderTarget(c.tier === 'A' ? 256 : 128, {
@@ -220,6 +251,9 @@ export class AurelisScene {
     };
     const gStone = part('VEYR_Stone');
     const gSetting = part('VEYR_Setting');
+    // (v6) gepolijste bolling, alleen in de schaduwnormalen (de vorm blijft exact)
+    gSetting.userData.n0 = gSetting.attributes.normal.array.slice();
+    kussen(gSetting, c.pillow ?? 120);
     const gClasp = part('VEYR_Clasp');
     const gLatch = part('VEYR_ClaspLatch');
     this.geos = [gStone, gSetting, gClasp, gLatch];
@@ -233,6 +267,9 @@ export class AurelisScene {
     su.uBounces.value = c.tier === 'A' ? 3 : 2;
     su.uLodK.value = 5000;
     su.uSunDir.value.copy(SUN_DIR);
+    // (v6) helderder: meer licht uit de studio door de steen, kortere absorptie
+    su.uEnvGain.value = c.stoneGain ?? 1.55;
+    this.absorbScale = c.absorbScale ?? 0.6;
 
     const maxN = Math.max(...Object.values(c.links), 41);
     this.pivot = new Group();
@@ -242,10 +279,13 @@ export class AurelisScene {
     this.stones = new InstancedMesh(gStone, this.stoneMat, maxN);
     this.settings = new InstancedMesh(gSetting, this.metal, maxN);
     this.sparkles = createSparkles(maxN, { sunDir: SUN_DIR, tableZ: GEOM.tableZ });
-    this.clasp = new Mesh(gClasp, this.metal);
+    this.claspMat = new MeshPhysicalMaterial({
+      name: 'VEYR_MetalClasp', metalness: 1, roughness: 0.05, envMapIntensity: 1.0, envMap: this.envRT5.texture,
+    });
+    this.clasp = new Mesh(gClasp, this.claspMat);
     // de klep is geborsteld (productfoto binnenkant), de rest gepolijst
     this.latchMat = new MeshPhysicalMaterial({
-      name: 'VEYR_MetalBrushed', metalness: 1, roughness: 0.26, envMapIntensity: 1.0,
+      name: 'VEYR_MetalBrushed', metalness: 1, roughness: 0.26, envMapIntensity: 1.0, envMap: this.envRT5.texture,
     });
     this.latch = new Mesh(gLatch, this.latchMat);
     for (const m of [this.clasp, this.latch]) m.matrixAutoUpdate = false;
@@ -268,6 +308,16 @@ export class AurelisScene {
       scene.add(this.sky.mesh);
       this.water = new WaterA(r, { samples: c.tier === 'A' ? 4 : 0, sunDir: SUN_DIR, look: c.water, sky: this.sky.uniforms });
       scene.add(this.water.mesh);
+      // (v6) de spiegeling in het water rendert de lucht van v5 (zonder sterren):
+      // de lucht zelf is donkerder geworden, het water moest blijven zoals het was
+      const refl = this.water.mesh;
+      const voor = refl.onBeforeRender;
+      const su = this.sky.uniforms;
+      refl.onBeforeRender = function (...a) {
+        su.uRefl.value = 1;
+        try { voor.apply(this, a); } finally { su.uRefl.value = 0; }
+      };
+      this.sky.uniforms.uStarT.value = this.waterTime;
       // (v5) spatwater bij een duik; alleen tier A en zonder reduced motion
       if (c.tier === 'A' && !c.reducedMotion) {
         this.spray = new Spray({ warm: SPRAY_WARM, cool: SPRAY_COOL });
@@ -290,6 +340,19 @@ export class AurelisScene {
   }
 
   /** Studio opnieuw opbouwen (alleen voor afstemming op de ontwikkelpagina). */
+  /** (v6, dev) helderheid van de stenen bijstellen. */
+  setStone(gain, absorbScale) {
+    this.stoneMat.uniforms.uEnvGain.value = gain;
+    this.absorbScale = absorbScale;
+    this.applyColour(this.colour);
+  }
+
+  /** (v6, dev) bolling van de zettingwanden bijstellen. */
+  setPillow(k) {
+    const g = this.geos[1];
+    kussen(g, k);
+  }
+
   rebuildEnv(studioCfg) {
     const r = this.renderer;
     disposeStudio(this.studio);
@@ -310,12 +373,17 @@ export class AurelisScene {
     const cw = COLOURWAYS[pos] || COLOURWAYS[6];
     this.colour = pos;
     this.metal.color.setRGB(...cw.metal);
+    if (this.claspMat) this.claspMat.color.setRGB(...cw.metal);
     if (this.latchMat) this.latchMat.color.setRGB(...cw.metal);
     // tint van rotsen en lucht: vloeiend naar de nieuwe kleur (in tick)
     const tc = new Color(ROCK_TINT[pos] || ROCK_TINT[6]);
     this.tintTarget = new Vector3(tc.r, tc.g, tc.b);
     if (!this.tint) this.snapTint();
-    this.stoneMat.uniforms.uAbsorb.value.set(...cw.absorb);
+    // (v6) Serhat vroeg om lichtere, helderdere stenen. Kortere
+    // absorptie in dezelfde verhouding: zelfde tint, lichtere toon. Zwart (2)
+    // blijft zwart - dat is de kleur van het product.
+    const sc = pos === 2 ? 1 : this.absorbScale;
+    this.stoneMat.uniforms.uAbsorb.value.set(...cw.absorb.map((a) => a * sc));
     this.stoneMat.uniforms.uCupTint.value.set(...cw.metal);
     // zwarte stenen kaatsen alleen aan het oppervlak: minder, maar wel fonkeling
     this.sparkles.material.uniforms.uGain.value = pos === 2 ? 0.55 : 1.0;
@@ -966,6 +1034,7 @@ export class AurelisScene {
       }
       this.water.uniforms.uTime.value = this.waterTime;
       if (this.rocks) this.rocks.uniforms.uTime.value = this.waterTime;
+      if (this.sky) this.sky.uniforms.uStarT.value = this.waterTime;
       if (this.dtEma > 0.03 && t - (this.wokeAt ?? t) > 3) this.ambient = false;
     }
     if (!busy && ambientOn && t - (this.lastRenderT ?? -1) < 1 / AMBIENT_FPS - 0.002) return true;
@@ -1040,6 +1109,8 @@ export class AurelisScene {
     this.glintSprite.material.map.dispose();
     this.glintSprite.material.dispose();
     this.envRT.dispose();
+    this.envRT5.dispose();
+    this.claspMat.dispose();
     this.cubeRT.dispose();
     disposeStudio(this.studio);
     if (this.sky) { this.sky.mesh.geometry.dispose(); this.sky.mesh.material.dispose(); }

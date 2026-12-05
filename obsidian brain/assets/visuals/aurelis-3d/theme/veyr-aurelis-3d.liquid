@@ -16,6 +16,12 @@
   zonnerand en een verre derde groep (rotsatlas v2, drie texturen: basis,
   gloed, zon); een duik spat op met druppels, wit water en grotere golven.
   Bundel v5 hoort bij rotsatlas v2 (de atlasmaten zitten in de bundel).
+  v6 (05-12): donkerdere zonsondergang - zwarte sterrennacht bovenaan (met af
+  en toe een vallende ster) die naadloos aansluit op de sectie erboven, rood
+  alleen nog laag op de horizon; het water spiegelt de lucht van v5 en blijft
+  gelijk. Model v5: gladdere zettingen (alleen de zetting, de sluiting is
+  ongewijzigd), gepolijste reflecties en helderdere stenen in dezelfde tint.
+  Bundel v6 hoort bij model v5 en rotsatlas v2.
 
   Lagen, van onder naar boven: poster (pixelgelijk aan het eerste 3D-beeld),
   canvas, sluiers, draaivlak, UI. De sectie werkt volledig zonder JavaScript
@@ -217,9 +223,9 @@
   {%- endcapture -%}
 
   {%- liquid
-    assign glb_name = section.settings.glb_filename | default: 'veyr-aurelis-link-v4.glb' | strip
+    assign glb_name = section.settings.glb_filename | default: 'veyr-aurelis-link-v5.glb' | strip
     assign glb_url = glb_name | file_url
-    assign bundle_name = section.settings.bundle_filename | default: 'veyr-aurelis-3d-bundle-v5.js' | strip
+    assign bundle_name = section.settings.bundle_filename | default: 'veyr-aurelis-3d-bundle-v6.js' | strip
     assign bundle_url = bundle_name | file_url
     assign rocks_basis_name = section.settings.rocks_basis_filename | strip
     assign rocks_gloed_name = section.settings.rocks_gloed_filename | strip
@@ -556,14 +562,14 @@
       "id": "glb_filename",
       "label": "Model file (Files)",
       "info": "File name in Content > Files. Keep the version in the name: file URLs are cached for a year.",
-      "default": "veyr-aurelis-link-v4.glb"
+      "default": "veyr-aurelis-link-v5.glb"
     },
     {
       "type": "text",
       "id": "bundle_filename",
       "label": "3D code file (Files)",
       "info": "The three.js bundle in Content > Files. Version in the name, like the model.",
-      "default": "veyr-aurelis-3d-bundle-v5.js"
+      "default": "veyr-aurelis-3d-bundle-v6.js"
     },
     {
       "type": "text",

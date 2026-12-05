@@ -22,7 +22,8 @@ box.appendChild(canvas);
 const ATL = q.get('atl') || '../out5';
 if (q.get('rocks') !== '0') setRockAtlas(await (await fetch(ATL + '/rotsen-atlas.json')).json());
 const scene = new AurelisScene(canvas, {
-  glb: q.get('glb') || '../out4/veyr-aurelis-link-v4.glb',
+  glb: q.get('glb') || '../out6/veyr-aurelis-link-v5.glb',
+  pillow: q.has('pillow') ? +q.get('pillow') : undefined,
   photoPose: q.get('pose') === 'photo',
   n: 41,
   colour: +(q.get('colour') || 6),

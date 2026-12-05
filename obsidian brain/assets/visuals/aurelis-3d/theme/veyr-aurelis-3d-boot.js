@@ -105,7 +105,7 @@ class VeyrAurelis3D extends HTMLElement {
   /**
    * (v4) Naadloze onderrand: de sluier onderaan de sectie loopt uit in de
    * achtergrondkleur van de volgende sectie; is die doorzichtig, dan die van
-   * de pagina, en anders zwart.
+   * de pagina, en anders zwart. (v6) Bovenaan hetzelfde met de vorige sectie.
    */
   #edgeColour() {
     const sec = this.closest('.shopify-section') || this;
@@ -118,6 +118,10 @@ class VeyrAurelis3D extends HTMLElement {
     };
     const c = vol(sec.nextElementSibling) || vol(document.body) || '#000';
     this.style.setProperty('--a3d-next', c);
+    // (v6) en bovenaan: de nacht van de sectie begint in de kleur van de
+    // sectie erboven, zodat er geen naad is tussen de site en de lucht
+    const p = vol(sec.previousElementSibling) || vol(document.body) || '#000';
+    this.style.setProperty('--a3d-prev', p);
   }
 
   #json(sel, fallback) {

@@ -662,3 +662,11 @@ Serhats vraag bij twee telefoonscreenshots en twee zonsondergangreferenties: de 
 Uitvoering: sluiting 0,30 → 0,60 d dik (GLB v4); lucht als karmijnrode zonsondergang met de zon midden in de lus, stralen tussen wolken en rode mist; water donker Tiffany-blauw met een zonnepad; spatwater (kroon, afvallende druppels met eigen kringen), sterkere golfimpulsen en wit water; alle rotspartijen opnieuw in Cycles met structuur en een tegenlichtpas (atlas v2); mobiel dichtere, grotere partijen met een vrije lus, verre zeestapels alleen op desktop; voetschuim warm getint en gebroken.
 
 Uitrol in draft `211644678478`, MAIN onaangeraakt: 33 Files (bundel v5 en GLB v4 CDN byte-exact, atlas v2, 28 posters) en drie gewijzigde themabestanden, identiek teruggelezen; vooraf bevestigd dat de draft sinds v4 onveranderd was. Draft-preview op de voorgrond: v5 geladen, tier A, live, geen contextverlies of consolefouten; een achtergrondtabblad viel terug op de poster. Alleen emulatie; echte telefoontest en publicatie liggen bij Serhat → [[hot]] · [[veyr-store]].
+
+## [2026-12-05] build | AURELIS DREMPEL v6: donkerdere zonsondergang met sterren, naadloze bovenkant, gladdere zetting, helderdere stenen
+
+Serhats vraag bij een telefoonscreenshot en twee referenties met zwarte lucht: iets donkerdere zonsondergang, het water behouden, de bovenkant donkerder zodat ze echt overgaat in de rest van de site (“probeer iets cools”), gladder en realistischer materiaal van de bandjes (low-poly zichtbaar in de weerkaatsing), helderdere stenen, sluiting ongewijzigd.
+
+Uitvoering: zwarte bovenlucht met de rode band vlak boven de horizon, sterren en een vallende ster; het water spiegelt bewust de v5-lucht; de sectie start in de achtergrondkleur van de vorige sectie (`--a3d-prev`); zetting 1.640 → 6.324 driehoeken plus kussennormalen en een studio met lichtbanden; stenen helderder met gelijke tint; sluiting met eigen v5-omgevingslicht, nagemeten zo goed als identiek.
+
+Uitrol in draft `211644678478`, MAIN onaangeraakt: 30 Files (bundel v6 en GLB v5 CDN byte-exact, 28 posters) en vier themabestanden, identiek teruggelezen; vooraf bevestigd dat de draft sinds v5 onveranderd was. Draft-preview: v6 geladen, tier A, live, `--a3d-prev` gelezen. Alleen emulatie; echte telefoontest en publicatie liggen bij Serhat → [[hot]] · [[veyr-store]].
