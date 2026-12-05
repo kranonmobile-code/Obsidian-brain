@@ -27,6 +27,7 @@ import { buildSky, SUN_DIR } from './sky.js';
 import { createStoneMaterial, stonePlanes } from './stone.js';
 import { createSparkles } from './sparkle.js';
 import { WaterA } from './water.js';
+import { createRocks, disposeRocks, ROCK_TINT } from './rocks.js';
 import { REST, T, entranceYaw, nodHeight, swapHeight, easeInOutSine } from './choreo.js';
 
 const DEG = Math.PI / 180;
@@ -71,6 +72,18 @@ const LIFT_CLEAR = 0.005;      // vrije ruimte boven het water bij het draaien
 const ZOOM_MIN = 0.8;
 const ZOOM_MAX = 1.5;
 const IDLE_RETURN = 4.5;       // s zonder invoer, dan terug naar rust
+// Rotsen: [ndc-midden, z (m), schaal], gemeten op een referentiebreedte per
+// kader (mobiel 375 x 442, desktop 16:9). Daarna staan ze vast in de wereld,
+// net als de armband: een bredere sectie toont meer water ernaast, en de
+// posters (zelfde wereld) blijven pixelgelijk aan het eerste 3D-beeld.
+// Links dichterbij en hoger, rechts verder en lager; op mobiel buiten de
+// armband, op desktop aan de buitenranden achter de tekstvleugels.
+const ROCK_PLACE = {
+  M: { asp: 375 / 442, links: [-0.86, -0.62, 0.58], rechts: [0.92, -0.85, 0.68] },
+  D: { asp: 16 / 9, links: [-0.93, -0.7, 0.74], rechts: [0.97, -0.9, 0.82] },
+};
+const AMBIENT_FPS = 30;        // stil water beweegt hooguit zo vaak
+const AMBIENT_IDLE = 120;      // s zonder invoer, dan valt het water zacht stil
 
 function hash01(k) {
   const x = Math.sin(k * 127.1 + 311.7) * 43758.5453;
@@ -122,8 +135,14 @@ export class AurelisScene {
       tier: 'A', dpr: Math.min(window.devicePixelRatio || 1, 2), exposure: 1.0,
       reducedMotion: false, links: { 17: 38, 19: 43 }, colour: 6, size: 19,
       photoPose: false, preserve: false, studio: {}, sky: {}, water: {}, sun: 2.6,
-      onState: null, ...cfg,
+      rocks: null, onState: null, ...cfg,
     };
+    // levend water (caustics, rimpels, schuim) alleen waar het toestel het
+    // draagt en de bezoeker beweging niet heeft uitgezet
+    this.ambient = this.cfg.ambient ?? (this.cfg.tier === 'A' && !this.cfg.reducedMotion && !this.cfg.photoPose);
+    this.ambSpeed = this.ambient ? 1 : 0;
+    this.waterTime = 11.3;
+    this.dtEma = 1 / 60;
     this.colour = this.cfg.colour;
     this.size = this.cfg.size;
     this.q = new Quaternion();
@@ -207,7 +226,11 @@ export class AurelisScene {
     this.settings = new InstancedMesh(gSetting, this.metal, maxN);
     this.sparkles = createSparkles(maxN, { sunDir: SUN_DIR, tableZ: GEOM.tableZ });
     this.clasp = new Mesh(gClasp, this.metal);
-    this.latch = new Mesh(gLatch, this.metal);
+    // de klep is geborsteld (productfoto binnenkant), de rest gepolijst
+    this.latchMat = new MeshPhysicalMaterial({
+      name: 'VEYR_MetalBrushed', metalness: 1, roughness: 0.26, envMapIntensity: 1.0,
+    });
+    this.latch = new Mesh(gLatch, this.latchMat);
     for (const m of [this.clasp, this.latch]) m.matrixAutoUpdate = false;
     this.tilt.add(this.stones, this.settings, this.clasp, this.latch, this.sparkles);
     for (const m of [this.stones, this.settings, this.clasp, this.latch]) m.frustumCulled = false;
@@ -228,6 +251,11 @@ export class AurelisScene {
       scene.add(this.sky.mesh);
       this.water = new WaterA(r, { samples: c.tier === 'A' ? 4 : 0, sunDir: SUN_DIR, look: c.water, sky: this.sky.uniforms });
       scene.add(this.water.mesh);
+      // rotsen links en rechts, getint in de colorway (05-12); laden na de armband
+      if (c.rocks) {
+        this.rocks = createRocks(c.rocks, (rk) => this.rocksReady(rk));
+        scene.add(this.rocks.group);
+      }
     }
 
     // ---- camera
@@ -260,10 +288,77 @@ export class AurelisScene {
     const cw = COLOURWAYS[pos] || COLOURWAYS[6];
     this.colour = pos;
     this.metal.color.setRGB(...cw.metal);
+    if (this.latchMat) this.latchMat.color.setRGB(...cw.metal);
+    // tint van rotsen en lucht: vloeiend naar de nieuwe kleur (in tick)
+    const tc = new Color(ROCK_TINT[pos] || ROCK_TINT[6]);
+    this.tintTarget = new Vector3(tc.r, tc.g, tc.b);
+    if (!this.tint) this.snapTint();
     this.stoneMat.uniforms.uAbsorb.value.set(...cw.absorb);
     this.stoneMat.uniforms.uCupTint.value.set(...cw.metal);
     // zwarte stenen kaatsen alleen aan het oppervlak: minder, maar wel fonkeling
     this.sparkles.material.uniforms.uGain.value = pos === 2 ? 0.55 : 1.0;
+  }
+
+  snapTint() {
+    if (!this.tintTarget) return;
+    this.tint = this.tintTarget.clone();
+    this.pushTint();
+  }
+
+  pushTint() {
+    if (this.rocks) this.rocks.uniforms.uTint.value.copy(this.tint);
+    if (this.sky) this.sky.uniforms.uTint.value.copy(this.tint);
+  }
+
+  /**
+   * Rotsen links en rechts, vast in de wereld per kader (zie ROCK_PLACE).
+   * Links dichterbij en hoger, rechts verder weg: de twee partijen spiegelen
+   * elkaar niet.
+   */
+  placeRocks() {
+    if (!this.rocks) return;
+    const f = FRAMES[this.frameKey()];
+    const dist = D_OUT_19 / (2 * Math.tan((f.fov * DEG) / 2) * f.k);
+    const camZ = dist * Math.cos(f.elev * DEG);
+    const D = this.frameKey() === 'D';
+    const asp = ROCK_PLACE[D ? 'D' : 'M'].asp;
+    // ndc = midden van de partij (-1 linkerrand, 1 rechterrand) op de referentiebreedte
+    const zet = (m, ndc, z, s) => {
+      const halfW = (camZ - z) * Math.tan((f.fov * DEG) / 2) * asp;
+      m.position.set(ndc * halfW, 0, z);
+      m.scale.setScalar(s);
+    };
+    const L = ROCK_PLACE[D ? 'D' : 'M'];
+    zet(this.rocks.left, ...L.links);
+    zet(this.rocks.right, ...L.rechts);
+    // schuim: water.js weet waar elke voet in het water staat
+    if (this.water) {
+      const u = this.water.uniforms;
+      const voet = (m, v) => {
+        const a = m.userData.atlas;
+        const w = a.w * m.scale.x;
+        v.set(m.position.x - w / 2, m.position.z, w, -a.voet / a.h);
+      };
+      voet(this.rocks.left, u.uRockA.value);
+      voet(this.rocks.right, u.uRockB.value);
+    }
+  }
+
+  /** Atlas binnen: rotsen en schuim aan, met een korte fade als de lus loopt. */
+  rocksReady(rk) {
+    if (this.disposed) return;
+    const u = this.water.uniforms;
+    u.uRockTex.value = rk.base;
+    u.uRectA.value.copy(rk.left.material.uniforms.uRect.value);
+    u.uRectB.value.copy(rk.right.material.uniforms.uRect.value);
+    u.uRockOn.value = 1;
+    this.placeRocks();
+    if (this.running && !this.cfg.reducedMotion) {
+      this.rocksT0 = this.clock();
+    } else {
+      rk.uniforms.uFade.value = 1;
+      this.renderOnce();
+    }
   }
 
   applySize(size) {
@@ -383,6 +478,7 @@ export class AurelisScene {
       cam.updateProjectionMatrix();
     } else {
       this.placeCamera();
+      this.placeRocks();
     }
     if (this.water) {
       // Spiegel-RT: volle resolutie tot DPR 1,5, daarboven 0,6x; 4x MSAA op tier A.
@@ -576,6 +672,7 @@ export class AurelisScene {
   wake() {
     if (this.running || !this.visible || this.disposed) return;
     this.running = true;
+    this.wokeAt = this.clock();
     this.lastT = null;
     this.renderer.setAnimationLoop((ms) => this.tick(ms / 1000));
   }
@@ -591,6 +688,7 @@ export class AurelisScene {
     const t = tAbs;
     const dt = this.lastT == null ? 1 / 60 : Math.min(0.05, Math.max(0, t - this.lastT));
     this.lastT = t;
+    this.dtEma += (dt - this.dtEma) * 0.05;
     this.now = t;
     let busy = false;
 
@@ -652,6 +750,7 @@ export class AurelisScene {
         const q = this.dip.target;
         if (q.size !== this.size) this.applySize(q.size);
         if (q.colour !== this.colour) this.applyColour(q.colour);
+        this.snapTint();
         this.q.identity();
         this.zoom = this.zoomTarget = 1;
         if (this.cfg.onState) this.cfg.onState({ colour: this.colour, size: this.size });
@@ -760,13 +859,46 @@ export class AurelisScene {
       }
     }
 
+    // -- tint van rotsen en lucht loopt mee met de colorway
+    if (this.tint && this.tintTarget && this.tint.distanceTo(this.tintTarget) > 0.002) {
+      this.tint.lerp(this.tintTarget, 1 - Math.exp(-dt * 4.5));
+      this.pushTint();
+      busy = true;
+    }
+
+    // -- rotsen infaden zodra hun atlas binnen is
+    if (this.rocksT0 != null) {
+      const k = Math.min(1, (t - this.rocksT0) / 0.6);
+      this.rocks.uniforms.uFade.value = k * k * (3 - 2 * k);
+      if (k >= 1) this.rocksT0 = null;
+      busy = true;
+    }
+
     // -- klik-glint, ~1,25 s na de commit, op de sluiting
     this.updateGlint(t);
     if (this.glintSprite.visible) busy = true;
 
+    // -- levend water: tijd loopt, valt zacht stil na lange rust of op een
+    // toestel dat het niet bijhoudt (gemiddeld < 33 beelden per seconde)
+    let ambientOn = false;
+    if (this.water && this.ambient) {
+      const since = t - Math.max(this.lastInput, this.wokeAt ?? t);
+      const doel = since < AMBIENT_IDLE ? 1 : 0;
+      this.ambSpeed += (doel - this.ambSpeed) * (1 - Math.exp(-dt * 1.2));
+      if (this.ambSpeed > 0.01) {
+        this.waterTime += dt * this.ambSpeed;
+        ambientOn = true;
+      }
+      this.water.uniforms.uTime.value = this.waterTime;
+      if (this.rocks) this.rocks.uniforms.uTime.value = this.waterTime;
+      if (this.dtEma > 0.03 && t - (this.wokeAt ?? t) > 3) this.ambient = false;
+    }
+    if (!busy && ambientOn && t - (this.lastRenderT ?? -1) < 1 / AMBIENT_FPS - 0.002) return true;
+
     this.render();
-    if (!busy && this.running) this.sleep();
-    return busy;
+    this.lastRenderT = t;
+    if (!busy && !ambientOn && this.running) this.sleep();
+    return busy || ambientOn;
   }
 
   updateGlint(t) {
@@ -812,6 +944,7 @@ export class AurelisScene {
   setState(colour, size) {
     if (size !== this.size) this.applySize(size);
     if (colour !== this.colour) this.applyColour(colour);
+    this.snapTint();
     this.q.identity(); this.zoom = this.zoomTarget = 1;
     this.swap = null; this.pre = null;
     this.renderOnce();
@@ -824,6 +957,8 @@ export class AurelisScene {
     this.sleep();
     this.geos.forEach((g) => g.dispose());
     this.metal.dispose();
+    this.latchMat.dispose();
+    if (this.rocks) disposeRocks(this.rocks);
     this.stoneMat.dispose();
     this.sparkles.geometry.dispose();
     this.sparkles.material.dispose();

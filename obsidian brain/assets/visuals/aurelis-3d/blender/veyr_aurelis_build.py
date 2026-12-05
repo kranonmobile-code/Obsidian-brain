@@ -371,84 +371,104 @@ def voeg_samen(doel, bron):
     bpy.data.objects.remove(bron, do_unlink=True)
 
 
+# Sluiting (05-12), naar Serhats foto's: 1-2 binnenkant (open en dicht), 3-4
+# buitenkant. Twee rechthoekige ramen met een doorkijkvenster, het ene 7,5%
+# langer dan het andere (Serhat: 5-10%, niet meer), en in het midden de
+# afgeronde klep die over de naad ligt, met de scharnierrol aan de lange kant.
+# Langs X (koorde), in d; de naad ligt dus net rechts van het midden.
+SL = {
+    'la': 1.84, 'lb': 1.70, 'naad': 0.02,   # lengtes van de ramen, naad ertussen
+    'rail': 0.18,                            # breedte van een zijrail, in w
+    'eind': 0.20,                            # eindbalk tegen de schakel
+    'z0': 0.0, 'z1': 0.30,                   # dikte: polskant tot buitenkant
+    'klep': 0.84,                            # halve klepbreedte langs X
+    'rol': 0.11,                             # straal scharnierrol
+}
+
+
+def sluiting_maten(p):
+    d = p.d
+    x0 = -(SL['la'] + SL['naad'] + SL['lb']) / 2 * d
+    xa1 = x0 + SL['la'] * d                  # einde raam A (links)
+    xb0 = xa1 + SL['naad'] * d               # begin raam B (rechts)
+    xb1 = xb0 + SL['lb'] * d
+    xm = (xa1 + xb0) / 2
+    return x0, xa1, xb0, xb1, xm
+
+
 def bouw_sluiting(p):
-    """Vouwsluiting, gesloten, naar Serhats foto's van 04-12 (binnenkant, open en
-    dicht). Langs X, de koorde van -Lc/2 tot +Lc/2, in d:
-      eindpost | raam met venster | scharnierrol | hefboom | scharnierrol | raam | eindpost
-    Aan de bandrand (+Y) lopen twee dikke afgeronde staven van elk raam tot in
-    het midden, waar ze met een smalle naad tegen elkaar komen: links is dat de
-    haak die over het andere raam valt, rechts de bovenstaaf van het raam.
-    Dit object bevat de vaste delen; hefboom en rollen zitten in VEYR_ClaspLatch.
-    Alles ligt op achterplaatniveau (z rond 0) - de sluiting is veel lager dan
-    de bakjes, zoals op de foto's. De buitenkant (z > 0) is niet gefotografeerd;
-    daar zijn het de vlakke ruggen van dezelfde platen."""
+    """De vaste delen: twee ramen (eindbalk, twee zijrails, open venster) plus de
+    koppen van de twee scharnierpennen in de zijkant van de rails (foto 4)."""
     d, w = p.d, p.w
-    hl = p.lc / 2                      # 1,8 d
-    t0, t1 = -0.02 * d, 0.16 * d       # dikte van de ramen
+    x0, xa1, xb0, xb1, xm = sluiting_maten(p)
+    z0, z1 = SL['z0'] * d, SL['z1'] * d
+    rw = SL['rail'] * w
     stukken = []
-    for s in (1, -1):
-        def raam(bm, s=s):
-            doos(bm, *sorted((s * 0.62 * d, s * (hl - 0.02 * d))), -w / 2, w / 2, t0, t1)
+    for (a, b, buiten) in ((x0, xa1, x0), (xb0, xb1, xb1)):
+        def raam(bm, a=a, b=b):
+            doos(bm, a, b, -w / 2, w / 2, z0, z1)
         r = hulpvorm('_raam', raam)
-        def venster(bm, s=s):
-            doos(bm, *sorted((s * 0.98 * d, s * 1.52 * d)), -0.30 * w, 0.26 * w, t0 - d, t1 + d)
+        # venster: alles tussen de rails, behalve de eindbalk tegen de schakel
+        if buiten < 0:
+            v0, v1 = a + SL['eind'] * d, b + d
+        else:
+            v0, v1 = a - d, b - SL['eind'] * d
+        def venster(bm, v0=v0, v1=v1):
+            doos(bm, v0, v1, -w / 2 + rw, w / 2 - rw, z0 - d, z1 + d)
         g = hulpvorm('_venster_r', venster)
         snij(r, g)
         pas_modifiers_toe(r)
         bpy.data.objects.remove(g, do_unlink=True)
-        # dikke staaf aan de bandrand, tot in het midden
-        def staaf(bm, s=s):
-            doos(bm, *sorted((s * 0.035 * d, s * (hl - 0.02 * d))), 0.26 * w, w / 2, -0.10 * d, 0.30 * d)
-        voeg_samen(r, hulpvorm('_staaf', staaf))
-        # eindpost tegen de laatste schakel: de trede op de foto
-        def post(bm, s=s):
-            doos(bm, *sorted((s * 1.56 * d, s * (hl - 0.02 * d))), -w / 2, w / 2, t0, 0.42 * d)
-        voeg_samen(r, hulpvorm('_post', post))
         stukken.append(r)
     voeg_samen(stukken[0], stukken[1])
     ob = stukken[0]
     ob.name = 'VEYR_Clasp'
     ob.data.name = 'VEYR_Clasp'
-    rond_af(ob, 0.045 * d, seg=3)
+    rond_af(ob, 0.035 * d, seg=3)
+    # pennen: scharnier van de klep (links) en de vangpen (rechts), door beide rails
+    bm = bmesh.new()
+    zc = (z0 + z1) / 2
+    # de klep ligt gecentreerd op de koorde, de naad (7,5% uit het midden) eronder
+    for x in (-SL['klep'] * d + 0.02 * d, SL['klep'] * d - 0.10 * d):
+        for s in (1, -1):
+            bmesh.ops.create_cone(bm, cap_ends=True, segments=14, radius1=0.055 * d, radius2=0.05 * d,
+                                  depth=0.03 * d,
+                                  matrix=Matrix.Translation((x, s * (w / 2 + 0.008 * d), zc)) @
+                                  Matrix.Rotation(math.radians(-90 * s), 4, 'X'))
+    pen = mesh_object('_pennen', bm)
+    with bpy.context.temp_override(active_object=ob, selected_editable_objects=[ob, pen],
+                                   selected_objects=[ob, pen]):
+        bpy.ops.object.join()
     return ob
 
 
 def bouw_beugel(p):
-    """De hefboom en de twee scharnierrollen, als eigen object met eigen pivot.
-    Gesloten stand: de hefboom ligt plat aan de polskant over het midden, de
-    rollen staan rechtop langs de bandbreedte, met de pendop zichtbaar aan de
-    bovenrand (foto 3). Wordt nooit geanimeerd."""
+    """De klep: een afgeronde plaat tussen de rails, over de naad, met de
+    scharnierrol aan de linkerkant (foto 2). Polskant iets verzonken, buitenkant
+    bijna gelijk met de rails (foto 4). Eigen object, zodat three.js er een
+    geborstelde afwerking aan kan geven. Wordt nooit geanimeerd."""
     d, w = p.d, p.w
+    x0, xa1, xb0, xb1, xm = sluiting_maten(p)
+    rw = SL['rail'] * w
+    k0, k1 = -SL['klep'] * d, SL['klep'] * d   # gecentreerd; de naad ligt eronder
+    hw = w / 2 - rw - 0.012 * d
     bm = bmesh.new()
-    doos(bm, -0.64 * d, 0.64 * d, -0.38 * w, 0.22 * w, -0.24 * d, -0.10 * d)
-    hef = mesh_object('_hefboom', bm)
-    rond_af(hef, 0.035 * d, seg=3)
-    delen = [hef]
-    for s in (1, -1):
-        bm = bmesh.new()
-        bmesh.ops.create_cone(bm, cap_ends=True, segments=20, radius1=0.16 * d, radius2=0.16 * d,
-                              depth=0.72 * w,
-                              matrix=Matrix.Translation((s * 0.80 * d, -0.02 * w, -0.01 * d)) @
-                              Matrix.Rotation(math.radians(90), 4, 'X'))
-        rol = mesh_object('_rol', bm)
-        rond_af(rol, 0.05 * d, seg=3, hoek=40.0)
-        delen.append(rol)
-        bm = bmesh.new()
-        bmesh.ops.create_cone(bm, cap_ends=True, segments=12, radius1=0.045 * d, radius2=0.045 * d,
-                              depth=0.04 * d,
-                              matrix=Matrix.Translation((s * 0.80 * d, -0.02 * w + 0.36 * w + 0.01 * d, -0.01 * d)) @
-                              Matrix.Rotation(math.radians(90), 4, 'X'))
-        pen = mesh_object('_pen', bm)
-        for f in pen.data.polygons:
-            f.use_smooth = False
-        delen.append(pen)
-    with bpy.context.temp_override(active_object=delen[0], selected_editable_objects=delen,
-                                   selected_objects=delen):
+    doos(bm, k0, k1, -hw, hw, 0.03 * d, 0.27 * d)
+    plaat = mesh_object('_klep', bm)
+    rond_af(plaat, 0.06 * d, seg=4, hoek=30.0)
+    bm = bmesh.new()
+    rr = SL['rol'] * d
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=24, radius1=rr, radius2=rr, depth=2 * hw,
+                          matrix=Matrix.Translation((k0 + 0.02 * d, 0, 0.03 * d + rr - 0.03 * d)) @
+                          Matrix.Rotation(math.radians(90), 4, 'X'))
+    rol = mesh_object('_rol', bm)
+    rond_af(rol, 0.03 * d, seg=3, hoek=40.0)
+    with bpy.context.temp_override(active_object=plaat, selected_editable_objects=[plaat, rol],
+                                   selected_objects=[plaat, rol]):
         bpy.ops.object.join()
-    ob = delen[0]
-    ob.name = 'VEYR_ClaspLatch'
-    ob.data.name = 'VEYR_ClaspLatch'
-    return ob
+    plaat.name = 'VEYR_ClaspLatch'
+    plaat.data.name = 'VEYR_ClaspLatch'
+    return plaat
 
 
 # ------------------------------------------------------------------ ring
@@ -581,7 +601,7 @@ def main():
     bpy.data.objects.remove(bpy.data.objects['_lijf'], do_unlink=True)
     rapport['ring_17'] = ring_json(p.n17, p, os.path.join(uitmap, 'ring_17.json'))
     rapport['ring_19'] = ring_json(p.n19, p, os.path.join(uitmap, 'ring_19.json'))
-    glb = os.path.join(uitmap, 'veyr-aurelis-link-v2.glb')
+    glb = os.path.join(uitmap, 'veyr-aurelis-link-v3.glb')
     exporteer(glb, [steen, zetting, sluiting, beugel])
     rapport['glb_bytes'] = os.path.getsize(glb)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(uitmap, 'veyr-aurelis-parts.blend'))

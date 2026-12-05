@@ -34,6 +34,8 @@ export const SKY_GLSL = /* glsl */`
   uniform vec3 uSkySun;
   uniform vec3 uSkySunDir;
   uniform float uGlow;
+  uniform vec3 uTint;
+  uniform float uTintAmt;
   vec3 skyCol(vec3 d) {
     d = normalize(d);
     float el = max(d.y, 0.0);
@@ -42,7 +44,11 @@ export const SKY_GLSL = /* glsl */`
     float s = dot(normalize(vec3(d.x, 0.0, d.z) + 1e-5), normalize(vec3(uSkySunDir.x, 0.0, uSkySunDir.z)));
     float breed = pow(0.5 + 0.5 * s, 5.0);
     float band = 1.0 - smoothstep(0.0, 0.2, el);
-    return c + uSkySun * uGlow * breed * (0.08 + 0.92 * band);
+    c += uSkySun * uGlow * breed * (0.08 + 0.92 * band);
+    // (05-12) de lucht boven de horizon kleurt mee met de colorway: een donkere
+    // gloed van de stenkleur, op de horizon zelf niet (daar sluit het water aan)
+    float t = uTintAmt * smoothstep(0.015, 0.22, el);
+    return mix(c, c * 0.45 + uTint * (0.05 + 0.10 * breed), t);
   }`;
 
 const FRAG = /* glsl */`
@@ -64,6 +70,8 @@ export function skyUniforms(cfg) {
     uSkySun: { value: lin(cfg.sun) },
     uSkySunDir: { value: SUN_DIR.clone() },
     uGlow: { value: cfg.glow },
+    uTint: { value: new Vector3(0.6, 0.7, 0.9) },
+    uTintAmt: { value: cfg.tintAmt ?? 0.85 },
   };
 }
 

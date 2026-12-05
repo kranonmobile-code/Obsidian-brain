@@ -4,7 +4,7 @@ project_id: serhat-second-brain
 knowledge_id: veyr-store
 type: project-note
 status: active
-updated: 2026-12-04
+updated: 2026-12-05
 owner: Serhat
 fact_carrier: false
 lookup: true
@@ -52,7 +52,7 @@ Volledige collectie-uitbreiding staat als **concept** in Shopify: 5 mm statement
 
 De beslissing van 03-08 was een bewegende brandvideo via Higgsfield. De koppeling kwam later tot stand en de oude hero-chain-blocker is vervangen door werken met echte SKU’s. Actuele creatieve richting: [[veyr-concepten]] en [[veyr-content]].
 
-## AURELIS DREMPEL — interactieve 3D-sectie · draft 03-12, v2 04-12 (`in-draft`)
+## AURELIS DREMPEL — interactieve 3D-sectie · draft 03-12, v2 04-12, v3 05-12 (`in-draft`)
 
 Op Serhats vraag (sept.) om de Ravine-videosectie te herbouwen als draaibare 3D-armband met hetzelfde principe: kies een kleur, de armband gaat het water in en de andere komt eruit. Gebouwd in een **eigen kopie van MAIN**, thema `211644678478` "VEYR AURELIS 3D draft 03-12", en niet in `206910947662`, waarvan herkomst en inhoud onbekend zijn. Ravine blijft in die template staan op `disabled: true`. Themastaat en checksums: [[current-state]] (`themes`). Bouw, metingen en afwijkingen van de brief: `assets/visuals/aurelis-3d/README.md`.
 
@@ -60,8 +60,9 @@ Op Serhats vraag (sept.) om de Ravine-videosectie te herbouwen als draaibare 3D-
 - **Beeld:** een eigen straaltrace door de facetten (IOR 1,6, geen dispersie, absorptie gekalibreerd op de productfoto's), een echte planaire spiegel, een golfhoogteveld op de GPU en posters uit dezelfde scene, zodat de overgang naar 3D pixelgelijk is.
 - **Gedrag:** de commit (variant, prijs, kleurnaam) is direct; de duik volgt als regie. Sluiting als laatste onder, als eerste boven. v1 (03-12) draaide tot 48° (magenta-test op de toen ongedocumenteerde buitenkant van de sluiting).
 - **v2 (04-12, op Serhats vraag met vier foto's van de binnenkant van de sluiting):** volledig 360° op twee assen met traagheid en zachte terugkeer, zoom 0,8–1,5×, de lus tilt zich boven de waterlijn; een kleurkeuze draait eerst terug naar rust en duikt dan. Mobiel 375 × 442 in plaats van een lange sectie. Lichtblauw water, zon links-midden-boven, lucht en water zonder naad. Sluiting opnieuw gebouwd (kader met vensters, bovenbalk, eindpost, beugel met scharnierrollen), alle randen afgerond; gepolijst zilver (ruwheid 0,05) in een contrastrijke wereldvaste studio, plus fonkeling op de stenen. Stenen en zettingen ongewijzigd. Op gsm draait een horizontale veeg alleen rond de verticale as tot je tikt (of op 360° drukt): zo blijft de pagina scrollen. Gemeten in de draft-preview 04-12: zie [[current-state]] (`themes`).
+- **v3 (05-12, op Serhats correctie en mockups):** sluiting opnieuw naar de juiste foto's (1–2 onderkant, 3–4 buitenkant): twee ramen met doorkijkvenster, het ene ≈ 8 % langer dan het andere (Serhat: 5–10 %), klep over de naad, scharnierrol aan de lange kant. Scenery als **abstracte getinte rotsen**, bewust ongelijk: links een hoge uitwaaierende groep, rechts een lager getrapt massief, gebroken als obsidiaan, geen rechte zuilen; in Cycles gerenderd als basis + gloed, en de gloed kleurt mee met de gekozen colorway. Water **tropisch turquoise** met zandbodem, diepe geulen en koraalplekken die meebreken, caustics, en schuim langs de rotsvoet en de waterlijn (rand, kant, vlokjes, waas). Levend water op tier A (max 30 fps, stopt na 120 s, schakelt zichzelf uit op trage toestellen); reduced motion blijft stil. Gemeten in de draft-preview: [[current-state]] (`themes`).
 - **Winkelcontract:** opties op positie; winkelwagen via het eigen `product-form-component` (getest: Royal Blue 19 cm → `60959465800014`). Zonder 3D of zonder JavaScript blijft de poster met de volledige UI.
-- **Niet gedaan / open:** echte-telefoontest en publicatiekeuze (aparte poort); de waterclaim-poort uit de brief (lichter water maakt die nadrukkelijker); de buitenkant van de sluiting is in v2 afgeleid uit de binnenfoto's, niet gefotografeerd; maten zijn afgeleid, niet gemeten; v1-bestanden in Files zijn opruimbaar zodra niemand v1 meer wil terugzien.
+- **Niet gedaan / open:** echte-telefoontest en publicatiekeuze (aparte poort); de waterclaim-poort uit de brief (tropisch water maakt die nog nadrukkelijker); maten zijn afgeleid, niet gemeten; op desktop raakt de linkerrots de titelrand; v3-posters wegen 102–156 KB (v2: 33–53 KB), dus LCP op traag mobiel nameten; batterij van levend water op een echte telefoon nameten; v1- en v2-bestanden in Files zijn opruimbaar zodra niemand ze meer wil terugzien.
 
 ## Productovergang + TAP ME-beam — nieuwste draft 22-08 (`in-draft`)
 

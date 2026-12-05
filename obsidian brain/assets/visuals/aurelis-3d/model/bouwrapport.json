@@ -2,8 +2,8 @@
  "tris": {
   "VEYR_Stone": 110,
   "VEYR_Setting": 1640,
-  "VEYR_Clasp": 1755,
-  "VEYR_ClaspLatch": 908
+  "VEYR_Clasp": 968,
+  "VEYR_ClaspLatch": 680
  },
  "overlap_steen_met_pootjes": 56,
  "overlap_steen_wanden": 0,
@@ -16,5 +16,5 @@
  "omtrek_scharnierlijn_19_mm": 190.11,
  "ring_17": 0.027018748544104743,
  "ring_19": 0.030257371253144663,
- "glb_bytes": 100784
+ "glb_bytes": 80360
 }

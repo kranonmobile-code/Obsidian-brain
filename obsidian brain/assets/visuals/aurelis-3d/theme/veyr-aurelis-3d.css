@@ -36,7 +36,7 @@
   position: relative;
   height: var(--h);
   overflow: hidden;
-  background: linear-gradient(to bottom, #03070c 0%, #0a1722 14%, #2b5066 30%, #2f6f8e 46%, #3f8db2 72%, #4b9cc1 100%);
+  background: linear-gradient(to bottom, #061a2a 0%, #0a2638 12%, #1e4a60 26%, #15566b 34%, #128a93 48%, #2cbcbc 70%, #1fa7a8 100%);
   isolation: isolate;
 }
 

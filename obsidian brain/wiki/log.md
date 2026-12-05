@@ -638,3 +638,11 @@ Uitvoering: quaternion-rotatie zonder grens met traagheid en zachte terugkeer, z
 Twee keuzes uit metingen: het zilver werd donker zolang de studio onder de horizon donker was (de voorvlakken spiegelen de bodem), dus de bodem is nu zonbeschenen water. En op gsm draait een horizontale veeg alleen rond de verticale as tot je tikt, anders kaapt de 3D het scrollen van de pagina.
 
 Uitrol in dezelfde draft `211644678478`: vier themabestanden en 30 Files byte-exact teruggelezen; in de draft-preview draaien, zoomen en kleurwissel gemeten, geen consolefouten. De buitenkant van de sluiting is afgeleid, niet gefotografeerd. `in-draft`; publicatie en de waterbeeldvraag liggen bij Serhat → [[hot]] · [[open-questions]] · [[veyr-store]].
+
+## [2026-12-05] build | AURELIS DREMPEL v3: juiste sluiting, getinte kristalrotsen, tropisch water
+
+Serhats correctie: de sluiting was fout gelezen (foto 1–2 zijn de onderkant, 3–4 de buitenkant; één helft maar 5–10 % langer), en de scenery moest abstracte getinte rotsen worden, ongelijk en niet symmetrisch, gekleurd zoals zijn mockup, minder recht dan de marmeren referentie. Daarna: "maak het echt mooi", met oceanisch tropisch koraalwater, structuur en schuim zoals op de foto's.
+
+Uitvoering: sluiting opnieuw gebouwd (twee ramen met venster, 1,84 d tegen 1,70 d, klep over de naad). Twee rotspartijen in Cycles, elk als gebroken scherven, gerenderd als basis + gloed; de site kleurt de gloed per colorway, zodat één atlas van ~150 KB zeven kleuren dekt. Water herschreven: turquoise ondiepte, zandbodem met geulen en koraalplekken die meebreken, caustics, en schuim dat de rotsalfa op de waterlijn leest. Levend water alleen op tier A, max 30 fps, met een stop na 120 s.
+
+Uitrol in draft `211644678478`, MAIN onaangeraakt: 32 Files (READY) en vier themabestanden, identiek teruggelezen. Nieuw: themabestanden via een staged upload als `URL`-body komen byte-exact binnen, wat de TEXT-route vervangt. De beeld-CDN codeert afbeeldingen per browser opnieuw (AVIF/WebP), pixelnauw. Draft-preview gemeten op 375 en 1280 breed, geen consolefouten. `in-draft`; telefoontest, publicatie en de waterbeeldvraag liggen bij Serhat → [[hot]] · [[open-questions]] · [[veyr-store]].

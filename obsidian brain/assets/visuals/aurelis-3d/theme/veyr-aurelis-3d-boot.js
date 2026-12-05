@@ -170,6 +170,7 @@ class VeyrAurelis3D extends HTMLElement {
       dpr: Math.min(window.devicePixelRatio || 1, dprCap),
       reducedMotion: REDUCED.matches,
       links: this.config.links,
+      rocks: this.config.rocks || null,
       colour: s.position || 6,
       size: this.#sizeNum(this.size),
       onState: () => this.#showPosterFor(this.index),

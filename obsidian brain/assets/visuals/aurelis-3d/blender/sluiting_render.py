@@ -26,16 +26,16 @@ build.zet_input(b, ['Base Color'], (0.92, 0.92, 0.93, 1)); build.zet_input(b, ['
 sc = bpy.context.scene
 w = bpy.data.worlds.new('w'); sc.world = w
 bg = next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND')
-bg.inputs['Color'].default_value = (0.05, 0.05, 0.055, 1); bg.inputs['Strength'].default_value = 1.0
+bg.inputs['Color'].default_value = (0.20, 0.18, 0.18, 1)  # als de productfoto's; bg.inputs['Strength'].default_value = 1.0
 def box(naam, pos, size, e):
     ld = bpy.data.lights.new(naam, 'AREA'); ld.shape = 'RECTANGLE'; ld.size, ld.size_y = size; ld.energy = e
     lo = bpy.data.objects.new(naam, ld); sc.collection.objects.link(lo); lo.location = pos
     lo.rotation_euler = (Vector(klem.translation) - Vector(pos)).to_track_quat('-Z', 'Y').to_euler()
 c = Vector(klem.translation)
-box('key', c + Vector((-0.05, 0.03, 0.06)), (0.05, 0.05), 6)
-box('fill', c + Vector((0.06, -0.01, 0.04)), (0.015, 0.08), 3)
-box('top', c + Vector((0, 0.0, 0.10)), (0.06, 0.06), 4)
-box('floor', c + Vector((0, -0.05, -0.04)), (0.12, 0.12), 2)
+box('key', c + Vector((-0.05, 0.03, 0.06)), (0.05, 0.05), 2.5)
+box('fill', c + Vector((0.06, -0.01, 0.04)), (0.015, 0.08), 1.2)
+box('top', c + Vector((0, 0.0, 0.10)), (0.06, 0.06), 1.5)
+box('floor', c + Vector((0, -0.05, -0.04)), (0.12, 0.12), 0.8)
 cd = bpy.data.cameras.new('c'); cd.lens = 100; cd.clip_start = 0.001
 cam = bpy.data.objects.new('c', cd); sc.collection.objects.link(cam); sc.camera = cam
 sc.render.engine = 'CYCLES'; sc.cycles.samples = 64; sc.cycles.use_denoising = True
@@ -47,7 +47,7 @@ sc.render.resolution_x, sc.render.resolution_y = 1000, 640
 sc.view_settings.view_transform = 'Khronos PBR Neutral'
 # klemframe: X koorde, Y bandbreedte (= ring-as), Z naar buiten. Binnenkant = -Z.
 X = Vector(klem.col[0][:3]); Y = Vector(klem.col[1][:3]); Z = Vector(klem.col[2][:3])
-for naam, richting in (('binnen', -Z * 0.85 + Y * 0.55), ('buiten', Z * 0.85 + Y * 0.55), ('open', -Z * 0.5 + Y * 0.85 + X * 0.35)):
+for naam, richting in (('binnen', -Z * 0.85 + Y * 0.55), ('buiten', Z * 0.85 + Y * 0.55), ('zij', Y * 1.0 + Z * 0.15)):
     cam.location = c + richting.normalized() * 0.05
     cam.rotation_euler = (c - cam.location).to_track_quat('-Z', 'Y').to_euler()
     sc.render.filepath = os.path.join(UIT, f'sluiting-{naam}.png')

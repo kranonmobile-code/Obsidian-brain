@@ -77,44 +77,186 @@ const WATER_FRAG = /* glsl */`
   uniform vec3 uCam;
   uniform vec3 uNear;
   uniform vec3 uFar;
+  uniform vec3 uSand;
+  uniform vec3 uCoral;
+  uniform vec3 uFoamCol;
   uniform vec2 uFog;
   uniform vec3 uSunDir;
   uniform vec3 uSunCol;
   uniform float uSun;
   uniform float uDistort;
+  uniform float uRipDistort;
+  uniform vec3 uDeep;
   uniform float uReflGain;
+  uniform float uReflMax;
+  uniform float uTime;
+  uniform float uRipple;
+  uniform float uCaust;
+  uniform float uDepth;
+  uniform sampler2D uRockTex;
+  uniform float uRockOn;
+  uniform vec4 uRockA;     // x links (m), z (m), breedte (m), v op de waterlijn
+  uniform vec4 uRockB;
+  uniform vec4 uRectA;     // atlasrechthoek u0, v0, du, dv
+  uniform vec4 uRectB;
   varying vec4 vUv;
   varying vec3 vW;
+
+  // ---- ruis (eigen, deterministisch)
+  vec2 h22(vec2 p) {
+    p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
+    return fract(sin(p) * 43758.5453);
+  }
+  float h12(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
+  float vnoise(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(h12(i), h12(i + vec2(1, 0)), u.x), mix(h12(i + vec2(0, 1)), h12(i + vec2(1, 1)), u.x), u.y);
+  }
+  float fbm(vec2 p) {
+    float s = 0.0, a = 0.5;
+    for (int i = 0; i < 4; i++) { s += a * vnoise(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p; a *= 0.5; }
+    return s;
+  }
+  // afstand tot de celrand (F2 - F1); de cellen ademen langzaam met de tijd
+  float cellEdge(vec2 x, float t) {
+    vec2 n = floor(x), f = fract(x);
+    float d1 = 8.0, d2 = 8.0;
+    for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+      vec2 g = vec2(float(i), float(j));
+      vec2 o = h22(n + g);
+      o = 0.5 + 0.42 * sin(t + 6.2831 * o);
+      vec2 r = g + o - f;
+      float d = dot(r, r);
+      if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) { d2 = d; }
+    }
+    return sqrt(d2) - sqrt(d1);
+  }
+
+  // caustics op de bodem: twee verschoven celnetten, gebogen door ruis;
+  // de kruisingen lichten het felst op, zoals gebundeld zonlicht
+  float caustic(vec2 p, float t, float fw) {
+    vec2 w = vec2(fbm(p * 0.35 + 3.1), fbm(p * 0.35 - 7.7)) - 0.5;
+    vec2 q = p + w * 1.6;
+    float e1 = cellEdge(q, t * 0.9);
+    float e2 = cellEdge(mat2(0.8, -0.6, 0.6, 0.8) * q * 1.37 + 4.2, -t * 0.7 + 1.3);
+    float k = 0.05 + fw * 1.5;
+    float l1 = exp(-e1 * e1 / (k * k * 2.0));
+    float l2 = exp(-e2 * e2 / (k * k * 3.0));
+    float c = 0.55 * l1 + 0.35 * l2 + 0.9 * l1 * l2;
+    // te klein in beeld: naar het gemiddelde, geen moiré
+    return mix(c, 0.22, smoothstep(0.12, 0.45, fw));
+  }
+
+  // fijne windrimpels als hellingen (dh/dx, dh/dz), uitgedoofd waar ze kleiner
+  // dan een pixel worden
+  vec2 ripples(vec2 p, float t, float fw) {
+    vec2 g = vec2(0.0);
+    const int N = 5;
+    vec3 W[5];
+    W[0] = vec3(0.95, 0.31, 260.0); W[1] = vec3(-0.6, 0.8, 410.0); W[2] = vec3(0.2, -0.98, 330.0);
+    W[3] = vec3(-0.92, -0.38, 620.0); W[4] = vec3(0.55, 0.83, 780.0);
+    for (int i = 0; i < N; i++) {
+      vec2 d = normalize(W[i].xy);
+      float k = W[i].z;
+      float fade = 1.0 - smoothstep(0.25, 0.7, fw * k / 6.2831);
+      float ph = dot(d, p) * k - t * sqrt(k * 9.81) * 0.12 + float(i) * 1.7;
+      ph += 1.8 * vnoise(p * k * 0.08 + float(i));
+      g += d * cos(ph) * fade / sqrt(k) * 0.55;
+    }
+    return g;
+  }
+
+  float rockFoam(vec4 R, vec4 rect, vec2 p, float t, out float cov) {
+    cov = 0.0;
+    float u = (p.x - R.x) / R.z;
+    float dz = p.y - R.y;
+    if (u < -0.1 || u > 1.1 || dz < -0.01 || dz > 0.9) return 0.0;
+    vec2 auv = rect.xy + vec2(clamp(u, 0.0, 1.0), R.w + 0.012) * rect.zw;
+    cov = max(texture2D(uRockTex, auv, 2.5).a, 0.45 * texture2D(uRockTex, auv, 5.0).a);
+    float d = max(dz, 0.0);
+    // Scherende blik: 10 cm diepte is op een meter afstand maar ~3 mm hoog in
+    // beeld. Afstanden in z zijn daarom groot (en vast in meter: dan krimpt
+    // het schuim in beeld net als de rots met de afstand).
+    float br = 0.08 + 0.5 * vnoise(vec2(p.x * 22.0, 2.0)) * vnoise(vec2(p.x * 7.0, 7.0));
+    float dens = cov * exp(-d / br);
+    // kern: een dun, onderbroken schuimrandje tegen de voet
+    float rim = cov * exp(-d / 0.03) * smoothstep(0.42, 0.62, fbm(p * vec2(420.0, 30.0) + vec2(t * 0.05, 0.0)));
+    // kant: een net van schuimdraden, uitgerekt in x, dichter bij de voet
+    vec2 q = p * vec2(130.0, 8.0);
+    q += 0.6 * vec2(fbm(q * 0.5 + 3.0), fbm(q * 0.5 - 2.0)) + vec2(t * 0.02, -t * 0.08);
+    float e = cellEdge(q, t * 0.25);
+    float lace = (1.0 - smoothstep(0.02, 0.09 + 0.14 * dens, e)) * smoothstep(0.03, 0.45, dens);
+    // vlokken: losse plekken, vooral dichtbij
+    float vlok = smoothstep(0.62, 0.8, fbm(p * vec2(170.0, 11.0) - vec2(0.0, t * 0.06)) + 0.35 * dens - 0.12);
+    // waas: opgeklopt water rond de voet, zodat het schuim een massa is
+    float waas = dens * 0.35 * (0.6 + 0.4 * fbm(p * vec2(60.0, 5.0)));
+    return clamp(max(max(rim, waas), max(lace * 0.85, vlok * dens * 1.3)), 0.0, 1.0);
+  }
 
   void main() {
     vec2 huv = (vW.xz - uDom.xy) / uDom.zw;
     float hx = 0.0, hz = 0.0;
     if (uUseHeight > 0.5 && huv.x > 0.0 && huv.x < 1.0 && huv.y > 0.0 && huv.y < 1.0) {
-      float hl = texture(uHeight, huv - vec2(uTexel.x, 0.0)).r;
-      float hr = texture(uHeight, huv + vec2(uTexel.x, 0.0)).r;
-      float hd = texture(uHeight, huv - vec2(0.0, uTexel.y)).r;
-      float hu = texture(uHeight, huv + vec2(0.0, uTexel.y)).r;
+      float hl = texture2D(uHeight, huv - vec2(uTexel.x, 0.0)).r;
+      float hr = texture2D(uHeight, huv + vec2(uTexel.x, 0.0)).r;
+      float hd = texture2D(uHeight, huv - vec2(0.0, uTexel.y)).r;
+      float hu = texture2D(uHeight, huv + vec2(0.0, uTexel.y)).r;
       hx = (hr - hl) / (2.0 * uCellMm);
       hz = (hu - hd) / (2.0 * uCellMm);
     }
-    vec3 n = normalize(vec3(-hx, 1.0, -hz));
+    vec2 p = vW.xz;
+    float fw = length(fwidth(p));                 // pixelvoetafdruk in meter
+    vec2 rg = ripples(p, uTime, fw) * uRipple;
+    vec3 n = normalize(vec3(-hx - rg.x, 1.0, -hz - rg.y));
     vec3 V = normalize(uCam - vW);
     float F = 0.02 + 0.98 * pow(1.0 - max(dot(n, V), 0.0), 5.0);
-    vec2 ruv = vUv.xy / vUv.w + n.xz * uDistort;
+    // het spiegelbeeld van de armband blijft leesbaar: de windrimpels laten
+    // het alleen licht trillen, de kringen van een duik breken het echt
+    vec2 ruv = vUv.xy / vUv.w + vec2(-hx, -hz) * uDistort - rg * uRipDistort;
     vec3 refl = texture(tDiffuse, ruv).rgb * uReflGain;
 
-    // lichaam: dichtbij lichtblauw, verder iets dieper; zonkant (links) lichter
+    // ---- bodem door het water: zand en koraalplekken, door de breking verschoven
+    vec3 rd = refract(-V, n, 1.0 / 1.33);
+    vec2 b = p + rd.xz / max(-rd.y, 0.2) * uDepth;
+    // drie lagen: wit zand (turkoois), diepere geulen (blauw), koraalplekken
+    // (donker, met fijne knobbels); alles licht vervormd zodat er geen
+    // rechte randen zijn
+    vec2 bw = b + 0.012 * vec2(fbm(b * 30.0), fbm(b * 30.0 + 5.2));
+    float geul = smoothstep(0.42, 0.7, fbm(bw * 4.0 + 9.1));
+    float plek = fbm(bw * 11.0 + 1.7);
+    float knob = fbm(bw * 120.0);
+    float rif = smoothstep(0.5, 0.62, plek + 0.22 * knob - 0.05);
+    vec3 bodem = mix(uSand, uDeep, geul * 0.85);
+    vec3 kor = uCoral * (0.6 + 0.8 * knob);
+    bodem = mix(bodem, kor, rif * 0.9);
+    bodem *= 0.92 + 0.16 * fbm(b * 70.0);
+    float fwb = fw * 55.0;
+    float cs = caustic(b * 55.0, uTime * 0.6, fwb) * uCaust * (1.0 - 0.6 * rif) * (1.0 - 0.45 * geul);
+
+    // lichaam: dichtbij helder turkoois, verder diep blauwgroen; zonkant lichter
     float dist = length(uCam - vW);
-    vec3 body = mix(uNear, uFar, smoothstep(0.2, 0.9, dist));
-    float zonkant = clamp(0.5 - vW.x * 5.0, 0.0, 1.0);
-    body *= 0.8 + 0.42 * zonkant;
-    body *= 0.85 + 0.3 * max(dot(n, normalize(uSunDir)), 0.0);
-    vec3 col = mix(body, refl, F);
+    float ver = smoothstep(0.15, 0.95, dist);
+    vec3 body = mix(bodem + uSand * cs, uFar, ver);
+    float zonkant = clamp(0.5 - vW.x * 4.0, 0.0, 1.0);
+    body *= 0.86 + 0.3 * zonkant;
+    body *= 0.9 + 0.25 * max(dot(n, normalize(uSunDir)), 0.0);
+    vec3 col = mix(body, refl, min(F, uReflMax));
 
     // zon op golfflanken: zilveren haarlijnen in de kringen, stil water blijft glad
     vec3 H = normalize(uSunDir + V);
     float helling = length(vec2(hx, hz));
     col += uSunCol * uSun * pow(max(dot(n, H), 0.0), 220.0) * smoothstep(0.01, 0.06, helling);
+
+    // ---- schuim langs de voet van de rotsen
+    if (uRockOn > 0.5) {
+      float c1, c2;
+      float fo = max(rockFoam(uRockA, uRectA, p, uTime, c1), rockFoam(uRockB, uRectB, p, uTime, c2));
+      vec3 fc = uFoamCol * (0.8 + 0.3 * zonkant);
+      col = mix(col, fc, fo * 0.85);
+      // lichte turkooise gloed in het water rond de voet (opgewerveld, ondiep)
+      col += uNear * 0.12 * max(c1, c2) * (1.0 - fo);
+    }
 
     col = mix(col, skyCol(vec3(-V.x, 0.0, -V.z)), smoothstep(uFog.x, uFog.y, dist));
     gl_FragColor = vec4(col, 1.0);
@@ -125,7 +267,9 @@ const WATER_FRAG = /* glsl */`
 export class WaterA {
   constructor(renderer, { width = 512, height = 512, samples = 4, sunDir, look = {}, sky }) {
     this.renderer = renderer;
-    const L = { near: '#6ab2d6', far: '#3d82a3', sun: '#fff6ea', ...look };
+    const L = {
+      near: '#2fc6c9', far: '#0d6a80', sand: '#3fd2cc', deep: '#0d7fa6', coral: '#0c4a5e', foam: '#eafcff', sun: '#fff6ea', ...look,
+    };
     const lin = (hex) => { const c = new Color(hex); return new Vector3(c.r, c.g, c.b); };
     this.gpu = new GPUComputationRenderer(DOMAIN.nx, DOMAIN.nz, renderer);
     this.gpu.setDataType(HalfFloatType);
@@ -160,6 +304,9 @@ export class WaterA {
           uCam: { value: new Vector3() },
           uNear: { value: lin(L.near) },
           uFar: { value: lin(L.far) },
+          uSand: { value: lin(L.sand) },
+          uCoral: { value: lin(L.coral) },
+          uFoamCol: { value: lin(L.foam) },
           ...sky,
           uFog: { value: new Vector2(0.9, 2.6) },
           uSunDir: { value: sunDir.clone() },
@@ -167,6 +314,19 @@ export class WaterA {
           uSun: { value: 2.5 },
           uDistort: { value: 0.35 },
           uReflGain: { value: 1.0 },
+          uReflMax: { value: 0.72 },
+          uRipDistort: { value: 0.05 },
+          uDeep: { value: lin(L.deep) },
+          uTime: { value: 11.3 },
+          uRipple: { value: 1.0 },
+          uCaust: { value: 0.9 },
+          uDepth: { value: 0.018 },
+          uRockTex: { value: null },
+          uRockOn: { value: 0 },
+          uRockA: { value: new Vector4(-1, -1, 0.1, 0.05) },
+          uRockB: { value: new Vector4(-1, -1, 0.1, 0.05) },
+          uRectA: { value: new Vector4(0, 0, 1, 1) },
+          uRectB: { value: new Vector4(0, 0, 1, 1) },
         },
         vertexShader: WATER_VERT,
         fragmentShader: WATER_FRAG,

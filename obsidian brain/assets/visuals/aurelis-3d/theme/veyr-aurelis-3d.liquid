@@ -1,10 +1,11 @@
 {%- comment -%}
   VEYR — AURELIS DREMPEL: interactieve 3D-sectie.
 
-  Eén AURELIS-lus zweeft boven haar echte spiegelbeeld in lichtblauw water,
-  met de zon linksboven. Kies je een kleur, dan gaat de sluiting als laatste
-  onder en komt ze als eerste terug. De lus draait vrij rondom, om beide
-  assen, en zoomt in en uit (sinds 04-12, met Serhats foto's van de sluiting).
+  Eén AURELIS-lus zweeft boven haar echte spiegelbeeld in turkoois, tropisch
+  water, tussen twee donkere kristalrotsen die gloeien in de gekozen kleur
+  (sinds 05-12). Kies je een kleur, dan gaat de sluiting als laatste onder en
+  komt ze als eerste terug. De lus draait vrij rondom, om beide assen, en zoomt
+  in en uit. De rotsen zijn twee texturen in Content > Files (rocks_*).
 
   Lagen, van onder naar boven: poster (pixelgelijk aan het eerste 3D-beeld),
   canvas, sluiers, draaivlak, UI. De sectie werkt volledig zonder JavaScript
@@ -206,10 +207,12 @@
   {%- endcapture -%}
 
   {%- liquid
-    assign glb_name = section.settings.glb_filename | default: 'veyr-aurelis-link-v2.glb' | strip
+    assign glb_name = section.settings.glb_filename | default: 'veyr-aurelis-link-v3.glb' | strip
     assign glb_url = glb_name | file_url
-    assign bundle_name = section.settings.bundle_filename | default: 'veyr-aurelis-3d-bundle-v2.js' | strip
+    assign bundle_name = section.settings.bundle_filename | default: 'veyr-aurelis-3d-bundle-v3.js' | strip
     assign bundle_url = bundle_name | file_url
+    assign rocks_basis_name = section.settings.rocks_basis_filename | strip
+    assign rocks_gloed_name = section.settings.rocks_gloed_filename | strip
     assign links_17 = section.settings.links_17 | default: 38
     assign links_19 = section.settings.links_19 | default: 43
     assign form_id = 'VeyrAurelis3D-' | append: section.id
@@ -232,6 +235,9 @@
       {
         "bundle": {{ bundle_url | json }},
         "glb": {{ glb_url | json }},
+        "rocks": {%- if rocks_basis_name != blank and rocks_gloed_name != blank -%}
+          { "basis": {{ rocks_basis_name | file_url | json }}, "gloed": {{ rocks_gloed_name | file_url | json }} }
+        {%- else -%} null {%- endif -%},
         "links": { "17": {{ links_17 | json }}, "19": {{ links_19 | json }} }
       }
     </script>
@@ -538,14 +544,28 @@
       "id": "glb_filename",
       "label": "Model file (Files)",
       "info": "File name in Content > Files. Keep the version in the name: file URLs are cached for a year.",
-      "default": "veyr-aurelis-link-v2.glb"
+      "default": "veyr-aurelis-link-v3.glb"
     },
     {
       "type": "text",
       "id": "bundle_filename",
       "label": "3D code file (Files)",
       "info": "The three.js bundle in Content > Files. Version in the name, like the model.",
-      "default": "veyr-aurelis-3d-bundle-v2.js"
+      "default": "veyr-aurelis-3d-bundle-v3.js"
+    },
+    {
+      "type": "text",
+      "id": "rocks_basis_filename",
+      "label": "Rock texture (Files)",
+      "info": "Colour pass of the rock scenery in Content > Files. Leave both rock fields empty for open water only.",
+      "default": "veyr-aurelis-rotsen-basis-v1.webp"
+    },
+    {
+      "type": "text",
+      "id": "rocks_gloed_filename",
+      "label": "Rock glow texture (Files)",
+      "info": "Glow pass of the rock scenery, tinted per colourway in the browser.",
+      "default": "veyr-aurelis-rotsen-gloed-v1.webp"
     },
     {
       "type": "range",

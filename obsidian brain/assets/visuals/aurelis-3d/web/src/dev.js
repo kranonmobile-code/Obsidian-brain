@@ -19,7 +19,7 @@ canvas.style.height = H + 'px';
 box.appendChild(canvas);
 
 const scene = new AurelisScene(canvas, {
-  glb: '../model/veyr-aurelis-link-v2.glb',
+  glb: '../model/veyr-aurelis-link-v3.glb',
   photoPose: q.get('pose') === 'photo',
   n: 41,
   colour: +(q.get('colour') || 6),
@@ -29,6 +29,11 @@ const scene = new AurelisScene(canvas, {
   preserve: true,
   exposure: +(q.get('exp') || 1),
   shift: q.has('shift') ? +q.get('shift') : undefined,
+  rocks: q.get('rocks') === '0' ? null : {
+    basis: '../model/veyr-aurelis-rotsen-basis-v1.webp',
+    gloed: '../model/veyr-aurelis-rotsen-gloed-v1.webp',
+  },
+  ambient: q.get('amb') === '1',
 });
 window.A = scene;
 window.COLOURWAYS = COLOURWAYS;

@@ -1,8 +1,19 @@
 # AURELIS DREMPEL — interactieve 3D-sectie
 
-Status: **`in-draft`** (v2, 2026-12-04) op het ongepubliceerde thema `211644678478` "VEYR AURELIS 3D draft 03-12" (kopie van MAIN `204946178382`, gemaakt 2026-12-03). Niet gepubliceerd, niet live-geverifieerd. Ravine staat in die draft nog in `templates/index.json`, maar op `disabled: true`, zodat terugschakelen één vinkje is.
+Status: **`in-draft`** (v3, 2026-12-05) op het ongepubliceerde thema `211644678478` "VEYR AURELIS 3D draft 03-12" (kopie van MAIN `204946178382`, gemaakt 2026-12-03). Niet gepubliceerd, niet live-geverifieerd. Ravine staat in die draft nog in `templates/index.json`, maar op `disabled: true`, zodat terugschakelen één vinkje is.
 
-Eén AURELIS-lus zweeft boven haar echte spiegelbeeld in lichtblauw water onder een nachtblauwe lucht; de zon komt van links boven. Kies je een kleur of maat, dan draait de lus eerst terug naar rust en duikt dan: de sluiting gaat als laatste onder, onder water wisselt de colorway, en de sluiting komt als eerste terug. De lus draait volledig rond op twee assen en kan dichterbij en verder weg. Ontwerp en motivering van v1: [ONTWERPBRIEF.md](ONTWERPBRIEF.md) (status `voorstel`; afwijkingen hieronder).
+Eén AURELIS-lus zweeft boven haar echte spiegelbeeld in tropisch turquoise water, tussen twee donkere kristalrotspartijen die in de kleur van de gekozen colorway gloeien. Kies je een kleur of maat, dan draait de lus eerst terug naar rust en duikt dan: de sluiting gaat als laatste onder, onder water wisselt de colorway, en de sluiting komt als eerste terug. De lus draait volledig rond op twee assen en kan dichterbij en verder weg. Ontwerp en motivering van v1: [ONTWERPBRIEF.md](ONTWERPBRIEF.md) (status `voorstel`; afwijkingen hieronder).
+
+![v3 in de draft, mobiel](beelden/v3-draft-mobiel.jpg)
+
+## v3 (05-12) — wat Serhat vroeg en wat er veranderde
+
+| Vraag | Uitvoering |
+|---|---|
+| Sluiting klopt niet: foto 1–2 zijn de onderkant, 3–4 de buitenkant; één helft maar 5–10 % langer | Sluiting opnieuw gebouwd (`veyr_aurelis_build.py` v3): onderkant en buitenkant volgens de juiste foto's: twee rechthoekige ramen met doorkijkvenster, het ene 1,84 d en het andere 1,70 d lang (≈ 8 % verschil), met de afgeronde klep over de naad en de scharnierrol aan de lange kant. Bewijs: `beelden/v3-sluiting-blad.jpg` (Cycles, binnen/buiten/zij). GLB v3: 80.360 B. |
+| Scenery: abstracte getinte coole stenen, niet symmetrisch en niet gelijk, kleur zoals mockup 3, inspiratie uit 4 maar minder recht | Twee rotspartijen in Cycles (`blender/rocks_render.py`): links hoog en uitwaaierend, rechts lager, breder en getrapt met één schuine spits. Elke scherf is een gebroken balk (breukvlakken als obsidiaan), geen rechte zuilen. Twee passen: `basis` (donker gepolijst gesteente onder de zon, met alfa) en `gloed` (randlicht, ribben, aders). De site kleurt de gloed per colorway (`ROCK_TINT`), dus één atlas van samen ~150 KB dekt alle zeven kleuren. Op het scherm zijn het twee verticale vlakken in het water, per beeldverhouding vastgezet zodat poster en eerste 3D-beeld gelijk vallen. Voorbeeld: `beelden/v3-rotsen-voorbeeld.jpg`. |
+| Oceanisch tropisch koraalwater met structuur, schuim zoals op de foto's | Water herschreven (`water.js`): turquoise ondiepte naar diepblauw, een gebroken bodem (zand, diepe geulen, koraalplekken met knobbels) die meebreekt met de golven, twee lagen caustics (lichtnetten) met anti-aliasing op afstand, richtingsgolven, en een spiegeling die apart minder vervormt zodat de armband leesbaar blijft. Schuim leest de alfa van de rotsatlas op de waterlijn: een gebroken rand, kantwerk, losse vlokjes en een waas, met hier en daar een opspattende tong tegen de rotsvoet (`rocks.js`). |
+| (afgeleid) Levend water | Tier A zonder `prefers-reduced-motion`: water en schuim bewegen op max. 30 fps; na 120 s zonder interactie stopt het, en het schakelt zichzelf uit als frames structureel trager zijn dan ~33 ms. Tier B/P en reduced motion blijven stil. |
 
 ## v2 (04-12) — wat Serhat vroeg en wat er veranderde
 
@@ -21,26 +32,48 @@ Touch-gedrag op gsm: zonder activering draait een horizontale veeg alleen rond d
 
 | Map | Inhoud |
 |---|---|
-| `blender/` | `veyr_aurelis_build.py` bouwt de schakel procedureel (steen 57 vlakken, zetting met pootjes, lichtgat en vensters, sluiting, beugel; v2 met `rond_af`-bevels) en exporteert de GLB. `sluiting_render.py` rendert de Cycles-closeups van de sluiting (binnen, buiten, open, zij). `veyr_aurelis_ref.py` rendert de Cycles-ijking in de fotopose. `vergelijkblad.py` en `kleurmeting.py` zetten die naast de productfoto's en meten de kleur. |
-| `model/` | `veyr-aurelis-link-v2.glb` (100.784 B, md5 `b4786d87…`, alleen onderdelen; de ring wordt in JS gezet), `ring_17.json`/`ring_19.json` (pariteitsreferentie), `bouwrapport.json` (v2). `veyr-aurelis-link-v1.glb` blijft als vervangen versie. |
-| `web/src/` | three.js-scene: `ring.js` (zelfde ringoplosser als Blender), `stone.js` (eigen straaltrace door de facetten + zonnespiegeling), `sparkle.js` (fonkeling), `sky.js` (lucht en zonrichting, gedeeld met het water), `studio.js` (omgevingslicht), `water.js` (planaire spiegel + golfhoogteveld op de GPU), `choreo.js` (duik, opkomst, entree-draai), `scene.js` (camera, rotatie, zoom, optillen), `mount.js` (bundel-ingang), `dev.js` (testpagina). `sectie-test.html` is de lokale sectietest met de echte themamarkup. |
-| `theme/` | De drie themabestanden zoals uitgerold, plus de uitgerolde `templates/index.json` (`index-3d-04-12.json`; `index-3d-03-12.json` is de vervangen v1). |
-| `beelden/` | Bewijs. v2: `v2-sluiting-blad.jpg` (Cycles-closeups sluiting), `v2-posters-blad.jpg`, `v2-draft-mobiel.jpg` en `v2-draft-desktop.jpg` (draft-preview 04-12). v1: G1-vergelijking, kleuren, wissel, kringen, poster. |
+| `blender/` | `veyr_aurelis_build.py` bouwt de schakel procedureel (steen 57 vlakken, zetting met pootjes, lichtgat en vensters, sluiting, beugel; v2 met `rond_af`-bevels, v3 met de nieuwe sluiting) en exporteert de GLB. `sluiting_render.py` rendert de Cycles-closeups van de sluiting (binnen, buiten, zij). `rocks_render.py` rendert de twee rotspartijen (basis + gloed), `rotsen_pak.py` pakt ze in de twee web-atlassen met doorgetrokken randkleur, `rots_voorbeeld.py` maakt een getint controlebeeld. `veyr_aurelis_ref.py` rendert de Cycles-ijking in de fotopose. `vergelijkblad.py` en `kleurmeting.py` zetten die naast de productfoto's en meten de kleur. |
+| `model/` | `veyr-aurelis-link-v3.glb` (80.360 B, md5 `8c25bdd2…`, alleen onderdelen; de ring wordt in JS gezet), `veyr-aurelis-rotsen-basis-v1.webp` + `-gloed-v1.webp` + `rotsen-atlas.json` (rotsatlassen, 1423 × 1280, links boven en rechts onder), `ring_17.json`/`ring_19.json` (pariteitsreferentie), `bouwrapport.json` (v3). `-v1.glb` en `-v2.glb` blijven als vervangen versies. |
+| `web/src/` | three.js-scene: `ring.js` (zelfde ringoplosser als Blender), `stone.js` (eigen straaltrace door de facetten + zonnespiegeling), `sparkle.js` (fonkeling), `sky.js` (lucht en zonrichting, gedeeld met het water), `studio.js` (omgevingslicht), `water.js` (planaire spiegel, golven, bodem, caustics en schuim op de GPU), `rocks.js` (rotsvlakken, tint per colorway, voetschuim), `choreo.js` (duik, opkomst, entree-draai), `scene.js` (camera, rotatie, zoom, optillen), `mount.js` (bundel-ingang), `dev.js` (testpagina). `sectie-test.html` is de lokale sectietest met de echte themamarkup. |
+| `theme/` | De drie themabestanden zoals uitgerold, plus de uitgerolde `templates/index.json` (`index-3d-05-12-v3.json`; `-04-12` is v2, `-03-12` v1). |
+| `beelden/` | Bewijs. v3: `v3-sluiting-blad.jpg`, `v3-rotsen-voorbeeld.jpg`, `v3-posters-blad.jpg` (alle 28 posters), `v3-draft-mobiel.jpg` en `v3-draft-desktop.jpg` (draft-preview 05-12). v2: `v2-sluiting-blad.jpg` (Cycles-closeups sluiting), `v2-posters-blad.jpg`, `v2-draft-mobiel.jpg` en `v2-draft-desktop.jpg` (draft-preview 04-12). v1: G1-vergelijking, kleuren, wissel, kringen, poster. |
 
 ## Bouwen en testen
 
 ```
 blender -b --factory-startup --python blender/veyr_aurelis_build.py -- model
 blender -b --factory-startup --python blender/sluiting_render.py -- blender renders
+blender -b --factory-startup --python blender/rocks_render.py -- rotsen 960 160
+python blender/rotsen_pak.py rotsen model 640     # schrijft veyr-aurelis-rotsen-{basis,gloed}.webp; in model/ met -v1 hernoemd
 cd web && npm ci
-npx esbuild src/mount.js --bundle --format=esm --minify --legal-comments=eof --outfile=dist/veyr-aurelis-3d.js
+npx esbuild src/mount.js --bundle --format=esm --minify --legal-comments=eof --outfile=dist/veyr-aurelis-3d-bundle-v3.js
 npx esbuild src/dev.js --bundle --format=esm --outfile=dist/dev.js
-python devserver.py 8942        # dan http://localhost:8942/web/dev.html of /web/sectie-test.html
+python devserver.py 8942        # dan http://localhost:8942/web/dev.html (?amb=1 zet levend water aan, ?rocks=0 zonder rotsen)
 ```
 
-`three` is vastgepind op 0.186.1 en `esbuild` op 0.28.2 (`package-lock.json`). Bundel v2 van 04-12: 662.126 B, 171 KB gzip, md5 `0318ced3…`.
+`three` is vastgepind op 0.186.1 en `esbuild` op 0.28.2 (`package-lock.json`). Bundel v3 van 05-12: 675.529 B, 176 KB gzip, md5 `2ad13a3c…`. (`sectie-test.html` wijst nog naar de v2-bundel en -GLB.)
 
-## Uitrol v2 (04-12), byte-exact nagemeten via de Admin API
+## Uitrol v3 (05-12), nagemeten via de Admin API
+
+| Bestand | Waar | Bytes | md5 |
+|---|---|---|---|
+| `sections/veyr-aurelis-3d.liquid` | thema `211644678478` | 25.395 | `2ab78544…` |
+| `assets/veyr-aurelis-3d-boot.js` | thema | 25.404 | `2f868cbe…` |
+| `assets/veyr-aurelis-3d.css` | thema | 16.367 | `32351b3b…` |
+| `templates/index.json` | thema | 20.226 | `319d4385…` |
+| `veyr-aurelis-3d-bundle-v3.js` | Content > Files | 675.529 | `2ad13a3c…` (CDN byte-exact) |
+| `veyr-aurelis-link-v3.glb` | Files | 80.360 | `8c25bdd2…` (CDN byte-exact) |
+| `veyr-aurelis-rotsen-basis-v1.webp` / `-gloed-v1.webp` | Files | 74.734 / 76.554 | `beea10de…` / `510a572d…` (geüpload; de CDN codeert opnieuw, zie onder) |
+| 28 × `veyr-aurelis-drempel-{1..7}-{17,19}-{m,d}-v3.webp` | Files | 102–156 KB | |
+
+De sectie-instellingen wijzen naar de v3-bundel en -GLB en, nieuw, `rocks_basis_filename`/`rocks_gloed_filename` naar de rotsatlassen (leeg laten = geen rotsen). Alle vier themabestanden kwamen identiek aan de lokale versie binnen. MAIN is niet aangeraakt.
+
+Platformvondsten 05-12:
+- `themeFilesUpsert` met body `URL` naar een **staged upload** (`stagedUploadsCreate`, `resource: FILE`, PUT, daarna de `resourceUrl` zonder handtekening) komt **byte-exact** binnen voor `.liquid`, `.js`, `.css` en `.json`. Dat vervangt de TEXT-in-variabelen-route hieronder, en er belandt niets in Files.
+- Afbeeldingen in Files worden door de beeld-CDN per browser opnieuw gecodeerd (`Vary: Accept`: AVIF voor Chrome, WebP, of PNG/JPEG zonder `Accept`). De rotsatlas komt dus niet byte-exact aan, maar wel pixelnauw: als WebP alfa identiek, als AVIF alfa gemiddeld 0,04/255 afwijkend (max 87 op enkele randpixels). Zichtbaar effect: geen.
+- Eerste opvraag van een nieuwe afbeelding duurt seconden (koude transcodering; gemeten 4,6 s voor de rotsatlassen). Tot dan toont de sectie water zonder rotsen; daarna uit de cache.
+
+## Uitrol v2 (04-12), byte-exact nagemeten via de Admin API (vervangen)
 
 | Bestand | Waar | Bytes | md5 |
 |---|---|---|---|
@@ -58,17 +91,19 @@ Twee platformvondsten (03-12) bepalen deze vorm:
 - `themeFilesUpsert` met body `URL` faalt **stil** voor alles behalve CSS van de Files-CDN, en de Files-CDN **minificeert** `.css`/`.js`. Daarom gaan de themabestanden als `TEXT` in GraphQL-variabelen (het document zelf is begrensd op 16.384 tekens), en staat de bundel in Files, geladen met `file_url` van het eigen winkeldomein (`/cdn/shop/files/`, dus zonder CORS). Een reeds geminificeerde bundel blijft byte-exact.
 - `.txt` in Files blijft byte-exact; `.css` en `.js` niet.
 
-Opruimbaar in Admin > Content > Files (niet meer gebruikt door de draft): de v1-set (`veyr-aurelis-3d-bundle-v1.js`, `veyr-aurelis-link-v1.glb`, 28 × `…-v1.webp`) en de hulpbestanden `veyr-aurelis-3d-*-src-v1.*`. Pas verwijderen als niemand v1 meer wil terugzien.
+Opruimbaar in Admin > Content > Files (niet meer gebruikt door de draft): sinds 05-12 ook de v2-set (`veyr-aurelis-3d-bundle-v2.js`, `veyr-aurelis-link-v2.glb`, 28 × `…-v2.webp`); daarnaast de v1-set (`veyr-aurelis-3d-bundle-v1.js`, `veyr-aurelis-link-v1.glb`, 28 × `…-v1.webp`) en de hulpbestanden `veyr-aurelis-3d-*-src-v1.*`. Pas verwijderen als niemand v1 meer wil terugzien.
 
 ## Gemeten
 
-- **Draft-preview 04-12** (ingebouwde browser, 375 × 812 en 1280 × 800): thema-id `211644678478`, tier A, v2-GLB en v2-bundle geladen, sectie 375 × 442 op mobiel en 1280 × 720 op desktop. Slepen: yaw en pitch beide (mobiel na slepen 49°/28°, met traagheid 96°/37°; desktop verticaal 52° pitch). Royal Blue gekozen → hoek terug naar 0/0, status "Royal Blue, 17 CM, €39,99", variant-ID `60959465767246`. Wiel na klik: zoom 1,49 zonder dat de pagina scrolt. Geen consolefouten.
+- **Draft-preview 05-12, v3** (ingebouwde browser, 375 × 812 en 1280 × 800; de intro-overlay `veyr-oi` is daarvoor alleen in de pagina verborgen): thema-id `211644678478`, rol `unpublished`, tier A, live. Config wijst naar v3-bundel, v3-GLB en beide rotsatlassen via `/cdn/shop/files/` op het eigen domein. Rotsen, turquoise water, caustics, spiegeling en voetschuim zichtbaar op beide maten; Ruby Red en Cyan Blue gekozen → rotsgloed en label volgen. Geen consolefouten. Op desktop raakt de linkerrots net de linkerrand van de titel; leesbaar, wel een open punt.
+- **Bouwrapport v3:** steen 110, zetting 1.640, sluiting 968, beugel 680 driehoeken; overlap steen–wanden 0; GLB 80.360 B.
+- **Draft-preview 04-12, v2** (ingebouwde browser, 375 × 812 en 1280 × 800): thema-id `211644678478`, tier A, v2-GLB en v2-bundle geladen, sectie 375 × 442 op mobiel en 1280 × 720 op desktop. Slepen: yaw en pitch beide (mobiel na slepen 49°/28°, met traagheid 96°/37°; desktop verticaal 52° pitch). Royal Blue gekozen → hoek terug naar 0/0, status "Royal Blue, 17 CM, €39,99", variant-ID `60959465767246`. Wiel na klik: zoom 1,49 zonder dat de pagina scrolt. Geen consolefouten.
 - **Lokale sectietest 04-12** (touch-emulatie 375 × 442): horizontale veeg zonder activering → yaw 51°, pitch 0; tik activeert (`touch-action: none`), verticale sleep → pitch −39°; knijpen zoomt; kleurkeuze tijdens draai → terugkeer, dan duik (contact 300 ms, sluiting onder 533 ms, wissel 725 ms, sluiting boven 792 ms).
 - **Bouwrapport v2:** steen 110, zetting 1.640, sluiting 1.755, beugel 908 driehoeken; overlap steen–wanden 0; R43 = 30,257 mm.
 - **Ringpariteit JS ↔ Blender (v1, ringoplosser ongewijzigd):** grootste afwijking 3,6·10⁻⁷ (eis 10⁻⁶).
 - **G1 productlock (v1, Cycles, fotopose):** telling, vierkante bakjes, pootjes, rond lichtgat, vensters, sluiting bovenaan en ellips komen overeen met de productfoto's; steenkleuren binnen enkele tinten.
 - **Winkelwagen (v1, 03-12):** slide voegt via het eigen `product-form-component` de juiste variant toe. In v2 is de formulierlogica niet gewijzigd; op 04-12 is alleen de variant-ID na een kleurkeuze gecontroleerd, niet opnieuw een toevoeging.
-- **Claimscan 04-12:** geen materiaal-, water- of steenwoord in bundel of klanttekst; "water" komt alleen voor in code-commentaar en in de editor-hulptekst die zo'n claim juist verbiedt.
+- **Claimscan 04-12:** geen materiaal-, water- of steenwoord in bundel of klanttekst; "water" komt alleen voor in code-commentaar en in de editor-hulptekst die zo'n claim juist verbiedt. **05-12:** sectie, boot-JS en CSS opnieuw gescand: geen treffer. In de rest van `templates/index.json` (andere, bestaande secties) staan wel `claim_key: "waterproof"` en het producthandvat `diamond-link-bracelet-11-mm`; die zijn niet door deze sectie aangemaakt of gewijzigd.
 
 ## Afwijkingen van de brief
 
@@ -81,6 +116,7 @@ Opruimbaar in Admin > Content > Files (niet meer gebruikt door de draft): de v1-
 ## Open (eigenaar)
 
 1. Bekijken op een echte telefoon; daarna een publicatiekeuze. Dat is een aparte beslissing, en na publicatie volgt een schone live-controle.
-2. **Waterclaim-poort uit de brief:** een armband die in water duikt kan als "waterbestendig" gelezen worden, en v2 maakt het water lichter en dus nadrukkelijker. De sectie zelf zegt niets over water. Serhats claimkeuze van 22-08 (geaccepteerd risico) dekt copy; of ze ook dit beeld dekt, beslist hij.
+2. **Waterclaim-poort uit de brief:** een armband die in water duikt kan als "waterbestendig" gelezen worden, en v2/v3 maken het water lichter, tropischer en dus nadrukkelijker. De sectie zelf zegt niets over water. Serhats claimkeuze van 22-08 (geaccepteerd risico) dekt copy; of ze ook dit beeld dekt, beslist hij.
 3. Buitenkant van de sluiting en maten zijn afgeleid (d = 4 mm, 38/43 stenen, steek 1,02 d, sluiting 3,6 d). Een foto van de buitenkant of een schuifmaatmeting maakt ze hard.
 4. Touch-ontwerp: één vinger draait pas vrij na een tik, zodat de pagina blijft scrollen. Als dat te verborgen voelt op een echte telefoon, is de knop 360° de plek om het zichtbaarder te maken.
+5. **v3:** desktop-linkerrots tegen de titel (rots verder naar buiten, of titel iets naar rechts); posters wegen nu 102–156 KB (v2: 33–53 KB), dus LCP op traag mobiel nameten; levend water kost batterij, nameten op een echte telefoon of 30 fps en de 120 s-stop volstaan.
