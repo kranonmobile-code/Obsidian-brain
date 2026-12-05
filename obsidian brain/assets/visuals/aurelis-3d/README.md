@@ -26,14 +26,16 @@ Serhats vraag (samengevat): boven alleen "L'Original Aurelis" in clean zilver, g
 
 ![v9 met actie, alleen lokaal (testgegevens €70 → €42,50)](beelden/v9-sale-mockup-lokaal.jpg)
 
-Gemeten 05-12: lokaal 375 px (actie aan en uit), 1024 px en 1440 px; add-to-cart verstuurt één keer het formulier en loopt adding → added → idle; geen consolefouten. In de draft-preview mobiel 375 px en desktop 1280 px: tier A, live, bundel v8 geladen, geen consolefouten, actie uit, prijs €39,99. Niet getest: een echte telefoon en een echte winkelwagen in de draft.
+**v9.1 (CSS):** op 360 px liep "ADD TO CART" buiten de knop en op 320 px werd het "D TO CART". Onder 390 px krimpen kaartje en knoptekst nu iets; onder 360 px valt het tasje weg. Nagemeten op 320/360/375/390/414 px: minstens 15 px marge rond de knoptekst. Daarnaast getest en **verworpen**: een verticaal uitgerekt spiegelbeeld in het water (echter, maar de sluiting verdween uit de reflectie en de armband oogde wazig).
+
+Gemeten 05-12: lokaal 320–414 px (actie aan en uit), 1024 px en 1440 px; add-to-cart verstuurt één keer het formulier en loopt adding → added → idle; geen consolefouten. In de draft-preview mobiel 375 px en desktop 1280 px: tier A, live, bundel v8 geladen, geen consolefouten, actie uit, prijs €39,99. Niet getest: een echte telefoon en een echte winkelwagen in de draft.
 
 ## Uitrol v9 (05-12), nagemeten via de Admin API
 
 | Bestand | Waar | Bytes | md5 |
 |---|---|---|---|
 | `sections/veyr-aurelis-3d.liquid` | thema `211644678478` | 35.206 | `019f17e7…` (byte-exact, CRLF) |
-| `assets/veyr-aurelis-3d.css` | thema | 37.121 | `f9719b92…` (byte-exact: via een staged upload, niet via Files, dus niet geminificeerd) |
+| `assets/veyr-aurelis-3d.css` | thema | 38.180 | `128fa862…` (v9.1, ~17:10Z, byte-exact via een staged upload, dus niet geminificeerd). v9.0 was `f9719b92…` (37.121 B). |
 | `assets/veyr-aurelis-3d-boot.js` | thema | 29.061 | `ffea76c5…` (byte-exact) |
 | `templates/index.json` | thema | 20.470 | `472c975a…` (byte-exact; `bundle_filename` v8, `title_line_1` "L'Original", `show_hint` aan, `sale_on` uit) |
 | `veyr-aurelis-3d-bundle-v8.js` | Files (READY) | 702.287 | `b32d5549…` |

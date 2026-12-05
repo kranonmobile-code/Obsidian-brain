@@ -1221,6 +1221,31 @@
   .veyr-a3d__view3d { top: 50%; }
 }
 
+/* Smalle telefoons: kaartje en knop delen de onderste rij. Zonder dit liep
+   "ADD TO CART" op 360 px buiten de knop en werd het op 320 px afgeknipt tot
+   "D TO CART" (gemeten). */
+@media (max-width: 389px) {
+  .veyr-a3d__gem { padding: 0 12px 0 23px; }
+  .veyr-a3d__eyelet { left: 8px; }
+  .veyr-a3d__tag-kind { font-size: 7px; letter-spacing: .18em; }
+  .veyr-a3d__tag-prices { gap: 6px; }
+  .veyr-a3d__was { font-size: 12px; }
+  .veyr-a3d__now { font-size: 28px; }
+  .veyr-a3d__cta { gap: 8px; padding: 0 10px; font-size: 11.5px; letter-spacing: .2em; }
+}
+
+@media (max-width: 359px) {
+  .veyr-a3d__gem { padding: 0 10px 0 21px; }
+  .veyr-a3d__eyelet { left: 7px; }
+  .veyr-a3d__tag-kind { font-size: 7px; letter-spacing: .14em; }
+  .veyr-a3d__tag-prices { gap: 5px; }
+  .veyr-a3d__was { font-size: 11px; }
+  .veyr-a3d__now { font-size: 26px; }
+  .veyr-a3d__cta { gap: 0; padding: 0 8px; font-size: 11px; letter-spacing: .16em; }
+  .veyr-a3d__cta-icon { display: none; }
+  .veyr-a3d__deadline { gap: 6px; padding: 0 9px 0 8px; letter-spacing: .12em; }
+}
+
 /* Smalle laptops: de vleugels zijn hier ±290px breed. Kaartje en kleurrij
    krimpen mee zodat niets over de rand of tegen de armband loopt. */
 @media (min-width: 1024px) and (max-width: 1279px) {
