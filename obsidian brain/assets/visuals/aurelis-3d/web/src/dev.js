@@ -19,7 +19,7 @@ canvas.style.height = H + 'px';
 box.appendChild(canvas);
 
 const scene = new AurelisScene(canvas, {
-  glb: '../model/veyr-aurelis-link-v3.glb',
+  glb: '../out3/veyr-aurelis-link-v3.glb',
   photoPose: q.get('pose') === 'photo',
   n: 41,
   colour: +(q.get('colour') || 6),
@@ -30,8 +30,8 @@ const scene = new AurelisScene(canvas, {
   exposure: +(q.get('exp') || 1),
   shift: q.has('shift') ? +q.get('shift') : undefined,
   rocks: q.get('rocks') === '0' ? null : {
-    basis: '../model/veyr-aurelis-rotsen-basis-v1.webp',
-    gloed: '../model/veyr-aurelis-rotsen-gloed-v1.webp',
+    basis: '../out3/veyr-aurelis-rotsen-basis.webp',
+    gloed: '../out3/veyr-aurelis-rotsen-gloed.webp',
   },
   ambient: q.get('amb') === '1',
 });
@@ -94,8 +94,8 @@ window.countMagenta = () => {
 };
 
 scene.init().then(async () => {
-  const r17 = await (await fetch('../model/ring_17.json')).json();
-  const r19 = await (await fetch('../model/ring_19.json')).json();
+  const r17 = await (await fetch('../out3/ring_17.json')).json();
+  const r19 = await (await fetch('../out3/ring_19.json')).json();
   window.PARITY = { 17: parity(r17), 19: parity(r19) };
   window.READY = true;
   document.title = 'klaar';

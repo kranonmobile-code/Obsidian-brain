@@ -64,7 +64,7 @@ const wit = (k) => new Color(k, k, k);
 export function buildStudio(o = {}) {
   const cfg = {
     floor: [0.72, 0.78, 0.84], deep: [0.16, 0.2, 0.24], horizon: 0.02, sky: 0.12, zenith: 0.3,
-    sun: 16, sunCore: 100, fill: 5, top: 4, rim: 6, front: 4, ...o,
+    sun: 16, sunCore: 100, fill: 5, top: 4, rim: 6, front: 4, glowCard: 7, ...o,
   };
   const scene = new Scene();
   scene.background = new Color(0, 0, 0);
@@ -91,6 +91,13 @@ export function buildStudio(o = {}) {
   for (const s of [1, -1]) kaart(scene, new PlaneGeometry(0.14, 1.4), new Vector3(s * 0.55, 0.25, -1.7), wit(cfg.rim));
   // getemperde kaart achter de camera
   kaart(scene, new PlaneGeometry(1.4, 0.8), new Vector3(0.2, 0.55, 1.8), wit(cfg.front));
+  // (v4) de bordeaux gloed van de lucht, laag achter links: het gepolijste
+  // metaal en de stenen vangen die als warme rand, zoals in de mockup
+  if (cfg.glowCard > 0) {
+    const g = cfg.glowCard;
+    kaart(scene, new PlaneGeometry(2.6, 0.7), new Vector3(-0.9, 0.12, -2.1), new Color(g * 0.95, g * 0.12, g * 0.2));
+    kaart(scene, new PlaneGeometry(3.6, 0.35), new Vector3(0.4, 0.04, -2.3), new Color(g * 0.35, g * 0.05, g * 0.08));
+  }
   return { scene, cfg };
 }
 

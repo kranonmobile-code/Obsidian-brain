@@ -79,8 +79,8 @@ const IDLE_RETURN = 4.5;       // s zonder invoer, dan terug naar rust
 // Links dichterbij en hoger, rechts verder en lager; op mobiel buiten de
 // armband, op desktop aan de buitenranden achter de tekstvleugels.
 const ROCK_PLACE = {
-  M: { asp: 375 / 442, links: [-0.86, -0.62, 0.58], rechts: [0.92, -0.85, 0.68] },
-  D: { asp: 16 / 9, links: [-0.93, -0.7, 0.74], rechts: [0.97, -0.9, 0.82] },
+  M: { asp: 375 / 442, links: [-0.86, -0.62, 0.58], rechts: [0.92, -0.85, 0.68], gloed: -0.55 },
+  D: { asp: 16 / 9, links: [-0.93, -0.7, 0.74], rechts: [0.97, -0.9, 0.82], gloed: -0.72 },
 };
 const AMBIENT_FPS = 30;        // stil water beweegt hooguit zo vaak
 const AMBIENT_IDLE = 120;      // s zonder invoer, dan valt het water zacht stil
@@ -316,12 +316,18 @@ export class AurelisScene {
    * elkaar niet.
    */
   placeRocks() {
-    if (!this.rocks) return;
     const f = FRAMES[this.frameKey()];
     const dist = D_OUT_19 / (2 * Math.tan((f.fov * DEG) / 2) * f.k);
     const camZ = dist * Math.cos(f.elev * DEG);
     const D = this.frameKey() === 'D';
     const asp = ROCK_PLACE[D ? 'D' : 'M'].asp;
+    // (v4) de gloed in de lucht staat per kader net binnen de linkerrots
+    if (this.sky) {
+      const gl = ROCK_PLACE[D ? 'D' : 'M'].gloed;
+      const tanH = Math.tan((f.fov * DEG) / 2) * asp;
+      this.sky.uniforms.uSkySunDir.value.set(gl * tanH, 0, -1).normalize();
+    }
+    if (!this.rocks) return;
     // ndc = midden van de partij (-1 linkerrand, 1 rechterrand) op de referentiebreedte
     const zet = (m, ndc, z, s) => {
       const halfW = (camZ - z) * Math.tan((f.fov * DEG) / 2) * asp;

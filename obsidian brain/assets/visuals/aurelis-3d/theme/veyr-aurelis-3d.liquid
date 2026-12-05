@@ -6,6 +6,10 @@
   (sinds 05-12). Kies je een kleur, dan gaat de sluiting als laatste onder en
   komt ze als eerste terug. De lus draait vrij rondom, om beide assen, en zoomt
   in en uit. De rotsen zijn twee texturen in Content > Files (rocks_*).
+  v4 (05-12): bordeaux lucht met een rode gloed links achter en mist op het
+  verre water; 360° staat standaard aan, maar alleen binnen een hitbox rond de
+  armband (de rest van de sectie scrollt de pagina); onderaan loopt het water
+  uit in de kleur van de volgende sectie.
 
   Lagen, van onder naar boven: poster (pixelgelijk aan het eerste 3D-beeld),
   canvas, sluiers, draaivlak, UI. De sectie werkt volledig zonder JavaScript
@@ -209,7 +213,7 @@
   {%- liquid
     assign glb_name = section.settings.glb_filename | default: 'veyr-aurelis-link-v3.glb' | strip
     assign glb_url = glb_name | file_url
-    assign bundle_name = section.settings.bundle_filename | default: 'veyr-aurelis-3d-bundle-v3.js' | strip
+    assign bundle_name = section.settings.bundle_filename | default: 'veyr-aurelis-3d-bundle-v4.js' | strip
     assign bundle_url = bundle_name | file_url
     assign rocks_basis_name = section.settings.rocks_basis_filename | strip
     assign rocks_gloed_name = section.settings.rocks_gloed_filename | strip
@@ -273,8 +277,8 @@
         hidden
       ></div>
       <p class="visually-hidden" id="veyr-a3d-help-{{ section.id }}">
-        Drag to turn the bracelet in any direction. Pinch or scroll to zoom. With the keyboard: arrow keys turn,
-        plus and minus zoom, Home returns to the start.
+        Drag on the bracelet to turn it in any direction. Pinch to zoom; with a mouse, click it first and then scroll.
+        With the keyboard: arrow keys turn, plus and minus zoom, Home returns to the start.
       </p>
       <button type="button" class="veyr-a3d__orbit" data-a3d-orbit aria-pressed="false" hidden>
         <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
@@ -551,7 +555,7 @@
       "id": "bundle_filename",
       "label": "3D code file (Files)",
       "info": "The three.js bundle in Content > Files. Version in the name, like the model.",
-      "default": "veyr-aurelis-3d-bundle-v3.js"
+      "default": "veyr-aurelis-3d-bundle-v4.js"
     },
     {
       "type": "text",

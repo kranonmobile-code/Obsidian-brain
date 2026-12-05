@@ -2,9 +2,11 @@
 
    De sectie is het beeld. Poster en canvas liggen op inset 0; de UI ligt er
    als sibling bovenop met pointer-events:none, alleen de bediening vangt
-   invoer. Sinds 04-12: nachtblauwe lucht boven, lichtblauw water onder, de
-   zon linksboven. De achtergrond van de scene volgt dat verloop, zodat een
-   poster die smaller is dan het scherm zonder naad in de rand overgaat.
+   invoer. Sinds v4 (05-12): bordeaux lucht met een rode gloed links achter,
+   mist op de horizon, turkoois water onder. De achtergrond van de scene volgt
+   dat verloop, zodat een poster die smaller is dan het scherm zonder naad in
+   de rand overgaat. Onderaan loopt het water uit in de kleur van de volgende
+   sectie (--a3d-next, gezet door de boot; zwart als terugval).
 
    Twee assen: de waterlijn op 50% van de hoogte en het symmetrievlak op 50%
    van de breedte. Camera en poster zijn hoogte-vergrendeld: een bredere
@@ -14,7 +16,7 @@
    focus). Nooit in het licht van de scene. */
 
 .veyr-a3d-section {
-  background: #03070c;
+  background: #050103;
   color: #eef0f2;
 }
 
@@ -26,6 +28,7 @@
   --txt3: #6a7078;
   --chip-bg: rgba(8, 11, 15, .62);
   --chip-line: rgba(255, 255, 255, .14);
+  --a3d-next: #000;
   display: block;
   color: var(--txt);
 }
@@ -36,7 +39,7 @@
   position: relative;
   height: var(--h);
   overflow: hidden;
-  background: linear-gradient(to bottom, #061a2a 0%, #0a2638 12%, #1e4a60 26%, #15566b 34%, #128a93 48%, #2cbcbc 70%, #1fa7a8 100%);
+  background: linear-gradient(to bottom, #050103 0%, #1c050b 16%, #3d0c18 28%, #4a1a26 30%, #0c3440 33%, #0f6268 55%, #12807f 78%, var(--a3d-next) 100%);
   isolation: isolate;
 }
 
@@ -88,12 +91,23 @@
 .veyr-a3d__veil--top {
   top: 0;
   height: 84px;
-  background: linear-gradient(to bottom, rgba(3, 7, 12, .72), rgba(3, 7, 12, 0));
+  background: linear-gradient(to bottom, rgba(5, 1, 3, .7), rgba(5, 1, 3, 0));
 }
 
-/* Het water blijft lichtblauw tot de onderrand: geen donkere sluier meer.
-   De bediening draagt zelf een donkere ondergrond. */
-.veyr-a3d__veil--bottom { display: none; }
+/* (v4) Onderrand: het water zakt weg in de kleur van de volgende sectie, met
+   een zachte (niet-lineaire) curve zodat er geen band zichtbaar is. Draagt
+   meteen de bediening onderaan. */
+.veyr-a3d__veil--bottom {
+  bottom: 0;
+  height: 42%;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, .35) 55%, #000);
+  background: linear-gradient(to bottom,
+    color-mix(in srgb, var(--a3d-next) 0%, transparent) 0%,
+    color-mix(in srgb, var(--a3d-next) 18%, transparent) 30%,
+    color-mix(in srgb, var(--a3d-next) 48%, transparent) 55%,
+    color-mix(in srgb, var(--a3d-next) 80%, transparent) 78%,
+    var(--a3d-next) 100%);
+}
 
 .veyr-a3d__axis {
   position: absolute;
@@ -108,16 +122,17 @@
 .veyr-a3d__axis--l { left: 16px; }
 .veyr-a3d__axis--r { right: 16px; }
 
-/* Het draaivlak dekt alleen het vrije vak: een sleep rond de knoppen draait
-   nooit. Standaard blijven verticaal scrollen en pinch-zoom van de pagina;
-   na een tik ("vrij draaien", data-engaged) vangt het vak alle gebaren. */
+/* (v4) Het draaivlak is een hitbox rond de armband: alleen daar draait een
+   vinger de armband (standaard vrij in elke richting, data-engaged). Buiten
+   het vak - water, randen, bediening - scrollt de pagina gewoon. Met 360°
+   uit blijven verticaal scrollen en pinch-zoom ook in het vak. */
 .veyr-a3d__stage {
   position: absolute;
   z-index: 3;
-  top: 58px;
-  bottom: 104px;
-  left: 0;
-  right: 0;
+  top: 6px;
+  height: 55%;
+  left: max(10%, calc(50% - 250px));
+  right: max(10%, calc(50% - 250px));
   touch-action: pan-y pinch-zoom;
   user-select: none;
   -webkit-user-select: none;
@@ -483,10 +498,12 @@
 @media (min-width: 1024px) {
   .veyr-a3d { --h: clamp(560px, 56.25vw, 780px); }
 
-  .veyr-a3d__veil { display: none; }
+  .veyr-a3d__veil--top { display: none; }
+  .veyr-a3d__veil--bottom { height: 30%; }
 
   .veyr-a3d__stage {
     top: 40px;
+    height: auto;
     bottom: 40px;
     left: calc(50% - var(--h) * .25 - 60px);
     right: calc(50% - var(--h) * .25 - 60px);

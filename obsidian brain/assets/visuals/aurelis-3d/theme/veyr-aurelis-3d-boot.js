@@ -54,6 +54,7 @@ class VeyrAurelis3D extends HTMLElement {
 
     this.index = parseInt(this.dataset.startIndex, 10) || 0;
     this.sceneEl = this.querySelector('[data-a3d-scene]');
+    this.#edgeColour();
     this.picture = this.querySelector('[data-a3d-poster]');
     this.stage = this.querySelector('[data-a3d-stage]');
     this.swatches = [...this.querySelectorAll('[data-a3d-swatch]')];
@@ -99,6 +100,24 @@ class VeyrAurelis3D extends HTMLElement {
   load3d() {
     if (this.nearIO) this.nearIO.disconnect();
     return this.#boot();
+  }
+
+  /**
+   * (v4) Naadloze onderrand: de sluier onderaan de sectie loopt uit in de
+   * achtergrondkleur van de volgende sectie; is die doorzichtig, dan die van
+   * de pagina, en anders zwart.
+   */
+  #edgeColour() {
+    const sec = this.closest('.shopify-section') || this;
+    const vol = (el) => {
+      for (let n = el, i = 0; n && i < 4; n = n.firstElementChild, i++) {
+        const c = getComputedStyle(n).backgroundColor;
+        if (c && c !== 'transparent' && !/,\s*0\)$/.test(c)) return c;
+      }
+      return '';
+    };
+    const c = vol(sec.nextElementSibling) || vol(document.body) || '#000';
+    this.style.setProperty('--a3d-next', c);
   }
 
   #json(sel, fallback) {
@@ -185,7 +204,6 @@ class VeyrAurelis3D extends HTMLElement {
     this.viewIO = new IntersectionObserver((entries) => {
       const e = entries[entries.length - 1];
       this.inView = e.isIntersecting;
-      if (e.intersectionRatio < 0.3 && this.engaged) this.#engage(false);
       this.#visibility();
       if (e.intersectionRatio >= 0.35 && !this.entered) this.#enter();
     }, { threshold: [0, 0.3, 0.35] });
@@ -299,17 +317,18 @@ class VeyrAurelis3D extends HTMLElement {
   /* ---------------------------------------------------------- draaien */
 
   /**
-   * Draaien en zoomen (04-12): vrij om beide assen.
+   * Draaien en zoomen (v4, 05-12): vrij om beide assen, standaard aan.
    *
-   * Muis en pen: slepen draait altijd in elke richting. Scrollen zoomt alleen
-   * nadat je in het vak hebt geklikt (tot de muis het vak verlaat), of met
-   * ctrl (knijpen op een trackpad) - anders blijft scrollen de pagina.
+   * Het draaivlak (de "hitbox") dekt alleen het vak rond de armband (CSS).
+   * Daarbinnen draait één vinger meteen vrij in elke richting en zoomen twee
+   * vingers; overal elders in de sectie scrollt de pagina gewoon. De knop
+   * 360° zet het vrije draaien uit (dan: horizontale veeg draait, verticale
+   * scrollt, ook in het vak) en weer aan. Geen tijdslimiet meer: de keuze
+   * blijft staan tot de bezoeker hem zelf wijzigt.
    *
-   * Aanraken: een horizontale veeg draait om de verticale as, een verticale
-   * veeg scrollt de pagina. Tik op de armband of op 360° en het vak gaat
-   * "aan": dan draait één vinger vrij in elke richting en zoomen twee
-   * vingers. Na 8 s zonder aanraking, of als de sectie uit beeld schuift,
-   * gaat het weer uit. Zo vangt de sectie nooit ongevraagd de scroll.
+   * Muis en pen: slepen draait altijd. Scrollen zoomt alleen nadat je in het
+   * vak hebt geklikt (tot de muis het vak verlaat), of met ctrl (knijpen op
+   * een trackpad) - anders scrollt het muiswiel de pagina.
    */
   #wireStage() {
     const st = this.stage;
@@ -321,6 +340,7 @@ class VeyrAurelis3D extends HTMLElement {
       orbit.hidden = false;
       orbit.addEventListener('click', () => this.#engage(!this.engaged));
     }
+    this.#engage(true);
     const punten = new Map();
     let sleep = null;     // één vinger of muis
     let knijp = null;     // twee vingers
@@ -349,7 +369,6 @@ class VeyrAurelis3D extends HTMLElement {
         const d = Math.hypot(a.x - b.x, a.y - b.y);
         if (knijp.d > 0) this.scene.zoomBy(d / knijp.d);
         knijp.d = d;
-        this.#touchActief();
         return;
       }
       if (!sleep || e.pointerId !== sleep.id) return;
@@ -372,7 +391,6 @@ class VeyrAurelis3D extends HTMLElement {
       const ddy = vrij ? graden(e.clientY - sleep.y, Math.max(h, w * 0.7)) : 0;
       this.scene.dragBy(ddx, ddy, (now - sleep.t) / 1000);
       sleep.x = e.clientX; sleep.y = e.clientY; sleep.t = now;
-      if (sleep.type === 'touch') this.#touchActief();
     }, { passive: true });
 
     const einde = (cancel) => (e) => {
@@ -393,7 +411,7 @@ class VeyrAurelis3D extends HTMLElement {
 
     st.addEventListener('wheel', (e) => {
       if (!this.scene) return;
-      if (!(this.engagedMouse || this.engaged || e.ctrlKey)) return;   // anders: de pagina scrolt
+      if (!(this.engagedMouse || e.ctrlKey)) return;   // anders: de pagina scrolt
       e.preventDefault();
       const k = e.ctrlKey ? 0.01 : 0.0016;
       this.scene.zoomBy(Math.exp(-e.deltaY * k));
@@ -417,19 +435,12 @@ class VeyrAurelis3D extends HTMLElement {
     st.addEventListener('blur', () => this.scene && this.scene.setFocus(false));
   }
 
-  /** Aanraakmodus "vrij draaien" aan of uit. */
+  /** Aanraakmodus "vrij draaien" aan of uit (standaard aan). */
   #engage(on) {
     this.engaged = on;
     this.toggleAttribute('data-engaged', on);
     const orbit = this.querySelector('[data-a3d-orbit]');
     if (orbit) orbit.setAttribute('aria-pressed', String(on));
-    clearTimeout(this.engageT);
-    if (on) this.#touchActief();
-  }
-
-  #touchActief() {
-    clearTimeout(this.engageT);
-    this.engageT = setTimeout(() => this.#engage(false), 8000);
   }
 
   /* ------------------------------------------------------------ poster */
