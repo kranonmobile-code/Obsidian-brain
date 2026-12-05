@@ -2,7 +2,9 @@
  * VEYR — AURELIS DREMPEL, boot.
  *
  * Deze module is klein en laadt altijd. Ze maakt de sectie volledig bruikbaar
- * zonder 3D: kleur, maat, prijs, variant, poster en slide-to-add. Pas wanneer
+ * zonder 3D: kleur, maat, prijs, variant, poster en add to cart (v9; daarvoor
+ * slide-to-add). v9 ook: de einddatum van een aangezette verkoop met een
+ * aftelklok, en een handgebaar dat draaien en inzoomen voordoet. Pas wanneer
  * de sectie in de buurt van het beeld komt en het toestel het aankan, haalt
  * ze de 3D-bundel op (uit Content > Files) en legt het canvas over de
  * pixelgelijke poster.
@@ -60,6 +62,9 @@ class VeyrAurelis3D extends HTMLElement {
     this.swatches = [...this.querySelectorAll('[data-a3d-swatch]')];
     this.sizes = [...this.querySelectorAll('[data-a3d-size]')];
     this.priceEls = [...this.querySelectorAll('[data-a3d-price]')];
+    this.tagEl = this.querySelector('[data-a3d-tag]');
+    this.wasEls = [...this.querySelectorAll('[data-a3d-was-amount]')];
+    this.nowLabelEls = [...this.querySelectorAll('[data-a3d-now-label]')];
     this.colourEls = [...this.querySelectorAll('[data-a3d-colour-name]')];
     this.statusEl = this.querySelector('[data-a3d-status]');
     this.variantInput = this.querySelector('[data-a3d-variant-input]');
@@ -69,7 +74,8 @@ class VeyrAurelis3D extends HTMLElement {
 
     this.#wireSwatches();
     this.#wireSizes();
-    this.#wireSlide();
+    this.#wireCta();
+    this.#wireDeadline();
     this.#syncUI(false);
     this.#watchCart();
 
@@ -92,6 +98,7 @@ class VeyrAurelis3D extends HTMLElement {
 
   disconnectedCallback() {
     this.#teardown();
+    clearInterval(this.countT);
     if (this.onCart) document.removeEventListener('cart:update', this.onCart);
     this.cartWired = false;
   }
@@ -245,6 +252,35 @@ class VeyrAurelis3D extends HTMLElement {
     if (REDUCED.matches) return;
     this.scene.entrance();
     this.#probe();
+    this.#armHint();
+  }
+
+  /* ---------------------------------------------------------- handgebaar */
+
+  /**
+   * (v9) Een hand die de lus draait en twee vingers die inzoomen, ~3 s na de
+   * entree, zolang niemand de lus aangeraakt heeft. Verdwijnt bij de eerste
+   * aanraking, scroll-zoom of toets, en na drie rondes vanzelf. Wie de lus
+   * eenmaal bediend heeft, ziet hem deze sessie niet meer.
+   */
+  #armHint() {
+    if (!this.querySelector('[data-a3d-hint]') || REDUCED.matches || this.hintDone) return;
+    try { if (sessionStorage.getItem('veyr-a3d-hint') === 'done') return; } catch { /* privémodus */ }
+    clearTimeout(this.hintT);
+    this.hintT = setTimeout(() => {
+      if (!this.scene || this.hintDone || this.dataset.live !== 'true') return;
+      this.dataset.hint = 'on';
+      this.hintT = setTimeout(() => this.#hideHint(false), 18000);
+    }, 3200);
+  }
+
+  #hideHint(done) {
+    clearTimeout(this.hintT);
+    if (this.dataset.hint === 'on') this.dataset.hint = 'off';
+    if (done && !this.hintDone) {
+      this.hintDone = true;
+      try { sessionStorage.setItem('veyr-a3d-hint', 'done'); } catch { /* privémodus */ }
+    }
   }
 
   /**
@@ -313,6 +349,7 @@ class VeyrAurelis3D extends HTMLElement {
     const orbit = this.querySelector('[data-a3d-orbit]');
     if (orbit) orbit.hidden = true;
     if (this.engaged) this.#engage(false);
+    this.#hideHint(false);
     this.dataset.live = 'false';
     this.entered = false;
     delete this.dataset.entered;
@@ -353,6 +390,7 @@ class VeyrAurelis3D extends HTMLElement {
 
     st.addEventListener('pointerdown', (e) => {
       if (!this.scene) return;
+      this.#hideHint(true);
       punten.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (punten.size === 2 && (this.engaged || e.pointerType !== 'touch')) {
         const [a, b] = [...punten.values()];
@@ -417,6 +455,7 @@ class VeyrAurelis3D extends HTMLElement {
       if (!this.scene) return;
       if (!(this.engagedMouse || e.ctrlKey)) return;   // anders: de pagina scrolt
       e.preventDefault();
+      this.#hideHint(true);
       const k = e.ctrlKey ? 0.01 : 0.0016;
       this.scene.zoomBy(Math.exp(-e.deltaY * k));
     }, { passive: false });
@@ -434,6 +473,7 @@ class VeyrAurelis3D extends HTMLElement {
       else if (k === 'Home' || k === '0') this.scene.resetView();
       else return;
       e.preventDefault();
+      this.#hideHint(true);
     });
     st.addEventListener('focus', () => this.scene && this.scene.setFocus(true));
     st.addEventListener('blur', () => this.scene && this.scene.setFocus(false));
@@ -519,6 +559,13 @@ class VeyrAurelis3D extends HTMLElement {
     });
     this.colourEls.forEach((el) => { el.textContent = s.label || ''; });
     if (variant) this.priceEls.forEach((el) => { el.textContent = variant.price; });
+    // (v9) doorstreepte prijs alleen uit Shopify (compare), alleen bij een
+    // aangezette verkoop die nog loopt; de Liquid geeft compare anders null
+    const sale = Boolean(variant && variant.compare && this.config.sale && this.config.sale.on && !this.saleOver);
+    if (this.tagEl) this.tagEl.toggleAttribute('data-sale', sale);
+    this.wasEls.forEach((el) => { el.textContent = sale ? variant.compare : ''; });
+    this.nowLabelEls.forEach((el) => { el.textContent = sale ? 'Sale price' : 'Price'; });
+    if (this.deadline) this.deadline.hidden = !(sale && this.saleEnd);
 
     this.sizes.forEach((el) => {
       const v = this.#match(s.optionValue, el.dataset.value);
@@ -538,14 +585,14 @@ class VeyrAurelis3D extends HTMLElement {
   }
 
   #setOrderable(can, state) {
-    const slide = this.querySelector('[data-a3d-slide]');
-    const text = this.querySelector('[data-a3d-slide-text]');
-    if (slide) slide.toggleAttribute('data-disabled', !can);
-    if (text) {
-      text.textContent = can
-        ? (this.dataset.slideLabel || 'SLIDE TO ADD')
-        : (state && state.optionValue ? 'SOLD OUT' : 'NOT AVAILABLE');
-    }
+    const cta = this.cta;
+    if (!cta) return;
+    cta.toggleAttribute('data-disabled', !can);
+    cta.setAttribute('aria-disabled', String(!can));
+    this.ctaIdleText = can
+      ? (this.dataset.ctaLabel || 'Add to cart')
+      : (state && state.optionValue ? 'Sold out' : 'Not available');
+    if (!cta.dataset.state || cta.dataset.state === 'idle' || !can) this.#ctaState('idle');
   }
 
   /* ------------------------------------------------------------ invoer */
@@ -594,70 +641,94 @@ class VeyrAurelis3D extends HTMLElement {
     // Na een geslaagde toevoeging: één rustige kring onder het lusmidden.
     if (this.cartWired) return;
     this.cartWired = true;
-    this.onCart = () => { if (this.scene && this.pendingAdd) { this.pendingAdd = false; this.scene.added(); } };
+    this.onCart = () => {
+      if (!this.pendingAdd) return;
+      this.pendingAdd = false;
+      if (this.scene) this.scene.added();
+      if (this.cta && this.cta.dataset.state === 'adding') {
+        this.#ctaState('added');
+        clearTimeout(this.ctaT);
+        this.ctaT = setTimeout(() => this.#ctaState('idle'), 1900);
+      }
+    };
     document.addEventListener('cart:update', this.onCart);
   }
 
-  #wireSlide() {
-    const slide = this.querySelector('[data-a3d-slide]');
-    const track = this.querySelector('[data-a3d-track]');
-    const fill = this.querySelector('[data-a3d-fill]');
-    const handle = this.querySelector('[data-a3d-handle]');
+  /**
+   * (v9) Add to cart. Eén knop die het formulier van het thema verstuurt
+   * (requestSubmit, zodat de eigen cartflow, foutmelding en cart:update van
+   * het thema gewoon werken). Tijdens het toevoegen loopt een vulling door de
+   * knop; na cart:update staat er even "Added".
+   */
+  #wireCta() {
+    const cta = this.querySelector('[data-a3d-cta]');
     const native = this.querySelector('.veyr-a3d__cta-wrap');
-    if (!slide || !track || !handle || !this.form) return;
-
-    slide.hidden = false;
+    if (!cta || !this.form) return;
+    this.cta = cta;
+    this.ctaLabel = cta.querySelector('[data-a3d-cta-label]');
+    cta.hidden = false;
     if (native) native.classList.add('veyr-a3d__cta-wrap--replaced');
-
-    let dragging = false;
-    let ox = 0;
-    const travel = () => track.clientWidth - handle.offsetWidth - 8;
-
-    const reset = (animate) => {
-      handle.style.transition = animate ? 'transform .25s ease' : 'none';
-      handle.style.transform = 'translateX(0px)';
-      if (fill) fill.style.width = '0%';
-    };
-
-    const commit = () => {
-      if (slide.hasAttribute('data-disabled')) { reset(true); return; }
+    cta.addEventListener('click', () => {
+      if (cta.hasAttribute('data-disabled') || cta.dataset.state === 'adding') return;
       const inner = this.form.querySelector('form');
-      if (!inner) { reset(true); return; }
+      if (!inner) return;
       this.pendingAdd = true;
+      this.#ctaState('adding');
+      clearTimeout(this.ctaT);
+      // geen cart:update (fout, of een thema zonder dat event): terug naar rust
+      this.ctaT = setTimeout(() => { this.pendingAdd = false; this.#ctaState('idle'); }, 5000);
       if (typeof inner.requestSubmit === 'function') inner.requestSubmit();
       else inner.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
-      setTimeout(() => reset(true), 260);
-    };
-
-    const move = (x) => {
-      if (!dragging) return;
-      const t = travel();
-      const dx = Math.max(0, Math.min(t, x));
-      handle.style.transition = 'none';
-      handle.style.transform = `translateX(${dx}px)`;
-      if (fill) fill.style.width = `${(dx / t) * 100}%`;
-    };
-
-    const end = (x) => {
-      if (!dragging) return;
-      dragging = false;
-      if (x >= travel() * 0.82) commit(); else reset(true);
-    };
-
-    handle.addEventListener('pointerdown', (e) => {
-      if (slide.hasAttribute('data-disabled')) return;
-      dragging = true;
-      ox = e.clientX;
-      handle.setPointerCapture(e.pointerId);
     });
-    handle.addEventListener('pointermove', (e) => move(e.clientX - ox));
-    handle.addEventListener('pointerup', (e) => end(e.clientX - ox));
-    handle.addEventListener('pointercancel', () => { dragging = false; reset(true); });
-    handle.addEventListener('keydown', (e) => {
-      if (e.key !== 'Enter' && e.key !== ' ') return;
-      e.preventDefault();
-      commit();
-    });
+  }
+
+  #ctaState(st) {
+    if (!this.cta) return;
+    this.cta.dataset.state = st;
+    if (this.ctaLabel) {
+      this.ctaLabel.textContent = st === 'adding' ? 'Adding' : st === 'added' ? 'Added' : (this.ctaIdleText || this.dataset.ctaLabel || 'Add to cart');
+    }
+  }
+
+  /**
+   * (v9) Einddatum van een aangezette verkoop (instelling, JJJJ-MM-DD): het
+   * einde is 23:59:59 lokale tijd op die dag. Toont "Sale ends 28 Feb" en een
+   * aftelklok; na het einde verdwijnt de hele verkoopweergave vanzelf. Zonder
+   * geldige datum geen aftelklok.
+   */
+  #wireDeadline() {
+    const el = this.querySelector('[data-a3d-deadline]');
+    if (!el) return;
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(el.dataset.ends || '');
+    if (!m) { el.remove(); return; }
+    this.deadline = el;
+    this.saleEnd = new Date(+m[1], +m[2] - 1, +m[3], 23, 59, 59).getTime();
+    const lab = el.querySelector('[data-a3d-deadline-label]');
+    try {
+      const lang = document.documentElement.lang || 'en';
+      const fmt = new Intl.DateTimeFormat(/^en(-|$)/i.test(lang) ? 'en-GB' : lang, { day: 'numeric', month: 'short' });
+      if (lab) lab.textContent = `${el.dataset.label || 'Sale ends'} ${fmt.format(new Date(this.saleEnd))}`;
+    } catch { /* oude browser: Liquid-tekst blijft staan */ }
+    const count = el.querySelector('[data-a3d-count]');
+    const p2 = (n) => String(n).padStart(2, '0');
+    const tick = () => {
+      const left = this.saleEnd - Date.now();
+      if (left <= 0) {
+        clearInterval(this.countT);
+        this.saleOver = true;
+        this.#syncUI(false);
+        return;
+      }
+      if (!count) return;
+      const sec = Math.floor(left / 1000);
+      const d = Math.floor(sec / 86400);
+      const h = Math.floor((sec % 86400) / 3600);
+      const mi = Math.floor((sec % 3600) / 60);
+      const se = sec % 60;
+      count.textContent = `${d > 0 ? d + 'D ' : ''}${p2(h)}:${p2(mi)}:${p2(se)}`;
+    };
+    tick();
+    if (!this.saleOver) this.countT = setInterval(tick, 1000);
   }
 }
 

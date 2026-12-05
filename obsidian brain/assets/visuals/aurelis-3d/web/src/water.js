@@ -102,6 +102,10 @@ const WATER_FRAG = /* glsl */`
   uniform vec4 uRing;      // midden x, z (m), helling, golflengte (m)
   uniform float uMistWisp;
   uniform float uSunPath;
+  uniform float uHeightGain;
+  uniform float uSwell;
+  uniform float uSwellDistort;
+  uniform float uGust;
   varying vec4 vUv;
   varying vec3 vW;
 
@@ -170,6 +174,26 @@ const WATER_FRAG = /* glsl */`
     return g;
   }
 
+  // (v9) deining: lange, trage golven die nooit stilvallen. Een grote plas
+  // ligt nooit helemaal stil; ook zonder plons deinen de spiegeling en het
+  // zonnepad zacht. Hellingen (dh/dx, dh/dz), golflengte 3-7 cm, periode
+  // ~3-6 s: in deze schaal leest dat als een kalm meer, niet als rimpels.
+  vec2 swell(vec2 p, float t) {
+    vec2 g = vec2(0.0);
+    vec3 S[4];
+    S[0] = vec3(0.92, 0.39, 95.0); S[1] = vec3(-0.45, 0.89, 140.0);
+    S[2] = vec3(0.30, -0.95, 118.0); S[3] = vec3(-0.85, -0.53, 186.0);
+    for (int i = 0; i < 4; i++) {
+      vec2 d = normalize(S[i].xy);
+      float k = S[i].z;
+      float ph = dot(d, p) * k - t * sqrt(9.81 * k) * 0.055 + float(i) * 2.3;
+      // golven lopen in groepen: de amplitude ademt langzaam per golf
+      float groep = 0.65 + 0.35 * sin(t * (0.21 + 0.07 * float(i)) + dot(d, p) * k * 0.13 + float(i));
+      g += d * cos(ph) * groep * (110.0 / k);
+    }
+    return g * 0.012;
+  }
+
   // (v4) kringen onder de armband: druppels die van de lus vallen. Lopende
   // golven die naar buiten zwakker worden, in hellingen; uitgedoofd waar de
   // golflengte onder een paar pixels zakt.
@@ -230,18 +254,23 @@ const WATER_FRAG = /* glsl */`
       float hu = texture2D(uHeight, huv + vec2(0.0, uTexel.y)).r;
       hx = (hr - hl) / (2.0 * uCellMm);
       hz = (hu - hd) / (2.0 * uCellMm);
+      // (v9) na een plons vervaagt het veld in de deining, nooit in één beeld
+      hc *= uHeightGain; hx *= uHeightGain; hz *= uHeightGain;
     }
     vec2 p = vW.xz;
     float fw = length(fwidth(p));                 // pixelvoetafdruk in meter
-    vec2 rg = ripples(p, uTime, fw) * uRipple;
+    // (v9) windvlagen: plekken met meer rimpeling drijven traag over het water
+    float vlaag = mix(1.0, 0.35 + 1.25 * fbm(p * 7.0 + vec2(uTime * 0.045, uTime * 0.018)), uGust);
+    vec2 rg = ripples(p, uTime, fw) * uRipple * vlaag;
+    vec2 sw = swell(p, uTime) * uSwell * (1.0 - smoothstep(0.004, 0.02, fw));
     float rcr;
     vec2 rr = rings(p, uTime, fw, rcr);
-    vec3 n = normalize(vec3(-hx - rg.x - rr.x, 1.0, -hz - rg.y - rr.y));
+    vec3 n = normalize(vec3(-hx - rg.x - rr.x - sw.x, 1.0, -hz - rg.y - rr.y - sw.y));
     vec3 V = normalize(uCam - vW);
     float F = 0.02 + 0.98 * pow(1.0 - max(dot(n, V), 0.0), 5.0);
     // het spiegelbeeld van de armband blijft leesbaar: de windrimpels laten
     // het alleen licht trillen, de kringen van een duik breken het echt
-    vec2 ruv = vUv.xy / vUv.w + vec2(-hx, -hz) * uDistort - rg * uRipDistort - rr * 0.16;
+    vec2 ruv = vUv.xy / vUv.w + vec2(-hx, -hz) * uDistort - rg * uRipDistort - rr * 0.16 - sw * uSwellDistort;
     vec3 refl = texture(tDiffuse, ruv).rgb * uReflGain;
 
     // ---- bodem door het water: zand en koraalplekken, door de breking verschoven
@@ -380,6 +409,10 @@ export class WaterA {
           uRing: { value: new Vector4(0, 0.02, L.ring ?? 0.05, 0.008) },
           uMistWisp: { value: 0.5 },
           uSunPath: { value: 1.0 },
+          uHeightGain: { value: 1.0 },
+          uSwell: { value: L.swell ?? 1.0 },
+          uSwellDistort: { value: 0.22 },
+          uGust: { value: 0.8 },
         },
         vertexShader: WATER_VERT,
         fragmentShader: WATER_FRAG,

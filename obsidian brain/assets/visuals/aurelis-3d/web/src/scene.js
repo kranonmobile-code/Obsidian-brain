@@ -125,8 +125,15 @@ export const ROCK_PLACE = {
   // zeestapels als twee kleine groepjes (geknipt) in plaats van een rij
   D: { asp: 16 / 9, gloed: 0.0, items: [[-0.78, -0.45, 1.15, 0, 0.63], [0.74, -0.65, 1.3, 0.40, 1], [-0.55, -3.0, 1.7, 0.16, 0.59], [0.58, -3.4, 1.9, 0.41, 0.83]] },
 };
-const AMBIENT_FPS = 30;        // stil water beweegt hooguit zo vaak
-const AMBIENT_IDLE = 120;      // s zonder invoer, dan valt het water zacht stil
+// (v9) Serhat: "het water mag nooit stilstaan, zo'n grote plas is altijd in
+// beweging". Het water valt niet meer stil: na lange rust en op toestellen
+// die het niet bijhouden zakt alleen de beeldfrequentie, nooit naar nul.
+const AMBIENT_FPS = 30;        // levend water zonder invoer: hooguit zo vaak
+const AMBIENT_IDLE = 120;      // s zonder invoer, dan zuiniger (AMBIENT_FPS_LOW)
+const AMBIENT_FPS_LOW = 20;
+const AMBIENT_FPS_WEAK = 15;   // toestel haalt gemiddeld < 33 beelden per seconde
+const RIPPLE_HOLD = 7.0;       // s na de laatste impuls: hoogteveld volledig
+const RIPPLE_FADE = 3.0;       // s daarna: het veld vervaagt in de deining
 
 function hash01(k) {
   const x = Math.sin(k * 127.1 + 311.7) * 43758.5453;
@@ -182,7 +189,9 @@ export class AurelisScene {
     };
     // levend water (caustics, rimpels, schuim) alleen waar het toestel het
     // draagt en de bezoeker beweging niet heeft uitgezet
-    this.ambient = this.cfg.ambient ?? (this.cfg.tier === 'A' && !this.cfg.reducedMotion && !this.cfg.photoPose);
+    // (v9) ook tier B: het water ademt altijd, alleen niet bij reduced motion
+    this.ambient = this.cfg.ambient ?? (!this.cfg.reducedMotion && !this.cfg.photoPose);
+    this.ambFps = this.cfg.tier === 'A' ? AMBIENT_FPS : AMBIENT_FPS_LOW;
     this.ambSpeed = this.ambient ? 1 : 0;
     this.waterTime = 11.3;
     this.dtEma = 1 / 60;
@@ -1019,13 +1028,26 @@ export class AurelisScene {
         this.lastImpulse = t;
         busy = true;
       }
-      const ripple = t - this.lastImpulse < 7.0;
-      if (ripple || this.water.pending.length) {
+      // (v9) na een plons liep het veld na 7 s in één beeld naar nul: het
+      // water stond dan zichtbaar plots stil. Nu loopt het door en vervaagt
+      // het in drie seconden in de deining, die zelf nooit stopt.
+      const sinds = t - this.lastImpulse;
+      const hg = this.water.uniforms.uHeightGain;
+      if (sinds < RIPPLE_HOLD || this.water.pending.length) {
         this.water.step(2);
+        hg.value = Math.min(1, hg.value + dt * 3);
         busy = true;
       } else if (this.water.active) {
-        this.water.reset();
-        this.water.step(0);
+        const f = Math.min(1, (sinds - RIPPLE_HOLD) / RIPPLE_FADE);
+        hg.value = Math.min(hg.value, 1 - f * f * (3 - 2 * f));
+        if (f >= 1) {
+          this.water.reset();
+          this.water.step(0);
+          hg.value = 1;
+        } else {
+          this.water.step(2);
+          busy = true;
+        }
       }
     }
 
@@ -1051,20 +1073,19 @@ export class AurelisScene {
     // -- levend water: tijd loopt, valt zacht stil na lange rust of op een
     // toestel dat het niet bijhoudt (gemiddeld < 33 beelden per seconde)
     let ambientOn = false;
+    let fps = this.ambFps;
     if (this.water && this.ambient) {
       const since = t - Math.max(this.lastInput, this.wokeAt ?? t);
-      const doel = since < AMBIENT_IDLE ? 1 : 0;
-      this.ambSpeed += (doel - this.ambSpeed) * (1 - Math.exp(-dt * 1.2));
-      if (this.ambSpeed > 0.01) {
-        this.waterTime += dt * this.ambSpeed;
-        ambientOn = true;
-      }
+      if (since > AMBIENT_IDLE) fps = Math.min(fps, AMBIENT_FPS_LOW);
+      this.ambSpeed += (1 - this.ambSpeed) * (1 - Math.exp(-dt * 1.2));
+      this.waterTime += dt * this.ambSpeed;
+      ambientOn = true;
       this.water.uniforms.uTime.value = this.waterTime;
       if (this.rocks) this.rocks.uniforms.uTime.value = this.waterTime;
       if (this.sky) this.sky.uniforms.uStarT.value = this.waterTime;
-      if (this.dtEma > 0.03 && t - (this.wokeAt ?? t) > 3) this.ambient = false;
+      if (this.dtEma > 0.03 && t - (this.wokeAt ?? t) > 3) this.ambFps = AMBIENT_FPS_WEAK;
     }
-    if (!busy && ambientOn && t - (this.lastRenderT ?? -1) < 1 / AMBIENT_FPS - 0.002) return true;
+    if (!busy && ambientOn && t - (this.lastRenderT ?? -1) < 1 / fps - 0.002) return true;
 
     this.render();
     this.lastRenderT = t;

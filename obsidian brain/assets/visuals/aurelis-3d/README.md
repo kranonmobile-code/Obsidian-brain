@@ -1,10 +1,45 @@
 # AURELIS DREMPEL — interactieve 3D-sectie
 
-Status: **`in-draft`** (v8, 2026-12-05; v3–v7 eerder dezelfde dag) op het ongepubliceerde thema `211644678478` "VEYR AURELIS 3D draft 03-12" (kopie van MAIN `204946178382`, gemaakt 2026-12-03). Niet gepubliceerd, niet live-geverifieerd. Ravine staat in die draft nog in `templates/index.json`, maar op `disabled: true`, zodat terugschakelen één vinkje is.
+Status: **`in-draft`** (v9, 2026-12-05; v3–v8 eerder dezelfde dag) op het ongepubliceerde thema `211644678478` "VEYR AURELIS 3D draft 03-12" (kopie van MAIN `204946178382`, gemaakt 2026-12-03). Niet gepubliceerd, niet live-geverifieerd. Ravine staat in die draft nog in `templates/index.json`, maar op `disabled: true`, zodat terugschakelen één vinkje is.
 
 Eén AURELIS-lus zweeft boven haar echte spiegelbeeld in donker Tiffany-blauw water, voor een karmijnrode zonsondergang met de zon midden in de lus, tussen donkere kristalrotspartijen die in de kleur van de gekozen colorway gloeien. Kies je een kleur of maat, dan draait de lus eerst terug naar rust en duikt dan: de sluiting gaat als laatste onder, onder water wisselt de colorway, en de sluiting komt als eerste terug. De lus draait volledig rond op twee assen en kan dichterbij en verder weg. Ontwerp en motivering van v1: [ONTWERPBRIEF.md](ONTWERPBRIEF.md) (status `voorstel`; afwijkingen hieronder).
 
-![v8 in de draft, mobiel](beelden/v8-draft-mobiel.jpg)
+![v9 in de draft, mobiel](beelden/v9-draft-mobiel.jpg)
+
+## v9 (05-12) — alleen de naam boven, kaartje en knop onder, water dat nooit stilvalt
+
+Serhats vraag (samengevat): boven alleen "L'Original Aurelis" in clean zilver, gecentreerd en zacht bewegend; het prijskaartje onderaan, luxer en abstracter, met een kortingsweergave €70 → €42,50 en tijdsdruk ("discount only till february"); een geanimeerde add-to-cart in plaats van slide-to-add; water dat nooit stilvalt, ook niet na de plons; een handgebaar dat draaien en inzoomen uitlegt. Daarna verder werken aan kwaliteit.
+
+| Wat | Uitvoering |
+|---|---|
+| Titel | Alleen de naam, gecentreerd bovenaan: `L'Original` cursief (Instrument Serif), daaronder `AURELIS` groot en gespatieerd. Elke letter is een eigen span met een zilververloop (`background-clip: text`) dat per letter verschoven rolt en licht ademt (7,5 s, getrapt), plus een ruitvormige twinkeling. Beide regels zijn instelbaar (`title_line_1`, `title_line_2`; leeg = eerste woord van de producttitel). De h2 bevat voor schermlezers de volledige titel; de letterspans zijn `aria-hidden`. Schrijfwijze: "Aurelis", zoals de productnaam; Serhat schreef "Auralis". |
+| Prijskaartje | Een gefacetteerd "smaragdgeslepen" kaartje (achthoek via `clip-path`) met zilveren rand, donker onyx-granaat lijf, een zilveren oogje links en een zachte schommeling alsof het aan de armband hangt; om de ~6,5 s een glans. Zonder actie: soort + prijs. Met actie: de oude prijs klein doorgestreept in rood, de nieuwe groot in wit-zilver. |
+| Korting en tijdsdruk | Ingebouwd maar **uit** (`sale_on: false`). Aan toont de sectie de `compare_at_price` van de variant alleen als die hoger is dan de prijs, plus een pil "Sale ends 28 Feb · 85D 06:04:48" die per seconde aftelt tot 23:59:59 lokale tijd op `sale_ends` en daarna de actieweergave zelf uitzet; Liquid verbergt de actie ook na die datum. De sectie verzint geen prijs: beide getallen komen uit Shopify. Zie *Juridisch* hieronder. |
+| Add to cart | Een gefacetteerde bordeaux knop met een zilveren rand waar een wit lichtpunt omheen loopt, een glans en een tasje dat af en toe knikt. Klik: vult zich ("Adding"), wordt "Added" met een vinkje zodra het thema `cart:update` meldt, en keert na 1,9 s terug. Uitverkocht of geen variant: grijs en niet klikbaar. Gebruikt het bestaande themaformulier (`requestSubmit`), dus de echte winkelwagenlogica. |
+| Water | Het water staat nooit meer stil. Onder de rimpels lopen vier trage deiningsgolven (verschillende richting en golflengte, met groepsmodulatie) en een windvlaag die over het oppervlak trekt. Na een plons dooft de rimpelkaart over 3 s zacht uit in plaats van te bevriezen; de deining loopt door. Ambient draait op alle niveaus (A 30 fps, B/C 20 fps, zwak toestel 15 fps; na 2 min zonder interactie 20 fps) zolang de sectie in beeld is. Gemeten: het beeldverschil per 250 ms blijft rond 19–22 vóór, tijdens en na de plons. |
+| Handgebaar | 3,2 s na binnenkomst (één keer per sessie, max 18 s): een witte hand sleept van links naar rechts met een lichtboog ("Drag to rotate"), daarna spreiden twee vingers ("Pinch to zoom"; met een muis: "Scroll to zoom"). Verdwijnt bij de eerste aanraking, scroll of toets. Uit bij reduced motion of via `show_hint`. |
+| Schikking | Mobiel: naam boven, armband vrij, onderaan (bij een actie) de aftelpil + 360°, kleuren + maten, kaartje + knop. Desktop: kaartje links, keuzes en knop rechts van de armband; extra tussenmaat voor 1024–1279 px zodat niets tegen de rand of de armband loopt. |
+
+### Juridisch: waarom de actie uit staat
+
+€70 → €42,50 kan vandaag niet live. Art. VI.18 WER eist dat de doorgestreepte prijs de laagste prijs is die in de 30 dagen vóór de actie echt gevraagd werd; Shopify houdt geen prijshistorie bij, dus het bewijs ligt bij VEYR ([[veyr-prijsarchitectuur]]). AURELIS kost nu €39,99 en heeft geen 30 dagen aan €70 gestaan. Legaal pad: €70 als gewone prijs zetten en het prijslogboek starten; na 30 dagen ongewijzigd mag de actie, met `compare_at_price` €70, prijs €42,50 en een echte einddatum die daarna niet herstart. Bijvoorbeeld €70 vanaf december, actie 1–28 februari. Aanzetten: in de sectie `sale_on` aanvinken en `sale_ends` invullen (`2027-02-28`). Prijzen zijn niet aangeraakt.
+
+![v9 met actie, alleen lokaal (testgegevens €70 → €42,50)](beelden/v9-sale-mockup-lokaal.jpg)
+
+Gemeten 05-12: lokaal 375 px (actie aan en uit), 1024 px en 1440 px; add-to-cart verstuurt één keer het formulier en loopt adding → added → idle; geen consolefouten. In de draft-preview mobiel 375 px en desktop 1280 px: tier A, live, bundel v8 geladen, geen consolefouten, actie uit, prijs €39,99. Niet getest: een echte telefoon en een echte winkelwagen in de draft.
+
+## Uitrol v9 (05-12), nagemeten via de Admin API
+
+| Bestand | Waar | Bytes | md5 |
+|---|---|---|---|
+| `sections/veyr-aurelis-3d.liquid` | thema `211644678478` | 35.206 | `019f17e7…` (byte-exact, CRLF) |
+| `assets/veyr-aurelis-3d.css` | thema | 37.121 | `f9719b92…` (byte-exact: via een staged upload, niet via Files, dus niet geminificeerd) |
+| `assets/veyr-aurelis-3d-boot.js` | thema | 29.061 | `ffea76c5…` (byte-exact) |
+| `templates/index.json` | thema | 20.470 | `472c975a…` (byte-exact; `bundle_filename` v8, `title_line_1` "L'Original", `show_hint` aan, `sale_on` uit) |
+| `veyr-aurelis-3d-bundle-v8.js` | Files (READY) | 702.287 | `b32d5549…` |
+| posters, GLB, rotsatlas | — | — | ongewijzigd (v7, v5, v2) |
+
+Het thema bleef `UNPUBLISHED`; MAIN `204946178382` niet aangeraakt (laatst gewijzigd 2026-09-30, hermeten 05-12 ~17:01Z). Terug naar v8: `theme/` uit commit `e492f7a` en `bundle_filename` op `veyr-aurelis-3d-bundle-v7.js`.
 
 ## v8 (05-12) — UI die met de deur in huis valt
 
@@ -21,7 +56,7 @@ Gemeten 05-12: lokaal 375/390 px en 1440 px; slide-to-add verstuurt het formulie
 
 ![v8 in de draft, desktop](beelden/v8-draft-desktop.jpg)
 
-## Uitrol v8 (05-12), nagemeten via de Admin API
+## Uitrol v8 (05-12), nagemeten via de Admin API (vervangen)
 
 | Bestand | Waar | Bytes | md5 |
 |---|---|---|---|

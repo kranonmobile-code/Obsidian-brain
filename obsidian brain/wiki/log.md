@@ -682,3 +682,11 @@ Uitrol in draft `211644678478`, MAIN onaangeraakt: 29 Files (bundel v7 CDN byte-
 Serhats vraag: de UI cooler en meer in VEYR-stijl, titel en prijs veel opvallender. Naam groot in de site-serif met chroomverloop, prijs op een bordeaux plaat, bordeaux kleur-/maatknoppen en slide; op mobiel boven alleen naam en prijs zodat niets de sluiting raakt. Geen nieuwe tekst of claims (merkkern: luid in beeld, stil in bewering).
 
 Uitrol in draft `211644678478`, MAIN onaangeraakt: sectie-liquid byte-exact, CSS via de Files-CDN geminificeerd (inhoud nagelopen); boot, bundel en posters ongewijzigd. Draft-preview mobiel en desktop: tier A, live, geen consolefouten. Alleen emulatie; telefoontest en publicatie liggen bij Serhat → [[hot]] · [[veyr-store]].
+
+## [2026-12-05] build | AURELIS DREMPEL v9: naam boven, kaartje en add-to-cart onder, water nooit stil
+
+Serhats vraag: boven alleen "L'Original Aurelis" in bewegend zilver; prijskaartje onderaan, luxer, met €70 → €42,50 en tijdsdruk tot februari; een geanimeerde add-to-cart; water dat na de plons nooit stilvalt; een handgebaar voor draaien en zoomen. Gebouwd: per-letter zilvertitel, gefacetteerd hangend kaartje, add-to-cart met adding/added-staten via het themaformulier, deining + windvlaag onder de rimpels met een zachte uitdoving na de plons, ambient op alle niveaus, handgebaar één keer per sessie.
+
+Pushback: de korting kan vandaag niet live. Art. VI.18 WER vraagt de laagste prijs van de voorbije 30 dagen als referentie; AURELIS staat op €39,99. De actieweergave is daarom ingebouwd maar staat uit (`sale_on`), prijzen zijn niet aangeraakt; pad in [[veyr-prijsarchitectuur]].
+
+Uitrol in draft `211644678478`, MAIN onaangeraakt: sectie, CSS, boot en index byte-exact teruggelezen, bundel v8 in Files. Draft-preview mobiel en desktop: tier A, live, geen consolefouten. Alleen emulatie; telefoontest, prijsbeslissing en publicatie liggen bij Serhat → [[hot]] · [[veyr-store]].
