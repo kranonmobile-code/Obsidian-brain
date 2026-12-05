@@ -307,10 +307,16 @@
       <div class="veyr-a3d__ui">
         <div class="veyr-a3d__wing veyr-a3d__wing--id">
           <div class="veyr-a3d__above">
-            <h2 class="veyr-a3d__title">{{ product.title }}</h2>
+            {%- liquid
+              assign t_name = product.title | split: ' ' | first
+              assign t_kind = product.title | remove_first: t_name | strip
+            -%}
+            <h2 class="veyr-a3d__title">
+              <span class="veyr-a3d__name">{{ t_name }}</span>
+              {%- if t_kind != blank %} <span class="veyr-a3d__kind">{{ t_kind }}</span>{%- endif -%}
+            </h2>
             <p class="veyr-a3d__meta">
               <span class="veyr-a3d__price veyr-a3d__price--inline" data-a3d-price>{{ current_variant.price | money }}</span>
-              <span class="veyr-a3d__sep" aria-hidden="true">·</span>
               <span class="veyr-a3d__colour" data-a3d-colour-name>{{ active_label }}</span>
             </p>
           </div>

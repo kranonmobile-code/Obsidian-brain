@@ -156,8 +156,9 @@
 .veyr-a3d__orbit {
   position: absolute;
   z-index: 5;
-  top: 62px;
-  right: 12px;
+  top: auto;
+  bottom: 116px;
+  right: 16px;
   height: 28px;
   padding: 0 10px 0 8px;
   display: inline-flex;
@@ -224,53 +225,157 @@
 .veyr-a3d__form,
 .veyr-a3d__view3d { pointer-events: auto; }
 
+/* (v8) Identiteit trapt de deur in: de naam groot in de serif van de site
+   (zoals WE'RE TAKING OVER.), chroom van kleur; de prijs op een bordeaux
+   plaat met een hete rode rand. Luid in beeld, stil in bewering: er staat
+   niets anders dan naam, soort, kleur en prijs. */
+
 .veyr-a3d__title {
   margin: 0;
-  font-size: clamp(15px, 4.5vw, 17px);
-  line-height: 22px;
-  font-weight: 500;
-  letter-spacing: .01em;
-  color: var(--txt);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  font-weight: 400;
+}
+
+.veyr-a3d__name {
+  display: block;
+  font-family: 'Instrument Serif', var(--font-heading--family, serif);
+  font-size: clamp(40px, 13.4vw, 60px);
+  line-height: .86;
+  letter-spacing: -.035em;
+  text-transform: uppercase;
+  color: #f4f1ee;
+  background: linear-gradient(176deg, #ffffff 0%, #f1ece8 38%, #a9a6a4 56%, #f6f2ee 74%, #c9c3bf 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .55)) drop-shadow(0 0 22px rgba(214, 85, 67, .38));
+  padding: .06em .04em 0 0;
+}
+
+.veyr-a3d__kind {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 1.4vw;
+  font-family: 'Instrument Sans', var(--font-body--family, sans-serif);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: #d9d4d0;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+}
+
+.veyr-a3d__kind::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 18px;
+  height: 2px;
+  background: var(--acc);
+  box-shadow: 0 0 10px rgba(214, 85, 67, .8);
 }
 
 .veyr-a3d__meta {
-  margin: 4px 0 0;
+  margin: 0;
   display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 6px;
-  color: var(--txt2);
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1.6vw;
+  flex: 0 0 auto;
 }
 
 .veyr-a3d__price {
+  position: relative;
   margin: 0;
-  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  height: clamp(34px, 9.8vw, 44px);
+  padding: 0 12px;
+  border-radius: 6px;
+  overflow: hidden;
+  font-family: 'Instrument Sans', var(--font-body--family, sans-serif);
+  font-size: clamp(19px, 5.6vw, 25px);
+  font-weight: 700;
+  letter-spacing: -.02em;
   font-variant-numeric: tabular-nums;
-  color: var(--txt);
+  color: #fff;
+  background: linear-gradient(160deg, #a51d22 0%, #6e0b12 52%, #3d0409 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 214, 200, .35),
+    inset 0 0 0 1px rgba(255, 120, 100, .55),
+    0 0 0 1px rgba(0, 0, 0, .5),
+    0 10px 28px rgba(0, 0, 0, .55),
+    0 0 26px rgba(214, 85, 67, .45);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .45);
 }
 
-.veyr-a3d__sep { color: var(--txt3); }
+/* een lichtstreep die af en toe over de plaat gaat (alleen transform) */
+.veyr-a3d__price::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 230, 220, .38), transparent);
+  transform: translateX(-160%) skewX(-18deg);
+  animation: veyr-a3d-sheen 6.5s cubic-bezier(.4, 0, .2, 1) 1.2s infinite;
+  pointer-events: none;
+}
+
+@keyframes veyr-a3d-sheen {
+  0%, 72% { transform: translateX(-160%) skewX(-18deg); }
+  100% { transform: translateX(360%) skewX(-18deg); }
+}
+
+.veyr-a3d__sep { display: none; }
 
 .veyr-a3d__colour {
-  font-size: 10px;
-  letter-spacing: .16em;
+  font-family: 'Instrument Sans', var(--font-body--family, sans-serif);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .24em;
   text-transform: uppercase;
+  color: #d9d4d0;
+  white-space: nowrap;
 }
 
 .veyr-a3d__price--wing,
 .veyr-a3d__desc { display: none; }
 
-/* ---- mobiel: identiteit boven, keuze onder */
+/* ---- mobiel: identiteit boven (naam links, prijsplaat rechts), keuze onder */
 
 .veyr-a3d__wing--id {
   position: absolute;
-  top: 12px;
+  top: 2.2vw;
   left: 16px;
   right: 16px;
-  text-align: center;
+}
+
+.veyr-a3d__wing--id .veyr-a3d__above {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Mobiel en tablet: boven staan alleen naam en prijs, zodat niets de sluiting
+   raakt. Het soort zakt naar de rij boven de kleuren, tegenover 360°; de
+   kleurnaam staat al in de actieve ring (en in de status voor schermlezers). */
+@media (max-width: 1023px) {
+  .veyr-a3d__wing--id { bottom: 116px; }
+  .veyr-a3d__kind {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 28px;
+    margin: 0;
+  }
+  .veyr-a3d__colour { display: none; }
 }
 
 /* Mobiel: één rij kleuren + maat, daaronder de slide. De twee blokken van de
@@ -303,18 +408,19 @@
   display: flex;
   justify-content: space-between;
   gap: 2px;
-  height: 38px;
-  padding: 0 4px;
-  border-radius: 19px;
-  background: rgba(4, 10, 16, .5);
-  border: 1px solid rgba(255, 255, 255, .12);
+  height: 42px;
+  padding: 0 5px;
+  border-radius: 21px;
+  background: linear-gradient(180deg, rgba(20, 6, 8, .72), rgba(4, 2, 3, .82));
+  border: 1px solid rgba(255, 255, 255, .14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 8px 22px rgba(0, 0, 0, .4);
 }
 
 .veyr-a3d__swatch {
   position: relative;
   flex: 1 1 0;
-  max-width: 36px;
-  height: 36px;
+  max-width: 38px;
+  height: 40px;
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -350,7 +456,8 @@
   height: 28px;
   margin: -14px 0 0 -14px;
   border-radius: 50%;
-  border: 1.5px solid var(--acc);
+  border: 2px solid var(--acc);
+  box-shadow: 0 0 12px rgba(214, 85, 67, .75), inset 0 0 6px rgba(214, 85, 67, .45);
   opacity: 0;
   transform: scale(.82);
   transition: opacity .24s cubic-bezier(.33, 1, .68, 1), transform .24s cubic-bezier(.33, 1, .68, 1);
@@ -401,22 +508,30 @@
 }
 
 .veyr-a3d__size {
-  width: 48px;
-  height: 38px;
+  width: 52px;
+  height: 42px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(255, 255, 255, .24);
-  border-radius: 19px;
-  background: rgba(4, 10, 16, .5);
-  color: var(--txt2);
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 21px;
+  background: linear-gradient(180deg, rgba(20, 6, 8, .72), rgba(4, 2, 3, .82));
+  color: #bdb6b2;
   text-decoration: none;
+  font-family: 'Instrument Sans', var(--font-body--family, sans-serif);
   font-size: 11px;
-  letter-spacing: .12em;
+  font-weight: 700;
+  letter-spacing: .1em;
   text-transform: uppercase;
+  transition: color .2s ease, background .2s ease, box-shadow .2s ease;
 }
 
-.veyr-a3d__size[aria-checked='true'] { border-color: var(--acc); color: var(--txt); }
+.veyr-a3d__size[aria-checked='true'] {
+  border-color: rgba(255, 120, 100, .7);
+  color: #fff;
+  background: linear-gradient(160deg, #a51d22 0%, #6e0b12 55%, #3d0409 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 214, 200, .3), 0 0 18px rgba(214, 85, 67, .45);
+}
 .veyr-a3d__size[data-unavailable] { opacity: .45; text-decoration: line-through; }
 .veyr-a3d__size:focus-visible { outline: 2px solid var(--acc); outline-offset: 4px; }
 
@@ -437,10 +552,11 @@
 
 .veyr-a3d__track {
   position: relative;
-  height: 42px;
-  border-radius: 21px;
-  border: 1px solid var(--chip-line);
-  background: rgba(4, 10, 16, .72);
+  height: 50px;
+  border-radius: 25px;
+  border: 1px solid rgba(255, 120, 100, .45);
+  background: linear-gradient(180deg, rgba(26, 4, 7, .86), rgba(6, 1, 2, .92));
+  box-shadow: inset 0 1px 0 rgba(255, 214, 200, .12), 0 0 22px rgba(214, 85, 67, .22), 0 10px 26px rgba(0, 0, 0, .45);
   overflow: hidden;
   touch-action: none;
 }
@@ -449,36 +565,38 @@
   position: absolute;
   inset: 0 auto 0 0;
   width: 0;
-  background: rgba(214, 85, 67, .85);
+  background: linear-gradient(90deg, #3d0409, #8e1419 70%, #d65543);
 }
 
 .veyr-a3d__track-text {
   position: absolute;
-  inset: 0;
+  inset: 0 0 0 40px;
   display: grid;
   place-items: center;
-  font-size: 10px;
-  letter-spacing: .2em;
+  font-family: 'Instrument Sans', var(--font-body--family, sans-serif);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .32em;
   text-transform: uppercase;
-  color: #c3c8ce;
+  color: #efe9e5;
   pointer-events: none;
 }
 
 .veyr-a3d__handle {
   position: absolute;
-  top: 3px;
+  top: 4px;
   left: 4px;
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   border: 0;
   border-radius: 50%;
-  background: var(--acc);
+  background: radial-gradient(circle at 35% 30%, #ff8a72 0%, #d65543 38%, #8e1419 100%);
   color: #fff;
   display: grid;
   place-items: center;
   cursor: grab;
   touch-action: none;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, .5);
+  box-shadow: inset 0 1px 0 rgba(255, 230, 220, .5), 0 0 0 1px rgba(0, 0, 0, .4), 0 0 18px rgba(214, 85, 67, .7), 0 6px 18px rgba(0, 0, 0, .5);
 }
 
 .veyr-a3d__handle:active { cursor: grabbing; }
@@ -487,9 +605,26 @@
 
 .veyr-a3d__slide[data-disabled] .veyr-a3d__handle { background: #3a4047; cursor: not-allowed; }
 
+/* Tier A: een glans loopt door SLIDE TO ADD (achtergrondpositie op een klein
+   vlak; zwakkere standen houden statische tekst). */
+.veyr-a3d[data-tier='A'] .veyr-a3d__slide:not([data-disabled]) .veyr-a3d__track-text {
+  background: linear-gradient(100deg, #b9b1ad 0%, #b9b1ad 40%, #ffffff 50%, #b9b1ad 60%, #b9b1ad 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: veyr-a3d-shine 3.2s linear infinite;
+}
+
+@keyframes veyr-a3d-shine {
+  from { background-position: 100% 0; }
+  to { background-position: -150% 0; }
+}
+
 /* De tier-B- en posterstanden krijgen geen glas: dat kost op zwakke toestellen
    een extra pass per frame. Tier A mag het. */
 .veyr-a3d[data-tier='A'] .veyr-a3d__size,
+.veyr-a3d[data-tier='A'] .veyr-a3d__swatches,
 .veyr-a3d[data-tier='A'] .veyr-a3d__track {
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -501,6 +636,11 @@
   .veyr-a3d__wing--id { left: 50%; right: auto; width: min(420px, calc(100% - 32px)); transform: translateX(-50%); }
   .veyr-a3d__wing--choice { width: min(420px, calc(100% - 32px)); }
   .veyr-a3d__orbit { right: calc(50% - 210px); }
+  .veyr-a3d__wing--id { top: 12px; }
+  .veyr-a3d__name { font-size: 58px; }
+  .veyr-a3d__kind { margin-top: 7px; }
+  .veyr-a3d__meta { gap: 8px; }
+  .veyr-a3d__price { height: 44px; font-size: 25px; }
 }
 
 /* ---- desktop: twee gespiegelde vleugels rond de lus */
@@ -560,22 +700,26 @@
   .veyr-a3d__above { position: absolute; left: 0; right: 0; bottom: calc(50% + 14px); }
   .veyr-a3d__below { position: absolute; left: 0; right: 0; top: calc(50% + 14px); gap: 10px; }
 
-  .veyr-a3d__title {
-    font-size: clamp(24px, 2.6vw, 36px);
-    line-height: 1.08;
-    white-space: normal;
-    text-wrap: balance;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-  }
+  .veyr-a3d__wing--id .veyr-a3d__above { display: block; }
+  .veyr-a3d__title { align-items: flex-end; }
+  .veyr-a3d__name { font-size: clamp(76px, 8.2vw, 128px); letter-spacing: -.04em; }
+  .veyr-a3d__kind { margin-top: 14px; font-size: 12px; letter-spacing: .34em; flex-direction: row-reverse; }
+  .veyr-a3d__kind::before { width: 28px; }
 
-  .veyr-a3d__meta { justify-content: flex-end; margin-top: 10px; }
+  .veyr-a3d__meta { align-items: flex-end; margin-top: 12px; }
   .veyr-a3d__price--inline,
   .veyr-a3d__sep { display: none; }
-  .veyr-a3d__colour { font-size: 12px; letter-spacing: .18em; }
+  .veyr-a3d__colour { font-size: 11px; letter-spacing: .3em; }
 
-  .veyr-a3d__price--wing { display: block; font-size: 20px; }
+  .veyr-a3d__price--wing {
+    display: inline-flex;
+    height: 64px;
+    padding: 0 22px;
+    border-radius: 8px;
+    font-size: 40px;
+    margin: 0 0 16px auto;
+  }
+  .veyr-a3d__wing--id .veyr-a3d__below { justify-items: end; text-shadow: none; }
 
   .veyr-a3d__desc {
     display: block;
@@ -593,7 +737,9 @@
     padding: 0;
     border: 0;
     background: none;
+    box-shadow: none;
   }
+  .veyr-a3d[data-tier='A'] .veyr-a3d__swatches { backdrop-filter: none; -webkit-backdrop-filter: none; }
   .veyr-a3d__swatch { flex: 0 0 auto; width: 42px; max-width: none; height: 42px; }
   .veyr-a3d__chip { width: 26px; height: 26px; }
   .veyr-a3d__chip {
@@ -631,10 +777,11 @@
   }
 
   .veyr-a3d__sizes-row { justify-content: flex-start; gap: 8px; }
-  .veyr-a3d__size { width: 80px; height: 40px; border-radius: 20px; }
+  .veyr-a3d__size { width: 84px; height: 44px; border-radius: 22px; font-size: 12px; }
 
-  .veyr-a3d__track { height: 52px; border-radius: 26px; }
-  .veyr-a3d__handle { width: 44px; height: 44px; top: 3px; }
+  .veyr-a3d__track { height: 58px; border-radius: 29px; }
+  .veyr-a3d__handle { width: 48px; height: 48px; top: 4px; }
+  .veyr-a3d__track-text { inset: 0 0 0 52px; }
   .veyr-a3d__handle svg { width: 16px; height: 16px; }
   .veyr-a3d__track-text { font-size: 11px; }
 
@@ -655,4 +802,6 @@
   .veyr-a3d__canvas,
   .veyr-a3d__poster img,
   .veyr-a3d__swatch::before { transition: none; }
+  .veyr-a3d__price::after,
+  .veyr-a3d__track-text { animation: none !important; }
 }

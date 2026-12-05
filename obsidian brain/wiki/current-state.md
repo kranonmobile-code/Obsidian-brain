@@ -8,14 +8,14 @@ type: current-state
 status: current
 confidence: confirmed
 updated: 2026-12-05
-verified_at: 2026-12-05T14:36:00Z
+verified_at: 2026-12-05T15:05:00Z
 verified_scopes:
   git_remote: 2026-08-24T08:40:47+02:00
   target_theme: 2026-09-02T15:36:00Z
   fable_theme: 2026-09-07T23:42:00Z
   installed_apps: 2026-08-22
   higgsfield_account: 2026-09-20
-  themes: 2026-12-05T14:36:00Z
+  themes: 2026-12-05T15:05:00Z
   shopify_admin: 2026-09-02T12:18:00Z
   public_storefront: 2026-09-02T12:21:00Z
   catalog: 2026-09-02T12:20:00Z
@@ -285,7 +285,7 @@ Deze meting dekt storefront, policies, kortingen en kanaalpublicatie op 24-08. Z
 
 Daarnaast vijf oudere ongepubliceerde kopieën uit augustus (`202048012622`, `202140418382`, `202437263694`, `202546741582`, `202548609358`): twaalf thema's in totaal, de nieuwe 3D-draft meegerekend.
 
-**In de 3D-draft `211644678478` (`in-draft`, v7 sinds 05-12 ~14:34Z):** sectie `veyr-aurelis-3d` op de plek van Ravine; Ravine blijft in de template op `disabled: true`. v7 op Serhats vraag van 05-12 (scenery en realisme zonder lag): wolken in de lucht één keer per kader gebakken (beeld pixelgelijk, mobiel ~25 % minder GPU-tijd), een echte lage zon (geelwitte kern, oranje rand, iets plat) in plaats van een pastel schijf, en schuim aan de rotsvoet zonder blokjes; water, armband en sluiting ongewijzigd. Vóór het schrijven bevestigd dat de draft sinds v6 onveranderd was. Teruggelezen 05-12 ~14:34Z, identiek aan de lokale bron: sectie `e49fd939…` (27.039 B), `templates/index.json` `9e2abeaf…` (20.291 B); CSS `26ba7f2f…` en boot-script `0063e752…` ongewijzigd. In Files (READY): bundel v7 `0c8c32bd…` (700.473 B, CDN byte-exact) en 28 v7-posters; GLB v5 `fc341a5d…` en rotsatlas v2 ongewijzigd; v3–v6-bestanden staan er nog. In de draft-preview gemeten 05-12 ~14:35Z (413 × 837, voorgrond): bundel v7, GLB v5 en poster v7 geladen; tier A, live, geen consolefouten. Alleen emulatie: echte telefoon niet getest. Winkelwagen en variant-ID niet opnieuw gemeten (formulierlogica ongewijzigd; laatste meting 04-12, v2). MAIN `204946178382` ongewijzigd (`updatedAt` 2026-09-30T08:13:55Z, hermeten ~14:34Z). Details en bewijs: [[veyr-store]] en `assets/visuals/aurelis-3d/README.md`.
+**In de 3D-draft `211644678478` (`in-draft`, v8 sinds 05-12 ~15:03Z):** sectie `veyr-aurelis-3d` op de plek van Ravine; Ravine blijft in de template op `disabled: true`. v8 (05-12, Serhats vraag: opvallender UI, titel en prijs): alleen sectie-liquid en CSS herschreven: naam groot in Instrument Serif met chroomverloop, prijs op een bordeaux plaat, bordeaux kleur-/maatknoppen en een grotere slide; geen nieuwe tekst of claims. Teruggelezen ~15:04Z: sectie `1c339ade…` (27.312 B, byte-exact); CSS `10da1f7c…` (15.896 B, door de Files-CDN geminificeerd uit bron `d10d5375…`, inhoud nagelopen); boot, index, bundel en posters ongewijzigd (v7). Draft-preview ~15:05Z mobiel 390 px en desktop 1280 px: nieuwe UI zichtbaar, tier A, live, geen consolefouten; slide verstuurt lokaal nog het formulier. Daaronder het v7-verslag: v7 op Serhats vraag van 05-12 (scenery en realisme zonder lag): wolken in de lucht één keer per kader gebakken (beeld pixelgelijk, mobiel ~25 % minder GPU-tijd), een echte lage zon (geelwitte kern, oranje rand, iets plat) in plaats van een pastel schijf, en schuim aan de rotsvoet zonder blokjes; water, armband en sluiting ongewijzigd. Vóór het schrijven bevestigd dat de draft sinds v6 onveranderd was. Teruggelezen 05-12 ~14:34Z, identiek aan de lokale bron: sectie `e49fd939…` (27.039 B), `templates/index.json` `9e2abeaf…` (20.291 B); CSS `26ba7f2f…` en boot-script `0063e752…` ongewijzigd. In Files (READY): bundel v7 `0c8c32bd…` (700.473 B, CDN byte-exact) en 28 v7-posters; GLB v5 `fc341a5d…` en rotsatlas v2 ongewijzigd; v3–v6-bestanden staan er nog. In de draft-preview gemeten 05-12 ~14:35Z (413 × 837, voorgrond): bundel v7, GLB v5 en poster v7 geladen; tier A, live, geen consolefouten. Alleen emulatie: echte telefoon niet getest. Winkelwagen en variant-ID niet opnieuw gemeten (formulierlogica ongewijzigd; laatste meting 04-12, v2). MAIN `204946178382` ongewijzigd (`updatedAt` 2026-09-30T08:13:55Z, hermeten ~14:34Z). Details en bewijs: [[veyr-store]] en `assets/visuals/aurelis-3d/README.md`.
 
 **Product AURELIS (`catalog`-deel, 03-12):** optie 1 `Colorway` met zeven waarden in deze volgorde (Gold-tone / Clear … Silver-tone / Royal Blue), optie 2 `Size` (17 CM, 19 CM), veertien varianten, alle `availableForSale`, €39,99; de twaalf oudere varianten dragen nog `compareAtPrice` €89,99, de twee Royal Blue-varianten niet.
 

@@ -1,10 +1,35 @@
 # AURELIS DREMPEL — interactieve 3D-sectie
 
-Status: **`in-draft`** (v7, 2026-12-05; v3–v6 eerder dezelfde dag) op het ongepubliceerde thema `211644678478` "VEYR AURELIS 3D draft 03-12" (kopie van MAIN `204946178382`, gemaakt 2026-12-03). Niet gepubliceerd, niet live-geverifieerd. Ravine staat in die draft nog in `templates/index.json`, maar op `disabled: true`, zodat terugschakelen één vinkje is.
+Status: **`in-draft`** (v8, 2026-12-05; v3–v7 eerder dezelfde dag) op het ongepubliceerde thema `211644678478` "VEYR AURELIS 3D draft 03-12" (kopie van MAIN `204946178382`, gemaakt 2026-12-03). Niet gepubliceerd, niet live-geverifieerd. Ravine staat in die draft nog in `templates/index.json`, maar op `disabled: true`, zodat terugschakelen één vinkje is.
 
 Eén AURELIS-lus zweeft boven haar echte spiegelbeeld in donker Tiffany-blauw water, voor een karmijnrode zonsondergang met de zon midden in de lus, tussen donkere kristalrotspartijen die in de kleur van de gekozen colorway gloeien. Kies je een kleur of maat, dan draait de lus eerst terug naar rust en duikt dan: de sluiting gaat als laatste onder, onder water wisselt de colorway, en de sluiting komt als eerste terug. De lus draait volledig rond op twee assen en kan dichterbij en verder weg. Ontwerp en motivering van v1: [ONTWERPBRIEF.md](ONTWERPBRIEF.md) (status `voorstel`; afwijkingen hieronder).
 
-![v7 in de draft, mobiel](beelden/v7-draft-mobiel.jpg)
+![v8 in de draft, mobiel](beelden/v8-draft-mobiel.jpg)
+
+## v8 (05-12) — UI die met de deur in huis valt
+
+Serhats vraag: "de ui moet beter, cooler, aantrekkelijker, meer in onze stijl, alsook de titel en prijs indicatie moet opvallender zijn". Merkkern: luid in beeld, stil in bewering. Alle volume zit in schaal, kleur en licht; de tekst blijft naam, soort, kleur en prijs. Geen nieuwe claims. Alleen CSS en de titelopmaak in de liquid; boot, bundel en posters ongewijzigd.
+
+| Wat | Uitvoering |
+|---|---|
+| Titel | De producttitel wordt gesplitst: het eerste woord (`AURELIS`) staat groot in Instrument Serif, de serif van de site-hero ("WE'RE TAKING OVER."), in hoofdletters met chroomverloop, een zwarte slagschaduw en een rode gloed (mobiel 13,4vw, max 60 px; desktop 76–128 px). De rest ("Tennis Bracelet — 4 MM") staat eronder als gespatieerde sans met een rood streepje. De h2 bevat nog steeds de volledige titel. |
+| Prijs | Een bordeaux plaat met een hete rode binnenrand en gloed, witte vette cijfers (mobiel 19–25 px, desktop 40 px), met om de ~6,5 s een lichtstreep erover (alleen `transform`; uit bij reduced motion). |
+| Mobiel zonder botsing met de sluiting | Boven staan alleen naam (links) en prijsplaat (rechts); beide eindigen boven de sluiting. Het soort zakt naar de rij boven de kleuren, tegenover de 360°-knop. De kleurnaam staat op mobiel en tablet niet meer als tekst: de actieve ring toont hem, de status leest hem voor. |
+| Kleuren, maten, slide | Donkerbordeaux glaspil met een haarlijn; actieve ring rood met gloed; actieve maat krijgt de bordeauxplaat; de slide is groter (50 px, desktop 58 px) met een rode haarrand, een bordeauxverloop als vulling, een gloeiende rode knop en in tier A een glans die door "SLIDE TO ADD" loopt. |
+
+Gemeten 05-12: lokaal 375/390 px en 1440 px; slide-to-add verstuurt het formulier nog (één submit); in de draft-preview mobiel 390 px en desktop 1280 px tier A, live, geen consolefouten. Niet getest: een echte telefoon.
+
+![v8 in de draft, desktop](beelden/v8-draft-desktop.jpg)
+
+## Uitrol v8 (05-12), nagemeten via de Admin API
+
+| Bestand | Waar | Bytes | md5 |
+|---|---|---|---|
+| `sections/veyr-aurelis-3d.liquid` | thema `211644678478` | 27.312 | `1c339ade…` (byte-exact, CRLF) |
+| `assets/veyr-aurelis-3d.css` | thema | 15.896 | `10da1f7c…`: de Files-CDN serveert CSS geminificeerd; bron in `theme/` is 22.840 B, `d10d5375…`. Inhoud nagelopen (keyframes, `background-clip:text`, `color-mix`, mediaqueries aanwezig). |
+| boot, `templates/index.json`, bundel v7, posters v7 | — | — | ongewijzigd |
+
+Het thema bleef `UNPUBLISHED`; MAIN `204946178382` niet aangeraakt (laatst gewijzigd 2026-09-30). Terug naar v7: `theme/` uit commit `33edea0`.
 
 ## v7 (05-12) — scenery en realisme, zonder lag
 
@@ -106,7 +131,7 @@ python devserver.py 8942        # dan http://localhost:8942/web/dev.html (?amb=1
 
 `three` is vastgepind op 0.186.1 en `esbuild` op 0.28.2 (`package-lock.json`). Bundel v7 van 05-12: 700.473 B, md5 `0c8c32bd…` (v6: 695.207 B, `5f45bfe4…`). `sectie-test.html` wijst naar de v6-bundel, GLB v5 en rotsatlas v2 (paden van de lokale werkmap; zet ze om naar `model/` als je vanuit deze map serveert) en heeft een vorige en een volgende sectie met eigen achtergrond om beide overgangen te testen. `dev.html?pillow=0` toont de zetting zonder kussennormaal. Posters: `dev.html?w=850&h=500&dpr=2` (mobiel, 1700 × 1000) en `?w=1300&h=500&dpr=2` (desktop, 2600 × 1000), daarna `A.setState(pos, maat)` en `save(...)` per colorway en maat.
 
-## Uitrol v7 (05-12), nagemeten via de Admin API
+## Uitrol v7 (05-12), nagemeten via de Admin API (vervangen)
 
 | Bestand | Waar | Bytes | md5 |
 |---|---|---|---|

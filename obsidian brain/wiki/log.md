@@ -676,3 +676,9 @@ Uitrol in draft `211644678478`, MAIN onaangeraakt: 30 Files (bundel v6 en GLB v5
 Serhats vraag: scenery en realisme verhogen zonder lag. Meting vooraf: de lucht was de grootste kostenpost (~2,6 van 8,8 ms per beeld). Wolken worden nu per kader gebakken en de lucht tekent na het water: pixelgelijk, mobiel 6,6 ms. Daarmee een realistische zon (randverduistering, hete kern, iets plat) en anti-aliased voetschuim. Water, armband en sluiting ongewijzigd.
 
 Uitrol in draft `211644678478`, MAIN onaangeraakt: 29 Files (bundel v7 CDN byte-exact, 28 posters) en twee themabestanden, identiek teruggelezen; vooraf bevestigd dat de draft sinds v6 onveranderd was. Draft-preview: v7 geladen, tier A, live, geen consolefouten. Alleen emulatie; echte telefoontest en publicatie liggen bij Serhat → [[hot]] · [[veyr-store]].
+
+## [2026-12-05] build | AURELIS DREMPEL v8: UI die met de deur in huis valt
+
+Serhats vraag: de UI cooler en meer in VEYR-stijl, titel en prijs veel opvallender. Naam groot in de site-serif met chroomverloop, prijs op een bordeaux plaat, bordeaux kleur-/maatknoppen en slide; op mobiel boven alleen naam en prijs zodat niets de sluiting raakt. Geen nieuwe tekst of claims (merkkern: luid in beeld, stil in bewering).
+
+Uitrol in draft `211644678478`, MAIN onaangeraakt: sectie-liquid byte-exact, CSS via de Files-CDN geminificeerd (inhoud nagelopen); boot, bundel en posters ongewijzigd. Draft-preview mobiel en desktop: tier A, live, geen consolefouten. Alleen emulatie; telefoontest en publicatie liggen bij Serhat → [[hot]] · [[veyr-store]].
