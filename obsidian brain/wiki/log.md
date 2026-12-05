@@ -690,3 +690,11 @@ Serhats vraag: boven alleen "L'Original Aurelis" in bewegend zilver; prijskaartj
 Pushback: de korting kan vandaag niet live. Art. VI.18 WER vraagt de laagste prijs van de voorbije 30 dagen als referentie; AURELIS staat op €39,99. De actieweergave is daarom ingebouwd maar staat uit (`sale_on`), prijzen zijn niet aangeraakt; pad in [[veyr-prijsarchitectuur]].
 
 Uitrol in draft `211644678478`, MAIN onaangeraakt: sectie, CSS, boot en index byte-exact teruggelezen, bundel v8 in Files. Draft-preview mobiel en desktop: tier A, live, geen consolefouten. Alleen emulatie; telefoontest, prijsbeslissing en publicatie liggen bij Serhat → [[hot]] · [[veyr-store]].
+
+## [2026-12-05] build | AURELIS DREMPEL v10: altijd live, ook in energiebesparing; handgebaar om de 5 s; lichter
+
+Serhats melding met twee iPhone-screenshots (energiebesparing aan): bevroren, knop "View in 3D", geen handgebaar, "WINKELWAGEN TOEVOEG", haperen. Oorzaak: iOS begrenst in energiebesparing op 30 Hz (33,3 ms), de boot viel boven 33 ms terug op de poster; het water zakte bovendien naar 15 fps.
+
+Uitvoering: geen posterterugval of activatieknop meer; een regelaar verlaagt bij trage beelden alleen de scherpte (7 treden), het water houdt 30 fps met framerate-onafhankelijke rimpels; opbouw in stukken, rotsatlas buiten de hoofdthread gedecodeerd, CSS alleen transform/opacity, alles stil buiten beeld, zelfherstel na contextverlies. Handgebaar om de 5 s. Knoptekst past zichzelf in (op `/nl` twee regels). GLTFLoader vervangen door een eigen GLB-lezer, bit voor bit gelijk: bundel −8,9 %, over de lijn −17,8 KB.
+
+Uitrol in draft `211644678478`, MAIN onaangeraakt: sectie, CSS, boot en index byte-exact teruggelezen, bundel v9 in Files (CDN gelijk). Lokaal gemeten met nagebootste 30 Hz, trage GPU en contextverlies; draft-preview 390 px (`/` en `/nl`) en desktop live. Niet getest op een echte iPhone; telefoontest en publicatie liggen bij Serhat → [[hot]] · [[veyr-store]].

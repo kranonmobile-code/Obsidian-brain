@@ -4,10 +4,18 @@
  * Deze module is klein en laadt altijd. Ze maakt de sectie volledig bruikbaar
  * zonder 3D: kleur, maat, prijs, variant, poster en add to cart (v9; daarvoor
  * slide-to-add). v9 ook: de einddatum van een aangezette verkoop met een
- * aftelklok, en een handgebaar dat draaien en inzoomen voordoet. Pas wanneer
- * de sectie in de buurt van het beeld komt en het toestel het aankan, haalt
- * ze de 3D-bundel op (uit Content > Files) en legt het canvas over de
- * pixelgelijke poster.
+ * aftelklok, en een handgebaar dat draaien en inzoomen voordoet. Zodra de
+ * sectie in de buurt van het beeld komt, haalt ze de 3D-bundel op (uit
+ * Content > Files) en legt het canvas over de pixelgelijke poster.
+ *
+ * v10 (05-12): de 3D is altijd actief en meteen bedienbaar. Er is geen knop
+ * "View in 3D" en geen terugval op een stilstaande poster meer. Oorzaak van
+ * "bevroren op mobiel": iOS in energiebesparing ververst hooguit 30 keer per
+ * seconde (33,3 ms per beeld); de oude meting zag "boven 33 ms" en schakelde
+ * de 3D uit. Nu regelt de scene zelf haar scherpte (QUALITY in scene.js): een
+ * toestel dat het niet bijhoudt, krijgt een lagere pixelratio, nooit minder
+ * beweging. Een verloren WebGL-context bouwt zichzelf opnieuw op, een trede
+ * lichter. Alleen zonder WebGL2 blijft de poster staan.
  *
  * De commit wacht nooit op beeld: variant, prijs, kleurregel en aria gaan
  * direct; de duik in het water is daarna alleen nog regie.
@@ -18,8 +26,16 @@
  */
 
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
+const COARSE = window.matchMedia('(pointer: coarse)');
+const HINT_REST = 5000;   // ms rust na de laatste aanraking voor het gebaar terugkomt
+const LEVELS = 7;         // aantal kwaliteitstreden in scene.js (QUALITY)
 
-/** Welke weergave dit toestel krijgt: 'A' (volledig), 'B' (lichter) of 'P' (poster). */
+/**
+ * Welke weergave dit toestel krijgt: 'A' (volledig), 'B' (lichter) of 'P'
+ * (alleen poster, uitsluitend zonder WebGL2 of halve-floatdoelen). v10:
+ * databesparing en een zwak toestel krijgen B, nooit meer de poster; iOS
+ * meldt geen geheugen, dus een iPhone krijgt A en de regelaar beslist.
+ */
 function chooseTier() {
   try {
     const c = document.createElement('canvas');
@@ -33,17 +49,20 @@ function chooseTier() {
     return { tier: 'P', why: 'webgl2' };
   }
   const conn = navigator.connection;
-  if (conn && conn.saveData) return { tier: 'P', why: 'savedata', optIn: true };
   const mem = navigator.deviceMemory || 8;
   const cores = navigator.hardwareConcurrency || 8;
-  if (mem <= 2 || cores <= 4) return { tier: 'B', why: 'toestel' };
+  if ((conn && conn.saveData) || mem <= 2 || cores <= 2) return { tier: 'B', why: 'toestel' };
   return { tier: 'A', why: '' };
 }
 
 class VeyrAurelis3D extends HTMLElement {
   connectedCallback() {
     if (this.dataset.ready === 'true') {
-      // Opnieuw ingehangen (editor, morph): de UI is al bedraad, alleen 3D opnieuw.
+      // Opnieuw ingehangen (editor, morph): de UI is al bedraad, alleen 3D,
+      // zicht, winkelwagen en aftelklok opnieuw.
+      this.#watchView();
+      this.#watchCart();
+      if (this.countTick && !this.saleOver) { clearInterval(this.countT); this.countT = setInterval(this.countTick, 1000); }
       if (!this.scene && this.tier && this.tier.tier !== 'P') this.#lazyBoot();
       return;
     }
@@ -59,6 +78,7 @@ class VeyrAurelis3D extends HTMLElement {
     this.#edgeColour();
     this.picture = this.querySelector('[data-a3d-poster]');
     this.stage = this.querySelector('[data-a3d-stage]');
+    this.hintEl = this.querySelector('[data-a3d-hint]');
     this.swatches = [...this.querySelectorAll('[data-a3d-swatch]')];
     this.sizes = [...this.querySelectorAll('[data-a3d-size]')];
     this.priceEls = [...this.querySelectorAll('[data-a3d-price]')];
@@ -69,7 +89,6 @@ class VeyrAurelis3D extends HTMLElement {
     this.statusEl = this.querySelector('[data-a3d-status]');
     this.variantInput = this.querySelector('[data-a3d-variant-input]');
     this.form = this.querySelector('product-form-component');
-    this.view3d = this.querySelector('[data-a3d-view3d]');
     this.size = this.#currentSize();
 
     this.#wireSwatches();
@@ -78,32 +97,27 @@ class VeyrAurelis3D extends HTMLElement {
     this.#wireDeadline();
     this.#syncUI(false);
     this.#watchCart();
+    this.#watchView();
 
     const t = chooseTier();
     this.tier = t;
     this.dataset.tier = t.tier;
-    if (t.tier === 'P') {
-      if (t.optIn && this.view3d) {
-        this.view3d.hidden = false;
-        this.view3d.addEventListener('click', () => {
-          this.view3d.hidden = true;
-          this.tier = { tier: 'B', why: 'opt-in' };
-          this.#boot();
-        }, { once: true });
-      }
-      return;
-    }
+    if (t.tier === 'P') return;   // geen WebGL2: de poster is de sectie, alles werkt
     this.#lazyBoot();
   }
 
   disconnectedCallback() {
     this.#teardown();
+    if (this.nearIO) this.nearIO.disconnect();
+    if (this.viewIO) { this.viewIO.disconnect(); this.viewIO = null; }
+    if (this.onVis) { document.removeEventListener('visibilitychange', this.onVis); this.onVis = null; }
+    clearTimeout(this.retryT);
     clearInterval(this.countT);
     if (this.onCart) document.removeEventListener('cart:update', this.onCart);
     this.cartWired = false;
   }
 
-  /** Laad 3D nu, ongeacht de observer (opt-in-knop, editor, tests). */
+  /** Laad 3D nu, ongeacht de observer (editor, tests). */
   load3d() {
     if (this.nearIO) this.nearIO.disconnect();
     return this.#boot();
@@ -151,92 +165,147 @@ class VeyrAurelis3D extends HTMLElement {
     return Math.max(...keys);
   }
 
+  /* ---------------------------------------------------------- zicht */
+
+  /**
+   * (v10) Eén observer voor de hele levensduur: data-inview pauzeert de
+   * CSS-animaties buiten beeld, de scene rendert alleen in beeld en met een
+   * zichtbaar tabblad, het handgebaar loopt alleen in beeld.
+   */
+  #watchView() {
+    if (this.viewIO || !this.sceneEl) return;
+    if (!('IntersectionObserver' in window)) {
+      this.inView = true;
+      this.toggleAttribute('data-inview', true);
+      return;
+    }
+    this.viewIO = new IntersectionObserver((entries) => {
+      const e = entries[entries.length - 1];
+      this.inView = e.isIntersecting;
+      this.toggleAttribute('data-inview', this.inView);
+      this.#visibility();
+      if (this.scene && e.intersectionRatio >= 0.35 && !this.entered) this.#enter();
+    }, { threshold: [0, 0.35] });
+    this.viewIO.observe(this.sceneEl);
+    this.onVis = () => this.#visibility();
+    document.addEventListener('visibilitychange', this.onVis);
+  }
+
+  #visibility() {
+    const on = Boolean(this.inView) && document.visibilityState === 'visible';
+    if (this.scene) this.scene.setVisible(on);
+    if (on) this.#hintArm(this.hintShown ? 1500 : 2600);
+    else this.#hintOff();
+  }
+
   /* ------------------------------------------------------------ 3D laden */
+
+  /** Eerste kwaliteitstrede: desktop scherp (0), aanraakscherm zonder MSAA in de spiegeling (1), tier B (2). */
+  #startLevel() {
+    if (this.tier && this.tier.tier === 'B') return 2;
+    return COARSE.matches ? 1 : 0;
+  }
 
   #lazyBoot() {
     if (!('IntersectionObserver' in window)) { this.#boot(); return; }
+    if (this.nearIO) this.nearIO.disconnect();
+    // (v10) ruim vooraf (de sectie staat direct onder de hero): de opbouw is
+    // klaar voor ze in beeld schuift, en loopt in stukken (scene.js)
     this.nearIO = new IntersectionObserver((entries) => {
       if (entries.some((e) => e.isIntersecting)) {
         this.nearIO.disconnect();
         this.#boot();
       }
-    }, { rootMargin: '600px 0px' });
+    }, { rootMargin: '1200px 0px' });
     this.nearIO.observe(this);
   }
 
   async #boot() {
-    if (this.booting || !this.config.bundle || !this.config.glb) return;
+    if (this.booting || this.scene || !this.config.bundle || !this.config.glb) return;
     this.booting = true;
+    const gen = (this.gen = (this.gen || 0) + 1);
+    // na een mislukte poging: een nieuwe URL, zodat geen cache de fout bewaart
+    const vers = (u) => (this.fails ? `${u}${u.includes('?') ? '&' : '?'}r=${this.fails}` : u);
     try {
       if (!this.glbBuffer) {
-        const res = await fetch(this.config.glb);
+        const res = await fetch(vers(this.config.glb));
         if (!res.ok) throw new Error('glb ' + res.status);
         this.glbBuffer = await res.arrayBuffer();
       }
-      const mod = await import(this.config.bundle);
-      this.mod = mod;
-      await this.#mountScene();
+      if (!this.mod) this.mod = await import(vers(this.config.bundle));
+      if (gen !== this.gen || !this.isConnected) return;
+      await this.#mountScene(gen);
+      if (this.scene) this.fails = 0;
     } catch (err) {
-      this.dataset.tier = 'P';
+      if (gen === this.gen) this.#teardown();
+      this.fails = (this.fails || 0) + 1;
       if (window.Shopify && window.Shopify.designMode) console.warn('[veyr-aurelis-3d]', err);
+      if (this.fails <= 3 && this.isConnected) {
+        // tijdelijk (netwerk, te veel contexten): opnieuw, een trede lichter
+        this.qLevel = Math.min(LEVELS - 1, (this.qLevel ?? this.#startLevel()) + 1);
+        clearTimeout(this.retryT);
+        this.retryT = setTimeout(() => this.#boot(), 1200 * this.fails);
+      } else {
+        this.dataset.tier = 'P';   // de poster blijft: kopen werkt gewoon
+      }
     } finally {
       this.booting = false;
     }
   }
 
-  async #mountScene() {
+  async #mountScene(gen) {
     this.#watchCart();
     const s = this.states[this.index];
-    const tierB = this.tier.tier === 'B';
     const canvas = document.createElement('canvas');
     canvas.className = 'veyr-a3d__canvas';
     canvas.setAttribute('aria-hidden', 'true');
     this.sceneEl.insertBefore(canvas, this.stage);
     this.canvas = canvas;
-    const dprCap = tierB ? 1.5 : 2;
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      // eigen afbraak (dispose verliest de context bewust): negeren
+      if (this.canvas === canvas) this.#contextLost();
+    });
     const scene = await this.mod.mount(canvas, {
       glb: this.glbBuffer.slice(0),
-      tier: tierB ? 'B' : 'A',
-      dpr: Math.min(window.devicePixelRatio || 1, dprCap),
+      tier: this.tier.tier === 'B' ? 'B' : 'A',
+      dpr: Math.min(window.devicePixelRatio || 1, 2),
+      quality: this.qLevel ?? this.#startLevel(),
+      govern: this.dataset.probe !== 'off',
       reducedMotion: REDUCED.matches,
       links: this.config.links,
       rocks: this.config.rocks || null,
       colour: s.position || 6,
       size: this.#sizeNum(this.size),
       onState: () => this.#showPosterFor(this.index),
+      onQuality: (n) => { this.qLevel = n; this.dataset.quality = String(n); },
     });
+    if (gen !== this.gen || !this.isConnected || this.canvas !== canvas) {
+      // intussen afgebroken of vervangen
+      try { scene.dispose(); } catch { /* al weg */ }
+      return;
+    }
     this.scene = scene;
+    this.qLevel = scene.qLevel;
+    this.dataset.quality = String(scene.qLevel);
     this.#resize();
     this.ro = new ResizeObserver(() => this.#resize());
     this.ro.observe(this.sceneEl);
-    canvas.addEventListener('webglcontextlost', (e) => this.#contextLost(e));
-
-    // Alleen renderen terwijl de sectie in beeld is en het tabblad zichtbaar.
-    this.viewIO = new IntersectionObserver((entries) => {
-      const e = entries[entries.length - 1];
-      this.inView = e.isIntersecting;
-      this.#visibility();
-      if (e.intersectionRatio >= 0.35 && !this.entered) this.#enter();
-    }, { threshold: [0, 0.3, 0.35] });
-    this.viewIO.observe(this.sceneEl);
-    this.onVis = () => this.#visibility();
-    document.addEventListener('visibilitychange', this.onVis);
 
     this.#wireStage();
     this.dataset.live = 'true';
+    // een lange stabiele periode wist de teller van verloren contexten
+    clearTimeout(this.lossT);
+    this.lossT = setTimeout(() => { this.losses = 0; }, 30000);
 
-    // Staat de sectie bij het mounten al in beeld, dan niet op de eerste
+    // Staat de sectie bij het mounten al in beeld, dan niet op de volgende
     // observer-callback wachten.
     const r = this.sceneEl.getBoundingClientRect();
     const vh = window.innerHeight || document.documentElement.clientHeight;
     const zicht = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0)) / Math.max(1, r.height);
-    if (zicht > 0) { this.inView = true; this.#visibility(); }
+    if (zicht > 0) this.inView = true;
+    this.#visibility();
     if (zicht >= 0.35 && !this.entered) this.#enter();
-  }
-
-  #visibility() {
-    if (!this.scene) return;
-    this.scene.setVisible(Boolean(this.inView) && document.visibilityState === 'visible');
   }
 
   #resize() {
@@ -249,110 +318,88 @@ class VeyrAurelis3D extends HTMLElement {
   #enter() {
     this.entered = true;
     this.dataset.entered = 'true';
-    if (REDUCED.matches) return;
-    this.scene.entrance();
-    this.#probe();
-    this.#armHint();
+    // de draai-entree één keer per bezoek; een herbouw (context) komt stil terug
+    if (!REDUCED.matches && !this.hadEntrance) {
+      this.hadEntrance = true;
+      this.scene.entrance();
+    }
+    this.#hintArm(this.hintShown ? 1500 : 2600);
+  }
+
+  /**
+   * (v10) Context verloren (iOS ruimt GPU-geheugen op, of de driver gaf op):
+   * de scene vanzelf opnieuw opbouwen, een trede lichter. Geen knop. Gebeurt
+   * het met de pagina op de achtergrond, dan is het geen tekort van ons en
+   * blijft de trede.
+   */
+  #contextLost() {
+    const opAchtergrond = document.visibilityState !== 'visible';
+    if (!opAchtergrond) {
+      this.losses = (this.losses || 0) + 1;
+      this.qLevel = Math.min(LEVELS - 1, (this.qLevel ?? this.#startLevel()) + 1);
+    }
+    this.#teardown();
+    if ((this.losses || 0) <= 4) {
+      clearTimeout(this.retryT);
+      this.retryT = setTimeout(() => { if (this.isConnected) this.#boot(); }, 400 * Math.max(1, this.losses || 1));
+    } else {
+      this.dataset.tier = 'P';
+    }
+  }
+
+  #teardown() {
+    this.gen = (this.gen || 0) + 1;   // een lopende opbouw gooit haar scene weg
+    clearTimeout(this.lossT);
+    if (this.ro) { this.ro.disconnect(); this.ro = null; }
+    const scene = this.scene;
+    const canvas = this.canvas;
+    this.scene = null;
+    this.canvas = null;               // eerst: het contextlost-event van dispose negeren
+    if (scene) {
+      try { scene.dispose(); } catch { /* context al weg */ }
+    }
+    if (canvas) canvas.remove();
+    if (this.stage) this.stage.hidden = true;
+    const orbit = this.querySelector('[data-a3d-orbit]');
+    if (orbit) orbit.hidden = true;
+    if (this.engaged) this.#engage(false);
+    this.#hintOff();
+    this.dataset.live = 'false';
+    this.entered = false;
+    delete this.dataset.entered;
   }
 
   /* ---------------------------------------------------------- handgebaar */
 
   /**
-   * (v9) Een hand die de lus draait en twee vingers die inzoomen, ~3 s na de
-   * entree, zolang niemand de lus aangeraakt heeft. Verdwijnt bij de eerste
-   * aanraking, scroll-zoom of toets, en na drie rondes vanzelf. Wie de lus
-   * eenmaal bediend heeft, ziet hem deze sessie niet meer.
+   * (v9) Een hand die de lus draait en twee vingers die inzoomen. (v10, op
+   * verzoek van Serhat: om de 5 seconden) De CSS-cyclus duurt 11 s: 6 s
+   * voordoen, 5 s rust, en herhaalt zolang data-hint="on" staat. Aan zolang de
+   * 3D draait, de sectie in beeld is en niemand de lus bedient; elke
+   * aanraking, scroll-zoom of toets zet het uit, 5 s later komt het terug.
    */
-  #armHint() {
-    if (!this.querySelector('[data-a3d-hint]') || REDUCED.matches || this.hintDone) return;
-    try { if (sessionStorage.getItem('veyr-a3d-hint') === 'done') return; } catch { /* privémodus */ }
+  #hintArm(ms) {
+    if (!this.hintEl) return;
     clearTimeout(this.hintT);
+    if (this.dataset.hint === 'on') return;   // loopt al: niet herstarten
     this.hintT = setTimeout(() => {
-      if (!this.scene || this.hintDone || this.dataset.live !== 'true') return;
+      const kan = this.scene && this.entered && this.inView && !this.touching &&
+        document.visibilityState === 'visible' && !REDUCED.matches;
+      if (!kan) return;
       this.dataset.hint = 'on';
-      this.hintT = setTimeout(() => this.#hideHint(false), 18000);
-    }, 3200);
+      this.hintShown = true;
+    }, ms ?? HINT_REST);
   }
 
-  #hideHint(done) {
+  #hintOff() {
     clearTimeout(this.hintT);
     if (this.dataset.hint === 'on') this.dataset.hint = 'off';
-    if (done && !this.hintDone) {
-      this.hintDone = true;
-      try { sessionStorage.setItem('veyr-a3d-hint', 'done'); } catch { /* privémodus */ }
-    }
   }
 
-  /**
-   * Mediane beeldtijd over 90 beelden, in twee treden zoals de brief: tier A
-   * boven 20 ms wordt B (lagere DPR) en meet opnieuw; pas B boven 33 ms valt
-   * terug op de poster, met de knop om 3D toch te openen. Eerst ging A boven
-   * 33 ms meteen naar de poster: gemeten 03-12 in een gesmoorde preview, waar
-   * het toestel nooit de kans kreeg op de lichtere stand.
-   * Geen meting in de thema-editor, in een verborgen tab of met data-probe="off".
-   */
-  #probe() {
-    if (this.dataset.probe === 'off' || (window.Shopify && window.Shopify.designMode)) return;
-    const d = [];
-    let last = performance.now();
-    const step = (now) => {
-      if (document.visibilityState !== 'visible') { last = now; requestAnimationFrame(step); return; }
-      d.push(now - last);
-      last = now;
-      if (d.length < 90 && this.scene) { requestAnimationFrame(step); return; }
-      if (!this.scene || d.length < 30) return;
-      d.sort((a, b) => a - b);
-      const med = d[Math.floor(d.length / 2)];
-      if (this.tier.tier === 'A' && med > 20) {
-        this.tier = { tier: 'B', why: 'probe' };
-        this.dataset.tier = 'B';
-        this.scene.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-        this.#resize();
-        this.#probe();
-      } else if (this.tier.tier === 'B' && med > 33) {
-        this.#fallback(true);
-      }
-    };
-    requestAnimationFrame(step);
-  }
-
-  #contextLost(e) {
-    e.preventDefault();
-    this.losses = (this.losses || 0) + 1;
-    this.#fallback(this.losses >= 2);
-    if (this.losses < 2) {
-      // Een nieuw canvas en een nieuwe scene uit de GLB die nog in het geheugen staat.
-      setTimeout(() => { if (this.isConnected) this.#boot(); }, 400);
-    }
-  }
-
-  #fallback(offerOptIn) {
-    this.#teardown();
-    this.dataset.tier = 'P';
-    if (offerOptIn && this.view3d) {
-      this.view3d.hidden = false;
-      this.view3d.onclick = () => { this.view3d.hidden = true; this.losses = 0; this.#boot(); };
-    }
-  }
-
-  #teardown() {
-    if (this.nearIO) this.nearIO.disconnect();
-    if (this.viewIO) this.viewIO.disconnect();
-    if (this.ro) this.ro.disconnect();
-    if (this.onVis) document.removeEventListener('visibilitychange', this.onVis);
-    if (this.scene) {
-      try { this.scene.dispose(); } catch { /* context al weg */ }
-      this.scene = null;
-    }
-    if (this.canvas) { this.canvas.remove(); this.canvas = null; }
-    if (this.stage) this.stage.hidden = true;
-    const orbit = this.querySelector('[data-a3d-orbit]');
-    if (orbit) orbit.hidden = true;
-    if (this.engaged) this.#engage(false);
-    this.#hideHint(false);
-    this.dataset.live = 'false';
-    this.entered = false;
-    delete this.dataset.entered;
+  /** Bediening van de lus: gebaar weg, en 5 s na de laatste invoer terug. */
+  #touched(blijft) {
+    this.#hintOff();
+    if (!blijft) this.#hintArm(HINT_REST);
   }
 
   /* ---------------------------------------------------------- draaien */
@@ -373,14 +420,13 @@ class VeyrAurelis3D extends HTMLElement {
    */
   #wireStage() {
     const st = this.stage;
-    if (!st || st.dataset.wired) { if (st) st.hidden = false; return; }
-    st.dataset.wired = 'true';
-    st.hidden = false;
     const orbit = this.querySelector('[data-a3d-orbit]');
-    if (orbit) {
-      orbit.hidden = false;
-      orbit.addEventListener('click', () => this.#engage(!this.engaged));
-    }
+    if (!st) return;
+    st.hidden = false;
+    if (orbit) orbit.hidden = false;
+    if (st.dataset.wired) { this.#engage(this.engagePref !== false); return; }
+    st.dataset.wired = 'true';
+    if (orbit) orbit.addEventListener('click', () => { this.engagePref = !this.engaged; this.#engage(this.engagePref); });
     this.#engage(true);
     const punten = new Map();
     let sleep = null;     // één vinger of muis
@@ -390,7 +436,8 @@ class VeyrAurelis3D extends HTMLElement {
 
     st.addEventListener('pointerdown', (e) => {
       if (!this.scene) return;
-      this.#hideHint(true);
+      this.touching = true;
+      this.#touched(true);
       punten.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (punten.size === 2 && (this.engaged || e.pointerType !== 'touch')) {
         const [a, b] = [...punten.values()];
@@ -438,6 +485,10 @@ class VeyrAurelis3D extends HTMLElement {
     const einde = (cancel) => (e) => {
       punten.delete(e.pointerId);
       if (knijp && punten.size < 2) knijp = null;
+      if (punten.size === 0) {
+        this.touching = false;
+        this.#touched(false);
+      }
       if (!sleep || e.pointerId !== sleep.id) return;
       const tik = !sleep.on && !cancel && performance.now() - sleep.t0 < 300;
       if (sleep.on && this.scene) this.scene.dragEnd(cancel);
@@ -455,7 +506,7 @@ class VeyrAurelis3D extends HTMLElement {
       if (!this.scene) return;
       if (!(this.engagedMouse || e.ctrlKey)) return;   // anders: de pagina scrolt
       e.preventDefault();
-      this.#hideHint(true);
+      this.#touched(false);
       const k = e.ctrlKey ? 0.01 : 0.0016;
       this.scene.zoomBy(Math.exp(-e.deltaY * k));
     }, { passive: false });
@@ -473,7 +524,7 @@ class VeyrAurelis3D extends HTMLElement {
       else if (k === 'Home' || k === '0') this.scene.resetView();
       else return;
       e.preventDefault();
-      this.#hideHint(true);
+      this.#touched(false);
     });
     st.addEventListener('focus', () => this.scene && this.scene.setFocus(true));
     st.addEventListener('blur', () => this.scene && this.scene.setFocus(false));
@@ -536,6 +587,7 @@ class VeyrAurelis3D extends HTMLElement {
   #choose(i, size) {
     const sameColour = i === this.index;
     const sameSize = size === undefined || size === this.size;
+    this.#touched(false);
     this.index = i;
     if (size !== undefined) this.size = size;
     this.#syncUI(true);
@@ -668,6 +720,16 @@ class VeyrAurelis3D extends HTMLElement {
     this.ctaLabel = cta.querySelector('[data-a3d-cta-label]');
     cta.hidden = false;
     if (native) native.classList.add('veyr-a3d__cta-wrap--replaced');
+    this.#fitCta();
+    if ('ResizeObserver' in window) {
+      let breed = cta.clientWidth;
+      new ResizeObserver(() => {
+        if (cta.clientWidth === breed) return;
+        breed = cta.clientWidth;
+        this.#fitCta();
+      }).observe(cta);
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => this.#fitCta());
     cta.addEventListener('click', () => {
       if (cta.hasAttribute('data-disabled') || cta.dataset.state === 'adding') return;
       const inner = this.form.querySelector('form');
@@ -686,7 +748,61 @@ class VeyrAurelis3D extends HTMLElement {
     if (!this.cta) return;
     this.cta.dataset.state = st;
     if (this.ctaLabel) {
-      this.ctaLabel.textContent = st === 'adding' ? 'Adding' : st === 'added' ? 'Added' : (this.ctaIdleText || this.dataset.ctaLabel || 'Add to cart');
+      const tekst = st === 'adding' ? 'Adding' : st === 'added' ? 'Added' : (this.ctaIdleText || this.dataset.ctaLabel || 'Add to cart');
+      if (this.ctaLabel.textContent !== tekst) {
+        this.ctaLabel.textContent = tekst;
+        this.#fitCta();
+      }
+    }
+  }
+
+  /**
+   * (v10) Het knoplabel past altijd op één regel, in elke taal: eerst minder
+   * letterafstand, dan een kleinere letter, als laatste zonder tasicoon. Een
+   * Nederlandse winkel toonde "Aan winkelwagen toevoegen" afgeknipt tot
+   * "WINKELWAGEN TOEVOEG". Meet alleen bij een nieuwe tekst, een andere
+   * knopbreedte en na het laden van het lettertype; nooit per beeld.
+   */
+  #fitCta() {
+    const cta = this.cta;
+    const lab = this.ctaLabel;
+    if (!cta || !lab || cta.hidden) return;
+    const icon = cta.querySelector('.veyr-a3d__cta-icon');
+    cta.style.removeProperty('--ls');
+    cta.style.removeProperty('font-size');
+    cta.removeAttribute('data-tight');
+    cta.removeAttribute('data-wrap');
+    const past = (regels) => {
+      const cs = getComputedStyle(cta);
+      const ruimte = cta.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      if (!(ruimte > 0)) return true;   // niet zichtbaar: niets te meten
+      const gap = parseFloat(cs.columnGap) || 0;
+      const ic = icon && getComputedStyle(icon).display !== 'none' ? icon.offsetWidth + gap : 0;
+      const ls = parseFloat(getComputedStyle(lab).letterSpacing) || 0;
+      if (Math.max(lab.offsetWidth, lab.scrollWidth) - ls + ic > ruimte + 0.5) return false;
+      if (regels === 1) return true;
+      const lh = parseFloat(getComputedStyle(lab).lineHeight) || parseFloat(cs.fontSize) * 1.15;
+      return lab.offsetHeight <= lh * regels + 1 && lab.offsetHeight <= cta.clientHeight;
+    };
+    if (past(1)) return;
+    // Volgorde: eerst lucht tussen de letters weg, dan het (overbodige) tasje,
+    // dan pas twee regels, en als allerlaatste de letter zelf kleiner.
+    // Leesbaarheid gaat voor sier: liever twee regels dan een te kleine letter.
+    const fs0 = parseFloat(getComputedStyle(cta).fontSize) || 12;
+    const ls0 = (parseFloat(getComputedStyle(lab).letterSpacing) || 0) / fs0;
+    const stappen = [];
+    for (const v of [0.22, 0.16, 0.11]) if (v < ls0 - 0.005) stappen.push([v, false, 1, 1]);
+    const ls1 = Math.min(ls0, 0.11);
+    stappen.push([ls1, true, 1, 1], [0.07, true, 1, 1], [0.07, true, 0.94, 1],
+      [ls1, true, 1, 2], [0.07, true, 1, 2], [0.07, true, 0.94, 2], [0.07, true, 0.88, 2],
+      [0.05, true, 0.82, 2], [0.04, true, 0.76, 2]);
+    for (const [ls, krap, k, regels] of stappen) {
+      cta.style.setProperty('--ls', `${ls}em`);
+      cta.toggleAttribute('data-tight', krap);
+      cta.toggleAttribute('data-wrap', regels > 1);
+      if (k === 1) cta.style.removeProperty('font-size');
+      else cta.style.fontSize = `${(fs0 * k).toFixed(2)}px`;
+      if (past(regels)) return;
     }
   }
 
@@ -727,6 +843,7 @@ class VeyrAurelis3D extends HTMLElement {
       const se = sec % 60;
       count.textContent = `${d > 0 ? d + 'D ' : ''}${p2(h)}:${p2(mi)}:${p2(se)}`;
     };
+    this.countTick = tick;
     tick();
     if (!this.saleOver) this.countT = setInterval(tick, 1000);
   }

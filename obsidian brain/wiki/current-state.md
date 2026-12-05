@@ -8,14 +8,14 @@ type: current-state
 status: current
 confidence: confirmed
 updated: 2026-12-05
-verified_at: 2026-12-05T17:03:00Z
+verified_at: 2026-12-05T19:51:00Z
 verified_scopes:
   git_remote: 2026-08-24T08:40:47+02:00
   target_theme: 2026-09-02T15:36:00Z
   fable_theme: 2026-09-07T23:42:00Z
   installed_apps: 2026-08-22
   higgsfield_account: 2026-09-20
-  themes: 2026-12-05T17:03:00Z
+  themes: 2026-12-05T19:51:00Z
   shopify_admin: 2026-09-02T12:18:00Z
   public_storefront: 2026-09-02T12:21:00Z
   catalog: 2026-09-02T12:20:00Z
@@ -268,7 +268,7 @@ Deze meting dekt storefront, policies, kortingen en kanaalpublicatie op 24-08. Z
 
 **NeuroViz Jewelry AI Retouching** is geïnstalleerd met brede lees-/schrijfrechten voor producten en Shopify Admin, maar niet voor orders, klanten of betalingen. Saldo: **160 credits**; uitgegeven: **€0**. Eén testoutput staat alleen in de app; niets is naar een product geschreven. Beoordeling: [[productfotografie]].
 
-## Themastaat — `themes` · alle twaalf rijen hermeten 2026-12-05 ~12:01Z; MAIN en 3D-draft 17:02Z
+## Themastaat — `themes` · alle twaalf rijen hermeten 2026-12-05 ~12:01Z; MAIN en 3D-draft ~19:48Z
 
 > [!danger] MAIN is opnieuw gewisseld: **`204946178382` "Fable + Ambassadors 21-09"** is de live winkel
 > Gemeten via `themes(first: 20)`: rol `MAIN`, `updatedAt` 2026-09-30T08:13:55Z; FABLE `203734876494` staat met **dezelfde tijdstempel** op `UNPUBLISHED` — dat is de wissel, buiten deze sessies om. Daarmee staat de AURELIS-Ravine-sectie, die in september in deze draft werd gebouwd, op MAIN: de kopie van MAIN draagt `sections/veyr-aurelis-ravine.liquid` (md5 `baeb2770…`) en `assets/veyr-aurelis-ravine.js` (`066c8420…`), gelijk aan wat toen werd uitgerold, en `templates/index.json` zet `veyr_aurelis_ravine` direct na de hero. Status: `gepubliceerd`, **niet** live-geverifieerd met een schone bezoeker.
@@ -277,7 +277,7 @@ Deze meting dekt storefront, policies, kortingen en kanaalpublicatie op 24-08. Z
 |---|---|---|---|
 | **Fable + Ambassadors 21-09** | `204946178382` | **MAIN** | 2026-09-30T08:13:55Z |
 | Fable (vorige MAIN) | `203734876494` | UNPUBLISHED | 2026-09-30T08:13:55Z |
-| **VEYR AURELIS 3D draft 03-12** (kopie van MAIN) | `211644678478` | UNPUBLISHED | 2026-12-05T17:01:34Z (laatste bestandsschrijving, v9; hermeten ~17:02Z) |
+| **VEYR AURELIS 3D draft 03-12** (kopie van MAIN) | `211644678478` | UNPUBLISHED | 2026-12-05T19:47:27Z (laatste bestandsschrijving, v10; hermeten ~19:48Z) |
 | VEYR optimization review 15-10 (buiten sessies, inhoud onbekend) | `206910947662` | UNPUBLISHED | 2026-10-15T13:35:53Z |
 | Kopie van Fable | `204210241870` | UNPUBLISHED | 2026-09-11T23:21:41Z |
 | Kopie van VEYR scroll-intro draft 21-08 | `202626138446` | UNPUBLISHED | 2026-09-12T15:37:08Z |
@@ -285,7 +285,7 @@ Deze meting dekt storefront, policies, kortingen en kanaalpublicatie op 24-08. Z
 
 Daarnaast vijf oudere ongepubliceerde kopieën uit augustus (`202048012622`, `202140418382`, `202437263694`, `202546741582`, `202548609358`): twaalf thema's in totaal, de nieuwe 3D-draft meegerekend.
 
-**In de 3D-draft `211644678478` (`in-draft`, v9 sinds 05-12 ~17:01Z):** sectie `veyr-aurelis-3d` op de plek van Ravine; Ravine blijft in de template op `disabled: true`. v9 (05-12, Serhats vraag): boven alleen de naam ("L'Original" + "AURELIS") in bewegend zilver; onderaan een gefacetteerd prijskaartje en een geanimeerde add-to-cart in plaats van slide-to-add; water dat nooit stilvalt (deining + windvlaag, rimpels doven na een plons uit in plaats van te bevriezen, ambient op alle niveaus); een handgebaar voor draaien en zoomen. Een actieweergave (doorgestreepte `compare_at_price` + aftelpil tot `sale_ends`) is ingebouwd maar staat **uit** (`sale_on: false`): de €70 → €42,50 die Serhat vroeg kan niet live zolang €70 geen 30 dagen de echte prijs was (art. VI.18 WER, [[veyr-prijsarchitectuur]]). Prijzen en `compareAtPrice` niet aangeraakt. Teruggelezen ~17:02Z, byte-exact gelijk aan de lokale bron: sectie `019f17e7…` (35.206 B), CSS `128fa862…` (38.180 B, v9.1 ~17:10Z: knoptekst past nu ook op 320–390 px; via staged upload, dus niet geminificeerd), boot `ffea76c5…` (29.061 B), `templates/index.json` `472c975a…` (20.470 B; `bundle_filename` v8, `sale_on` uit). In Files (READY): bundel v8 `b32d5549…` (702.287 B); posters v7, GLB v5 `fc341a5d…` en rotsatlas v2 ongewijzigd; v3–v7-bestanden staan er nog. In de draft-preview ~17:02Z mobiel 375 px en desktop 1280 px (emulatie): bundel v8 van de CDN geladen, tier A, live, prijs €39,99 zonder actie, add-to-cart zichtbaar, geen consolefouten. Lokaal: add-to-cart verstuurt het themaformulier één keer en loopt adding → added → idle. Niet getest: echte telefoon, echte winkelwagen in de draft (laatste meting variant-ID 04-12, v2). MAIN `204946178382` ongewijzigd (`updatedAt` 2026-09-30T08:13:55Z, hermeten ~17:02Z). Eerdere uitrollen v2–v8 met checksums: README. Details en bewijs: [[veyr-store]] en `assets/visuals/aurelis-3d/README.md`.
+**In de 3D-draft `211644678478` (`in-draft`, v10 sinds 05-12 ~19:47Z):** sectie `veyr-aurelis-3d` op de plek van Ravine; Ravine blijft in de template op `disabled: true`. Opbouw sinds v9: boven alleen de naam ("L'Original" + "AURELIS") in bewegend zilver, onderaan een gefacetteerd prijskaartje en een geanimeerde add-to-cart, water dat nooit stilvalt. v10 (05-12, op Serhats iPhone-melding: bevroren in energiebesparing, knop "View in 3D", geen handgebaar, Nederlandse knoptekst afgekapt): geen posterterugval en geen activatieknop meer; een regelaar verlaagt bij trage beelden alleen de scherpte (7 treden), het water houdt 30 fps; handgebaar om de 5 s zolang niemand de lus bedient; de knoptekst past zichzelf in (op `/nl` twee regels); GLTFLoader vervangen door een eigen GLB-lezer, bit voor bit dezelfde geometrie (bundel −8,9 %, over de lijn −17,8 KB). Actieweergave staat **uit** (`sale_on: false`): de €70 → €42,50 die Serhat vroeg kan niet live zolang €70 geen 30 dagen de echte prijs was (art. VI.18 WER, [[veyr-prijsarchitectuur]]). Prijzen en `compareAtPrice` niet aangeraakt. Teruggelezen ~19:48Z, byte-exact gelijk aan de lokale bron: sectie `69a4c5e3…` (35.590 B), CSS `4e7e73c0…` (40.334 B), boot `d6324b23…` (35.160 B), `templates/index.json` `3b7a0ef5…` (20.470 B; `bundle_filename` v9, `sale_on` uit). In Files (READY): bundel v9 `1785f7d0…` (639.927 B, CDN-download gelijk); posters v7, GLB v5 `fc341a5d…` en rotsatlas v2 ongewijzigd; bundels v1–v8 staan er nog. Draft-preview ~19:50Z (ingebouwde browser, emulatie 390 px op `/` en `/nl`, desktop 1024 px): bundel v9 geladen, tier A, live, handgebaar aan, geen "View in 3D"; op `/nl` "Aan winkelwagen toevoegen" op twee regels binnen de knop. Niet getest: een echte iPhone (met en zonder energiebesparing), een echte winkelwagen in de draft. MAIN `204946178382` ongewijzigd (`updatedAt` 2026-09-30T08:13:55Z, hermeten ~19:48Z). Uitrollen v2–v10 met checksums: README. Details en bewijs: [[veyr-store]] en `assets/visuals/aurelis-3d/README.md`.
 
 **Product AURELIS (`catalog`-deel, 03-12):** optie 1 `Colorway` met zeven waarden in deze volgorde (Gold-tone / Clear … Silver-tone / Royal Blue), optie 2 `Size` (17 CM, 19 CM), veertien varianten, alle `availableForSale`, €39,99; de twaalf oudere varianten dragen nog `compareAtPrice` €89,99, de twee Royal Blue-varianten niet.
 

@@ -1,10 +1,49 @@
 # AURELIS DREMPEL — interactieve 3D-sectie
 
-Status: **`in-draft`** (v9, 2026-12-05; v3–v8 eerder dezelfde dag) op het ongepubliceerde thema `211644678478` "VEYR AURELIS 3D draft 03-12" (kopie van MAIN `204946178382`, gemaakt 2026-12-03). Niet gepubliceerd, niet live-geverifieerd. Ravine staat in die draft nog in `templates/index.json`, maar op `disabled: true`, zodat terugschakelen één vinkje is.
+Status: **`in-draft`** (v10, 2026-12-05 ~19:47Z; v3–v9.1 eerder dezelfde dag) op het ongepubliceerde thema `211644678478` "VEYR AURELIS 3D draft 03-12" (kopie van MAIN `204946178382`, gemaakt 2026-12-03). Niet gepubliceerd, niet live-geverifieerd. Ravine staat in die draft nog in `templates/index.json`, maar op `disabled: true`, zodat terugschakelen één vinkje is.
 
 Eén AURELIS-lus zweeft boven haar echte spiegelbeeld in donker Tiffany-blauw water, voor een karmijnrode zonsondergang met de zon midden in de lus, tussen donkere kristalrotspartijen die in de kleur van de gekozen colorway gloeien. Kies je een kleur of maat, dan draait de lus eerst terug naar rust en duikt dan: de sluiting gaat als laatste onder, onder water wisselt de colorway, en de sluiting komt als eerste terug. De lus draait volledig rond op twee assen en kan dichterbij en verder weg. Ontwerp en motivering van v1: [ONTWERPBRIEF.md](ONTWERPBRIEF.md) (status `voorstel`; afwijkingen hieronder).
 
-![v9 in de draft, mobiel](beelden/v9-draft-mobiel.jpg)
+![v10 in de draft, mobiel 390 px, Nederlandse winkel](beelden/v10-draft-mobiel-nl.jpg)
+
+## v10 (05-12) — altijd live, ook in energiebesparing; handgebaar om de 5 s; lichter
+
+Serhats melding (iPhone, energiebesparing aan): de sectie bevroor en toonde een knop "View in 3D", het handgebaar was nooit te zien, de Nederlandse knop werd "WINKELWAGEN TOEVOEG", en alles haperde. Vraag: altijd actief, geen activatieknop, direct interactief 3D, het gebaar om de 5 s, en daarna alles zo goed mogelijk comprimeren zonder kwaliteitsverlies.
+
+| Wat | Oorzaak en uitvoering |
+|---|---|
+| Bevroren + "View in 3D" | iOS in energiebesparing begrenst `requestAnimationFrame` op 30 Hz (33,3 ms per beeld). De boot mat na de entree de mediaan beeldtijd: boven 20 ms ging tier A naar B, boven 33 ms viel hij terug op de poster met "View in 3D". 33,3 > 33: elke iPhone in energiebesparing viel dus terug. Nu is er geen meting vooraf en geen posterterugval meer. Een regelaar (`scene.js` `govern`) telt na elk beeld de te late beelden (> 48,7 ms, een gemiste vsync bij 30 fps); zijn 10 van 40 te laat, dan gaat de **scherpte** één trede omlaag (7 treden, `QUALITY`: DPR 2 → 0,75, spiegelresolutie, MSAA, steenkaatsingen). Na ±16 s rust één keer per trede terug omhoog. Het water houdt 30 fps. Alleen zonder WebGL2 of half-float blijft de poster (tier P). Start: desktop trede 0, touch trede 1, zwak toestel/databesparing trede 2. |
+| Haperen | Het water viel bij `dtEma > 30 ms` terug op 15 fps, en de rimpels liepen per beeld (dus sneller of trager met de framerate). Nu: altijd 30 fps, rimpels op vaste 120 stappen per seconde (framerate-onafhankelijk), en een framebegrenzer met 20 % marge tegen vsync-jitter. Daarnaast: opbouw in stukken (`pauze()` tussen zware stappen); de rotsatlas eerst buiten de hoofdthread gedecodeerd (`img.decode()`), dan één textuur per beeld naar de GPU. CSS animeert alleen nog `transform`/`opacity`: de titelglans is een crossfade van `::before`/`::after` in plaats van `background-position`, de schaduw van het kaartje een statische `::before` in plaats van `filter` op een geanimeerde ouder, en er is geen `backdrop-filter` meer over het canvas. Buiten beeld staat alles stil: 0 beelden, CSS-animaties op pauze. |
+| Herstel | Contextverlies (iOS ruimt GPU-geheugen op): automatisch opnieuw opgebouwd, één trede lichter, tot 4×. Laadfout: 3 pogingen met cache-bust. De poster blijft onder het ondoorzichtige canvas liggen, dus nooit een zwart gat. |
+| Handgebaar | Was één keer per sessie (`sessionStorage`) en kwam pas na de meting, dus bij een terugval nooit. Nu: 2,6 s na binnenkomst, in een cyclus van 11 s (6 s demo, 5 s rust) zolang de sectie in beeld is en niemand de lus bedient. Het verdwijnt bij aanraken en komt 5 s na loslaten terug. |
+| Knoptekst | De knop past zijn label zelf in (`#fitCta`): eerst minder letterafstand, dan valt het tasje weg, dan twee regels ("AAN WINKELWAGEN / TOEVOEGEN"), en pas als laatste een kleinere letter. Leesbaarheid gaat voor sier. |
+| Compressie zonder kwaliteitsverlies | GLTFLoader (met SkeletonUtils en BufferGeometryUtils) is vervangen door een eigen GLB-lezer (`web/src/glb.js`, ~60 regels). Die geeft bit voor bit dezelfde geometrie: positie, normaal, index en bounding box van alle vier onderdelen, gecontroleerd met `glbtest.js`. Bundel 702.287 → 639.927 B (−8,9 %); over de lijn (Shopify-brotli) 187.003 → 169.197 B (−17,8 KB). Thema-CSS en -boot serveert Shopify al geminificeerd en met brotli. De rotsatlas levert de CDN al als AVIF (−10 % t.o.v. WebP). Posters en GLB bleven ongewijzigd: verder verkleinen kost kwaliteit, want de posters moeten pixelgelijk blijven aan het eerste 3D-beeld en kwantiseren verschuift de facetten. |
+
+Gemeten 05-12 (lokaal, 390 px touch):
+- 30 Hz nagebootst: precies 30 beelden per seconde (33,3 ms), 0 te late, trede blijft 1.
+- Nagebootste trage GPU (60 ms per Mpx): trede 1 → 2, daarna stabiel.
+- Extreem traag (200 ms per Mpx): binnen ±12 s naar trede 6, daarna stabiel 30 fps.
+- Contextverlies: binnen 1,7 s herbouwd, één trede lichter.
+- Buiten beeld: 0 beelden.
+- Handgebaar: aan na 2,59 s, uit bij slepen, weer aan 5,07 s na loslaten.
+- Knop: NL op 320–430 px twee regels van 11–12 px binnen de knop; EN één regel.
+
+Draft-preview, 390 px (NL en EN) en desktop 1024 px: tier A, live, gebaar aan, geen "View in 3D", bundel v9 geladen; op `/nl` de knop op twee regels. Niet getest: een echte iPhone, met en zonder energiebesparing.
+
+![v10 in de draft, desktop, Nederlandse winkel](beelden/v10-draft-desktop-nl.jpg)
+
+## Uitrol v10 (05-12), nagemeten via de Admin API
+
+| Bestand | Waar | Bytes | md5 |
+|---|---|---|---|
+| `sections/veyr-aurelis-3d.liquid` | thema `211644678478` | 35.590 | `69a4c5e3…` (byte-exact, CRLF) |
+| `assets/veyr-aurelis-3d.css` | thema | 40.334 | `4e7e73c0…` (byte-exact; de winkel serveert 28.482 B geminificeerd) |
+| `assets/veyr-aurelis-3d-boot.js` | thema | 35.160 | `d6324b23…` (byte-exact; de winkel serveert 20.594 B geminificeerd) |
+| `templates/index.json` | thema | 20.470 | `3b7a0ef5…` (alleen `bundle_filename` v8 → v9) |
+| `veyr-aurelis-3d-bundle-v9.js` | Files (READY) | 639.927 | `1785f7d0…` (CDN-download gelijk) |
+| posters, GLB, rotsatlas | — | — | ongewijzigd (v7, v5, v2) |
+
+Het thema bleef `UNPUBLISHED`; MAIN `204946178382` niet aangeraakt (laatst gewijzigd 2026-09-30T08:13:55Z, hermeten 05-12 ~19:47Z). Terug naar v9.1: `theme/` uit commit `e19a193` (met `index-3d-05-12-v9.json`) en `bundle_filename` op `veyr-aurelis-3d-bundle-v8.js`.
 
 ## v9 (05-12) — alleen de naam boven, kaartje en knop onder, water dat nooit stilvalt
 
@@ -30,7 +69,7 @@ Serhats vraag (samengevat): boven alleen "L'Original Aurelis" in clean zilver, g
 
 Gemeten 05-12: lokaal 320–414 px (actie aan en uit), 1024 px en 1440 px; add-to-cart verstuurt één keer het formulier en loopt adding → added → idle; geen consolefouten. In de draft-preview mobiel 375 px en desktop 1280 px: tier A, live, bundel v8 geladen, geen consolefouten, actie uit, prijs €39,99. Niet getest: een echte telefoon en een echte winkelwagen in de draft.
 
-## Uitrol v9 (05-12), nagemeten via de Admin API
+## Uitrol v9 (05-12), nagemeten via de Admin API (vervangen)
 
 | Bestand | Waar | Bytes | md5 |
 |---|---|---|---|
@@ -149,9 +188,9 @@ Gemeten in de draft-preview (05-12, 375 × 812 en 1280 × 800): tier A, `data-en
 |---|---|
 | `blender/` | `veyr_aurelis_build.py` bouwt de schakel procedureel (steen 57 vlakken, zetting met pootjes, lichtgat en vensters, sluiting, beugel; v2 met `rond_af`-bevels, v3 met de nieuwe sluiting) en exporteert de GLB. `sluiting_render.py` rendert de Cycles-closeups van de sluiting (binnen, buiten, zij). `rocks_render.py` rendert de twee rotspartijen (basis + gloed), `rotsen_pak.py` pakt ze in de twee web-atlassen met doorgetrokken randkleur, `rots_voorbeeld.py` maakt een getint controlebeeld. `veyr_aurelis_ref.py` rendert de Cycles-ijking in de fotopose. `vergelijkblad.py` en `kleurmeting.py` zetten die naast de productfoto's en meten de kleur. |
 | `model/` | `veyr-aurelis-link-v5.glb` (v6: 173.148 B, md5 `fc341a5d…`, alleen onderdelen; de ring wordt in JS gezet), `veyr-aurelis-rotsen-{basis,gloed,zon}-v2.webp` + `rotsen-atlas.json` (atlas v2, 1693 × 1800, rijen links/rechts/ver; de waarden staan ook vast in `rocks.js`), `ring_17.json`/`ring_19.json` (pariteitsreferentie), `bouwrapport.json` (GLB v5). `-v1`–`-v4.glb` en de rotsatlas v1 blijven als vervangen versies. |
-| `web/src/` | three.js-scene: `ring.js` (zelfde ringoplosser als Blender), `stone.js` (eigen straaltrace door de facetten + zonnespiegeling), `sparkle.js` (fonkeling), `sky.js` (lucht en zonrichting, gedeeld met het water), `studio.js` (omgevingslicht), `water.js` (planaire spiegel, golven, bodem, caustics, zonnepad, wit water en schuim op de GPU), `rocks.js` (rotsvlakken, tint per colorway, tegenlicht, voetschuim, uitsnede per kader), `spray.js` (spatwater van een duik), `choreo.js` (duik, opkomst, entree-draai), `scene.js` (camera, rotatie, zoom, optillen), `mount.js` (bundel-ingang), `dev.js` (testpagina). `sectie-test.html` is de lokale sectietest met de echte themamarkup. |
-| `theme/` | De drie themabestanden zoals uitgerold, plus de uitgerolde `templates/index.json` (`index-3d-05-12-v7.json`; `-05-12-v6` is v6, `-05-12-v5` v5, `-05-12-v4` v4, `-05-12-v3` v3, `-04-12` v2, `-03-12` v1). |
-| `beelden/` | Bewijs. v7: `v7-zon-voor-na.jpg`, `v7-schuim-voor-na.jpg` (v6 links, v7 rechts), `v7-desktop-rood.jpg`, `v7-posters-blad.jpg`, `v7-draft-mobiel.jpg` (draft-preview 05-12). v6: `v6-voor-na-lucht.jpg` (v5 links, v6 rechts), `v6-schakels-glad.jpg` (zetting v5 tegenover v6), `v6-stenen-helderder.jpg`, `v6-sluiting-ongewijzigd.jpg`, `v6-kleuren-blad.jpg` (zeven colorways), `v6-sterren-meteoor.jpg`, `v6-overgang-sectie.jpg` (sectietest met donkere sectie erboven), `v6-posters-blad.jpg`, `v6-draft-mobiel.jpg` en `v6-draft-desktop.jpg` (draft-preview 05-12). v5: `v5-posters-blad.jpg` (19 cm: mobiel boven, desktop onder, alle zeven colorways), `v5-draft-mobiel.jpg` (draft-preview 05-12), `v5-draft-desktop.jpg` (desktopposter Royal Blue), `v5-kleuren-duik-blad.jpg` (desktop, de zeven kleuren midden in een duik). v4: `v4-posters-blad.jpg` (19 cm, mobiel links en desktop rechts, alle zeven colorways), `v4-draft-mobiel.jpg` en `v4-draft-desktop.jpg` (draft-preview 05-12). v3: `v3-sluiting-blad.jpg`, `v3-rotsen-voorbeeld.jpg`, `v3-posters-blad.jpg` (alle 28 posters), `v3-draft-mobiel.jpg` en `v3-draft-desktop.jpg` (draft-preview 05-12). v2: `v2-sluiting-blad.jpg` (Cycles-closeups sluiting), `v2-posters-blad.jpg`, `v2-draft-mobiel.jpg` en `v2-draft-desktop.jpg` (draft-preview 04-12). v1: G1-vergelijking, kleuren, wissel, kringen, poster. |
+| `web/src/` | three.js-scene: `ring.js` (zelfde ringoplosser als Blender), `stone.js` (eigen straaltrace door de facetten + zonnespiegeling), `sparkle.js` (fonkeling), `sky.js` (lucht en zonrichting, gedeeld met het water), `studio.js` (omgevingslicht), `water.js` (planaire spiegel, golven, bodem, caustics, zonnepad, wit water en schuim op de GPU), `rocks.js` (rotsvlakken, tint per colorway, tegenlicht, voetschuim, uitsnede per kader), `spray.js` (spatwater van een duik), `choreo.js` (duik, opkomst, entree-draai), `scene.js` (camera, rotatie, zoom, optillen, v10: kwaliteitsregelaar), `glb.js` (v10: eigen GLB-lezer in plaats van GLTFLoader; `glbtest.js` vergelijkt hem bit voor bit met GLTFLoader), `mount.js` (bundel-ingang), `dev.js` (testpagina). `sectie-test.html` is de lokale sectietest met de echte themamarkup. |
+| `theme/` | De drie themabestanden zoals uitgerold, plus de uitgerolde `templates/index.json` (`index-3d-05-12-v10.json`; `-05-12-v9` is v9, `-05-12-v7` v7, `-05-12-v6` v6, `-05-12-v5` v5, `-05-12-v4` v4, `-05-12-v3` v3, `-04-12` v2, `-03-12` v1). |
+| `beelden/` | Bewijs. v10: `v10-draft-mobiel-nl.jpg` (draft-preview `/nl`, 390 px, knop op twee regels), `v10-draft-desktop-nl.jpg` (desktop 1024 px). v9: `v9-draft-mobiel.jpg`, `v9-hint-knijpen.png`, `v9-sale-mockup-lokaal.jpg`. v7: `v7-zon-voor-na.jpg`, `v7-schuim-voor-na.jpg` (v6 links, v7 rechts), `v7-desktop-rood.jpg`, `v7-posters-blad.jpg`, `v7-draft-mobiel.jpg` (draft-preview 05-12). v6: `v6-voor-na-lucht.jpg` (v5 links, v6 rechts), `v6-schakels-glad.jpg` (zetting v5 tegenover v6), `v6-stenen-helderder.jpg`, `v6-sluiting-ongewijzigd.jpg`, `v6-kleuren-blad.jpg` (zeven colorways), `v6-sterren-meteoor.jpg`, `v6-overgang-sectie.jpg` (sectietest met donkere sectie erboven), `v6-posters-blad.jpg`, `v6-draft-mobiel.jpg` en `v6-draft-desktop.jpg` (draft-preview 05-12). v5: `v5-posters-blad.jpg` (19 cm: mobiel boven, desktop onder, alle zeven colorways), `v5-draft-mobiel.jpg` (draft-preview 05-12), `v5-draft-desktop.jpg` (desktopposter Royal Blue), `v5-kleuren-duik-blad.jpg` (desktop, de zeven kleuren midden in een duik). v4: `v4-posters-blad.jpg` (19 cm, mobiel links en desktop rechts, alle zeven colorways), `v4-draft-mobiel.jpg` en `v4-draft-desktop.jpg` (draft-preview 05-12). v3: `v3-sluiting-blad.jpg`, `v3-rotsen-voorbeeld.jpg`, `v3-posters-blad.jpg` (alle 28 posters), `v3-draft-mobiel.jpg` en `v3-draft-desktop.jpg` (draft-preview 05-12). v2: `v2-sluiting-blad.jpg` (Cycles-closeups sluiting), `v2-posters-blad.jpg`, `v2-draft-mobiel.jpg` en `v2-draft-desktop.jpg` (draft-preview 04-12). v1: G1-vergelijking, kleuren, wissel, kringen, poster. |
 
 ## Bouwen en testen
 
@@ -161,12 +200,12 @@ blender -b --factory-startup --python blender/sluiting_render.py -- blender rend
 blender -b --factory-startup --python blender/rocks_render.py -- rotsen 1200 128   # v2: links, rechts, ver; ROTS=links beperkt
 python blender/rotsen_pak.py rotsen model 800,640,360   # schrijft veyr-aurelis-rotsen-{basis,gloed,zon}.webp; in model/ met -v2 hernoemd
 cd web && npm ci
-npx esbuild src/mount.js --bundle --format=esm --minify --legal-comments=eof --outfile=dist/veyr-aurelis-3d-bundle-v7.js
+npx esbuild src/mount.js --bundle --format=esm --minify --legal-comments=eof --outfile=dist/veyr-aurelis-3d-bundle-v9.js
 npx esbuild src/dev.js --bundle --format=esm --outfile=dist/dev.js
 python devserver.py 8942        # dan http://localhost:8942/web/dev.html (?amb=1 zet levend water aan, ?rocks=0 zonder rotsen)
 ```
 
-`three` is vastgepind op 0.186.1 en `esbuild` op 0.28.2 (`package-lock.json`). Bundel v7 van 05-12: 700.473 B, md5 `0c8c32bd…` (v6: 695.207 B, `5f45bfe4…`). `sectie-test.html` wijst naar de v6-bundel, GLB v5 en rotsatlas v2 (paden van de lokale werkmap; zet ze om naar `model/` als je vanuit deze map serveert) en heeft een vorige en een volgende sectie met eigen achtergrond om beide overgangen te testen. `dev.html?pillow=0` toont de zetting zonder kussennormaal. Posters: `dev.html?w=850&h=500&dpr=2` (mobiel, 1700 × 1000) en `?w=1300&h=500&dpr=2` (desktop, 2600 × 1000), daarna `A.setState(pos, maat)` en `save(...)` per colorway en maat.
+`three` is vastgepind op 0.186.1 en `esbuild` op 0.28.2 (`package-lock.json`). Bundel v9 van 05-12 (v10, zonder GLTFLoader): 639.927 B, md5 `1785f7d0…` (v8: 702.287 B, `b32d5549…`; v7: 700.473 B, `0c8c32bd…`). `sectie-test.html` wijst naar de v6-bundel, GLB v5 en rotsatlas v2 (paden van de lokale werkmap; zet ze om naar `model/` als je vanuit deze map serveert) en heeft een vorige en een volgende sectie met eigen achtergrond om beide overgangen te testen. `dev.html?pillow=0` toont de zetting zonder kussennormaal. Posters: `dev.html?w=850&h=500&dpr=2` (mobiel, 1700 × 1000) en `?w=1300&h=500&dpr=2` (desktop, 2600 × 1000), daarna `A.setState(pos, maat)` en `save(...)` per colorway en maat.
 
 ## Uitrol v7 (05-12), nagemeten via de Admin API (vervangen)
 

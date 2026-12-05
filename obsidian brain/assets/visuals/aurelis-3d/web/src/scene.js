@@ -20,7 +20,7 @@ import {
   NeutralToneMapping, PerspectiveCamera, PMREMGenerator, Quaternion, Scene, Sprite,
   SpriteMaterial, SRGBColorSpace, Vector3, Vector4, WebGLCubeRenderTarget, WebGLRenderer,
 } from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { leesGlb } from './glb.js';
 import { ringFrames } from './ring.js';
 import { buildStudio, disposeStudio } from './studio.js';
 import { bakeClouds, buildSky, disposeSkyBake, SUN_DIR, SKY_SUN_EL } from './sky.js';
@@ -126,14 +126,46 @@ export const ROCK_PLACE = {
   D: { asp: 16 / 9, gloed: 0.0, items: [[-0.78, -0.45, 1.15, 0, 0.63], [0.74, -0.65, 1.3, 0.40, 1], [-0.55, -3.0, 1.7, 0.16, 0.59], [0.58, -3.4, 1.9, 0.41, 0.83]] },
 };
 // (v9) Serhat: "het water mag nooit stilstaan, zo'n grote plas is altijd in
-// beweging". Het water valt niet meer stil: na lange rust en op toestellen
-// die het niet bijhouden zakt alleen de beeldfrequentie, nooit naar nul.
+// beweging". (v10) Ook nooit meer trager: altijd 30 beelden per seconde. Een
+// toestel dat dat niet haalt, krijgt een lagere scherpte (QUALITY), nooit
+// minder beweging. Daarvoor zakte het water na 2 minuten rust naar 20 en op
+// een traag toestel naar 15 beelden per seconde: dat las als haperen.
 const AMBIENT_FPS = 30;        // levend water zonder invoer: hooguit zo vaak
-const AMBIENT_IDLE = 120;      // s zonder invoer, dan zuiniger (AMBIENT_FPS_LOW)
-const AMBIENT_FPS_LOW = 20;
-const AMBIENT_FPS_WEAK = 15;   // toestel haalt gemiddeld < 33 beelden per seconde
 const RIPPLE_HOLD = 7.0;       // s na de laatste impuls: hoogteveld volledig
 const RIPPLE_FADE = 3.0;       // s daarna: het veld vervaagt in de deining
+// (v10) Het hoogteveld rekende 2 stappen per beeld: op 30 Hz (iPhone in
+// energiebesparing) liepen de kringen daardoor half zo snel. Nu een vast
+// aantal stappen per seconde, de demping (0,9965 per stap) is daarop geijkt.
+const SIM_HZ = 120;
+
+/**
+ * (v10) Kwaliteitstreden, van scherp naar licht. Een trede lager kost alleen
+ * scherpte; beweging, vorm, kleur en de 30 beelden per seconde blijven.
+ *   dpr      bovengrens van de pixelratio van het canvas
+ *   refl     pixelratio van de spiegeling (0 = regel van v8: gelijk tot 1,5,
+ *            daarboven 0,6x)
+ *   msaa     randvloeiing in de spiegeling (alleen tier A)
+ *   bounces  lichtstuiters in de steen
+ * De regelaar (govern) zakt een trede als meer dan een kwart van de beelden
+ * trager is dan LATE, en probeert na ~16 s rust eenmalig een trede terug.
+ */
+export const QUALITY = [
+  { dpr: 2, refl: 0, msaa: 4, bounces: 3 },
+  { dpr: 2, refl: 1.2, msaa: 0, bounces: 3 },
+  { dpr: 1.5, refl: 1.0, msaa: 0, bounces: 2 },
+  { dpr: 1.25, refl: 0.85, msaa: 0, bounces: 2 },
+  { dpr: 1.0, refl: 0.75, msaa: 0, bounces: 2 },
+  { dpr: 0.85, refl: 0.65, msaa: 0, bounces: 2 },
+  { dpr: 0.75, refl: 0.55, msaa: 0, bounces: 2 },
+];
+// Een beeld dat later komt dan dit (s) is een hapering: onder ~20 per seconde.
+// Bewust ruim: 30 Hz (energiebesparing) en 30 fps-water zijn geen hapering.
+const LATE = 0.0487;
+const GOV_WINDOW = 40;         // beelden per oordeel
+const GOV_CALM = 12;           // rustige oordelen (~16 s) voor een trede terug
+
+/** Even de hoofdthread teruggeven tussen zware opbouwstappen. */
+const pauze = () => new Promise((res) => setTimeout(res, 0));
 
 function hash01(k) {
   const x = Math.sin(k * 127.1 + 311.7) * 43758.5453;
@@ -191,10 +223,17 @@ export class AurelisScene {
     // draagt en de bezoeker beweging niet heeft uitgezet
     // (v9) ook tier B: het water ademt altijd, alleen niet bij reduced motion
     this.ambient = this.cfg.ambient ?? (!this.cfg.reducedMotion && !this.cfg.photoPose);
-    this.ambFps = this.cfg.tier === 'A' ? AMBIENT_FPS : AMBIENT_FPS_LOW;
+    this.ambFps = AMBIENT_FPS;
     this.ambSpeed = this.ambient ? 1 : 0;
     this.waterTime = 11.3;
-    this.dtEma = 1 / 60;
+    this.simAcc = 0;
+    // (v10) kwaliteitstrede: tier A begint scherp, tier B twee treden lichter
+    const q0 = this.cfg.quality ?? (this.cfg.tier === 'A' ? 0 : 2);
+    this.qLevel = Math.max(0, Math.min(QUALITY.length - 1, q0));
+    this.gov = {
+      on: this.cfg.govern !== false && !this.cfg.preserve && !this.cfg.photoPose,
+      top: this.qLevel, n: 0, late: 0, calm: 0, hold: 0, tries: {},
+    };
     this.colour = this.cfg.colour;
     this.size = this.cfg.size;
     this.q = new Quaternion();
@@ -218,17 +257,23 @@ export class AurelisScene {
       powerPreference: 'high-performance',
       preserveDrawingBuffer: c.preserve,
     });
-    r.setPixelRatio(c.dpr);
+    r.setPixelRatio(this.pixelRatio());
     r.toneMapping = NeutralToneMapping;
     r.toneMappingExposure = c.exposure;
 
     const scene = this.scene = new Scene();
     scene.background = new Color(c.photoPose ? '#EBE7E4' : '#03070c');
 
+    // (v10) De opbouw loopt in stukken met telkens een pauze ertussen: zo
+    // blijft de pagina scrollen en animeren terwijl de 3D in de achtergrond
+    // klaargezet wordt (voorheen één blok van honderden ms op een telefoon).
+    await pauze();
+
     // ---- licht: wereldvaste studio met de zon linksboven
     this.studio = buildStudio(c.studio);
     const pmrem = new PMREMGenerator(r);
     this.envRT = pmrem.fromScene(this.studio.scene, 0, 0.1, 100, { size: 256 });
+    await pauze();
     // (v6) de sluiting en haar klep houden de studio van v5, zonder lichtbanden
     // en warme horizon (Serhat 05-12: "de clasp is perfect")
     const s5 = buildStudio({ ...c.studio, bands: 0, warmAmt: 0 });
@@ -243,18 +288,17 @@ export class AurelisScene {
     this.sun = new DirectionalLight(0xffffff, c.sun);
     this.sun.position.copy(SUN_DIR);
     scene.add(this.sun);
+    await pauze();
 
     // ---- geometrie
     const buf = typeof c.glb === 'string' ? await (await fetch(c.glb)).arrayBuffer() : c.glb;
     this.glbBuffer = buf;
-    const gltf = await new GLTFLoader().parseAsync(buf, '');
+    // (v10) eigen GLB-lezer in plaats van GLTFLoader: zelfde geometrie, bit
+    // voor bit, ~45 KB minder code om te laden en te compileren
+    const delen = leesGlb(buf);
     const part = (naam) => {
-      let found = null;
-      gltf.scene.traverse((o) => {
-        if (!found && o.isMesh && (o.name === naam || o.name.startsWith(naam + '.') || o.name.startsWith(naam + '_'))) found = o;
-      });
+      const found = delen.find((o) => o.name === naam || o.name.startsWith(naam + '.') || o.name.startsWith(naam + '_'));
       if (!found) throw new Error('GLB mist ' + naam);
-      found.updateWorldMatrix(true, false);
       // glTF (y omhoog) terug naar het Blender-schakelframe: X keten, Y bandbreedte, Z naar buiten
       return found.geometry.clone().applyMatrix4(found.matrixWorld).rotateX(Math.PI / 2);
     };
@@ -267,13 +311,14 @@ export class AurelisScene {
     const gLatch = part('VEYR_ClaspLatch');
     this.geos = [gStone, gSetting, gClasp, gLatch];
     this.planes = stonePlanes(gStone);
+    await pauze();
 
     this.metal = new MeshPhysicalMaterial({
       name: 'VEYR_Metal', metalness: 1, roughness: 0.05, envMapIntensity: 1.0,
     });
     this.stoneMat = createStoneMaterial({ planes: this.planes, envTex: this.cubeRT.texture, cup: GEOM.cup });
     const su = this.stoneMat.uniforms;
-    su.uBounces.value = c.tier === 'A' ? 3 : 2;
+    su.uBounces.value = Math.min(QUALITY[this.qLevel].bounces, c.tier === 'A' ? 3 : 2);
     su.uLodK.value = 5000;
     su.uSunDir.value.copy(SUN_DIR);
     // (v6) helderder: meer licht uit de studio door de steen, kortere absorptie
@@ -313,12 +358,14 @@ export class AurelisScene {
 
     // ---- lucht en water
     if (!c.photoPose) {
+      await pauze();
       this.sky = buildSky(c.sky);
       // (v7) de lucht als laatste van het ondoorzichtige werk: waar water,
       // armband of rots al staat, slaat de GPU haar pixels over (diepte 1,0)
       this.sky.mesh.renderOrder = 1;
       scene.add(this.sky.mesh);
-      this.water = new WaterA(r, { samples: c.tier === 'A' ? 4 : 0, sunDir: SUN_DIR, look: c.water, sky: this.sky.uniforms });
+      const msaa = c.tier === 'A' ? QUALITY[this.qLevel].msaa : 0;
+      this.water = new WaterA(r, { samples: msaa, sunDir: SUN_DIR, look: c.water, sky: this.sky.uniforms });
       scene.add(this.water.mesh);
       // (v6) de spiegeling in het water rendert de lucht van v5 (zonder sterren):
       // de lucht zelf is donkerder geworden, het water moest blijven zoals het was
@@ -337,7 +384,7 @@ export class AurelisScene {
       }
       // rotsen links en rechts, getint in de colorway (05-12); laden na de armband
       if (c.rocks) {
-        this.rocks = createRocks(c.rocks, ROCK_SET, this.sky.uniforms, (rk) => this.rocksReady(rk));
+        this.rocks = createRocks(c.rocks, ROCK_SET, this.sky.uniforms, (rk) => this.rocksReady(rk), r);
         scene.add(this.rocks.group);
       }
     }
@@ -346,9 +393,84 @@ export class AurelisScene {
     this.camera = new PerspectiveCamera(24, 1, 0.005, 20);
     this.applyColour(this.colour);
     this.applySize(this.size);
+    await pauze();
     this.resize(this.canvas.clientWidth || 375, this.canvas.clientHeight || 442);
+    await pauze();
     if (r.compileAsync) await r.compileAsync(scene, this.camera);
     this.renderOnce();
+  }
+
+  /** (v10) Pixelratio van het canvas voor de huidige kwaliteitstrede. */
+  pixelRatio() {
+    return Math.min(this.cfg.dpr, QUALITY[this.qLevel].dpr);
+  }
+
+  /**
+   * (v10) Kwaliteitstrede zetten (0 = scherpst). Alleen scherpte: pixelratio,
+   * resolutie en randvloeiing van de spiegeling, lichtstuiters in de steen.
+   */
+  setQuality(lvl) {
+    const n = Math.max(0, Math.min(QUALITY.length - 1, Math.round(lvl)));
+    const Q = QUALITY[n];
+    this.qLevel = n;
+    if (this.stoneMat) this.stoneMat.uniforms.uBounces.value = Math.min(Q.bounces, this.cfg.tier === 'A' ? 3 : 2);
+    if (this.water) {
+      const rt = this.water.mesh.getRenderTarget();
+      const s = this.cfg.tier === 'A' ? Q.msaa : 0;
+      // three bouwt het doel bij het volgende gebruik opnieuw op
+      if (rt.samples !== s) { rt.samples = s; rt.dispose(); }
+    }
+    const r = this.renderer;
+    const pr = this.pixelRatio();
+    if (Math.abs(r.getPixelRatio() - pr) > 1e-3) {
+      r.setPixelRatio(pr);
+      if (this.w) this.resize(this.w, this.h);
+    } else if (this.w) {
+      this.sizeWater();
+    }
+    const g = this.gov;
+    g.hold = this.clock() + 1.2;
+    g.n = g.late = 0;
+    if (this.cfg.onQuality) this.cfg.onQuality(n);
+    if (!this.running) this.renderOnce();
+  }
+
+  /**
+   * (v10) De regelaar: na elk getekend beeld. Telt beelden die later komen dan
+   * LATE. Zodra een kwart van een venster (10 van 40) te laat is, meteen een
+   * trede lichter: een echt trage GPU hoeft dus niet eerst 40 trage beelden
+   * uit te zitten. Pauzes boven 1 s (tabwissel, lang scrollen, slaapstand)
+   * tellen niet: die komen van de pagina, niet van de GPU. Een stabiele 30 Hz
+   * (iOS in energiebesparing) is geen hapering. Nooit terug naar een poster:
+   * de laagste trede blijft gewoon draaien.
+   */
+  govern(t) {
+    const g = this.gov;
+    const prev = this.lastRenderT;
+    if (!g.on || this.manual || prev == null || t < g.hold) return;
+    const iv = t - prev;
+    if (iv <= 0 || iv > 1.0) return;
+    g.n++;
+    if (iv > LATE) g.late++;
+    if (g.late >= GOV_WINDOW * 0.25) {
+      g.n = g.late = g.calm = 0;
+      if (this.qLevel < QUALITY.length - 1) this.setQuality(this.qLevel + 1);
+      return;
+    }
+    if (g.n < GOV_WINDOW) return;
+    const frac = g.late / g.n;
+    g.n = g.late = 0;
+    if (frac < 0.05 && this.qLevel > g.top) {
+      g.calm++;
+      const hoger = this.qLevel - 1;
+      if (g.calm >= GOV_CALM && !g.tries[hoger]) {
+        g.tries[hoger] = true;
+        g.calm = 0;
+        this.setQuality(hoger);
+      }
+    } else {
+      g.calm = 0;
+    }
   }
 
   /** Studio opnieuw opbouwen (alleen voor afstemming op de ontwikkelpagina). */
@@ -600,13 +722,22 @@ export class AurelisScene {
       this.bakeSky();
     }
     if (this.spray) this.spray.setScale(h * r.getPixelRatio(), this.camera.fov);
-    if (this.water) {
-      // Spiegel-RT: volle resolutie tot DPR 1,5, daarboven 0,6x; 4x MSAA op tier A.
-      const pr = r.getPixelRatio();
-      const k = pr <= 1.5 ? 1 : 0.6;
-      this.water.setSize(w * pr * k, h * pr * k);
-    }
+    this.sizeWater();
+    // het bakken van de wolken kost één zwaar beeld: niet als hapering tellen
+    if (this.gov) this.gov.hold = Math.max(this.gov.hold, this.clock() + 0.6);
     this.renderOnce();
+  }
+
+  /**
+   * Spiegel-RT. Trede 0 (v8): volle resolutie tot DPR 1,5, daarboven 0,6x,
+   * 4x MSAA op tier A. Lichtere treden (v10): een vaste bovengrens.
+   */
+  sizeWater() {
+    if (!this.water || !this.w) return;
+    const pr = this.renderer.getPixelRatio();
+    const Q = QUALITY[this.qLevel];
+    const rp = Q.refl ? Math.min(pr, Q.refl) : (pr <= 1.5 ? pr : 0.6 * pr);
+    this.water.setSize(this.w * rp, this.h * rp);
   }
 
   /**
@@ -818,6 +949,8 @@ export class AurelisScene {
     this.running = true;
     this.wokeAt = this.clock();
     this.lastT = null;
+    // de eerste beelden na het wakker worden zijn onrustig: niet meten
+    this.gov.hold = Math.max(this.gov.hold, this.wokeAt + 1.0);
     this.renderer.setAnimationLoop((ms) => this.tick(ms / 1000));
   }
 
@@ -832,7 +965,6 @@ export class AurelisScene {
     const t = tAbs;
     const dt = this.lastT == null ? 1 / 60 : Math.min(0.05, Math.max(0, t - this.lastT));
     this.lastT = t;
-    this.dtEma += (dt - this.dtEma) * 0.05;
     this.now = t;
     let busy = false;
 
@@ -1033,8 +1165,16 @@ export class AurelisScene {
       // het in drie seconden in de deining, die zelf nooit stopt.
       const sinds = t - this.lastImpulse;
       const hg = this.water.uniforms.uHeightGain;
+      // (v10) SIM_HZ stappen per seconde, ongeacht de beeldfrequentie
+      // (hooguit 4 per beeld; daaronder lopen de kringen iets trager)
+      const stappen = () => {
+        this.simAcc += dt * SIM_HZ;
+        const n = Math.floor(this.simAcc);
+        this.simAcc -= n;
+        return Math.min(4, n);
+      };
       if (sinds < RIPPLE_HOLD || this.water.pending.length) {
-        this.water.step(2);
+        this.water.step(stappen());
         hg.value = Math.min(1, hg.value + dt * 3);
         busy = true;
       } else if (this.water.active) {
@@ -1045,7 +1185,7 @@ export class AurelisScene {
           this.water.step(0);
           hg.value = 1;
         } else {
-          this.water.step(2);
+          this.water.step(stappen());
           busy = true;
         }
       }
@@ -1070,24 +1210,25 @@ export class AurelisScene {
     this.updateGlint(t);
     if (this.glintSprite.visible) busy = true;
 
-    // -- levend water: tijd loopt, valt zacht stil na lange rust of op een
-    // toestel dat het niet bijhoudt (gemiddeld < 33 beelden per seconde)
+    // -- levend water: de tijd loopt altijd, 30 beelden per seconde (v10: ook
+    // na lange rust en op trage toestellen; die krijgen minder scherpte)
     let ambientOn = false;
-    let fps = this.ambFps;
+    const fps = this.ambFps;
     if (this.water && this.ambient) {
-      const since = t - Math.max(this.lastInput, this.wokeAt ?? t);
-      if (since > AMBIENT_IDLE) fps = Math.min(fps, AMBIENT_FPS_LOW);
       this.ambSpeed += (1 - this.ambSpeed) * (1 - Math.exp(-dt * 1.2));
       this.waterTime += dt * this.ambSpeed;
       ambientOn = true;
       this.water.uniforms.uTime.value = this.waterTime;
       if (this.rocks) this.rocks.uniforms.uTime.value = this.waterTime;
       if (this.sky) this.sky.uniforms.uStarT.value = this.waterTime;
-      if (this.dtEma > 0.03 && t - (this.wokeAt ?? t) > 3) this.ambFps = AMBIENT_FPS_WEAK;
     }
-    if (!busy && ambientOn && t - (this.lastRenderT ?? -1) < 1 / fps - 0.002) return true;
+    // Ruime marge (80 % van de periode): een beeld dat door haperende vsync
+    // net iets te vroeg komt, mag niet overgeslagen worden; anders wordt 30 Hz
+    // (energiebesparing) of 60 Hz met jitter een interval van 50–66 ms.
+    if (!busy && ambientOn && t - (this.lastRenderT ?? -1) < 0.8 / fps) return true;
 
     this.render();
+    this.govern(t);
     this.lastRenderT = t;
     if (!busy && !ambientOn && this.running) this.sleep();
     return busy || ambientOn;

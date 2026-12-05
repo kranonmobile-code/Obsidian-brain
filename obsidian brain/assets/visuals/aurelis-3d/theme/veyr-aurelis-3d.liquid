@@ -30,6 +30,11 @@
   de instellingen: de doorstreepte prijs komt uit Shopify, niet uit het
   thema). Add to cart vervangt slide-to-add. Een handgebaar toont dat je de
   lus kunt draaien en inzoomen. Bundel v8: het water staat nooit meer stil.
+  v10 (05-12): de 3D is altijd actief en meteen bedienbaar; geen knop "View
+  in 3D" meer en geen terugval op een stilstaande poster (die sloeg aan op
+  iPhones in energiebesparing, 30 Hz). Een traag toestel krijgt minder
+  scherpte, nooit minder beweging (bundel v9). Het handgebaar komt om de 5
+  seconden terug zolang niemand de lus bedient.
 
   Lagen, van onder naar boven: poster (pixelgelijk aan het eerste 3D-beeld),
   canvas, sluiers, draaivlak, UI. De sectie werkt volledig zonder JavaScript
@@ -274,7 +279,7 @@
   {%- liquid
     assign glb_name = section.settings.glb_filename | default: 'veyr-aurelis-link-v5.glb' | strip
     assign glb_url = glb_name | file_url
-    assign bundle_name = section.settings.bundle_filename | default: 'veyr-aurelis-3d-bundle-v8.js' | strip
+    assign bundle_name = section.settings.bundle_filename | default: 'veyr-aurelis-3d-bundle-v9.js' | strip
     assign bundle_url = bundle_name | file_url
     assign rocks_basis_name = section.settings.rocks_basis_filename | strip
     assign rocks_gloed_name = section.settings.rocks_gloed_filename | strip
@@ -352,12 +357,11 @@
         <span>360°</span>
       </button>
 
-      <button type="button" class="veyr-a3d__view3d" data-a3d-view3d hidden>View in 3D</button>
 
       {%- comment -%}
         (v9) Handgebaar: een hand die de lus draait, daarna twee vingers die
-        inzoomen (met een muis: scrollen). Alleen zolang er nog niet aan de lus
-        gezeten is, en pas als de 3D echt draait (boot zet data-hint).
+        inzoomen (met een muis: scrollen). (v10) Om de 5 seconden zolang
+        niemand de lus bedient, en pas als de 3D echt draait (boot zet data-hint).
       {%- endcomment -%}
       {%- if section.settings.show_hint -%}
         <div class="veyr-a3d__hint" data-a3d-hint aria-hidden="true">
@@ -390,13 +394,13 @@
             {%- if title_1 != blank -%}
               <span class="veyr-a3d__t1" aria-hidden="true">
                 {%- for c in title_1_chars -%}
-                  <span class="veyr-a3d__ch" style="--i: {{ forloop.index0 }}">{% if c == ' ' %}&nbsp;{% else %}{{ c | escape }}{% endif %}</span>
+                  <span class="veyr-a3d__ch" style="--i: {{ forloop.index0 }}" data-ch="{% unless c == ' ' %}{{ c | escape }}{% endunless %}">{% if c == ' ' %}&nbsp;{% else %}{{ c | escape }}{% endif %}</span>
                 {%- endfor -%}
               </span>
             {%- endif -%}
             <span class="veyr-a3d__t2" aria-hidden="true">
               {%- for c in title_2_chars -%}
-                <span class="veyr-a3d__ch" style="--i: {{ forloop.index0 | plus: 4 }}">{% if c == ' ' %}&nbsp;{% else %}{{ c | escape }}{% endif %}</span>
+                <span class="veyr-a3d__ch" style="--i: {{ forloop.index0 | plus: 4 }}" data-ch="{% unless c == ' ' %}{{ c | escape }}{% endunless %}">{% if c == ' ' %}&nbsp;{% else %}{{ c | escape }}{% endif %}</span>
               {%- endfor -%}
             </span>
           </h2>
@@ -725,7 +729,7 @@
       "id": "bundle_filename",
       "label": "3D code file (Files)",
       "info": "The three.js bundle in Content > Files. Version in the name, like the model.",
-      "default": "veyr-aurelis-3d-bundle-v8.js"
+      "default": "veyr-aurelis-3d-bundle-v9.js"
     },
     {
       "type": "text",

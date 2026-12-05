@@ -17,7 +17,7 @@
  */
 import {
   Color, Group, LinearMipmapLinearFilter, Mesh, PlaneGeometry, ShaderMaterial, SRGBColorSpace,
-  TextureLoader, Vector2, Vector3, Vector4,
+  Texture, Vector2, Vector3, Vector4,
 } from 'three';
 import { SKY_GLSL } from './sky.js';
 
@@ -129,29 +129,69 @@ const FRAG = /* glsl */`
     #include <colorspace_fragment>
   }`;
 
+/** Eén beeld laden en (waar de browser dat kan) buiten de hoofdthread decoderen. */
+function beeld(url) {
+  return new Promise((ok, fout) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.decoding = 'async';
+    img.onload = () => {
+      if (typeof img.decode === 'function') img.decode().then(() => ok(img), () => ok(img));
+      else ok(img);
+    };
+    img.onerror = () => fout(new Error('rotsatlas ' + url));
+    img.src = url;
+  });
+}
+
+const volgendBeeld = () => new Promise((ok) => requestAnimationFrame(() => ok()));
+
+/**
+ * (v10) Atlas laden zonder schok. Voorheen decodeerde Safari de drie beelden
+ * (1693 x 1800) en zette ze op de GPU in hetzelfde beeld waarin de rotsen
+ * verschenen: een zichtbare hapering midden in de entree. Nu decodeert de
+ * browser ze vooraf (img.decode) en gaat er per beeld één textuur naar de GPU,
+ * elk in een eigen beeld. Pixels, filtering en kleurruimte blijven gelijk.
+ */
+async function laadAtlas(r, lijst, renderer, onReady) {
+  try {
+    const imgs = await Promise.all(lijst.map(([, url]) => beeld(url)));
+    for (let i = 0; i < lijst.length; i++) {
+      if (r.disposed) return;
+      const t = lijst[i][0];
+      t.image = imgs[i];
+      t.needsUpdate = true;
+      if (renderer) {
+        renderer.initTexture(t);
+        await volgendBeeld();
+      }
+    }
+    if (r.disposed) return;
+    r.ready = true;
+    for (const m of r.meshes) m.visible = !m.userData.off;
+    if (onReady) onReady(r);
+  } catch {
+    // geen atlas (netwerk): gewoon water, zonder rotsen
+  }
+}
+
 /**
  * @param {{basis: string, gloed: string, zon?: string}} urls
  * @param {Array<{naam: string, flip?: boolean, haze?: number, glow?: number}>} spec  één vlak per item
  * @param {object} sky  lucht-uniforms (gedeeld; sky.js)
  * @param {(r: object) => void} onReady  zodra de texturen binnen zijn
+ * @param {import('three').WebGLRenderer} [renderer]  om de texturen gespreid te uploaden
  */
-export function createRocks(urls, spec, sky, onReady) {
+export function createRocks(urls, spec, sky, onReady, renderer) {
   const tint = new Color(ROCK_TINT[6]);
-  const loader = new TextureLoader();
-  const r = { ready: false };
-  const texs = [];
-  const check = () => {
-    if (r.ready || !texs.every((t) => t.userData.ok)) return;
-    r.ready = true;
-    for (const m of r.meshes) m.visible = !m.userData.off;
-    if (onReady) onReady(r);
-  };
+  const r = { ready: false, disposed: false };
+  const lijst = [];
   const tex = (url) => {
-    const t = loader.load(url, () => { t.userData.ok = true; check(); });
+    const t = new Texture();
     t.colorSpace = SRGBColorSpace;
     t.minFilter = LinearMipmapLinearFilter;
     t.anisotropy = 4;
-    texs.push(t);
+    lijst.push([t, url]);
     return t;
   };
   const group = new Group();
@@ -207,10 +247,12 @@ export function createRocks(urls, spec, sky, onReady) {
   // zonder zon-atlas (oude atlas v1): de gloedtextuur met uZonAmt 0
   shared.uZonTex.value = r.zon || r.glow;
   if (!r.zon) shared.uZonAmt.value = 0;
+  laadAtlas(r, lijst, renderer, onReady);
   return r;
 }
 
 export function disposeRocks(r) {
+  r.disposed = true;
   for (const m of r.meshes) { m.geometry.dispose(); m.material.dispose(); }
   r.base.dispose();
   r.glow.dispose();
