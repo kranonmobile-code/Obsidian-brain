@@ -670,3 +670,9 @@ Serhats vraag bij een telefoonscreenshot en twee referenties met zwarte lucht: i
 Uitvoering: zwarte bovenlucht met de rode band vlak boven de horizon, sterren en een vallende ster; het water spiegelt bewust de v5-lucht; de sectie start in de achtergrondkleur van de vorige sectie (`--a3d-prev`); zetting 1.640 → 6.324 driehoeken plus kussennormalen en een studio met lichtbanden; stenen helderder met gelijke tint; sluiting met eigen v5-omgevingslicht, nagemeten zo goed als identiek.
 
 Uitrol in draft `211644678478`, MAIN onaangeraakt: 30 Files (bundel v6 en GLB v5 CDN byte-exact, 28 posters) en vier themabestanden, identiek teruggelezen; vooraf bevestigd dat de draft sinds v5 onveranderd was. Draft-preview: v6 geladen, tier A, live, `--a3d-prev` gelezen. Alleen emulatie; echte telefoontest en publicatie liggen bij Serhat → [[hot]] · [[veyr-store]].
+
+## [2026-12-05] build | AURELIS DREMPEL v7: gebakken wolken (−25 % GPU), echte lage zon, schuim zonder blokjes
+
+Serhats vraag: scenery en realisme verhogen zonder lag. Meting vooraf: de lucht was de grootste kostenpost (~2,6 van 8,8 ms per beeld). Wolken worden nu per kader gebakken en de lucht tekent na het water: pixelgelijk, mobiel 6,6 ms. Daarmee een realistische zon (randverduistering, hete kern, iets plat) en anti-aliased voetschuim. Water, armband en sluiting ongewijzigd.
+
+Uitrol in draft `211644678478`, MAIN onaangeraakt: 29 Files (bundel v7 CDN byte-exact, 28 posters) en twee themabestanden, identiek teruggelezen; vooraf bevestigd dat de draft sinds v6 onveranderd was. Draft-preview: v7 geladen, tier A, live, geen consolefouten. Alleen emulatie; echte telefoontest en publicatie liggen bij Serhat → [[hot]] · [[veyr-store]].

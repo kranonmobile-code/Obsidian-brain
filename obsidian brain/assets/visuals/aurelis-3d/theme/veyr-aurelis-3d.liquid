@@ -225,7 +225,7 @@
   {%- liquid
     assign glb_name = section.settings.glb_filename | default: 'veyr-aurelis-link-v5.glb' | strip
     assign glb_url = glb_name | file_url
-    assign bundle_name = section.settings.bundle_filename | default: 'veyr-aurelis-3d-bundle-v6.js' | strip
+    assign bundle_name = section.settings.bundle_filename | default: 'veyr-aurelis-3d-bundle-v7.js' | strip
     assign bundle_url = bundle_name | file_url
     assign rocks_basis_name = section.settings.rocks_basis_filename | strip
     assign rocks_gloed_name = section.settings.rocks_gloed_filename | strip
@@ -569,7 +569,7 @@
       "id": "bundle_filename",
       "label": "3D code file (Files)",
       "info": "The three.js bundle in Content > Files. Version in the name, like the model.",
-      "default": "veyr-aurelis-3d-bundle-v6.js"
+      "default": "veyr-aurelis-3d-bundle-v7.js"
     },
     {
       "type": "text",

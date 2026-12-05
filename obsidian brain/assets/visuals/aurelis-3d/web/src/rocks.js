@@ -104,7 +104,15 @@ const FRAG = /* glsl */`
     float tong = pow(vn(vec2(x * 0.9, 3.0 + uTime * 0.05)), 3.0);
     float rand = 0.0015 + 0.012 * tong + 0.0015 * vn(vec2(x * 5.0, uTime * 0.4));
     col *= mix(0.65, 1.0, smoothstep(0.0, 0.015, y));
-    float gat = smoothstep(0.3, 0.6, vn(vec2(x * 6.0, y * 900.0 - uTime * 0.8)));
+    // (v7) het schuim was blokkerig: de ruis (240 cellen per vlak, 900 per
+    // meter hoogte) was fijner dan een pixel. Nu grover, twee octaven, met een
+    // rand die meegroeit met de pixelmaat en naar het gemiddelde zakt waar de
+    // cellen te klein worden.
+    vec2 fq0 = vec2(x * 2.4, y * 300.0 - uTime * 0.6);
+    float fq = max(length(vec2(dFdx(fq0.x), dFdy(fq0.x))), length(vec2(dFdx(fq0.y), dFdy(fq0.y))));
+    float nf = vn(fq0) * 0.65 + vn(fq0 * 2.3 + 7.1) * 0.35;
+    float wdt = 0.1 + 0.7 * fq;
+    float gat = mix(smoothstep(0.47 - wdt, 0.47 + wdt, nf), 0.55, smoothstep(0.4, 0.9, fq));
     // (v5) ook de onderste rand gebroken: geen doorlopende witte streep
     float brk = smoothstep(0.25, 0.75, vn(vec2(x * 2.2, uTime * 0.25)));
     float sp = (1.0 - smoothstep(rand * 0.5, rand, y)) * mix(gat, 1.0, (1.0 - smoothstep(0.0, 0.003, y)) * brk);

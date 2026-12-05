@@ -18,7 +18,10 @@
  * mist en lucht lopen zonder naad in elkaar over. De zon staat net boven de
  * horizon, zodat het water op elevatie 0 haar gloed maar niet haar schijf krijgt.
  */
-import { BackSide, Color, Mesh, ShaderMaterial, SphereGeometry, Vector3 } from 'three';
+import {
+  BackSide, Color, LinearFilter, Mesh, OrthographicCamera, PlaneGeometry, RGFormat, Scene, ShaderMaterial,
+  SphereGeometry, UnsignedByteType, Vector2, Vector3, Vector4, WebGLRenderTarget,
+} from 'three';
 
 // Lichtrichting voor metaal en water (ongewijzigd): zon links boven.
 export const SUN_DIR = new Vector3(-0.78, 0.6, 0.18).normalize();
@@ -60,6 +63,14 @@ export const SKY_GLSL = /* glsl */`
   uniform float uRefl;      // 1 tijdens de render van de waterspiegeling
   uniform float uSunBoost;  // (v6) alleen de schijf en corona in de lucht zelf
   uniform float uNight;     // (v6) hoe zwart de lucht boven de gloed wordt (0 = v5)
+  uniform float uSunFlat;    // (v7) hoogte/breedte-verhouding van de lage zon (1 = rond)
+  uniform float uSunEdge;
+  uniform vec3 uSunHot;      // (v7) kern- en randkleur van de schijf (lineair, absoluut)
+  uniform vec3 uSunLimb;
+  uniform float uSunLow;     // (v7) helderheid van de onderrand
+  uniform float uSunBloom;
+  uniform sampler2D uCloudTex; // (v7) gebakken wolken: r = dichtheid, g = licht naar de zon
+  uniform vec4 uCloudWin;      // (v7) azimut van..tot, hoogste elevatie, 1 = gebakken
   float gSkyCov;
   float skH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float skN(vec2 p) {
@@ -79,6 +90,28 @@ export const SKY_GLSL = /* glsl */`
   float skCloud(vec2 p) {
     vec2 w = vec2(skF(p * 0.55 + 4.0), skF(p * 0.55 - 3.0)) - 0.5;
     return skF(p + w * 1.4 + uCloudSeed);
+  }
+  // (v7) De wolken staan stil en hangen alleen af van de kijkrichting en de
+  // zon. Ze worden per kader één keer gebakken (bakeClouds) en daarna gelezen:
+  // dertig ruisstappen per pixel worden één textuurlezing, in de lucht, in de
+  // spiegeling en in de mist van water en rotsen. Elevatie wortelgeschaald, zodat
+  // de smalle strook boven de horizon de meeste texels krijgt.
+  vec2 skyWolk(vec3 d, vec3 S, vec2 cp) {
+  #ifdef SKY_BAKE
+    float dens = skCloud(cp * 0.5);
+    vec2 naarZon = normalize(S.xz / (S.y + 0.045) - cp + 1e-4);
+    return vec2(dens, dens - skCloud((cp + naarZon * 0.35) * 0.5));
+  #else
+    if (uCloudWin.w < 0.5) {
+      float dens = skCloud(cp * 0.5);
+      vec2 naarZon = normalize(S.xz / (S.y + 0.045) - cp + 1e-4);
+      return vec2(dens, dens - skCloud((cp + naarZon * 0.35) * 0.5));
+    }
+    vec2 uv = vec2((atan(d.x, -d.z) - uCloudWin.x) / (uCloudWin.y - uCloudWin.x),
+                   sqrt(clamp(asin(clamp(d.y, 0.0, 1.0)) / uCloudWin.z, 0.0, 1.0)));
+    vec2 t = texture2D(uCloudTex, uv).rg;
+    return vec2(t.x, t.y * 0.4 - 0.1);
+  #endif
   }
   // zon = 1 voor de lucht zelf; het water vraagt 0 voor zijn mist (anders
   // tekent de zonneschijf een verticale balk in het verre water)
@@ -110,9 +143,9 @@ export const SKY_GLSL = /* glsl */`
     float th = atan(dot(d, ry), dot(d, rx));
     // wolken: een vlak boven het water, naar de horizon samengedrukt
     vec2 cp = d.xz / (d.y + 0.045);
-    float dens = skCloud(cp * vec2(0.5, 0.5));
-    vec2 naarZon = normalize(S.xz / (S.y + 0.045) - cp + 1e-4);
-    float licht = dens - skCloud((cp + naarZon * 0.35) * vec2(0.5, 0.5));
+    vec2 wk = skyWolk(d, S, cp);
+    float dens = wk.x;
+    float licht = wk.y;
     float band = smoothstep(0.012, 0.05, el) * (1.0 - smoothstep(0.2, 0.42, el) * 0.55);
     float bank = smoothstep(0.004, 0.02, el) * (1.0 - smoothstep(0.035, 0.07, el));
     float cov = smoothstep(0.5, 0.72, dens) * band + smoothstep(0.42, 0.6, dens) * bank * 0.9;
@@ -146,7 +179,28 @@ export const SKY_GLSL = /* glsl */`
     // maar ~7 graden hoog, een brede gloed kleurde het helemaal rood
     float aureool = exp(-ang / mix(0.08, 0.028, nacht));
     float sb = mix(uSunBoost, 1.0, uRefl);
-    c += (uSunCore * schijf * sb + mix(glow, uSunCore, 0.35) * corona * 0.9 * mix(1.0, sb, 0.6)) * (1.0 - 0.85 * cov) * zon;
+    vec3 cor = mix(glow, uSunCore, 0.35) * corona * 0.9 * mix(1.0, sb, 0.6);
+    float wolkZon = (1.0 - 0.85 * cov) * zon;
+    if (uRefl < 0.5) {
+      // (v7) een echte lage zon in plaats van een vlakke perzikkleurige schijf:
+      //  - iets platter dan rond (straalbreking vlak boven de horizon);
+      //  - randverduistering: een hete geelwitte kern naar een diep oranje rand;
+      //  - de onderkant roder en zwakker (dat licht gaat door meer lucht);
+      //  - de schijf is ondoorzichtig: ze ligt óver de gloed in plaats van erbij
+      //    op te tellen, anders trekt de tonemapping haar naar pastel;
+      //  - een warme gloed vlak rond de rand. Rand ~1,5 px zacht.
+      vec2 sd = vec2(dot(d, rx), dot(d, ry) * uSunFlat);
+      float rr = length(sd) / uSunSize;
+      float rand = 1.0 - smoothstep(1.0 - uSunEdge, 1.0, rr);
+      float mu = sqrt(max(1.0 - rr * rr, 0.0));
+      float onder = clamp(0.5 - 0.5 * sd.y / uSunSize, 0.0, 1.0);
+      vec3 schijfC = mix(uSunLimb, uSunHot, pow(mu, 0.6)) * (0.84 + 0.16 * mu) * mix(1.0, uSunLow, onder * onder);
+      vec3 bloei = mix(glow, uSunCore, 0.6) * exp(-max(rr - 1.0, 0.0) / 0.9) * uSunBloom;
+      c += (cor + bloei) * (1.0 - rand) * wolkZon;
+      c = mix(c, schijfC, rand * wolkZon);
+    } else {
+      c += (uSunCore * schijf * sb + cor) * wolkZon;
+    }
     c += glow * aureool * 0.3;
     // mist op de horizon, rood en door de zon verlicht
     float mist = exp(-el / 0.028);
@@ -237,6 +291,14 @@ export function skyUniforms(cfg) {
     uRefl: { value: 0 },
     uSunBoost: { value: cfg.sunBoost },
     uNight: { value: cfg.night },
+    uSunFlat: { value: cfg.sunFlat ?? 1.1 },
+    uSunEdge: { value: cfg.sunEdge ?? 0.06 },
+    uSunHot: { value: new Vector3(...(cfg.sunHot ?? [3.0, 2.0, 0.6])) },
+    uSunLimb: { value: new Vector3(...(cfg.sunLimb ?? [2.2, 0.72, 0.07])) },
+    uSunLow: { value: cfg.sunLow ?? 0.72 },
+    uSunBloom: { value: cfg.sunBloom ?? 0.5 },
+    uCloudTex: { value: null },
+    uCloudWin: { value: new Vector4(-1, 1, 0.5, 0) },
   };
 }
 
@@ -273,4 +335,62 @@ export function buildSky(o = {}) {
   mesh.renderOrder = -2;
   mesh.frustumCulled = false;
   return { mesh, cfg, uniforms: mat.uniforms };
+}
+
+// (v7) Wolken bakken: een volle-schermdriehoek over het venster (azimut x
+// wortel van de elevatie) in een RG8-doel. Kost één keer ongeveer één beeld
+// lucht, bij elk nieuw kader of een andere zonrichting.
+const BAKE_FRAG = /* glsl */`
+  #define SKY_BAKE
+  ${SKY_GLSL}
+  uniform vec2 uRes;
+  void main() {
+    vec2 uv = gl_FragCoord.xy / uRes;
+    float az = mix(uCloudWin.x, uCloudWin.y, uv.x);
+    float el = uv.y * uv.y * uCloudWin.z;
+    vec3 d = vec3(sin(az) * cos(el), sin(el), -cos(az) * cos(el));
+    vec3 S = normalize(uSkySunDir);
+    vec2 w = skyWolk(d, S, d.xz / (d.y + 0.045));
+    gl_FragColor = vec4(w.x, clamp((w.y + 0.1) / 0.4, 0.0, 1.0), 0.0, 1.0);
+  }`;
+
+export function bakeClouds(renderer, sky, az0, az1, w, h) {
+  const u = sky.uniforms;
+  let b = sky.bake;
+  if (!b) {
+    const mat = new ShaderMaterial({
+      name: 'VEYR_SkyBake',
+      vertexShader: 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }',
+      fragmentShader: BAKE_FRAG,
+      uniforms: { ...u, uRes: { value: new Vector2() } },
+      depthTest: false, depthWrite: false,
+    });
+    const geo = new PlaneGeometry(2, 2);
+    const scene = new Scene();
+    scene.add(new Mesh(geo, mat));
+    b = sky.bake = { mat, geo, scene, cam: new OrthographicCamera(-1, 1, 1, -1, 0, 1), rt: null };
+  }
+  if (!b.rt || b.rt.width !== w || b.rt.height !== h) {
+    if (b.rt) b.rt.dispose();
+    b.rt = new WebGLRenderTarget(w, h, {
+      format: RGFormat, type: UnsignedByteType, minFilter: LinearFilter, magFilter: LinearFilter,
+      depthBuffer: false, generateMipmaps: false,
+    });
+  }
+  u.uCloudWin.value.set(az0, az1, u.uCloudWin.value.z, 0);
+  b.mat.uniforms.uRes.value.set(w, h);
+  const prev = renderer.getRenderTarget();
+  renderer.setRenderTarget(b.rt);
+  renderer.render(b.scene, b.cam);
+  renderer.setRenderTarget(prev);
+  u.uCloudTex.value = b.rt.texture;
+  u.uCloudWin.value.w = 1;
+}
+
+export function disposeSkyBake(sky) {
+  const b = sky.bake;
+  if (!b) return;
+  b.mat.dispose(); b.geo.dispose();
+  if (b.rt) b.rt.dispose();
+  sky.bake = null;
 }

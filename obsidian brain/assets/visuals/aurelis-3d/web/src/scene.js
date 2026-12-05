@@ -23,7 +23,7 @@ import {
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { ringFrames } from './ring.js';
 import { buildStudio, disposeStudio } from './studio.js';
-import { buildSky, SUN_DIR, SKY_SUN_EL } from './sky.js';
+import { bakeClouds, buildSky, disposeSkyBake, SUN_DIR, SKY_SUN_EL } from './sky.js';
 import { createStoneMaterial, stonePlanes } from './stone.js';
 import { createSparkles } from './sparkle.js';
 import { WaterA } from './water.js';
@@ -305,6 +305,9 @@ export class AurelisScene {
     // ---- lucht en water
     if (!c.photoPose) {
       this.sky = buildSky(c.sky);
+      // (v7) de lucht als laatste van het ondoorzichtige werk: waar water,
+      // armband of rots al staat, slaat de GPU haar pixels over (diepte 1,0)
+      this.sky.mesh.renderOrder = 1;
       scene.add(this.sky.mesh);
       this.water = new WaterA(r, { samples: c.tier === 'A' ? 4 : 0, sunDir: SUN_DIR, look: c.water, sky: this.sky.uniforms });
       scene.add(this.water.mesh);
@@ -585,6 +588,7 @@ export class AurelisScene {
     } else {
       this.placeCamera();
       this.placeRocks();
+      this.bakeSky();
     }
     if (this.spray) this.spray.setScale(h * r.getPixelRatio(), this.camera.fov);
     if (this.water) {
@@ -594,6 +598,29 @@ export class AurelisScene {
       this.water.setSize(w * pr * k, h * pr * k);
     }
     this.renderOnce();
+  }
+
+  /**
+   * (v7) Wolken bakken voor dit kader. De kijkrichtingen hangen alleen af van
+   * fov en stand van de camera (zoom verschuift haar, draait haar niet), dus
+   * het venster is het frustum plus marge; de spiegeling kijkt in dezelfde
+   * azimut. Breedte volgt het canvas, hoogte 1024 (wortelgeschaalde elevatie).
+   */
+  bakeSky() {
+    if (!this.sky || this.cfg.cloudBake === false) return;
+    const cam = this.camera;
+    cam.updateMatrixWorld();
+    const v = new Vector3();
+    let lo = Infinity, hi = -Infinity;
+    for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) {
+      v.set(x, y, 0.5).unproject(cam).sub(cam.position);
+      const a = Math.atan2(v.x, -v.z);
+      lo = Math.min(lo, a); hi = Math.max(hi, a);
+    }
+    const m = (hi - lo) * 0.08 + 0.02;
+    const pr = this.renderer.getPixelRatio();
+    const w = Math.min(2048, Math.max(256, Math.round(this.w * pr * 1.15)));
+    bakeClouds(this.renderer, this.sky, lo - m, hi + m, w, 1024);
   }
 
   /** Camera uit het kader en de zoom: rust-positie P0, daarna langs P0 -> lusmidden. */
@@ -1113,7 +1140,7 @@ export class AurelisScene {
     this.claspMat.dispose();
     this.cubeRT.dispose();
     disposeStudio(this.studio);
-    if (this.sky) { this.sky.mesh.geometry.dispose(); this.sky.mesh.material.dispose(); }
+    if (this.sky) { disposeSkyBake(this.sky); this.sky.mesh.geometry.dispose(); this.sky.mesh.material.dispose(); }
     if (this.water) this.water.dispose();
     if (this.spray) this.spray.dispose();
     this.stones.dispose();
