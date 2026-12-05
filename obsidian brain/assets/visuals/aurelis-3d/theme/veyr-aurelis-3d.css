@@ -16,7 +16,7 @@
    focus). Nooit in het licht van de scene. */
 
 .veyr-a3d-section {
-  background: #050103;
+  background: #050001;
   color: #eef0f2;
 }
 
@@ -39,7 +39,7 @@
   position: relative;
   height: var(--h);
   overflow: hidden;
-  background: linear-gradient(to bottom, #050103 0%, #1c050b 16%, #3d0c18 28%, #4a1a26 30%, #0c3440 33%, #0f6268 55%, #12807f 78%, var(--a3d-next) 100%);
+  background: linear-gradient(to bottom, #050001 0%, #1e0103 14%, #4a0204 25%, #8a1a0a 31%, #3a0806 33%, #08262c 37%, #0b3c44 58%, #0c4850 80%, var(--a3d-next) 100%);
   isolation: isolate;
 }
 
@@ -91,7 +91,7 @@
 .veyr-a3d__veil--top {
   top: 0;
   height: 84px;
-  background: linear-gradient(to bottom, rgba(5, 1, 3, .7), rgba(5, 1, 3, 0));
+  background: linear-gradient(to bottom, rgba(5, 0, 1, .7), rgba(5, 0, 1, 0));
 }
 
 /* (v4) Onderrand: het water zakt weg in de kleur van de volgende sectie, met

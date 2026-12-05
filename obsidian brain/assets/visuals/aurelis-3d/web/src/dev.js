@@ -4,7 +4,8 @@
  *   ?w=375&h=625     sectiemaat in CSS-px;  ?dpr=1
  *   ?colour=1..7 &size=17|19 &frame=M|D &undoc=1
  */
-import { AurelisScene, COLOURWAYS } from './scene.js';
+import { AurelisScene, COLOURWAYS, setRockAtlas, ROCK_PLACE } from './scene.js';
+window.ROCK_PLACE = ROCK_PLACE;
 import { parity } from './ring.js';
 import { Color, Mesh, ShaderMaterial } from 'three';
 
@@ -18,8 +19,10 @@ canvas.style.width = W + 'px';
 canvas.style.height = H + 'px';
 box.appendChild(canvas);
 
+const ATL = q.get('atl') || '../out5';
+if (q.get('rocks') !== '0') setRockAtlas(await (await fetch(ATL + '/rotsen-atlas.json')).json());
 const scene = new AurelisScene(canvas, {
-  glb: '../out3/veyr-aurelis-link-v3.glb',
+  glb: q.get('glb') || '../out4/veyr-aurelis-link-v4.glb',
   photoPose: q.get('pose') === 'photo',
   n: 41,
   colour: +(q.get('colour') || 6),
@@ -30,8 +33,9 @@ const scene = new AurelisScene(canvas, {
   exposure: +(q.get('exp') || 1),
   shift: q.has('shift') ? +q.get('shift') : undefined,
   rocks: q.get('rocks') === '0' ? null : {
-    basis: '../out3/veyr-aurelis-rotsen-basis.webp',
-    gloed: '../out3/veyr-aurelis-rotsen-gloed.webp',
+    basis: ATL + '/veyr-aurelis-rotsen-basis.webp',
+    gloed: ATL + '/veyr-aurelis-rotsen-gloed.webp',
+    zon: ATL + '/veyr-aurelis-rotsen-zon.webp',
   },
   ambient: q.get('amb') === '1',
 });

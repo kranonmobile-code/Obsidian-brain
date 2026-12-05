@@ -8,14 +8,14 @@ type: current-state
 status: current
 confidence: confirmed
 updated: 2026-12-05
-verified_at: 2026-12-05T09:25:00Z
+verified_at: 2026-12-05T12:10:00Z
 verified_scopes:
   git_remote: 2026-08-24T08:40:47+02:00
   target_theme: 2026-09-02T15:36:00Z
   fable_theme: 2026-09-07T23:42:00Z
   installed_apps: 2026-08-22
   higgsfield_account: 2026-09-20
-  themes: 2026-12-05T09:25:00Z
+  themes: 2026-12-05T12:10:00Z
   shopify_admin: 2026-09-02T12:18:00Z
   public_storefront: 2026-09-02T12:21:00Z
   catalog: 2026-09-02T12:20:00Z
@@ -268,7 +268,7 @@ Deze meting dekt storefront, policies, kortingen en kanaalpublicatie op 24-08. Z
 
 **NeuroViz Jewelry AI Retouching** is geïnstalleerd met brede lees-/schrijfrechten voor producten en Shopify Admin, maar niet voor orders, klanten of betalingen. Saldo: **160 credits**; uitgegeven: **€0**. Eén testoutput staat alleen in de app; niets is naar een product geschreven. Beoordeling: [[productfotografie]].
 
-## Themastaat — `themes` · MAIN en 3D-draft hermeten 2026-12-05 02:29Z; overige rijen 2026-12-04 22:02Z
+## Themastaat — `themes` · alle twaalf rijen hermeten 2026-12-05 ~12:01Z; 3D-draft-bestanden 12:05Z
 
 > [!danger] MAIN is opnieuw gewisseld: **`204946178382` "Fable + Ambassadors 21-09"** is de live winkel
 > Gemeten via `themes(first: 20)`: rol `MAIN`, `updatedAt` 2026-09-30T08:13:55Z; FABLE `203734876494` staat met **dezelfde tijdstempel** op `UNPUBLISHED` — dat is de wissel, buiten deze sessies om. Daarmee staat de AURELIS-Ravine-sectie, die in september in deze draft werd gebouwd, op MAIN: de kopie van MAIN draagt `sections/veyr-aurelis-ravine.liquid` (md5 `baeb2770…`) en `assets/veyr-aurelis-ravine.js` (`066c8420…`), gelijk aan wat toen werd uitgerold, en `templates/index.json` zet `veyr_aurelis_ravine` direct na de hero. Status: `gepubliceerd`, **niet** live-geverifieerd met een schone bezoeker.
@@ -277,7 +277,7 @@ Deze meting dekt storefront, policies, kortingen en kanaalpublicatie op 24-08. Z
 |---|---|---|---|
 | **Fable + Ambassadors 21-09** | `204946178382` | **MAIN** | 2026-09-30T08:13:55Z |
 | Fable (vorige MAIN) | `203734876494` | UNPUBLISHED | 2026-09-30T08:13:55Z |
-| **VEYR AURELIS 3D draft 03-12** (kopie van MAIN) | `211644678478` | UNPUBLISHED | 2026-12-05T09:21:36Z |
+| **VEYR AURELIS 3D draft 03-12** (kopie van MAIN) | `211644678478` | UNPUBLISHED | 2026-12-05T12:05:43Z (laatste bestandsschrijving) |
 | VEYR optimization review 15-10 (buiten sessies, inhoud onbekend) | `206910947662` | UNPUBLISHED | 2026-10-15T13:35:53Z |
 | Kopie van Fable | `204210241870` | UNPUBLISHED | 2026-09-11T23:21:41Z |
 | Kopie van VEYR scroll-intro draft 21-08 | `202626138446` | UNPUBLISHED | 2026-09-12T15:37:08Z |
@@ -285,7 +285,7 @@ Deze meting dekt storefront, policies, kortingen en kanaalpublicatie op 24-08. Z
 
 Daarnaast vijf oudere ongepubliceerde kopieën uit augustus (`202048012622`, `202140418382`, `202437263694`, `202546741582`, `202548609358`): twaalf thema's in totaal, de nieuwe 3D-draft meegerekend.
 
-**In de 3D-draft `211644678478` (`in-draft`, v4 sinds 05-12 ~09:21Z):** sectie `veyr-aurelis-3d` op de plek van Ravine; Ravine blijft in de template op `disabled: true`. v4 op Serhats vraag van 05-12: bordeaux lucht met rode gloed links achter, mist op het verre water, 360° standaard aan binnen een hitbox rond de armband (rest van de sectie scrollt de pagina), en een onderrand die uitloopt in de kleur van de volgende sectie. Teruggelezen 05-12 09:21Z, identiek aan de lokale bron: sectie `3f5bca06…` (25.717 B), boot-script `194e0075…`, CSS `8a8f6b3b…`, `templates/index.json` `7eff88a2…`. In Files (READY): v4-bundel `e8e1ee77…` (CDN byte-exact) en 28 v4-posters (CDN pixelgelijk); GLB v3 `8c25bdd2…` en rotsatlassen v1 ongewijzigd; v3-bundel en v3-posters staan er nog. In de draft-preview gemeten 05-12 ~09:23Z (375 × 812 en 1280 × 800): tier A, live, config wijst naar bundel v4, poster v4, `data-engaged` aan, hitbox 300 × 243 px op 375 × 443, fade-kleur `rgb(5, 5, 5)` van de bestsellers-sectie, muiswiel zonder klik niet gekaapt, geen consolefouten. Alleen emulatie: echte vingerbewegingen op een telefoon niet getest. Winkelwagen en variant-ID niet opnieuw gemeten (formulierlogica ongewijzigd; laatste meting 04-12, v2). MAIN `204946178382` ongewijzigd (`updatedAt` 2026-09-30T08:13:55Z, hermeten 09:25Z). Details en bewijs: [[veyr-store]] en `assets/visuals/aurelis-3d/README.md`.
+**In de 3D-draft `211644678478` (`in-draft`, v5 sinds 05-12 ~12:05Z):** sectie `veyr-aurelis-3d` op de plek van Ravine; Ravine blijft in de template op `disabled: true`. v5 op Serhats vraag van 05-12: sluiting even dik als de schakelblokjes (GLB v4), karmijnrode zonsondergang met de zon midden in de lus (geen roze/mauve meer), donkerder Tiffany-blauw water met zonnepad, zwaardere plons met spatwater en wit water, rotsen met structuur op alle partijen (atlas v2 met tegenlichtpas) en op mobiel dichtere, grotere rotsen met een vrije lus. Vóór het schrijven bevestigd dat de drie gewijzigde draftbestanden nog gelijk waren aan de lokale v4-kopieën. Teruggelezen 05-12 12:05Z, identiek aan de lokale bron: sectie `bb5e1ab2…` (26.601 B), CSS `aea91c4d…` (16.597 B), `templates/index.json` `d6f19f8c…` (20.291 B), boot-script `194e0075…` (ongewijzigd). In Files (READY, 05-12 ~12:02Z, originele groottes exact): bundel v5 `e1562354…` (688.404 B) en GLB v4 `b510056a…` (80.404 B), beide CDN byte-exact; rotsatlassen v2 basis/gloed/zon (163.686 / 155.394 / 46.474 B; de beeld-CDN codeert per browser opnieuw); 28 v5-posters. v3- en v4-bestanden staan er nog. In de draft-preview gemeten 05-12 ~12:09Z (413 × 837, tabblad op de voorgrond): config wijst naar bundel v5, GLB v4 en de drie atlassen v2, poster v5; tier A, live, 12 s zonder contextverlies, geen consolefouten. In een achtergrondtabblad verloor dezelfde pagina twee keer de WebGL-context en viel ze terug op de poster met “View in 3D”; lokaal op de voorgrond niet reproduceerbaar. Alleen emulatie: echte telefoon niet getest. Winkelwagen en variant-ID niet opnieuw gemeten (formulierlogica ongewijzigd; laatste meting 04-12, v2). MAIN `204946178382` ongewijzigd (`updatedAt` 2026-09-30T08:13:55Z, hermeten 12:06Z). Details en bewijs: [[veyr-store]] en `assets/visuals/aurelis-3d/README.md`.
 
 **Product AURELIS (`catalog`-deel, 03-12):** optie 1 `Colorway` met zeven waarden in deze volgorde (Gold-tone / Clear … Silver-tone / Royal Blue), optie 2 `Size` (17 CM, 19 CM), veertien varianten, alle `availableForSale`, €39,99; de twaalf oudere varianten dragen nog `compareAtPrice` €89,99, de twee Royal Blue-varianten niet.
 

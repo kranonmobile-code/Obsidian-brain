@@ -91,12 +91,14 @@ export function buildStudio(o = {}) {
   for (const s of [1, -1]) kaart(scene, new PlaneGeometry(0.14, 1.4), new Vector3(s * 0.55, 0.25, -1.7), wit(cfg.rim));
   // getemperde kaart achter de camera
   kaart(scene, new PlaneGeometry(1.4, 0.8), new Vector3(0.2, 0.55, 1.8), wit(cfg.front));
-  // (v4) de bordeaux gloed van de lucht, laag achter links: het gepolijste
-  // metaal en de stenen vangen die als warme rand, zoals in de mockup
+  // (v5) de zonsondergang achter de lus: een brede karmijnrode band op de
+  // horizon en een warme zonnekern midden achter. Het gepolijste metaal vangt
+  // die als rode rand en, waar een vlak goed staat, als zonneglinster.
   if (cfg.glowCard > 0) {
     const g = cfg.glowCard;
-    kaart(scene, new PlaneGeometry(2.6, 0.7), new Vector3(-0.9, 0.12, -2.1), new Color(g * 0.95, g * 0.12, g * 0.2));
-    kaart(scene, new PlaneGeometry(3.6, 0.35), new Vector3(0.4, 0.04, -2.3), new Color(g * 0.35, g * 0.05, g * 0.08));
+    kaart(scene, new PlaneGeometry(4.2, 0.6), new Vector3(0, 0.1, -2.2), new Color(g * 0.9, g * 0.06, g * 0.04));
+    kaart(scene, new PlaneGeometry(1.1, 0.32), new Vector3(0, 0.05, -2.15), new Color(g * 1.6, g * 0.42, g * 0.12));
+    kaart(scene, new CircleGeometry(0.09, 20), new Vector3(0, 0.04, -2.1), new Color(g * 6, g * 3.2, g * 1.2));
   }
   return { scene, cfg };
 }

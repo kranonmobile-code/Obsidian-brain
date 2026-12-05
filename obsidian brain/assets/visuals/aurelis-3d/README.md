@@ -1,10 +1,23 @@
 # AURELIS DREMPEL — interactieve 3D-sectie
 
-Status: **`in-draft`** (v4, 2026-12-05; v3 eerder dezelfde dag) op het ongepubliceerde thema `211644678478` "VEYR AURELIS 3D draft 03-12" (kopie van MAIN `204946178382`, gemaakt 2026-12-03). Niet gepubliceerd, niet live-geverifieerd. Ravine staat in die draft nog in `templates/index.json`, maar op `disabled: true`, zodat terugschakelen één vinkje is.
+Status: **`in-draft`** (v5, 2026-12-05; v3 en v4 eerder dezelfde dag) op het ongepubliceerde thema `211644678478` "VEYR AURELIS 3D draft 03-12" (kopie van MAIN `204946178382`, gemaakt 2026-12-03). Niet gepubliceerd, niet live-geverifieerd. Ravine staat in die draft nog in `templates/index.json`, maar op `disabled: true`, zodat terugschakelen één vinkje is.
 
-Eén AURELIS-lus zweeft boven haar echte spiegelbeeld in tropisch turquoise water, tussen twee donkere kristalrotspartijen die in de kleur van de gekozen colorway gloeien. Kies je een kleur of maat, dan draait de lus eerst terug naar rust en duikt dan: de sluiting gaat als laatste onder, onder water wisselt de colorway, en de sluiting komt als eerste terug. De lus draait volledig rond op twee assen en kan dichterbij en verder weg. Ontwerp en motivering van v1: [ONTWERPBRIEF.md](ONTWERPBRIEF.md) (status `voorstel`; afwijkingen hieronder).
+Eén AURELIS-lus zweeft boven haar echte spiegelbeeld in donker Tiffany-blauw water, voor een karmijnrode zonsondergang met de zon midden in de lus, tussen donkere kristalrotspartijen die in de kleur van de gekozen colorway gloeien. Kies je een kleur of maat, dan draait de lus eerst terug naar rust en duikt dan: de sluiting gaat als laatste onder, onder water wisselt de colorway, en de sluiting komt als eerste terug. De lus draait volledig rond op twee assen en kan dichterbij en verder weg. Ontwerp en motivering van v1: [ONTWERPBRIEF.md](ONTWERPBRIEF.md) (status `voorstel`; afwijkingen hieronder).
 
-![v4 in de draft, mobiel](beelden/v4-draft-mobiel.jpg)
+![v5 in de draft, mobiel](beelden/v5-draft-mobiel.jpg)
+
+## v5 (05-12) — wat Serhat vroeg en wat er veranderde
+
+| Vraag | Uitvoering |
+|---|---|
+| Clasp even dik als de blokjes van de armband | Sluiting opnieuw gebouwd (`veyr_aurelis_build.py`, GLB v4): de dikte van polskant tot buitenkant gaat van 0,30 d naar 0,60 d, gelijk aan de schakelblokjes; scharnierrol (0,11 → 0,15 d), pinkoppen en klep groeien mee. Vorm, lengtes (1,84 d / 1,70 d) en vensters blijven zoals in v3. GLB v4: 80.404 B. |
+| Water iets donkerder, passend bij de blauwe bliksem van de sectie erboven | Waterpalet naar donker Tiffany (`water.js`): dichtbij `#0f4f58`, ver `#04161c`, zand `#1d6f74`, diep `#0a3540`, caustics 0,4. Afgeleid van de bliksemtinten `#81d8d0`/`#57b5b9`/`#226b77`. |
+| Achtergrond te roze; meer zoals de karmijnrode referenties | Lucht herschreven (`sky.js`, `SKY_LOOK`): bijna zwart-rood boven (`#050001`), karmijn op de horizon, een lage oranje zon die midden achter de lus op de horizon rust, lichtstralen die alleen tussen de wolken uitwaaieren, een perspectivische wolkenlaag in donker karmijn met een oranje rand aan de zonkant, mist in rood in plaats van mauve. De lucht is in elke colorway rood (merkkleur); alleen de rotsen dragen de colorway. Het water kaatst de zon als een glinsterend zonnepad. |
+| Bij de splash meer effect en sterkere impact, grotere golven | Nieuw `spray.js`: bij de eerste aanraking een kroon van ~56 druppels die opspat en terugvalt, spatjes langs de lus tijdens het onderduiken, en bij het bovenkomen druppels die van de schakels vallen; elke landende druppel maakt een eigen kringetje. Golfimpulsen ongeveer verdubbeld, en wit water waar de golf hoog opstuwt en steil staat (`water.js`). Druppels vangen de gloed (warme kern, koele rand) en staan ook in de spiegeling. Alleen tier A zonder reduced motion. |
+| Linkse rotsen lijken een ingekleurde tekening; rechts heeft wél textuur | Alle partijen opnieuw in Cycles (`rocks_render.py` v2) met een gestructureerd materiaal: golfbanden, korrel, scheurtjes en spikkels in tint en ruwheid, plus fijne verplaatsing (breukschelpen). De linkse partij kreeg daarbij extra breukvlakken en losse schilfers. Derde pas `zon`: warm tegenlicht van de lage zon op de binnenranden. Atlas v2: 3 rijen (800/640/360 px), 1693 × 1800, basis 163.686 B + gloed 155.394 B + zon 46.474 B. |
+| Op mobiel: rotsen te leeg en te ver; meer volume, wel clean | Mobiel: beide partijen dichterbij en groter (`ROCK_PLACE.M`), de binnenste spitsen weggeknipt in een natuurlijke spleet (`uCrop`) zodat de lus en de zon vrij blijven; de verre zeestapels vallen op mobiel weg (stonden binnen de lus). Desktop: twee volle partijen die de lus omlijsten, met twee kleine verre groepjes voor diepte. Voetschuim warm getint en gebroken, geen witte streep. |
+
+Gemeten 05-12: lokale sectietest (bundel v5, GLB v4, atlas v2) zonder consolefouten, 12 s live inclusief duik zonder contextverlies; in de draft-preview tier A, live, geen contextverlies, op voorwaarde dat het tabblad op de voorgrond staat (een achtergrondtabblad verloor twee keer de WebGL-context en viel netjes terug op de poster met “View in 3D”). Niet getest: een echte telefoon.
 
 ## v4 (05-12) — wat Serhat vroeg en wat er veranderde
 
@@ -46,27 +59,42 @@ Gemeten in de draft-preview (05-12, 375 × 812 en 1280 × 800): tier A, `data-en
 | Map | Inhoud |
 |---|---|
 | `blender/` | `veyr_aurelis_build.py` bouwt de schakel procedureel (steen 57 vlakken, zetting met pootjes, lichtgat en vensters, sluiting, beugel; v2 met `rond_af`-bevels, v3 met de nieuwe sluiting) en exporteert de GLB. `sluiting_render.py` rendert de Cycles-closeups van de sluiting (binnen, buiten, zij). `rocks_render.py` rendert de twee rotspartijen (basis + gloed), `rotsen_pak.py` pakt ze in de twee web-atlassen met doorgetrokken randkleur, `rots_voorbeeld.py` maakt een getint controlebeeld. `veyr_aurelis_ref.py` rendert de Cycles-ijking in de fotopose. `vergelijkblad.py` en `kleurmeting.py` zetten die naast de productfoto's en meten de kleur. |
-| `model/` | `veyr-aurelis-link-v3.glb` (80.360 B, md5 `8c25bdd2…`, alleen onderdelen; de ring wordt in JS gezet), `veyr-aurelis-rotsen-basis-v1.webp` + `-gloed-v1.webp` + `rotsen-atlas.json` (rotsatlassen, 1423 × 1280, links boven en rechts onder), `ring_17.json`/`ring_19.json` (pariteitsreferentie), `bouwrapport.json` (v3). `-v1.glb` en `-v2.glb` blijven als vervangen versies. |
-| `web/src/` | three.js-scene: `ring.js` (zelfde ringoplosser als Blender), `stone.js` (eigen straaltrace door de facetten + zonnespiegeling), `sparkle.js` (fonkeling), `sky.js` (lucht en zonrichting, gedeeld met het water), `studio.js` (omgevingslicht), `water.js` (planaire spiegel, golven, bodem, caustics en schuim op de GPU), `rocks.js` (rotsvlakken, tint per colorway, voetschuim), `choreo.js` (duik, opkomst, entree-draai), `scene.js` (camera, rotatie, zoom, optillen), `mount.js` (bundel-ingang), `dev.js` (testpagina). `sectie-test.html` is de lokale sectietest met de echte themamarkup. |
-| `theme/` | De drie themabestanden zoals uitgerold, plus de uitgerolde `templates/index.json` (`index-3d-05-12-v4.json`; `-05-12-v3` is v3, `-04-12` v2, `-03-12` v1). |
-| `beelden/` | Bewijs. v4: `v4-posters-blad.jpg` (19 cm, mobiel links en desktop rechts, alle zeven colorways), `v4-draft-mobiel.jpg` en `v4-draft-desktop.jpg` (draft-preview 05-12). v3: `v3-sluiting-blad.jpg`, `v3-rotsen-voorbeeld.jpg`, `v3-posters-blad.jpg` (alle 28 posters), `v3-draft-mobiel.jpg` en `v3-draft-desktop.jpg` (draft-preview 05-12). v2: `v2-sluiting-blad.jpg` (Cycles-closeups sluiting), `v2-posters-blad.jpg`, `v2-draft-mobiel.jpg` en `v2-draft-desktop.jpg` (draft-preview 04-12). v1: G1-vergelijking, kleuren, wissel, kringen, poster. |
+| `model/` | `veyr-aurelis-link-v4.glb` (80.404 B, md5 `b510056a…`, alleen onderdelen; de ring wordt in JS gezet), `veyr-aurelis-rotsen-{basis,gloed,zon}-v2.webp` + `rotsen-atlas.json` (atlas v2, 1693 × 1800, rijen links/rechts/ver; de waarden staan ook vast in `rocks.js`), `ring_17.json`/`ring_19.json` (pariteitsreferentie), `bouwrapport.json` (v4). `-v1`–`-v3.glb` en de rotsatlas v1 blijven als vervangen versies. |
+| `web/src/` | three.js-scene: `ring.js` (zelfde ringoplosser als Blender), `stone.js` (eigen straaltrace door de facetten + zonnespiegeling), `sparkle.js` (fonkeling), `sky.js` (lucht en zonrichting, gedeeld met het water), `studio.js` (omgevingslicht), `water.js` (planaire spiegel, golven, bodem, caustics, zonnepad, wit water en schuim op de GPU), `rocks.js` (rotsvlakken, tint per colorway, tegenlicht, voetschuim, uitsnede per kader), `spray.js` (spatwater van een duik), `choreo.js` (duik, opkomst, entree-draai), `scene.js` (camera, rotatie, zoom, optillen), `mount.js` (bundel-ingang), `dev.js` (testpagina). `sectie-test.html` is de lokale sectietest met de echte themamarkup. |
+| `theme/` | De drie themabestanden zoals uitgerold, plus de uitgerolde `templates/index.json` (`index-3d-05-12-v5.json`; `-05-12-v4` is v4, `-05-12-v3` v3, `-04-12` v2, `-03-12` v1). |
+| `beelden/` | Bewijs. v5: `v5-posters-blad.jpg` (19 cm: mobiel boven, desktop onder, alle zeven colorways), `v5-draft-mobiel.jpg` (draft-preview 05-12), `v5-draft-desktop.jpg` (desktopposter Royal Blue), `v5-kleuren-duik-blad.jpg` (desktop, de zeven kleuren midden in een duik). v4: `v4-posters-blad.jpg` (19 cm, mobiel links en desktop rechts, alle zeven colorways), `v4-draft-mobiel.jpg` en `v4-draft-desktop.jpg` (draft-preview 05-12). v3: `v3-sluiting-blad.jpg`, `v3-rotsen-voorbeeld.jpg`, `v3-posters-blad.jpg` (alle 28 posters), `v3-draft-mobiel.jpg` en `v3-draft-desktop.jpg` (draft-preview 05-12). v2: `v2-sluiting-blad.jpg` (Cycles-closeups sluiting), `v2-posters-blad.jpg`, `v2-draft-mobiel.jpg` en `v2-draft-desktop.jpg` (draft-preview 04-12). v1: G1-vergelijking, kleuren, wissel, kringen, poster. |
 
 ## Bouwen en testen
 
 ```
 blender -b --factory-startup --python blender/veyr_aurelis_build.py -- model
 blender -b --factory-startup --python blender/sluiting_render.py -- blender renders
-blender -b --factory-startup --python blender/rocks_render.py -- rotsen 960 160
-python blender/rotsen_pak.py rotsen model 640     # schrijft veyr-aurelis-rotsen-{basis,gloed}.webp; in model/ met -v1 hernoemd
+blender -b --factory-startup --python blender/rocks_render.py -- rotsen 1200 128   # v2: links, rechts, ver; ROTS=links beperkt
+python blender/rotsen_pak.py rotsen model 800,640,360   # schrijft veyr-aurelis-rotsen-{basis,gloed,zon}.webp; in model/ met -v2 hernoemd
 cd web && npm ci
-npx esbuild src/mount.js --bundle --format=esm --minify --legal-comments=eof --outfile=dist/veyr-aurelis-3d-bundle-v4.js
+npx esbuild src/mount.js --bundle --format=esm --minify --legal-comments=eof --outfile=dist/veyr-aurelis-3d-bundle-v5.js
 npx esbuild src/dev.js --bundle --format=esm --outfile=dist/dev.js
 python devserver.py 8942        # dan http://localhost:8942/web/dev.html (?amb=1 zet levend water aan, ?rocks=0 zonder rotsen)
 ```
 
-`three` is vastgepind op 0.186.1 en `esbuild` op 0.28.2 (`package-lock.json`). Bundel v4 van 05-12: 678.900 B, 177 KB gzip, md5 `e8e1ee77…` (v3: 675.529 B, `2ad13a3c…`). `sectie-test.html` wijst naar de v4-bundel, GLB v3 en de rotsatlassen (paden van de lokale werkmap; zet ze om naar `model/` als je vanuit deze map serveert) en heeft een volgende sectie met eigen achtergrond om de fade te testen. Posters: `dev.html?w=850&h=500&dpr=2` (mobiel, 1700 × 1000) en `?w=1300&h=500&dpr=2` (desktop, 2600 × 1000), daarna `A.setState(pos, maat)` en `save(...)` per colorway en maat.
+`three` is vastgepind op 0.186.1 en `esbuild` op 0.28.2 (`package-lock.json`). Bundel v5 van 05-12: 688.404 B, 180 KB gzip, md5 `e1562354…` (v4: 678.900 B, `e8e1ee77…`). `sectie-test.html` wijst naar de v5-bundel, GLB v4 en rotsatlas v2 (paden van de lokale werkmap; zet ze om naar `model/` als je vanuit deze map serveert) en heeft een volgende sectie met eigen achtergrond om de fade te testen. Posters: `dev.html?w=850&h=500&dpr=2` (mobiel, 1700 × 1000) en `?w=1300&h=500&dpr=2` (desktop, 2600 × 1000), daarna `A.setState(pos, maat)` en `save(...)` per colorway en maat.
 
-## Uitrol v4 (05-12), nagemeten via de Admin API
+## Uitrol v5 (05-12), nagemeten via de Admin API
+
+| Bestand | Waar | Bytes | md5 |
+|---|---|---|---|
+| `sections/veyr-aurelis-3d.liquid` | thema `211644678478` | 26.601 | `bb5e1ab2…` |
+| `assets/veyr-aurelis-3d-boot.js` | thema | 25.849 | `194e0075…` (ongewijzigd sinds v4) |
+| `assets/veyr-aurelis-3d.css` | thema | 16.597 | `aea91c4d…` |
+| `templates/index.json` | thema | 20.291 | `d6f19f8c…` |
+| `veyr-aurelis-3d-bundle-v5.js` | Content > Files | 688.404 | `e1562354…` (CDN byte-exact) |
+| `veyr-aurelis-link-v4.glb` | Files | 80.404 | `b510056a…` (CDN byte-exact) |
+| `veyr-aurelis-rotsen-{basis,gloed,zon}-v2.webp` | Files | 163.686 / 155.394 / 46.474 | `0157b6ae…` / `0d7fe6c3…` / `c51c2b5e…` (origineel exact; de beeld-CDN codeert per browser opnieuw) |
+| 28 × `veyr-aurelis-drempel-{1..7}-{17,19}-{m,d}-v5.webp` | Files | 101–141 KB | |
+
+De sectie-instellingen wijzen naar bundel v5, GLB v4 en de drie rotsatlassen v2 (nieuw veld `rocks_zon_filename`; leeg = geen tegenlicht). Vóór het schrijven bevestigd dat het concept sinds v4 onveranderd was (checksums gelijk aan de lokale v4-kopieën). Alle vier themabestanden kwamen identiek binnen; het thema bleef `UNPUBLISHED`; MAIN `204946178382` niet aangeraakt (laatst gewijzigd 2026-09-30). De v4-bestanden staan nog in Files.
+
+## Uitrol v4 (05-12), nagemeten via de Admin API (vervangen)
 
 | Bestand | Waar | Bytes | md5 |
 |---|---|---|---|

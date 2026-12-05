@@ -1,4 +1,15 @@
-"""Rotsen voor de AURELIS 3D-sectie (05-12), in Cycles.
+"""Rotsen voor de AURELIS 3D-sectie (05-12; v2 voor sectie v5), in Cycles.
+
+v2 (Serhat, 05-12): "de rechtse rotsen hebben textuur, de linkse lijken een
+ingekleurde tekening" en "op mobiel niet impressief genoeg, te leeg". Daarom:
+  - elk vlak krijgt gesteente: gelaagdheid (golvende banden), haarscheuren,
+    vlekken gepolijst/mat en een paar glinsterende spikkels, met bump;
+  - meer breukvlakken en afgesprongen hoeken, minder perfect vlakke vlakken;
+  - een omgeving met een warme horizonband, zodat ook een groot vlak iets
+    spiegelt (een vlak dat zwart spiegelt leest als een vlakke vulkleur);
+  - een derde pas `zon`: warm tegenlicht van de lage zon achter de rotsen
+    (de lucht van v5), los opgeslagen zodat de site het in de luchtkleur zet;
+  - een derde partij `ver`: lage zeestapels voor de diepte achter de armband.
 
 Twee rotspartijen, bewust ongelijk: links hoog en uitwaaierend, rechts lager,
 breder en getrapt met één schuine spits naar binnen. Elke scherf is een balk
@@ -28,6 +39,13 @@ sc = bpy.context.scene
 # Blender: X rechts, Y van de camera af, Z omhoog. Site: x, y omhoog, z naar de camera.
 ZON = Vector((-0.78, -0.18, 0.6)).normalized()     # site SUN_DIR omgezet
 
+# zon achter de rotsen (lucht v5, midden achter): richting NAAR het licht, per partij
+ZON_ACHTER = {
+    'links': Vector((1.0, 0.55, 0.14)).normalized(),
+    'rechts': Vector((-1.0, 0.55, 0.14)).normalized(),
+    'ver': Vector((0.3, 1.0, 0.1)).normalized(),
+}
+
 LINKS = [
     # x, y, breedte, diepte, hoogte, leun-x, leun-y, draai, kop, zaad
     (0.000, 0.000, 0.095, 0.075, 0.245, -0.06, 0.00, 0.25, 'spits', 1),
@@ -36,6 +54,13 @@ LINKS = [
     (0.005, -0.045, 0.110, 0.045, 0.060, 0.00, 0.00, 0.08, 'schuin', 5),
     (0.105, 0.010, 0.040, 0.040, 0.085, 0.30, 0.00, 0.10, 'spits', 4),
     (-0.120, 0.000, 0.050, 0.045, 0.095, -0.30, 0.00, 0.30, 'spits', 6),
+]
+VER = [
+    (0.000, 0.000, 0.090, 0.070, 0.115, 0.04, 0.00, 0.30, 'spits', 21),
+    (-0.085, 0.020, 0.070, 0.060, 0.070, -0.10, 0.00, -0.40, 'schuin', 22),
+    (0.080, 0.015, 0.060, 0.055, 0.085, 0.14, 0.00, 0.50, 'spits', 23),
+    (-0.150, 0.010, 0.050, 0.045, 0.040, -0.05, 0.00, 0.20, 'schuin', 24),
+    (0.150, -0.010, 0.055, 0.045, 0.050, 0.10, 0.00, -0.30, 'spits', 25),
 ]
 RECHTS = [
     (0.000, 0.000, 0.140, 0.080, 0.105, 0.00, 0.00, 0.10, 'schuin', 11),
@@ -63,7 +88,7 @@ def scherf(spec):
     bmesh.ops.scale(bm, vec=(w, d, h + 0.03), verts=bm.verts)
     bmesh.ops.translate(bm, vec=(0, 0, (h + 0.03) / 2 - 0.03), verts=bm.verts)
     # breukvlakken langs de zijkant: onregelmatige doorsnede die naar boven verloopt
-    for _ in range(10):
+    for _ in range(14):
         ang = R.uniform(0, 2 * math.pi)
         no = Vector((math.cos(ang), math.sin(ang), R.uniform(-0.05, 0.55))).normalized()
         afst = R.uniform(0.30, 0.48) * min(w, d)
@@ -84,6 +109,13 @@ def scherf(spec):
         ang2 = ang + R.uniform(1.6, 2.6)
         no2 = Vector((math.cos(ang2), math.sin(ang2), 0.7)).normalized()
         snij(bm, Vector((0, 0, h * 0.97)) + Vector((math.cos(ang2), math.sin(ang2), 0)) * 0.25 * min(w, d), no2)
+    # (v2) afgesprongen hoeken: kleine steile vlakken die een rib wegnemen
+    for _ in range(7):
+        ang = R.uniform(0, 2 * math.pi)
+        no = Vector((math.cos(ang), math.sin(ang), R.uniform(-0.3, 0.9))).normalized()
+        afst = R.uniform(0.42, 0.55) * min(w, d)
+        co = Vector((0, 0, R.uniform(0.1, 0.95) * h)) + Vector((no.x, no.y, 0)).normalized() * afst
+        snij(bm, co, no)
     # leunen (afschuiven met de hoogte), draaien, plaatsen
     for v in bm.verts:
         z = max(v.co.z, 0.0)
@@ -118,12 +150,17 @@ def partij(naam, lijst):
     d1 = ob.modifiers.new('golf', 'DISPLACE')
     d1.texture = tex('golf', 'CLOUDS', 0.05)
     d1.texture.noise_depth = 2
-    d1.strength = 0.004
+    d1.strength = 0.0055
     d1.texture_coords = 'GLOBAL'
     d2 = ob.modifiers.new('korrel', 'DISPLACE')
     d2.texture = tex('korrel', 'VORONOI', 0.006)
-    d2.strength = 0.0005
+    d2.strength = 0.0008
     d2.texture_coords = 'GLOBAL'
+    # (v2) schelpvormige breuk: zachte holtes in de grote vlakken
+    d3 = ob.modifiers.new('schelp', 'DISPLACE')
+    d3.texture = tex('schelp', 'VORONOI', 0.018)
+    d3.strength = -0.0016
+    d3.texture_coords = 'GLOBAL'
     for f in ob.data.polygons:
         f.use_smooth = False
     return ob
@@ -131,6 +168,9 @@ def partij(naam, lijst):
 
 # ---------------------------------------------------------------- materialen
 def rots_materiaal():
+    """(v2) Donker gesteente met structuur op elk vlak: golvende gelaagdheid,
+    een net van haarscheuren, gepolijste en matte vlekken en een paar
+    glinsterende spikkels. Alles via objectcoordinaten, dus vast aan de rots."""
     m = bpy.data.materials.new('Rots')
     m.use_nodes = True
     nt = m.node_tree
@@ -138,22 +178,78 @@ def rots_materiaal():
     L = nt.links
     bsdf = next(n for n in N if n.type == 'BSDF_PRINCIPLED')
     co = N.new('ShaderNodeTexCoord')
-    ruis = N.new('ShaderNodeTexNoise'); ruis.inputs['Scale'].default_value = 60.0
-    ruis.inputs['Detail'].default_value = 6.0
-    L.new(co.outputs['Object'], ruis.inputs['Vector'])
+    def ruis(schaal, detail=6.0, rough=0.55, vec=None):
+        n = N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = schaal
+        n.inputs['Detail'].default_value = detail; n.inputs['Roughness'].default_value = rough
+        L.new(vec or co.outputs['Object'], n.inputs['Vector'])
+        return n
+    def math_(op, a, b, clamp=False):
+        n = N.new('ShaderNodeMath'); n.operation = op; n.use_clamp = clamp
+        for i, x in enumerate((a, b)):
+            if isinstance(x, (int, float)):
+                n.inputs[i].default_value = x
+            else:
+                L.new(x, n.inputs[i])
+        return n.outputs[0]
+    def bereik(x, a, b, c=0.0, d=1.0):
+        n = N.new('ShaderNodeMapRange')
+        n.inputs['From Min'].default_value = a; n.inputs['From Max'].default_value = b
+        n.inputs['To Min'].default_value = c; n.inputs['To Max'].default_value = d
+        L.new(x, n.inputs['Value'])
+        return n.outputs['Result']
+    korrel = ruis(60.0)
+    vlek = ruis(9.0, 4.0, 0.5)
+    # gelaagdheid: banden langs een scheve as, door ruis vervormd
+    mp = N.new('ShaderNodeMapping')
+    mp.inputs['Rotation'].default_value = (0.42, 0.25, 0.3)
+    L.new(co.outputs['Object'], mp.inputs['Vector'])
+    golf = N.new('ShaderNodeTexWave'); golf.wave_type = 'BANDS'; golf.bands_direction = 'Z'
+    golf.inputs['Scale'].default_value = 13.0
+    golf.inputs['Distortion'].default_value = 11.0
+    golf.inputs['Detail'].default_value = 5.0
+    golf.inputs['Detail Scale'].default_value = 2.2
+    L.new(mp.outputs['Vector'], golf.inputs['Vector'])
+    laag = bereik(golf.outputs['Fac'], 0.15, 0.95)
+    # haarscheuren: Voronoi-randen, licht vervormd, alleen waar een grove ruis het toestaat
+    vr = ruis(30.0, 2.0, 0.5)
+    vm = N.new('ShaderNodeVectorMath'); vm.operation = 'MULTIPLY_ADD'
+    vm.inputs[1].default_value = (0.03, 0.03, 0.03)
+    L.new(vr.outputs['Color'], vm.inputs[0]); L.new(co.outputs['Object'], vm.inputs[2])
+    vor = N.new('ShaderNodeTexVoronoi'); vor.feature = 'DISTANCE_TO_EDGE'
+    vor.inputs['Scale'].default_value = 38.0
+    L.new(vm.outputs['Vector'], vor.inputs['Vector'])
+    scheur = bereik(vor.outputs['Distance'], 0.012, 0.0)
+    scheur = math_('MULTIPLY', scheur, bereik(vlek.outputs['Fac'], 0.42, 0.62), True)
+    # spikkels: kleine heldere puntjes (insluitsels)
+    sp = N.new('ShaderNodeTexVoronoi'); sp.inputs['Scale'].default_value = 420.0
+    L.new(co.outputs['Object'], sp.inputs['Vector'])
+    spik = bereik(sp.outputs['Distance'], 0.07, 0.02)
+    spik = math_('MULTIPLY', spik, bereik(ruis(14.0).outputs['Fac'], 0.55, 0.7), True)
+    # kleur: bijna zwart, banden iets lichter, scheuren donkerder
     kl = N.new('ShaderNodeValToRGB')
-    kl.color_ramp.elements[0].color = (0.006, 0.006, 0.007, 1)
-    kl.color_ramp.elements[1].color = (0.045, 0.042, 0.046, 1)
-    L.new(ruis.outputs['Fac'], kl.inputs['Fac'])
-    L.new(kl.outputs['Color'], bsdf.inputs['Base Color'])
-    ru = N.new('ShaderNodeMapRange')
-    ru.inputs['To Min'].default_value = 0.12
-    ru.inputs['To Max'].default_value = 0.5
-    L.new(ruis.outputs['Fac'], ru.inputs['Value'])
-    L.new(ru.outputs['Result'], bsdf.inputs['Roughness'])
-    bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.25
-    bump.inputs['Distance'].default_value = 0.0005
-    L.new(ruis.outputs['Fac'], bump.inputs['Height'])
+    kl.color_ramp.elements[0].color = (0.004, 0.004, 0.005, 1)
+    kl.color_ramp.elements[1].color = (0.060, 0.056, 0.060, 1)
+    toon = math_('ADD', math_('MULTIPLY', korrel.outputs['Fac'], 0.72), math_('MULTIPLY', laag, 0.28))
+    L.new(toon, kl.inputs['Fac'])
+    donker = N.new('ShaderNodeMix'); donker.data_type = 'RGBA'; donker.blend_type = 'MULTIPLY'
+    L.new(scheur, donker.inputs['Factor'])
+    L.new(kl.outputs['Color'], donker.inputs['A'])
+    donker.inputs['B'].default_value = (0.25, 0.25, 0.25, 1)
+    spm = N.new('ShaderNodeMix'); spm.data_type = 'RGBA'
+    L.new(spik, spm.inputs['Factor'])
+    L.new(donker.outputs['Result'], spm.inputs['A'])
+    spm.inputs['B'].default_value = (0.5, 0.5, 0.52, 1)
+    L.new(spm.outputs['Result'], bsdf.inputs['Base Color'])
+    # ruwheid: gepolijste en matte vlekken; scheuren mat
+    ru = bereik(vlek.outputs['Fac'], 0.35, 0.7, 0.07, 0.42)
+    ru = math_('ADD', ru, math_('MULTIPLY', scheur, 0.4), True)
+    L.new(ru, bsdf.inputs['Roughness'])
+    # bump: korrel + banden - scheuren
+    hoogte = math_('SUBTRACT', math_('ADD', math_('MULTIPLY', korrel.outputs['Fac'], 0.5),
+                                        math_('MULTIPLY', laag, 0.2)), math_('MULTIPLY', scheur, 0.8))
+    bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.45
+    bump.inputs['Distance'].default_value = 0.0008
+    L.new(hoogte, bump.inputs['Height'])
     L.new(bump.outputs['Normal'], bsdf.inputs['Normal'])
     return m
 
@@ -261,6 +357,31 @@ w = bpy.data.worlds.new('w')
 sc.world = w
 bg = next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND')
 bg.inputs['Color'].default_value = (0, 0, 0, 1)
+# (v2) omgeving voor de basispas: donker boven, een warme band op de horizon
+# achter de rotsen en een zwak vlak voor; zo spiegelt elk gepolijst vlak iets
+WN = w.node_tree.nodes
+WL = w.node_tree.links
+wco = WN.new('ShaderNodeTexCoord')
+wsep = WN.new('ShaderNodeSeparateXYZ')
+WL.new(wco.outputs['Generated'], wsep.inputs['Vector'])
+wz = WN.new('ShaderNodeMapRange')
+wz.inputs['From Min'].default_value = -0.05; wz.inputs['From Max'].default_value = 0.5
+WL.new(wsep.outputs['Z'], wz.inputs['Value'])
+wy = WN.new('ShaderNodeMapRange')
+wy.inputs['From Min'].default_value = -0.6; wy.inputs['From Max'].default_value = 1.0
+wy.inputs['To Min'].default_value = 0.25
+WL.new(wsep.outputs['Y'], wy.inputs['Value'])
+wramp = WN.new('ShaderNodeValToRGB')
+wramp.color_ramp.elements[0].color = (0.30, 0.12, 0.08, 1)
+wramp.color_ramp.elements[1].color = (0.010, 0.010, 0.014, 1)
+wramp.color_ramp.elements.new(0.25).color = (0.07, 0.05, 0.05, 1)
+WL.new(wz.outputs['Result'], wramp.inputs['Fac'])
+wmul = WN.new('ShaderNodeMix'); wmul.data_type = 'RGBA'; wmul.blend_type = 'MULTIPLY'
+wmul.inputs['Factor'].default_value = 1.0
+WL.new(wramp.outputs['Color'], wmul.inputs['A'])
+WL.new(wy.outputs['Result'], wmul.inputs['B'])
+wsterk = bg.inputs['Strength']
+WL.new(wmul.outputs['Result'], bg.inputs['Color'])
 
 basis = rots_materiaal()
 gloed = gloed_materiaal()
@@ -277,7 +398,10 @@ achter = [licht('achter1', 'AREA', Vector((-0.18, 0.35, 0.22)), 6.0, grootte=0.1
           licht('boven', 'AREA', Vector((0.0, 0.1, 0.5)), 3.0, grootte=0.2)]
 
 info = {}
-for naam, lijst in (('links', LINKS), ('rechts', RECHTS)):
+zonlicht = licht('zonachter', 'SUN', ZON_ACHTER['links'], 12.0, kleur=(1.0, 0.75, 0.55))
+zonlicht.data.angle = math.radians(2.5)
+GROEPEN = [g for g in (('links', LINKS), ('rechts', RECHTS), ('ver', VER)) if not os.environ.get('ROTS') or g[0] in os.environ['ROTS'].split(',')]
+for naam, lijst in GROEPEN:
     for o in list(sc.objects):
         if o.type == 'MESH':
             bpy.data.objects.remove(o, do_unlink=True)
@@ -302,7 +426,8 @@ for naam, lijst in (('links', LINKS), ('rechts', RECHTS)):
 
     # pas 1: basis
     ob.data.materials.clear(); ob.data.materials.append(basis)
-    zon.hide_render = False; vul.hide_render = False
+    zon.hide_render = False; vul.hide_render = False; zonlicht.hide_render = True
+    wsterk.default_value = 1.0
     for l in achter:
         l.hide_render = True
     sc.cycles.samples = SAMPLES
@@ -314,8 +439,21 @@ for naam, lijst in (('links', LINKS), ('rechts', RECHTS)):
     for l in achter:
         l.hide_render = False
     sc.cycles.samples = max(32, SAMPLES // 2)
+    wsterk.default_value = 0.0
     sc.render.filepath = os.path.join(UIT, f'rots-{naam}-gloed.png')
     bpy.ops.render.render(write_still=True)
+    # pas 3 (v2): zon, warm tegenlicht van de lage zon achter de rotsen, op
+    # het echte gesteente; grijs opgeslagen, de site kleurt het in de lucht
+    ob.data.materials.clear(); ob.data.materials.append(basis)
+    for l in achter:
+        l.hide_render = True
+    zonlicht.hide_render = False
+    zonlicht.rotation_euler = (-ZON_ACHTER[naam]).to_track_quat('-Z', 'Y').to_euler()
+    zonlicht.data.color = (1, 1, 1)
+    sc.cycles.samples = max(32, SAMPLES // 2)
+    sc.render.filepath = os.path.join(UIT, f'rots-{naam}-zon.png')
+    bpy.ops.render.render(write_still=True)
+    zonlicht.hide_render = True
 
 with open(os.path.join(UIT, 'rotsen.json'), 'w') as fh:
     json.dump(info, fh, indent=1)

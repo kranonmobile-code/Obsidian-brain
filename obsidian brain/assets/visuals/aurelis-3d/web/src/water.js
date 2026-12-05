@@ -50,7 +50,7 @@ const HEIGHT_FRAG = /* glsl */`
     // randen zacht naar nul, anders kaatst de kring terug in beeld
     vec2 e = min(uv, 1.0 - uv);
     hn *= smoothstep(0.0, 0.04, min(e.x, e.y));
-    hn = clamp(hn, -1.0, 1.0);
+    hn = clamp(hn, -3.0, 3.0);   // (v5) ruimer: de plons mag hoger golven
     gl_FragColor = vec4(hn, c.r, 0.0, 1.0);
   }`;
 
@@ -101,6 +101,7 @@ const WATER_FRAG = /* glsl */`
   uniform vec4 uRectB;
   uniform vec4 uRing;      // midden x, z (m), helling, golflengte (m)
   uniform float uMistWisp;
+  uniform float uSunPath;
   varying vec4 vUv;
   varying vec3 vW;
 
@@ -220,8 +221,9 @@ const WATER_FRAG = /* glsl */`
 
   void main() {
     vec2 huv = (vW.xz - uDom.xy) / uDom.zw;
-    float hx = 0.0, hz = 0.0;
+    float hx = 0.0, hz = 0.0, hc = 0.0;
     if (uUseHeight > 0.5 && huv.x > 0.0 && huv.x < 1.0 && huv.y > 0.0 && huv.y < 1.0) {
+      hc = texture2D(uHeight, huv).r;
       float hl = texture2D(uHeight, huv - vec2(uTexel.x, 0.0)).r;
       float hr = texture2D(uHeight, huv + vec2(uTexel.x, 0.0)).r;
       float hd = texture2D(uHeight, huv - vec2(0.0, uTexel.y)).r;
@@ -273,15 +275,28 @@ const WATER_FRAG = /* glsl */`
     vec3 H = normalize(uSunDir + V);
     float helling = length(vec2(hx, hz));
     col += uSunCol * uSun * pow(max(dot(n, H), 0.0), 220.0) * smoothstep(0.01, 0.06, helling);
+    // (v5) zonnepad: de lage zon kaatst in de golfjes, een glinsterend spoor
+    // van de horizon naar de kijker (zoals in Serhats referenties)
+    vec3 Rv = reflect(-V, n);
+    float sg = max(dot(Rv, normalize(uSkySunDir)), 0.0);
+    col += uSunCore * (pow(sg, 3000.0) * 4.0 + pow(sg, 500.0) * 0.07) * uSunPath;
     // (v4) kringen onder de armband: kammen lichten op in de gloed van de lucht
     col += (uSkySun * 0.7 + uNear * 0.25 + vec3(0.08)) * rcr * 1.1;
+
+    // (v5) wit water op de golven van een plons: waar het water hoog opstuwt
+    // en steil staat breekt het, in gebroken vlokken; de kam vangt de gloed
+    float ww = smoothstep(0.3, 1.3, hc) * smoothstep(0.04, 0.16, helling);
+    ww *= smoothstep(0.42, 0.72, fbm(p * 700.0 + vec2(uTime * 0.7, 0.0)) + 0.2 * ww);
+    col = mix(col, uFoamCol * (0.62 + 0.25 * zonkant), clamp(ww, 0.0, 1.0) * 0.55);
+    col += uSkySun * smoothstep(0.15, 0.9, hc) * 0.18;
 
     // ---- schuim langs de voet van de rotsen
     if (uRockOn > 0.5) {
       float c1, c2;
       float fo = max(rockFoam(uRockA, uRectA, p, uTime, c1), rockFoam(uRockB, uRectB, p, uTime, c2));
-      vec3 fc = uFoamCol * (0.62 + 0.3 * zonkant);
-      col = mix(col, fc, fo * 0.6);
+      // (v5) schuim vangt de zonsondergang: warm wit, geen koud witte streep
+      vec3 fc = mix(uFoamCol, uSkySun * 1.2 + uSunCore * 0.08, 0.45) * (0.55 + 0.3 * zonkant);
+      col = mix(col, fc, fo * 0.5);
       // lichte turkooise gloed in het water rond de voet (opgewerveld, ondiep)
       col += uNear * 0.12 * max(c1, c2) * (1.0 - fo);
     }
@@ -291,7 +306,7 @@ const WATER_FRAG = /* glsl */`
     float sl = fbm(p * vec2(1.6, 7.0) + vec2(uTime * 0.012, 0.0));
     float mistD = smoothstep(uFog.x, uFog.y, dist);
     mistD = clamp(mistD * (1.0 - uMistWisp + uMistWisp * 1.6 * sl) + smoothstep(1.2, 3.0, dist), 0.0, 1.0);
-    col = mix(col, skyCol(vec3(-V.x, 0.0, -V.z)), mistD);
+    col = mix(col, skyColZ(vec3(-V.x, 0.0, -V.z), 0.0), mistD);
     gl_FragColor = vec4(col, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -301,7 +316,9 @@ export class WaterA {
   constructor(renderer, { width = 512, height = 512, samples = 4, sunDir, look = {}, sky }) {
     this.renderer = renderer;
     const L = {
-      near: '#1c9ea6', far: '#08374a', sand: '#25aeae', deep: '#0a5878', coral: '#0a3445', foam: '#e6f6f8', sun: '#fff6ea', ...look,
+      // (v5) donkerder, op de Tiffany-blauwe bliksem van de sectie erboven
+      // (#81d8d0 / #57b5b9 / #226b77): diep blauwgroen dichtbij, bijna zwart ver
+      near: '#0f4f58', far: '#04161c', sand: '#1d6f74', deep: '#0a3540', coral: '#051e25', foam: '#d8f4f0', sun: '#fff6ea', ...look,
     };
     const lin = (hex) => { const c = new Color(hex); return new Vector3(c.r, c.g, c.b); };
     this.gpu = new GPUComputationRenderer(DOMAIN.nx, DOMAIN.nz, renderer);
@@ -352,7 +369,7 @@ export class WaterA {
           uDeep: { value: lin(L.deep) },
           uTime: { value: 11.3 },
           uRipple: { value: 1.0 },
-          uCaust: { value: 0.6 },
+          uCaust: { value: 0.4 },
           uDepth: { value: 0.018 },
           uRockTex: { value: null },
           uRockOn: { value: 0 },
@@ -362,6 +379,7 @@ export class WaterA {
           uRectB: { value: new Vector4(0, 0, 1, 1) },
           uRing: { value: new Vector4(0, 0.02, L.ring ?? 0.05, 0.008) },
           uMistWisp: { value: 0.5 },
+          uSunPath: { value: 1.0 },
         },
         vertexShader: WATER_VERT,
         fragmentShader: WATER_FRAG,

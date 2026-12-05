@@ -23,11 +23,13 @@ import {
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { ringFrames } from './ring.js';
 import { buildStudio, disposeStudio } from './studio.js';
-import { buildSky, SUN_DIR } from './sky.js';
+import { buildSky, SUN_DIR, SKY_SUN_EL } from './sky.js';
 import { createStoneMaterial, stonePlanes } from './stone.js';
 import { createSparkles } from './sparkle.js';
 import { WaterA } from './water.js';
+import { Spray, SPRAY_WARM, SPRAY_COOL } from './spray.js';
 import { createRocks, disposeRocks, ROCK_TINT } from './rocks.js';
+export { setRockAtlas } from './rocks.js';
 import { REST, T, entranceYaw, nodHeight, swapHeight, easeInOutSine } from './choreo.js';
 
 const DEG = Math.PI / 180;
@@ -78,9 +80,24 @@ const IDLE_RETURN = 4.5;       // s zonder invoer, dan terug naar rust
 // posters (zelfde wereld) blijven pixelgelijk aan het eerste 3D-beeld.
 // Links dichterbij en hoger, rechts verder en lager; op mobiel buiten de
 // armband, op desktop aan de buitenranden achter de tekstvleugels.
-const ROCK_PLACE = {
-  M: { asp: 375 / 442, links: [-0.86, -0.62, 0.58], rechts: [0.92, -0.85, 0.68], gloed: -0.55 },
-  D: { asp: 16 / 9, links: [-0.93, -0.7, 0.74], rechts: [0.97, -0.9, 0.82], gloed: -0.72 },
+// (v5) Vier vlakken: de twee hoofdpartijen dichterbij en groter (Serhat: op
+// mobiel te ver en te leeg), en twee lage verre groepen in de mist achter de
+// armband voor diepte. `items` volgt ROCK_SET; null = niet in dit kader.
+// De zon (gloed) staat midden achter de lus.
+export const ROCK_SET = [
+  { naam: 'links', haze: 0.02 },
+  { naam: 'rechts', haze: 0.05 },
+  { naam: 'ver', haze: 0.42, glow: 0.55 },
+  { naam: 'ver', flip: true, haze: 0.5, glow: 0.5 },
+];
+export const ROCK_PLACE = {
+  // (v5) mobiel dichterbij en groter (Serhat: "te leeg, ietsjes te ver"),
+  // binnenste spitsen weggeknipt in een spleet zodat de lus vrij blijft; de
+  // verre zeestapels stonden hier binnen de lus naast de zon en vallen weg
+  M: { asp: 375 / 442, gloed: 0.0, items: [[-0.85, -0.42, 1.0, 0, 0.63], [0.7, -0.6, 1.25, 0.40, 1], null, null] },
+  // (v5) desktop: twee volle partijen die de lus omlijsten, de verre
+  // zeestapels als twee kleine groepjes (geknipt) in plaats van een rij
+  D: { asp: 16 / 9, gloed: 0.0, items: [[-0.78, -0.45, 1.15, 0, 0.63], [0.74, -0.65, 1.3, 0.40, 1], [-0.55, -3.0, 1.7, 0.16, 0.59], [0.58, -3.4, 1.9, 0.41, 0.83]] },
 };
 const AMBIENT_FPS = 30;        // stil water beweegt hooguit zo vaak
 const AMBIENT_IDLE = 120;      // s zonder invoer, dan valt het water zacht stil
@@ -251,9 +268,14 @@ export class AurelisScene {
       scene.add(this.sky.mesh);
       this.water = new WaterA(r, { samples: c.tier === 'A' ? 4 : 0, sunDir: SUN_DIR, look: c.water, sky: this.sky.uniforms });
       scene.add(this.water.mesh);
+      // (v5) spatwater bij een duik; alleen tier A en zonder reduced motion
+      if (c.tier === 'A' && !c.reducedMotion) {
+        this.spray = new Spray({ warm: SPRAY_WARM, cool: SPRAY_COOL });
+        scene.add(this.spray.points);
+      }
       // rotsen links en rechts, getint in de colorway (05-12); laden na de armband
       if (c.rocks) {
-        this.rocks = createRocks(c.rocks, (rk) => this.rocksReady(rk));
+        this.rocks = createRocks(c.rocks, ROCK_SET, this.sky.uniforms, (rk) => this.rocksReady(rk));
         scene.add(this.rocks.group);
       }
     }
@@ -306,7 +328,7 @@ export class AurelisScene {
   }
 
   pushTint() {
-    if (this.rocks) this.rocks.uniforms.uTint.value.copy(this.tint);
+    if (this.rocks) this.rocks.uniforms.uRockTint.value.copy(this.tint);
     if (this.sky) this.sky.uniforms.uTint.value.copy(this.tint);
   }
 
@@ -325,7 +347,7 @@ export class AurelisScene {
     if (this.sky) {
       const gl = ROCK_PLACE[D ? 'D' : 'M'].gloed;
       const tanH = Math.tan((f.fov * DEG) / 2) * asp;
-      this.sky.uniforms.uSkySunDir.value.set(gl * tanH, 0, -1).normalize();
+      this.sky.uniforms.uSkySunDir.value.set(gl * tanH, Math.tan(SKY_SUN_EL), -1).normalize();
     }
     if (!this.rocks) return;
     // ndc = midden van de partij (-1 linkerrand, 1 rechterrand) op de referentiebreedte
@@ -335,18 +357,28 @@ export class AurelisScene {
       m.scale.setScalar(s);
     };
     const L = ROCK_PLACE[D ? 'D' : 'M'];
-    zet(this.rocks.left, ...L.links);
-    zet(this.rocks.right, ...L.rechts);
+    this.rocks.meshes.forEach((m, i) => {
+      const it = L.items[i];
+      m.userData.off = !it;
+      if (it) {
+        zet(m, it[0], it[1], it[2]);
+        m.material.uniforms.uCrop.value.set(it[3] ?? 0, it[4] ?? 1);
+      }
+      m.visible = !!it && this.rocks.ready;
+    });
     // schuim: water.js weet waar elke voet in het water staat
     if (this.water) {
       const u = this.water.uniforms;
-      const voet = (m, v) => {
+      // (v5) alleen het zichtbare (geknipte) deel krijgt schuim
+      const voet = (m, v, rect) => {
         const a = m.userData.atlas;
         const w = a.w * m.scale.x;
-        v.set(m.position.x - w / 2, m.position.z, w, -a.voet / a.h);
+        const c = m.material.uniforms.uCrop.value;
+        v.set(m.position.x - w / 2 + c.x * w, m.position.z, (c.y - c.x) * w, -a.voet / a.h);
+        rect.set(a.rect[0] + c.x * a.rect[2], a.rect[1], (c.y - c.x) * a.rect[2], a.rect[3]);
       };
-      voet(this.rocks.left, u.uRockA.value);
-      voet(this.rocks.right, u.uRockB.value);
+      voet(this.rocks.left, u.uRockA.value, u.uRectA.value);
+      voet(this.rocks.right, u.uRockB.value, u.uRectB.value);
     }
   }
 
@@ -486,6 +518,7 @@ export class AurelisScene {
       this.placeCamera();
       this.placeRocks();
     }
+    if (this.spray) this.spray.setScale(h * r.getPixelRatio(), this.camera.fov);
     if (this.water) {
       // Spiegel-RT: volle resolutie tot DPR 1,5, daarboven 0,6x; 4x MSAA op tier A.
       const pr = r.getPixelRatio();
@@ -518,6 +551,7 @@ export class AurelisScene {
     cam.setViewOffset(this.w, this.h, 0, (0.5 - f.water) * this.h, this.w, this.h);
     cam.updateProjectionMatrix();
     if (this.water) this.water.uniforms.uCam.value.copy(cam.position);
+    if (this.rocks) this.rocks.uniforms.uCamPos.value.copy(cam.position);
   }
 
   frameKey() {
@@ -828,33 +862,68 @@ export class AurelisScene {
         const e = t - this.swap.t0;
         cur.forEach((y, k) => {
           const p = prev[k];
+          // (v5) sterkere impact: de eerste aanraking slaat een echte golf
+          // en een kroon van druppels; elke volgende schakel spat licht
           if (p > 0 && y <= 0) {
             const first = !this.log.some((x) => x.ev === 'contact');
             const w = world(this.linkLow[k]);
-            this.water.impulse(w.x, w.z, first ? 0.45 : 0.14, first ? 0.006 : 0.004);
+            this.water.impulse(w.x, w.z, first ? 1.5 : 0.34, first ? 0.009 : 0.005);
+            if (this.spray) {
+              if (first) this.spray.crown(w.x, w.z, 56, 1.0);
+              else if (k % 2 === 0) this.spray.crown(w.x, w.z, 3, 0.55);
+            }
             if (first) this.log.push({ ev: 'contact', t: e, k });
             this.lastImpulse = t;
           } else if (p < 0 && y >= 0) {
             const w = world(this.linkLow[k]);
-            this.water.impulse(w.x, w.z, -0.08, 0.004);
+            this.water.impulse(w.x, w.z, -0.22, 0.005);
             this.log.push({ ev: 'up', t: e, k });
             this.lastImpulse = t;
+            this.dripFrom = this.dripFrom ?? t;
+            this.dripUntil = t + 1.5;
           }
         });
         if (this.prevClasp > 0 && claspY <= 0) {
           const w = world(this.claspLow);
-          this.water.impulse(w.x, w.z, 0.16, 0.005);
+          this.water.impulse(w.x, w.z, 0.5, 0.006);
+          if (this.spray) this.spray.crown(w.x, w.z, 16, 0.7);
           this.log.push({ ev: 'clasp-under', t: e });
           this.lastImpulse = t;
         } else if (this.prevClasp < 0 && claspY >= 0) {
           const w = world(this.claspLow);
-          this.water.impulse(w.x, w.z, -0.3, 0.005);
+          this.water.impulse(w.x, w.z, -0.8, 0.007);
           this.log.push({ ev: 'clasp-up', t: e });
           this.lastImpulse = t;
         }
       }
       this.prevLow = cur;
       this.prevClasp = claspY;
+      // (v5) water loopt van de bovengekomen lus af: losse druppels vallen
+      // terug, het meest vlak na het bovenkomen
+      if (this.spray && this.dripUntil != null) {
+        if (t < this.dripUntil) {
+          const rate = 34 * Math.exp(-(t - this.dripFrom) / 0.55);
+          let kans = rate * dt;
+          while (kans > 0) {
+            if (this.spray.rand() < kans) {
+              const k = Math.floor(this.spray.rand() * this.linkLow.length);
+              const w = world(this.linkLow[k]);
+              const y = cur[k];
+              if (y > 0.002) this.spray.drip(w.x, y - 0.0008, w.z);
+            }
+            kans -= 1;
+          }
+        } else {
+          this.dripUntil = null;
+          this.dripFrom = null;
+        }
+        busy = true;
+      }
+      if (this.spray && this.spray.active) {
+        this.spray.step(dt, (x, z, sz) => this.water.impulse(x, z, 0.05 + sz * 140, 0.0022 + sz));
+        this.lastImpulse = t;
+        busy = true;
+      }
       const ripple = t - this.lastImpulse < 7.0;
       if (ripple || this.water.pending.length) {
         this.water.step(2);
@@ -975,6 +1044,7 @@ export class AurelisScene {
     disposeStudio(this.studio);
     if (this.sky) { this.sky.mesh.geometry.dispose(); this.sky.mesh.material.dispose(); }
     if (this.water) this.water.dispose();
+    if (this.spray) this.spray.dispose();
     this.stones.dispose();
     this.settings.dispose();
     this.sparkles.dispose();

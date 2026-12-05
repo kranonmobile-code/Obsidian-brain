@@ -380,9 +380,12 @@ SL = {
     'la': 1.84, 'lb': 1.70, 'naad': 0.02,   # lengtes van de ramen, naad ertussen
     'rail': 0.18,                            # breedte van een zijrail, in w
     'eind': 0.20,                            # eindbalk tegen de schakel
-    'z0': 0.0, 'z1': 0.30,                   # dikte: polskant tot buitenkant
+    # (v5, 05-12) Serhat: de sluiting moet even dik zijn als de blokjes. Was
+    # 0,30 d (half zo hoog als een bakje); nu 0,60 d = h_rim, zodat de kast
+    # van achterplaat tot rand gelijk loopt met de zettingen ernaast.
+    'z0': 0.0, 'z1': 0.60,                   # dikte: polskant tot buitenkant
     'klep': 0.84,                            # halve klepbreedte langs X
-    'rol': 0.11,                             # straal scharnierrol
+    'rol': 0.15,                             # straal scharnierrol (v5: mee met de dikte)
 }
 
 
@@ -431,7 +434,7 @@ def bouw_sluiting(p):
     # de klep ligt gecentreerd op de koorde, de naad (7,5% uit het midden) eronder
     for x in (-SL['klep'] * d + 0.02 * d, SL['klep'] * d - 0.10 * d):
         for s in (1, -1):
-            bmesh.ops.create_cone(bm, cap_ends=True, segments=14, radius1=0.055 * d, radius2=0.05 * d,
+            bmesh.ops.create_cone(bm, cap_ends=True, segments=14, radius1=0.075 * d, radius2=0.07 * d,
                                   depth=0.03 * d,
                                   matrix=Matrix.Translation((x, s * (w / 2 + 0.008 * d), zc)) @
                                   Matrix.Rotation(math.radians(-90 * s), 4, 'X'))
@@ -453,13 +456,15 @@ def bouw_beugel(p):
     k0, k1 = -SL['klep'] * d, SL['klep'] * d   # gecentreerd; de naad ligt eronder
     hw = w / 2 - rw - 0.012 * d
     bm = bmesh.new()
-    doos(bm, k0, k1, -hw, hw, 0.03 * d, 0.27 * d)
+    # (v5) klep mee met de dikkere kast: polskant 0,05 d verzonken, buitenkant
+    # 0,03 d onder de rails (foto 4: bijna gelijk)
+    doos(bm, k0, k1, -hw, hw, 0.05 * d, SL['z1'] * d - 0.03 * d)
     plaat = mesh_object('_klep', bm)
     rond_af(plaat, 0.06 * d, seg=4, hoek=30.0)
     bm = bmesh.new()
     rr = SL['rol'] * d
     bmesh.ops.create_cone(bm, cap_ends=True, segments=24, radius1=rr, radius2=rr, depth=2 * hw,
-                          matrix=Matrix.Translation((k0 + 0.02 * d, 0, 0.03 * d + rr - 0.03 * d)) @
+                          matrix=Matrix.Translation((k0 + 0.02 * d, 0, 0.05 * d + rr - 0.03 * d)) @
                           Matrix.Rotation(math.radians(90), 4, 'X'))
     rol = mesh_object('_rol', bm)
     rond_af(rol, 0.03 * d, seg=3, hoek=40.0)
@@ -601,7 +606,7 @@ def main():
     bpy.data.objects.remove(bpy.data.objects['_lijf'], do_unlink=True)
     rapport['ring_17'] = ring_json(p.n17, p, os.path.join(uitmap, 'ring_17.json'))
     rapport['ring_19'] = ring_json(p.n19, p, os.path.join(uitmap, 'ring_19.json'))
-    glb = os.path.join(uitmap, 'veyr-aurelis-link-v3.glb')
+    glb = os.path.join(uitmap, 'veyr-aurelis-link-v4.glb')
     exporteer(glb, [steen, zetting, sluiting, beugel])
     rapport['glb_bytes'] = os.path.getsize(glb)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(uitmap, 'veyr-aurelis-parts.blend'))
