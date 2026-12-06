@@ -27,7 +27,9 @@ import {
 export const SUN_DIR = new Vector3(-0.78, 0.6, 0.18).normalize();
 // Richting van de zon in de lucht; per kader gezet in scene.js (azimut) en
 // hier de elevatie (net boven de horizon, rad).
-export const SKY_SUN_EL = 0.009;
+// (v11) Serhat: "zon omlaag, net boven het wateroppervlak": de onderrand van
+// de schijf raakt nu bijna het water (was 0,009: ~4 px lucht ertussen).
+export const SKY_SUN_EL = 0.0064;
 export const GLOW_DIR = new Vector3(-0.42, SKY_SUN_EL, -1.0).normalize();
 
 const VERT = /* glsl */`
@@ -72,6 +74,9 @@ export const SKY_GLSL = /* glsl */`
   uniform sampler2D uCloudTex; // (v7) gebakken wolken: r = dichtheid, g = licht naar de zon
   uniform vec4 uCloudWin;      // (v7) azimut van..tot, hoogste elevatie, 1 = gebakken
   float gSkyCov;
+  // (v11) 0 = zonder zonneschijf (de mist over het verre water draagt wel de
+  // gloed rond de zon, maar niet de schijf zelf)
+  float gSkyDisc = 1.0;
   float skH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float skN(vec2 p) {
     vec2 i = floor(p), f = fract(p);
@@ -196,10 +201,10 @@ export const SKY_GLSL = /* glsl */`
       float onder = clamp(0.5 - 0.5 * sd.y / uSunSize, 0.0, 1.0);
       vec3 schijfC = mix(uSunLimb, uSunHot, pow(mu, 0.6)) * (0.84 + 0.16 * mu) * mix(1.0, uSunLow, onder * onder);
       vec3 bloei = mix(glow, uSunCore, 0.6) * exp(-max(rr - 1.0, 0.0) / 0.9) * uSunBloom;
-      c += (cor + bloei) * (1.0 - rand) * wolkZon;
-      c = mix(c, schijfC, rand * wolkZon);
+      c += (cor + bloei) * (1.0 - rand * gSkyDisc) * wolkZon;
+      c = mix(c, schijfC, rand * wolkZon * gSkyDisc);
     } else {
-      c += (uSunCore * schijf * sb + cor) * wolkZon;
+      c += (uSunCore * schijf * sb * gSkyDisc + cor) * wolkZon;
     }
     c += glow * aureool * 0.3;
     // mist op de horizon, rood en door de zon verlicht

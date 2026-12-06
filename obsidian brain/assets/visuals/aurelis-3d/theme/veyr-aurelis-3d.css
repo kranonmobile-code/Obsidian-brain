@@ -219,7 +219,9 @@
   pointer-events: none;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas: 'dl dl dl' 'sw sw sz' 'tag cta cta';
+  /* (v11) tien kleuren: de kleurbalk krijgt de volle breedte, de maten een
+     eigen rij eronder (links), met de 360°-knop rechts op dezelfde hoogte */
+  grid-template-areas: 'dl dl dl' 'sw sw sw' 'sz sz .' 'tag cta cta';
   align-content: end;
   gap: 8px;
   padding: 0 max(12px, calc(50% - 210px)) 12px;
@@ -577,26 +579,30 @@
 .veyr-a3d__desc,
 .veyr-a3d__colour-line { display: none; }
 
-/* ---- swatches: tweedeling, metaalring rond een steenstip */
+/* ---- swatches (v11, Serhat afbeelding 4): geslepen stenen in een metalen
+   zetting op een bordeaux balk. Goud bij de gouden armbanden, zilver bij de
+   zilveren; eerst de gouden groep, dan een fijne scheiding, dan zilver. De
+   gekozen steen krijgt een rode gloeiring. Alleen CSS: niets extra te laden. */
 
 .veyr-a3d__swatches {
   grid-area: sw;
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  gap: 2px;
-  height: 42px;
-  padding: 0 5px;
-  border-radius: 21px;
-  background: linear-gradient(180deg, rgba(20, 6, 8, .72), rgba(4, 2, 3, .82));
-  border: 1px solid rgba(255, 255, 255, .14);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 8px 22px rgba(0, 0, 0, .4);
+  gap: 0;
+  height: 44px;
+  padding: 0 4px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(62, 11, 18, .8), rgba(20, 3, 6, .88));
+  border: 1px solid rgba(214, 85, 67, .26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), inset 0 -1px 0 rgba(0, 0, 0, .5), 0 8px 22px rgba(0, 0, 0, .42);
 }
 
 .veyr-a3d__swatch {
   position: relative;
   flex: 1 1 0;
   max-width: 38px;
-  height: 40px;
+  height: 42px;
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -605,21 +611,47 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.veyr-a3d__chip {
-  position: relative;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle closest-side, var(--stone) 0 5.5px, #0b0e12 6px 7px, var(--metal) 7.4px 100%);
+/* scheiding goud | zilver */
+.veyr-a3d__swatch-break {
+  flex: 0 0 1px;
+  align-self: center;
+  height: 22px;
+  margin: 0 2px;
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, .28), transparent);
 }
 
-.veyr-a3d__chip--light::after {
+/* zetting: geborsteld metaal in de kleur van de armband */
+.veyr-a3d__chip {
+  --m-hi: color-mix(in srgb, var(--metal) 40%, #fff);
+  --m-lo: color-mix(in srgb, var(--metal) 52%, #000);
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: conic-gradient(from 215deg, var(--m-hi), var(--metal) 18%, var(--m-lo) 38%, var(--metal) 55%, var(--m-hi) 70%, var(--m-lo) 88%, var(--m-hi));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .7), 0 0 0 .5px rgba(0, 0, 0, .6);
+}
+
+/* de steen: briljant van boven, tafel in het midden, acht facetten, één schittering */
+.veyr-a3d__chip::after {
+  --s-hi: color-mix(in srgb, var(--stone) 48%, #fff);
+  --s-md: color-mix(in srgb, var(--stone) 82%, #fff);
+  --s-lo: color-mix(in srgb, var(--stone) 58%, #000);
   content: '';
   position: absolute;
-  inset: 5px;
+  inset: 3px;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .25);
+  background:
+    radial-gradient(circle at 33% 29%, rgba(255, 255, 255, .95) 0 .9px, rgba(255, 255, 255, 0) 2.4px),
+    radial-gradient(circle, var(--s-md) 0 31%, rgba(0, 0, 0, .28) 32%, transparent 36%),
+    conic-gradient(from 22.5deg, var(--s-hi) 0 12.5%, var(--s-lo) 0 25%, var(--stone) 0 37.5%, var(--s-lo) 0 50%, var(--s-hi) 0 62.5%, var(--stone) 0 75%, var(--s-lo) 0 87.5%, var(--s-md) 0);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .42), inset 0 -2px 3px rgba(0, 0, 0, .3);
+}
+
+/* zonder color-mix: vlakke steen in een vlakke zetting */
+@supports not (color: color-mix(in srgb, red, blue)) {
+  .veyr-a3d__chip { background: var(--metal); }
+  .veyr-a3d__chip::after { background: var(--stone); }
 }
 
 /* actieve ring: sluit zich rond de chip */
@@ -628,9 +660,9 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 28px;
-  height: 28px;
-  margin: -14px 0 0 -14px;
+  width: 32px;
+  height: 32px;
+  margin: -16px 0 0 -16px;
   border-radius: 50%;
   border: 2px solid var(--acc);
   box-shadow: 0 0 12px rgba(214, 85, 67, .75), inset 0 0 6px rgba(214, 85, 67, .45);
@@ -644,6 +676,7 @@
 .veyr-a3d__swatch[data-soldout='true'] .veyr-a3d__chip { opacity: .55; }
 .veyr-a3d__swatch[data-soldout='true'] .veyr-a3d__chip::before {
   content: '';
+  z-index: 1;
   position: absolute;
   left: 50%;
   top: -2px;
@@ -679,7 +712,7 @@
 
 .veyr-a3d__sizes-row {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 4px;
 }
 
@@ -1084,7 +1117,8 @@
 /* ---- 360° */
 
 @media (max-width: 1023px) {
-  .veyr-a3d__orbit { bottom: 126px; right: max(12px, calc(50% - 210px)); }
+  /* (v11) op de maatrij, rechts: knoprij 56 + 12 onder, 8 tussenruimte, maatrij 42 hoog */
+  .veyr-a3d__orbit { bottom: 83px; right: max(12px, calc(50% - 210px)); }
 }
 
 /* ---- desktop: titel boven, prijs links, keuze rechts van de lus */
@@ -1182,22 +1216,21 @@
   .veyr-a3d__colour { color: #fff; letter-spacing: .14em; }
 
   .veyr-a3d__swatches {
+    flex-wrap: wrap;
     justify-content: flex-start;
-    gap: 7px;
+    align-self: flex-start;
+    row-gap: 2px;
+    column-gap: 4px;
     height: auto;
-    padding: 0;
-    border: 0;
-    background: none;
-    box-shadow: none;
+    padding: 4px 8px;
+    border-radius: 24px;
   }
-  .veyr-a3d__swatch { flex: 0 0 auto; width: 42px; max-width: none; height: 42px; }
-  .veyr-a3d__chip {
-    width: 26px;
-    height: 26px;
-    background:
-      radial-gradient(circle closest-side, var(--stone) 0 7px, #0b0e12 7.5px 9px, var(--metal) 9.5px 100%);
-  }
-  .veyr-a3d__swatch::before { width: 34px; height: 34px; margin: -17px 0 0 -17px; }
+  .veyr-a3d__swatch { flex: 0 0 auto; width: 40px; max-width: none; height: 42px; }
+  /* goud op de eerste rij, zilver op de tweede */
+  .veyr-a3d__swatch-break { flex: 0 0 100%; height: 1px; margin: 1px 0; background: linear-gradient(90deg, rgba(255, 255, 255, .22), transparent); }
+  .veyr-a3d__chip { width: 28px; height: 28px; }
+  .veyr-a3d__chip::after { inset: 3.5px; }
+  .veyr-a3d__swatch::before { width: 36px; height: 36px; margin: -18px 0 0 -18px; }
 
   /* kleurnaam als tooltip boven de chip */
   .veyr-a3d__swatch:hover .veyr-a3d__swatch-label,
@@ -1258,6 +1291,11 @@
    "ADD TO CART" op 360 px buiten de knop en werd het op 320 px afgeknipt tot
    "D TO CART" (gemeten). */
 @media (max-width: 389px) {
+  .veyr-a3d__swatches { padding: 0 3px; }
+  .veyr-a3d__chip { width: 22px; height: 22px; }
+  .veyr-a3d__chip::after { inset: 2.5px; }
+  .veyr-a3d__swatch::before { width: 29px; height: 29px; margin: -14.5px 0 0 -14.5px; }
+  .veyr-a3d__swatch-break { margin: 0 1px; }
   .veyr-a3d__gem { padding: 0 12px 0 23px; }
   .veyr-a3d__eyelet { left: 8px; }
   .veyr-a3d__tag-kind { font-size: 7px; letter-spacing: .18em; }
@@ -1290,10 +1328,10 @@
   .veyr-a3d__tag-prices { gap: 10px; }
   .veyr-a3d__was { font-size: 15px; }
   .veyr-a3d__now { font-size: 46px; }
-  .veyr-a3d__swatches { gap: 3px; }
-  .veyr-a3d__swatch { width: 35px; height: 38px; }
-  .veyr-a3d__swatch::before { width: 30px; height: 30px; margin: -15px 0 0 -15px; }
-  .veyr-a3d__chip { width: 23px; height: 23px; }
+  .veyr-a3d__swatches { column-gap: 2px; padding: 3px 6px; }
+  .veyr-a3d__swatch { width: 36px; height: 38px; }
+  .veyr-a3d__swatch::before { width: 32px; height: 32px; margin: -16px 0 0 -16px; }
+  .veyr-a3d__chip { width: 25px; height: 25px; }
   .veyr-a3d__size { width: 72px; }
 }
 

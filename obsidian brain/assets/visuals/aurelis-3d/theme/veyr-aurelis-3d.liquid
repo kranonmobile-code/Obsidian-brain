@@ -449,12 +449,25 @@
             role="radiogroup"
             aria-label="{{ colour_option_name | default: 'Colour' | escape }}"
           >
+            {%- assign prev_metal = '' -%}
             {%- for block in states -%}
               {%- liquid
                 assign value = resolved_values[forloop.index0]
                 if value == '~NONE~'
                   assign value = ''
                 endif
+                comment
+                  (v11) goud en zilver als twee groepen: een fijne scheiding waar het metaal wisselt
+                endcomment
+                assign metal_kind = 'silver'
+                if value contains 'Gold'
+                  assign metal_kind = 'gold'
+                endif
+                assign metal_split = false
+                if forloop.first == false and metal_kind != prev_metal
+                  assign metal_split = true
+                endif
+                assign prev_metal = metal_kind
                 assign matched_id = ''
                 assign matched_url = product.url
                 assign has_stock = false
@@ -482,6 +495,7 @@
                   assign is_active = true
                 endif
               -%}
+              {%- if metal_split -%}<span class="veyr-a3d__swatch-break" aria-hidden="true"></span>{%- endif -%}
               <a
                 class="veyr-a3d__swatch"
                 role="radio"
@@ -490,6 +504,7 @@
                 href="{{ matched_url }}"
                 data-a3d-swatch
                 data-index="{{ forloop.index0 }}"
+                data-metal="{{ metal_kind }}"
                 {% if matched_id == '' %}
                   data-unmapped="true"
                   aria-disabled="true"
@@ -702,7 +717,7 @@
       "id": "start_index",
       "label": "Opening colour",
       "min": 1,
-      "max": 8,
+      "max": 12,
       "step": 1,
       "default": 6
     },
@@ -838,7 +853,7 @@
       ]
     }
   ],
-  "max_blocks": 8,
+  "max_blocks": 12,
   "presets": [
     {
       "name": "VEYR AURELIS 3D"

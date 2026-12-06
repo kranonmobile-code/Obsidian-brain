@@ -6,7 +6,7 @@ project_id: serhat-second-brain
 knowledge_id: core-open-questions
 type: open-questions
 status: current
-updated: 2026-12-03
+updated: 2026-12-06
 fact_carrier: false
 owner: Serhat
 review_after: 2026-09-20
@@ -81,6 +81,10 @@ review_after: 2026-09-20
 ## AURELIS 3D-sectie - toegevoegd 2026-12-03
 
 | Vraag | Eigenaar/route | Status |
+| Serhats productbeelden van de gouden varianten (05-12) noemen "0.3cm", het product heet "4 MM" en de beschrijving zegt "Width: 4 mm". Welke breedte heeft de gouden uitvoering echt? Leveranciersfeit; tot dan blijft de titel zoals hij is. | Serhat; leverancier · [[veyr-materiaalbewijs]] | open |
+| De productbeschrijving zegt "Choose from six signature colorways"; er zijn er nu tien (en sinds 26-09 al zeven). Aanpassen naar een getal of het getal weglaten? Copy, dus Serhats keuze. | Serhat; [[veyr-brand]] | open |
+| De zes gouden varianten (05-12) hebben geen SKU en geen eigen foto, net als de rest van AURELIS. Bij welke leverancier en welk artikel horen ze, zodat een bestelling uitvoerbaar is? | Serhat; fulfilment · [[decisions]] (AURELIS zonder SKU, geaccepteerd risico) | open |
+| Moeten de hint ("Pinch to zoom" / "Drag to rotate") en de colorwaynamen in de 3D-sectie op `/nl` ook vertaald worden? Nu alleen de knoptekst. | Serhat | open |
 |---|---|---|
 | Vervangt de 3D-sectie in draft `211644678478` de live Ravine-sectie, na een test op een echte telefoon? Publicatie is een aparte poort met daarna een schone live-controle. | Serhat; bouw en metingen in [[veyr-store]] | open |
 | Mag een armband die in water duikt het beeld van AURELIS zijn? De sectie zegt niets over water, maar beeld kan als "waterbestendig" gelezen worden. Waterbestendigheid is een leveranciersfeit; Serhats claimkeuze van 22-08 dekt copy, en of ze ook dit beeld dekt is zijn beslissing. | Serhat; [[veyr-brand]] · [[decisions]] | open |

@@ -37,19 +37,24 @@ const AX = new Vector3(1, 0, 0);
 const AY = new Vector3(0, 1, 0);
 const ID = new Quaternion();
 
-// Lineaire metaalkleur en steenabsorptie per mm, per colorway-POSITIE (1-7).
+// Lineaire metaalkleur en steenabsorptie per mm, per colorway-POSITIE (1-10).
+// (v11) 8-10: goud met zwarte, rode en groene stenen (Serhat 05-12: "groen,
+// rood en zwart is er ook in het goud"). Zelfde steen als 2/3/5, goud metaal.
 // Steen: Cycles-kalibratie op de productfoto's (28-09). Metaal (04-12):
 // helderder en gepolijst, zodat het in de zon straalt in plaats van grijs staat.
 const SILVER = [0.955, 0.955, 0.965];
 const GOLD = [1.0, 0.78, 0.36];
 export const COLOURWAYS = {
   1: { metal: GOLD, absorb: [0, 0, 0] },
-  2: { metal: SILVER, absorb: [8, 8, 8] },
+  2: { metal: SILVER, absorb: [8, 8, 8], black: true },
   3: { metal: SILVER, absorb: [0.953, 4.481, 3.878] },
   4: { metal: SILVER, absorb: [2.667, 0.539, 0.374] },
   5: { metal: SILVER, absorb: [4.125, 1.018, 1.5] },
   6: { metal: SILVER, absorb: [0, 0, 0] },
   7: { metal: SILVER, absorb: [4.094, 1.942, 1.058] },
+  8: { metal: GOLD, absorb: [8, 8, 8], black: true },
+  9: { metal: GOLD, absorb: [0.953, 4.481, 3.878] },
+  10: { metal: GOLD, absorb: [4.125, 1.018, 1.5] },
 };
 
 // Camerakaders, hoogte-vergrendeld: de armband van 19 cm is k x de
@@ -120,10 +125,13 @@ export const ROCK_PLACE = {
   // (v5) mobiel dichterbij en groter (Serhat: "te leeg, ietsjes te ver"),
   // binnenste spitsen weggeknipt in een spleet zodat de lus vrij blijft; de
   // verre zeestapels stonden hier binnen de lus naast de zon en vallen weg
-  M: { asp: 375 / 442, gloed: 0.0, items: [[-0.85, -0.42, 1.0, 0, 0.63], [0.7, -0.6, 1.25, 0.40, 1], null, null] },
+  // (v11) kristallen (atlas v3): knippen in natuurlijke spleten van het
+  // silhouet (rotsen-atlas v3: links zakt het profiel bij u 0,56, rechts begint
+  // de grote spits pas na u 0,30), rechts daarom iets verder naar buiten
+  M: { asp: 375 / 442, gloed: 0.0, items: [[-0.85, -0.42, 1.0, 0, 0.575], [0.84, -0.6, 1.25, 0.305, 1], null, null] },
   // (v5) desktop: twee volle partijen die de lus omlijsten, de verre
   // zeestapels als twee kleine groepjes (geknipt) in plaats van een rij
-  D: { asp: 16 / 9, gloed: 0.0, items: [[-0.78, -0.45, 1.15, 0, 0.63], [0.74, -0.65, 1.3, 0.40, 1], [-0.55, -3.0, 1.7, 0.16, 0.59], [0.58, -3.4, 1.9, 0.41, 0.83]] },
+  D: { asp: 16 / 9, gloed: 0.0, items: [[-0.78, -0.45, 1.15, 0, 0.575], [0.82, -0.65, 1.3, 0.305, 1], [-0.55, -3.0, 1.7, 0.255, 0.6], [0.58, -3.4, 1.9, 0.41, 0.73]] },
 };
 // (v9) Serhat: "het water mag nooit stilstaan, zo'n grote plas is altijd in
 // beweging". (v10) Ook nooit meer trager: altijd 30 beelden per seconde. Een
@@ -516,11 +524,11 @@ export class AurelisScene {
     // (v6) Serhat vroeg om lichtere, helderdere stenen. Kortere
     // absorptie in dezelfde verhouding: zelfde tint, lichtere toon. Zwart (2)
     // blijft zwart - dat is de kleur van het product.
-    const sc = pos === 2 ? 1 : this.absorbScale;
+    const sc = cw.black ? 1 : this.absorbScale;
     this.stoneMat.uniforms.uAbsorb.value.set(...cw.absorb.map((a) => a * sc));
     this.stoneMat.uniforms.uCupTint.value.set(...cw.metal);
     // zwarte stenen kaatsen alleen aan het oppervlak: minder, maar wel fonkeling
-    this.sparkles.material.uniforms.uGain.value = pos === 2 ? 0.55 : 1.0;
+    this.sparkles.material.uniforms.uGain.value = cw.black ? 0.55 : 1.0;
   }
 
   snapTint() {

@@ -698,3 +698,11 @@ Serhats melding met twee iPhone-screenshots (energiebesparing aan): bevroren, kn
 Uitvoering: geen posterterugval of activatieknop meer; een regelaar verlaagt bij trage beelden alleen de scherpte (7 treden), het water houdt 30 fps met framerate-onafhankelijke rimpels; opbouw in stukken, rotsatlas buiten de hoofdthread gedecodeerd, CSS alleen transform/opacity, alles stil buiten beeld, zelfherstel na contextverlies. Handgebaar om de 5 s. Knoptekst past zichzelf in (op `/nl` twee regels). GLTFLoader vervangen door een eigen GLB-lezer, bit voor bit gelijk: bundel −8,9 %, over de lijn −17,8 KB.
 
 Uitrol in draft `211644678478`, MAIN onaangeraakt: sectie, CSS, boot en index byte-exact teruggelezen, bundel v9 in Files (CDN gelijk). Lokaal gemeten met nagebootste 30 Hz, trage GPU en contextverlies; draft-preview 390 px (`/` en `/nl`) en desktop live. Niet getest op een echte iPhone; telefoontest en publicatie liggen bij Serhat → [[hot]] · [[veyr-store]].
+
+## [2026-12-06] build | AURELIS DREMPEL v11: gouden colorways, kleurbalk als juwelen, kristalrotsen, zon op de waterlijn; USP-strip met globe
+
+Serhats vraag van 05-12 met acht beelden en een assetpakket: groen, rood en zwart ook in goud in beide maten (geen nieuwe foto's), de kleurkeuze zoals zijn voorbeeld, rotsen zoals zijn kristal-itemsheet (de oude waren te wazig), kleurweerkaatsing behouden, de USP-strip vernieuwen uit zijn pakket ("verander niet te veel"), en de harde horizonlijn weg door de zon te laten zakken.
+
+Uitvoering: 6 varianten aangemaakt (05-12 20:37Z; Shopify kopieerde eerst de vergelijkprijs mee, ±20 s later weggehaald). Scene, kleurbalk, kristalatlas v3, zon en 40 posters; bundel v10. Strip: CSS-globe met de pakkettexturen, de bestaande teksten op een gebogen band; GLB/GIF niet gebruikt (gewicht boven de vouw), pakketclaims en waterdruppel niet gebruikt (trust gate).
+
+Uitrol 06-12 ~00:10Z in draft `211644678478`, MAIN onaangeraakt: sectie, CSS, strip en index byte-exact teruggelezen; 46 bestanden READY in Files. Draft-preview 375 en 1280 px: tier A, geen consolefouten, Gold / Ruby Red kiest de juiste variant. Niet getest op een echte iPhone. Open: 0,3 cm tegenover 4 mm, "six colorways" in de beschrijving, SKU van de gouden varianten, `/nl`-vertaling → [[open-questions]].

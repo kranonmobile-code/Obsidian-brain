@@ -4,7 +4,7 @@ project_id: serhat-second-brain
 knowledge_id: veyr-jewel-icons
 type: procedure
 status: in-draft
-updated: 2026-09-22
+updated: 2026-12-06
 fact_carrier: false
 owner: Serhat
 ---
@@ -60,3 +60,6 @@ Die draft staat op `UNPUBLISHED`. Lokaal gerenderd op 1440 en 390 (`strip-deskto
 
 **Niet gedaan:** geen publicatie, geen live verificatie, en de vier losse
 `assets/veyr-intro-chain-*.svg` zijn niet aangeraakt.
+
+**Opvolger (06-12):** in draft `211644678478` vervangen door de globe-strip, zie
+[[veyr-globe-marquee]]. MAIN `204946178382` draait nog deze versie (`407ef7ba...`, gemeten 06-12).

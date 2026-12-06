@@ -335,7 +335,15 @@ const WATER_FRAG = /* glsl */`
     float sl = fbm(p * vec2(1.6, 7.0) + vec2(uTime * 0.012, 0.0));
     float mistD = smoothstep(uFog.x, uFog.y, dist);
     mistD = clamp(mistD * (1.0 - uMistWisp + uMistWisp * 1.6 * sl) + smoothstep(1.2, 3.0, dist), 0.0, 1.0);
-    col = mix(col, skyColZ(vec3(-V.x, 0.0, -V.z), 0.0), mistD);
+    // (v11) Serhat: "die lijn, kleurverschil is te hard". De mist nam de lucht
+    // op hoogte 0 zonder de gloed van de zon; de lucht erboven heeft die gloed
+    // wel, dus lag er een harde naad op de horizon en een donkere band eronder.
+    // Nu: de gespiegelde lucht met de gloed rond de zon (zonder de schijf), zo
+    // loopt de gloed zonder naad over de horizon het water in.
+    gSkyDisc = 0.0;
+    vec3 mistC = skyColZ(vec3(-V.x, V.y, -V.z), 1.0);
+    gSkyDisc = 1.0;
+    col = mix(col, mistC, mistD);
     gl_FragColor = vec4(col, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>

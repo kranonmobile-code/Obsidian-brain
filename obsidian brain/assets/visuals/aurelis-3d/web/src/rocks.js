@@ -1,5 +1,6 @@
 /**
- * Rotsen (05-12; v5 met atlas v2). Abstracte kristalpartijen die uit het
+ * Rotsen (05-12; v5 met atlas v2; v11 kristallen met atlas v3, naar het item
+ * sheet van Serhat: scherpe facetten in plaats van wazig gesteente). Abstracte kristalpartijen die uit het
  * water rijzen, naar Serhats schetsen: donker gepolijst gesteente met
  * gloeiende ribben en aders in de kleur van de gekozen colorway. Bewust niet
  * symmetrisch: links een hoge groep uitwaaierende spitsen, rechts een lager,
@@ -21,18 +22,21 @@ import {
 } from 'three';
 import { SKY_GLSL } from './sky.js';
 
-// Hoofdtint per colorway-POSITIE (1-7): de gloed van de rotsen.
+// Hoofdtint per colorway-POSITIE (1-10): de gloed van de rotsen. (v11) 8-10
+// goud met zwart/rood/groen: de steenkleur, met een warme gouden ondertoon.
 export const ROCK_TINT = {
   1: '#ff9a3c', 2: '#8e9cc4', 3: '#ff2436', 4: '#22c2ff', 5: '#14e07f', 6: '#bcd6ff', 7: '#3a5bff',
+  8: '#c99a64', 9: '#ff3a26', 10: '#47e06a',
 };
 
-// Atlas v2 (rotsen_pak.py, 3 rijen 800/640/360 px, 1693x1800): u0, v0, du,
-// dv + maten in meter. Overgenomen uit rotsen-atlas.json van die bouwstap;
-// een nieuwe atlas vraagt nieuwe waarden (dev.js leest de json zelf in).
+// (v11) Atlas v3: kristallen (rotsen_pak.py, 3 rijen 900/720/400 px,
+// 1702x2020): u0, v0, du, dv + maten in meter. Overgenomen uit
+// rotsen-atlas.json van die bouwstap; een nieuwe atlas vraagt nieuwe waarden
+// (dev.js leest de json zelf in).
 export const ROCK_ATLAS = {
-  links: { rect: [0, 0.5555556, 0.7560543, 0.4444444], w: 0.3075655, h: 0.1922116, voet: -0.012 },
-  rechts: { rect: [0, 0.2, 1, 0.3555556], w: 0.3109602, h: 0.1175795, voet: -0.012 },
-  ver: { rect: [0, 0, 0.7536917, 0.2], w: 0.3593315, h: 0.1014019, voet: -0.012 },
+  links: { rect: [0, 0.5544554, 0.8554642, 0.4455446], w: 0.2932967, h: 0.1813636, voet: -0.012 },
+  rechts: { rect: [0, 0.1980198, 1, 0.3564356], w: 0.3011098, h: 0.1273696, voet: -0.012 },
+  ver: { rect: [0, 0, 0.8531140, 0.1980198], w: 0.3767530, h: 0.1037662, voet: -0.012 },
 };
 
 /** Zet de atlasmaten uit rotsen-atlas.json (bouwstap) in ROCK_ATLAS. */
@@ -83,18 +87,32 @@ const FRAG = /* glsl */`
   void main() {
     vec2 lu = vec2(mix(vUv.x, 1.0 - vUv.x, uFlip), vUv.y);
     if (lu.x < uCrop.x || lu.x > uCrop.y) discard;
+    // (v11) zachte knip: een kristal dat de knip raakt, lost op in plaats van
+    // af te breken op een rechte verticale lijn
+    float knip = smoothstep(uCrop.x, uCrop.x + 0.03, lu.x) * (1.0 - smoothstep(uCrop.y - 0.03, uCrop.y, lu.x));
+    if (uCrop.x <= 0.0) knip = 1.0 - smoothstep(uCrop.y - 0.03, uCrop.y, lu.x);
+    if (uCrop.y >= 1.0) knip = smoothstep(uCrop.x, uCrop.x + 0.03, lu.x);
+    if (uCrop.x <= 0.0 && uCrop.y >= 1.0) knip = 1.0;
     vec2 uv = uRect.xy + lu * uRect.zw;
     vec4 b = texture2D(uBase, uv);
     if (b.a < 0.02) discard;
     float g = texture2D(uGlowTex, uv).r;
     float z = texture2D(uZonTex, uv).r;
-    // gesteente donker en glanzend; de structuur zit in de basispas
+    // (v11) kristal naar het item sheet van Serhat: een diep, bijna zwart
+    // lichaam in de colorway (met een bordeaux ondertoon), licht dat binnenin
+    // langs de facetranden en breuklijnen opkomt, en witte glans op de
+    // gepolijste vlakken. De basispas is neutraal grijs (rocks_render.py v3):
+    // de helderheid ervan is de 'doorschijnendheid'.
     float lum = dot(b.rgb, vec3(0.3, 0.55, 0.15));
-    vec3 rock = mix(vec3(lum), b.rgb, 0.5) * mix(vec3(1.0), 0.6 + 0.6 * uRockTint, 0.25) * 0.62;
-    rock += vec3(pow(lum, 4.0) * 0.9);                      // witte glansplekken blijven
+    vec3 diep = mix(uRockTint * 0.05, vec3(0.045, 0.004, 0.008), 0.35);
+    float binnen = pow(smoothstep(0.1, 0.6, lum), 1.6);
+    vec3 rock = diep * (0.4 + 2.0 * lum) + uRockTint * binnen * 0.6;
+    rock += vec3(smoothstep(0.6, 0.95, lum)) * 0.85;         // witte glans
     // gloed in de colorway, geconcentreerd op ribben en randen
-    float ge = pow(g, 1.6);
-    vec3 glow = (uRockTint * ge + vec3(pow(g, 3.0) * 0.3)) * uRockGlow * uGlowMul;
+    // (v11) steilere curve: de ribben lichten fel op, de gepolijste vlakken
+    // blijven donker (een vol verlicht facet las als plastic)
+    float ge = pow(g, 1.9);
+    vec3 glow = (uRockTint * ge + vec3(pow(g, 3.5) * 0.45)) * uRockGlow * uGlowMul;
     // (v5) tegenlicht van de lage zon: warme rand aan de binnenkant
     vec3 zon = (uSkySun * 1.3 + uSunCore * 0.18) * pow(z, 1.15) * uZonAmt;
     vec3 col = rock + glow + zon;
@@ -124,7 +142,7 @@ const FRAG = /* glsl */`
     vec3 lucht = skyColZ(normalize(vec3(dir.x, 0.012, dir.z)), 0.0);
     float laag = exp(-max(y, 0.0) / 0.035) * (0.75 + 0.25 * vn(vec2(x * 0.6, uTime * 0.03)));
     col = mix(col, lucht, clamp(uHazeAmt + 0.45 * laag, 0.0, 0.9));
-    gl_FragColor = vec4(col, b.a * uFade);
+    gl_FragColor = vec4(col, b.a * uFade * knip);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }`;

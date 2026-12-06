@@ -108,7 +108,7 @@ scene.init().then(async () => {
 
 // eenvoudige bediening
 const ui = document.getElementById('ui');
-for (let p = 1; p <= 7; p++) {
+for (let p = 1; p <= 10; p++) {
   const b = document.createElement('button');
   b.textContent = p;
   b.onclick = () => scene.select(p, scene.size);
