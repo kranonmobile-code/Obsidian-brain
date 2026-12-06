@@ -36,9 +36,9 @@ export const ROCK_TINT = {
 // rotsen-atlas.json van die bouwstap; een nieuwe atlas vraagt nieuwe waarden
 // (dev.js leest de json zelf in).
 export const ROCK_ATLAS = {
-  links: { rect: [0, 0.5544554, 0.8736780, 0.4455446], w: 0.3186592, h: 0.1928984, voet: -0.012 },
-  rechts: { rect: [0, 0.1980198, 1, 0.3564356], w: 0.3223584, h: 0.1363711, voet: -0.012 },
-  ver: { rect: [0, 0, 0.8019976, 0.1980198], w: 0.3891784, h: 0.1139926, voet: -0.012 },
+  links: { rect: [0, 0.5544554, 0.8401114, 0.4455446], w: 0.3220208, h: 0.1922324, voet: -0.012 },
+  rechts: { rect: [0, 0.1980198, 1, 0.3564356], w: 0.3418461, h: 0.1371081, voet: -0.012 },
+  ver: { rect: [0, 0, 0.7626741, 0.1980198], w: 0.3857192, h: 0.1126650, voet: -0.012 },
 };
 
 /** Zet de atlasmaten uit rotsen-atlas.json (bouwstap) in ROCK_ATLAS. */
@@ -91,9 +91,17 @@ const FRAG = /* glsl */`
     if (lu.x < uCrop.x || lu.x > uCrop.y) discard;
     // (v11) zachte knip: een kristal dat de knip raakt, lost op in plaats van
     // af te breken op een rechte verticale lijn
-    float knip = smoothstep(uCrop.x, uCrop.x + 0.03, lu.x) * (1.0 - smoothstep(uCrop.y - 0.03, uCrop.y, lu.x));
-    if (uCrop.x <= 0.0) knip = 1.0 - smoothstep(uCrop.y - 0.03, uCrop.y, lu.x);
-    if (uCrop.y >= 1.0) knip = smoothstep(uCrop.x, uCrop.x + 0.03, lu.x);
+    // (v13) Serhat: "deze vervaging is te hard te zien". De overgang is nu vijf
+    // keer zo breed (15 % van de partij) en loopt in twee zachte stappen, zodat
+    // geen rand meer valt aan te wijzen
+    const float KW = 0.15;
+    float kl = smoothstep(uCrop.x, uCrop.x + KW, lu.x);
+    float kr = 1.0 - smoothstep(uCrop.y - KW, uCrop.y, lu.x);
+    kl = kl * kl * (3.0 - 2.0 * kl);
+    kr = kr * kr * (3.0 - 2.0 * kr);
+    float knip = kl * kr;
+    if (uCrop.x <= 0.0) knip = kr;
+    if (uCrop.y >= 1.0) knip = kl;
     if (uCrop.x <= 0.0 && uCrop.y >= 1.0) knip = 1.0;
     vec2 uv = uRect.xy + lu * uRect.zw;
     vec4 b = texture2D(uBase, uv);

@@ -139,18 +139,23 @@ def scherf_bm(R, r, h, soort, schilfers=True):
     """Kristalscherf rond de z-as, voet op z=0: ongelijke doorsnede, versmallend,
     licht geknikt, kop volgens soort, afgesprongen hoeken."""
     bm = bmesh.new()
-    n = R.choice((4, 5, 5, 6, 6, 7))
+    n = R.choice((4, 5, 5, 6, 6, 7, 8))
     a0 = R.uniform(0, 2 * math.pi)
     plat = R.uniform(0.55, 1.0)
     pa = R.uniform(0, math.pi)
-    rk = [R.uniform(0.72, 1.28) for _ in range(n)]
+    rk = [R.uniform(0.6, 1.4) for _ in range(n)]
     hoeken = [a0 + i * 2 * math.pi / n + R.uniform(-0.28, 0.28) for i in range(n)]
     punt = R.uniform(0.18, 0.42) if soort == 'punt' else 0.0
     kop = h * (1 - punt)
     zm = h * R.uniform(0.35, 0.55)
+    # (v5) vijf ringen met een eigen zijwaartse verschuiving en omvang: de scherf
+    # knikt, zwelt en versmalt onregelmatig in plaats van een rechte prisma te zijn
+    ox1, oy1 = R.gauss(0, 0.16) * r, R.gauss(0, 0.16) * r
     ringen = [(0.0, 1.0, (0.0, 0.0)),
-              (zm, R.uniform(0.84, 1.0), (R.gauss(0, 0.13) * r, R.gauss(0, 0.13) * r)),
-              (kop, R.uniform(0.5, 0.85), (R.gauss(0, 0.2) * r, R.gauss(0, 0.2) * r))]
+              (h * R.uniform(0.18, 0.28), R.uniform(0.9, 1.2), (ox1 * 0.5, oy1 * 0.5)),
+              (zm, R.uniform(0.7, 1.05), (ox1 * 1.4 + R.gauss(0, 0.1) * r, oy1 * 1.4 + R.gauss(0, 0.1) * r)),
+              (h * R.uniform(0.66, 0.8), R.uniform(0.55, 0.95), (R.gauss(0, 0.28) * r, R.gauss(0, 0.28) * r)),
+              (kop, R.uniform(0.35, 0.8), (R.gauss(0, 0.34) * r, R.gauss(0, 0.34) * r))]
     cp, sp = math.cos(pa), math.sin(pa)
     lagen = []
     for z, k, (ox, oy) in ringen:
@@ -230,7 +235,7 @@ def blok(spec, mat):
     bmesh.ops.translate(bm, vec=(x, y, GROND), verts=bm.verts)
     naald = h > 1.6 * w
     ax = Vector((w / 2, d / 2, hh))
-    for i in range(R.randint(20, 28)):
+    for i in range(R.randint(34, 46)):
         ang = R.uniform(0, 2 * math.pi)
         if naald:                     # facetkegel: schuine zijvlakken naar een top
             up, diep = R.uniform(0.15, 0.7), R.uniform(0.5, 0.85)
@@ -252,7 +257,8 @@ def blok(spec, mat):
         p = v.co.copy()
         if p.z < GROND + 0.002:
             continue
-        dd = noise.fractal(p * 70 + s, 1.0, 2.0, 4) * 0.0011 + noise.noise(p * 16 + s) * 0.0016
+        dd = (noise.fractal(p * 55 + s, 1.0, 2.0, 4) * 0.0024 + noise.noise(p * 16 + s) * 0.0032
+              + noise.noise(p * 6 + s) * 0.0045)
         v.co = p + v.normal * dd
     return ob
 
@@ -291,7 +297,26 @@ def partij(naam, spec, matK, matR):
     rots = [blok(b, matR) for b in spec['blokken']]
     x0 = min(b[0] - b[2] / 2 for b in spec['blokken'])
     x1 = max(b[0] + b[2] / 2 for b in spec['blokken'])
-    kr = [kristal(k, matK) for k in spec['kristallen']]
+    # (v5) Serhat: "te glad en recht, meer structuur en uitsteeksels". Per kristal
+    # twee satellieten aan de voet in sterke hoeken, en een rij rotsstekels
+    # (dunne, scheve rotsnaalden) langs de rand van de partij
+    Rx = random.Random(spec['zaad'] * 31)
+    ext = []
+    for k in spec['kristallen']:
+        for t in range(2):
+            ext.append((k[0] + Rx.uniform(-0.016, 0.016), k[1] + Rx.uniform(-0.012, 0.012),
+                        k[2] * Rx.uniform(0.38, 0.6), k[3] * Rx.uniform(0.22, 0.42),
+                        Rx.choice((-1, 1)) * Rx.uniform(28, 62), Rx.uniform(-30, 30),
+                        Rx.uniform(0, 6.28), Rx.choice(('punt', 'punt', 'breuk', 'beitel')),
+                        100 + len(ext) + spec['zaad']))
+    kr = [kristal(k, matK) for k in list(spec['kristallen']) + ext]
+    stekels = []
+    for i in range(9):
+        sx = Rx.uniform(min(b[0] - b[2] / 2 for b in spec['blokken']), max(b[0] + b[2] / 2 for b in spec['blokken']))
+        sw = Rx.uniform(0.011, 0.024)
+        stekels.append((sx, Rx.uniform(-0.012, 0.03), sw, sw * Rx.uniform(0.6, 1.0),
+                        Rx.uniform(0.045, 0.105), 400 + i + spec['zaad']))
+    rots += [blok(b, matR) for b in stekels]
     for ob in kr:
         bv = ob.modifiers.new('rib', 'BEVEL')       # fijne ribben die licht vangen
         bv.width = 0.0006

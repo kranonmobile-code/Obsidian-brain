@@ -343,6 +343,10 @@ const WATER_FRAG = /* glsl */`
     gSkyDisc = 0.0;
     vec3 mistC = skyColZ(vec3(-V.x, V.y, -V.z), 1.0);
     gSkyDisc = 1.0;
+    // (v13) Serhat: de lijn onder de zon was nog te hard. De mist op de allerverste
+    // rand van het water was lichter dan de lucht erboven op de horizon (221 tegen
+    // 197 in rood, 92 tegen 71 in groen); daar de mist iets dimmen zodat de naad weg is
+    mistC *= mix(vec3(0.76, 0.56, 0.7), vec3(1.0), smoothstep(0.004, 0.04, V.y));
     col = mix(col, mistC, mistD);
     gl_FragColor = vec4(col, 1.0);
     #include <tonemapping_fragment>

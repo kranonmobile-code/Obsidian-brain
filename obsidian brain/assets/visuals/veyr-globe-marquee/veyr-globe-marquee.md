@@ -11,6 +11,8 @@ owner: Serhat
 
 # VEYR trust strip v11 — globe in het midden, USP's op een gebogen band
 
+> **v13 (06-12, in-draft):** de bovenste ketting ligt half over de naad tussen hero-film en strip (die liet een donkere streep zien); de USP's zijn groter (desktop 15,5/12,5 px, mobiel 11/8,8 px) en staan dichter, drie keer herhaald op de band (21 plaatsen, was 14); de globe is nieuw: de rode ringen zijn weg en `veyr-globe-ribbon-v2.webp` is transparante chroom-roze tekst "VEYR JEWELRY ✦" zonder band, die twee keer rond de bol draait. Snippet 24.417 B, md5 `5cee825b…`, teruggelezen. Bewijs: `v13-draft-mobiel-strip.jpg`. Terug: `veyr-trust-strip.liquid` uit commit `cc6b5ec`.
+
 Serhat leverde op 05-12 het "VEYR Globe Marquee"-pakket (globe als GLB en GIF, zes lijniconen,
 kaart- en linttexturen, een LEESMIJ) met de vraag: "check afbeelding 6 en de folders voor nieuwe
 usp strip inhoud. verander niet te veel, je mag je eigen ding doen als je het mooier kan maken."

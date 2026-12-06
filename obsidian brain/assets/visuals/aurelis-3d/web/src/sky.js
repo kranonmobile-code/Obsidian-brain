@@ -29,7 +29,7 @@ export const SUN_DIR = new Vector3(-0.78, 0.6, 0.18).normalize();
 // hier de elevatie (net boven de horizon, rad).
 // (v11) Serhat: "zon omlaag, net boven het wateroppervlak": de onderrand van
 // de schijf raakt nu bijna het water (was 0,009: ~4 px lucht ertussen).
-export const SKY_SUN_EL = 0.0064;
+export const SKY_SUN_EL = 0.0068;
 export const GLOW_DIR = new Vector3(-0.42, SKY_SUN_EL, -1.0).normalize();
 
 const VERT = /* glsl */`
@@ -152,7 +152,8 @@ export const SKY_GLSL = /* glsl */`
     float dens = wk.x;
     float licht = wk.y;
     float band = smoothstep(0.012, 0.05, el) * (1.0 - smoothstep(0.2, 0.42, el) * 0.55);
-    float bank = smoothstep(0.004, 0.02, el) * (1.0 - smoothstep(0.035, 0.07, el));
+    // (v13) Serhat: 'die lijn onder de zon is te hard': de wolkenbank begon op el 0,004 met een rechte rand; nu rolt ze zacht in vanaf de horizon
+    float bank = smoothstep(0.0, 0.034, el) * (1.0 - smoothstep(0.045, 0.08, el));
     float cov = smoothstep(0.5, 0.72, dens) * band + smoothstep(0.42, 0.6, dens) * bank * 0.9;
     cov = clamp(cov, 0.0, 1.0) * uCloud;
     gSkyCov = cov;

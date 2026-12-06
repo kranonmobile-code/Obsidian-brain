@@ -101,9 +101,9 @@
     --veyr-strip-chain: url('{{ chain }}');
     --veyr-strip-belt-speed: {{ belt_speed }}s;
     --veyr-strip-chain-speed: {{ c_speed }}s;
-    --veyr-strip-n: 14;
+    --veyr-strip-n: 21;
     --veyr-globe-map: url('{{ 'veyr-globe-map-v1.webp' | file_url }}');
-    --veyr-globe-ribbon: url('{{ 'veyr-globe-ribbon-v1.webp' | file_url }}');
+    --veyr-globe-ribbon: url('{{ 'veyr-globe-ribbon-v2.webp' | file_url }}');
   "
 >
   <svg class="veyr-strip__defs" width="0" height="0" aria-hidden="true" focusable="false">
@@ -125,7 +125,7 @@
 
   <div class="veyr-strip__viewport" aria-label="VEYR quality and trust highlights">
     <div class="veyr-strip__ring" role="list">
-      {%- for copy in (0..1) -%}
+      {%- for copy in (0..2) -%}
         {%- for icon in usp_icons -%}
           {%- assign k = forloop.index0 -%}
           {%- assign slot = copy | times: 7 | plus: k -%}
@@ -139,12 +139,10 @@
   </div>
 
   <div class="veyr-strip__globe" aria-hidden="true">
-    <span class="veyr-strip__orbit veyr-strip__orbit--back"></span>
     <span class="veyr-strip__sphere"></span>
     <span class="veyr-strip__ribbon">
       {%- for p in (0..23) -%}<span style="--p: {{ p }};"></span>{%- endfor -%}
     </span>
-    <span class="veyr-strip__orbit veyr-strip__orbit--front"></span>
   </div>
 
   <span class="veyr-strip__chain veyr-strip__chain--bottom" aria-hidden="true"></span>
@@ -156,9 +154,9 @@
     --veyr-strip-chain-h: 22px;
     --veyr-strip-chain-tile: 103px;
     /* belt geometry: cylinder radius, camera distance, the hole the globe sits in */
-    --veyr-strip-r: min(62vw, 1100px);
+    --veyr-strip-r: min(66vw, 1200px);
     --veyr-strip-persp: calc(var(--veyr-strip-r) * 2.6);
-    --veyr-strip-icon: 32px;
+    --veyr-strip-icon: 38px;
     --veyr-strip-gap: 104px;
     --veyr-globe: 92px;
     position: relative;
@@ -230,7 +228,9 @@
     will-change: transform;
   }
 
-  .veyr-strip__chain--top { top: 0; }
+  /* (v13) the hero film ends exactly where the strip starts and left a thin dark seam;
+     the top rope now sits half over that edge and covers it */
+  .veyr-strip__chain--top { top: calc(var(--veyr-strip-chain-h) * -0.5); }
   .veyr-strip__chain--bottom { bottom: 0; }
 
   /* ---- the belt ---- */
@@ -291,18 +291,18 @@
 
   .veyr-strip__copy strong {
     color: #f7f2ef;
-    font-size: 12.5px;
+    font-size: 15.5px;
     font-weight: 850;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.11em;
     text-transform: uppercase;
     white-space: nowrap;
   }
 
   .veyr-strip__copy small {
     color: rgba(255, 236, 232, 0.66);
-    font-size: 10.5px;
+    font-size: 12.5px;
     font-weight: 650;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     white-space: nowrap;
   }
@@ -360,7 +360,7 @@
   .veyr-strip__ribbon {
     --rr: calc(var(--veyr-globe) * 0.62);
     --rw: calc(var(--rr) * 0.2618);
-    --rh: calc(var(--rr) * 0.3927);
+    --rh: calc(var(--rr) * 0.34);
     position: absolute;
     left: 50%;
     top: 50%;
@@ -382,20 +382,6 @@
     transform: rotateY(calc(var(--p) * 15deg)) translateZ(var(--rr));
   }
 
-  .veyr-strip__orbit {
-    position: absolute;
-    left: -24%;
-    right: -24%;
-    top: 34%;
-    bottom: 34%;
-    border-radius: 50%;
-    border: 1.4px solid rgba(255, 70, 96, 0.9);
-    box-shadow: 0 0 8px rgba(248, 44, 81, 0.75), inset 0 0 6px rgba(248, 44, 81, 0.5);
-    transform: rotate(-13deg) translateY(3%);
-  }
-
-  .veyr-strip__orbit--back { clip-path: inset(0 0 50% 0); opacity: 0.55; }
-  .veyr-strip__orbit--front { clip-path: inset(50% 0 0 0); }
 
   @media (prefers-reduced-motion: no-preference) {
     .veyr-strip__chain--top::before {
@@ -450,9 +436,9 @@
       --veyr-strip-h: 84px;
       --veyr-strip-chain-h: 18px;
       --veyr-strip-chain-tile: 84px;
-      --veyr-strip-r: 108vw;
+      --veyr-strip-r: 125vw;
       --veyr-strip-persp: calc(var(--veyr-strip-r) * 2.4);
-      --veyr-strip-icon: 24px;
+      --veyr-strip-icon: 28px;
       --veyr-strip-gap: 50px;
       --veyr-globe: 70px;
     }
@@ -462,22 +448,22 @@
       mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 calc(50% - var(--veyr-strip-gap) * 1.25), transparent calc(50% - var(--veyr-strip-gap) * 0.6), transparent calc(50% + var(--veyr-strip-gap) * 0.6), #000 calc(50% + var(--veyr-strip-gap) * 1.25), #000 94%, transparent 100%);
     }
 
-    .veyr-strip__item { gap: 6px; }
+    .veyr-strip__item { gap: 5px; }
 
     /* titles may wrap to two lines here: the band is 48px between the chains */
     .veyr-strip__copy { gap: 3px; }
 
     .veyr-strip__copy strong {
-      max-width: 104px;
-      font-size: 9.5px;
+      max-width: 112px;
+      font-size: 11px;
       line-height: 1.12;
       letter-spacing: 0.09em;
       white-space: normal;
     }
 
     .veyr-strip__copy small {
-      font-size: 7.8px;
-      letter-spacing: 0.1em;
+      font-size: 8.8px;
+      letter-spacing: 0.06em;
     }
   }
 

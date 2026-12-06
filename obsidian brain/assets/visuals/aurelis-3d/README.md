@@ -1,10 +1,29 @@
 # AURELIS DREMPEL — interactieve 3D-sectie
 
-Status: **`in-draft`** (v12, 2026-12-06 00:57Z; v11 op 06-12 ~00:10Z; v3–v10 op 05-12) op het ongepubliceerde thema `211644678478` "VEYR AURELIS 3D draft 03-12" (kopie van MAIN `204946178382`, gemaakt 2026-12-03). Niet gepubliceerd, niet live-geverifieerd. Ravine staat in die draft nog in `templates/index.json`, maar op `disabled: true`, zodat terugschakelen één vinkje is.
+Status: **`in-draft`** (v13, 2026-12-06 ~15:00Z; v12 00:57Z; v11 op 06-12 ~00:10Z; v3–v10 op 05-12) op het ongepubliceerde thema `211644678478` "VEYR AURELIS 3D draft 03-12" (kopie van MAIN `204946178382`, gemaakt 2026-12-03). Niet gepubliceerd, niet live-geverifieerd. Ravine staat in die draft nog in `templates/index.json`, maar op `disabled: true`, zodat terugschakelen één vinkje is.
 
 Eén AURELIS-lus zweeft boven haar echte spiegelbeeld in donker Tiffany-blauw water, voor een karmijnrode zonsondergang met de zon midden in de lus, tussen donkere kristalrotspartijen die in de kleur van de gekozen colorway gloeien. Kies je een kleur of maat, dan draait de lus eerst terug naar rust en duikt dan: de sluiting gaat als laatste onder, onder water wisselt de colorway, en de sluiting komt als eerste terug. De lus draait volledig rond op twee assen en kan dichterbij en verder weg. Ontwerp en motivering van v1: [ONTWERPBRIEF.md](ONTWERPBRIEF.md) (status `voorstel`; afwijkingen hieronder).
 
 ![v12 in de draft, mobiel 375 px, Gold / Emerald Green](beelden/v12-draft-mobiel-goud-groen.jpg)
+
+## v13 (06-12) — ruwere rotsen met zachte uitsnede, zon op de horizon, ketting over de naad, nieuwe globe
+
+Serhats vragen (06-12, drie beelden): de ketting boven de USP-strip over de naad met de hero leggen; een nieuwe globe met "VEYR JEWELRY" die rondom draait zonder rode lijn door de tekst; USP-teksten groter en dichter op elkaar; de rotsvervaging "te hard te zien" en de rotsen "te glad en recht"; en de zon "net 2 px boven de waterhorizon" omdat de lijn onder de zon te hard bleef.
+
+| Wat | Uitvoering |
+|---|---|
+| Rotsen (`blender/rocks_render.py` v5) | Kristalscherven met vijf ringen (knikken, zwellen, versmallen) in plaats van een rechte prisma; per kristal twee satellieten aan de voet in sterke hoeken; negen rotsstekels per partij; 34–46 snijvlakken per blok en grovere verwering. Atlas v5 (1795 × 2020, `model/veyr-aurelis-rotsen-*-v5.webp`, 374 kB, was 339 kB). |
+| Vervaging (`rocks.js`) | De zachte uitsnede is 15 % van de partij breed (was 3 %) en loopt in twee zachte stappen. Mobiel staan de partijen nu verder naar binnen (ndc ±0,8, was ±0,85/0,84) met bredere uitsneden, zodat meer structuur zichtbaar is. |
+| Zon (`sky.js`, `water.js`) | De harde lijn onder de zon was geen zonrand maar de overgang tussen lucht op de horizon en de mist op de allerverste waterrand (221/92 tegen 197/71). Die mist is daar gedimd (`mistC`), de wolkenbank rolt zachter in vanaf de horizon, en de zon staat 2 css-px boven de waterrand (`SKY_SUN_EL` 0,0068, gemeten bij dpr 2). |
+| Posters | 40 nieuwe `…-v13.webp` (mobiel 104–119 kB, desktop 131–147 kB), bundel v12 (642.647 B, md5 `98e7788d…`). |
+
+Draft-preview 06-12, mobiel 375 px: bundel v12, rotsatlas v5 en posters v13 geladen, zachte kristalranden, geen consolefouten. Niet getest: een echte iPhone, desktop in de draft zelf (wel de desktopposter). **Let op:** Serhat heeft op 06-12 09:08Z in de themabewerker `sale_on` aangezet (`sale_ends` 2027-06-21): de draft toont nu "SALE ENDS 21 JUN" met €89,99 doorgestreept. Mijn uitrol heeft die instelling bewaard; of die actie mag, hangt aan [[veyr-prijsarchitectuur]].
+
+![v13 in de draft, mobiel](beelden/v13-draft-mobiel.jpg)
+![v13 poster desktop](beelden/v13-poster-desktop.jpg)
+![v13 poster mobiel](beelden/v13-poster-mobiel.jpg)
+
+Uitrol: `templates/index.json` (thema `211644678478`, 27.268 B, md5 `d81a46f3…`, = `theme/index-3d-06-12-v13.json`, v12 plus Serhats sale-instelling), `snippets/veyr-trust-strip.liquid` zie [[veyr-globe-marquee]]. Files: bundel v12, rotsatlas v5, 40 posters v13, `veyr-globe-ribbon-v2.webp` (alle READY). Terug naar v12: de v12-bestanden staan nog in Files; zet in de template de v12-namen terug.
 
 ## v12 (06-12) — rotsen die echt rots zijn, kristal dat er doorheen breekt
 
