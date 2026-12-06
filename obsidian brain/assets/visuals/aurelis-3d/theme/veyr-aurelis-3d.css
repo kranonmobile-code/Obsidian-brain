@@ -221,7 +221,7 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   /* (v11) tien kleuren: de kleurbalk krijgt de volle breedte, de maten een
      eigen rij eronder (links), met de 360°-knop rechts op dezelfde hoogte */
-  grid-template-areas: 'dl dl dl' 'sw sw sw' 'sz sz .' 'tag cta cta';
+  grid-template-areas: 'dl dl dl' 'sz sz .' 'sw sw sw' 'tag cta cta';
   align-content: end;
   gap: 8px;
   padding: 0 max(12px, calc(50% - 210px)) 12px;
@@ -1118,7 +1118,8 @@
 
 @media (max-width: 1023px) {
   /* (v11) op de maatrij, rechts: knoprij 56 + 12 onder, 8 tussenruimte, maatrij 42 hoog */
-  .veyr-a3d__orbit { bottom: 83px; right: max(12px, calc(50% - 210px)); }
+  /* (v15) maten en 360° staan nu boven de kleurbalk: knoprij 56 + 12 onder, 8, kleurbalk 44, 8, maatrij 42 */
+  .veyr-a3d__orbit { bottom: 135px; right: max(12px, calc(50% - 210px)); }
 }
 
 /* ---- desktop: titel boven, prijs links, keuze rechts van de lus */

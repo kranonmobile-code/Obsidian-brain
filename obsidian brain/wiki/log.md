@@ -720,3 +720,7 @@ Serhats drie beelden: ketting over de hero/strip-naad, nieuwe globe met rondlope
 ## [2026-12-06] build | AURELIS DREMPEL v14: rotsen scherper en dieper naar binnen, meer sterren en vallende sterren, strip-ketting terug in het kader
 
 Vervolg op v13: atlas v6 (1400 px, 160 samples), mobiele rotsen naar ±0,7, drie sterlagen en drie vallende-sterstromen, strip met vaste itembreedte en de ketting terug op `top: 0` (naad nu via gradient), posters v14 (zwaarder). Draft `211644678478` bijgewerkt (template 27.268 B, strip 24.567 B), MAIN onaangeraakt; niet op een echte iPhone getest.
+
+## [2026-12-07] build | AURELIS v15: maat/360° boven de kleurbalk, compactere sectieafstand
+
+Serhat haalde in de themabewerker `veyr_material` en `veyr_manifesto` uit de draft `211644678478` (22:47Z, md5 `209b5238…`): blijft zo, niet teruggezet (kopie: `theme/index-3d-07-12-v14-gebruiker.json`). Op mobiel staan nu maatrij en 360°-knop boven de kleurbalk (`veyr-aurelis-3d.css`); padding verkleind in bestsellers (onder 26 → 6 px mobiel), ambassador (64–132 → 28–64 px) en FAQ (56–96 → 24–48 px). Taalkeuze: shoplocales de/es/fr/it/nl bestaan maar zijn niet gepubliceerd, Arabisch ontbreekt; nog niet gebouwd. MAIN onaangeraakt.
