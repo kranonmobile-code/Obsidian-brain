@@ -706,3 +706,9 @@ Serhats vraag van 05-12 met acht beelden en een assetpakket: groen, rood en zwar
 Uitvoering: 6 varianten aangemaakt (05-12 20:37Z; Shopify kopieerde eerst de vergelijkprijs mee, ±20 s later weggehaald). Scene, kleurbalk, kristalatlas v3, zon en 40 posters; bundel v10. Strip: CSS-globe met de pakkettexturen, de bestaande teksten op een gebogen band; GLB/GIF niet gebruikt (gewicht boven de vouw), pakketclaims en waterdruppel niet gebruikt (trust gate).
 
 Uitrol 06-12 ~00:10Z in draft `211644678478`, MAIN onaangeraakt: sectie, CSS, strip en index byte-exact teruggelezen; 46 bestanden READY in Files. Draft-preview 375 en 1280 px: tier A, geen consolefouten, Gold / Ruby Red kiest de juiste variant. Niet getest op een echte iPhone. Open: 0,3 cm tegenover 4 mm, "six colorways" in de beschrijving, SKU van de gouden varianten, `/nl`-vertaling → [[open-questions]].
+
+## [2026-12-06] build | AURELIS DREMPEL v12: kristalrotsen opnieuw, rots met kristal erdoorheen
+
+Serhats feedback op v11: de kristalrotsen waren "te rechtvormig en niet abstract, rotsig genoeg, ziet geen textuur en vorm erin, alsook materiaal niet echt zichtbaar, maak ze cooler". Alleen de rotsen veranderden: nieuwe Blender-partijen (gebroken gesteente met gelaagdheid, barsten en spikkels; onregelmatige kristalscherven met breukvlakken; een korst kleine kristallen), atlas v4, en een shader die het kristal in de colorwaytint kleurt en de rots als steen laat staan.
+
+Uitrol 06-12 00:57Z in draft `211644678478`, MAIN onaangeraakt (`updatedAt` 2026-09-30T08:13:55Z, hermeten): `templates/index.json` `387d19b0…` teruggelezen; bundel v11, rotsatlas v4 en 40 posters v12 READY in Files. Draft-preview 375 en 1280 px: tier A, geen consolefouten, kristallen kleuren mee met de colorway. Niet getest op een echte iPhone. Kosten: atlas +54 kB, posters ±20 % zwaarder. Bewijs: `assets/visuals/aurelis-3d/README.md`.

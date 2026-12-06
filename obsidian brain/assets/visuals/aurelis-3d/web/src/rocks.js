@@ -1,6 +1,8 @@
 /**
  * Rotsen (05-12; v5 met atlas v2; v11 kristallen met atlas v3, naar het item
- * sheet van Serhat: scherpe facetten in plaats van wazig gesteente). Abstracte kristalpartijen die uit het
+ * sheet van Serhat: scherpe facetten in plaats van wazig gesteente; v12 atlas
+ * v4: grillige rotsblokken met gelaagd, gebarsten gesteente waaruit scheve,
+ * gebroken kristalscherven en kristalkorsten groeien). Abstracte kristalpartijen die uit het
  * water rijzen, naar Serhats schetsen: donker gepolijst gesteente met
  * gloeiende ribben en aders in de kleur van de gekozen colorway. Bewust niet
  * symmetrisch: links een hoge groep uitwaaierende spitsen, rechts een lager,
@@ -29,14 +31,14 @@ export const ROCK_TINT = {
   8: '#c99a64', 9: '#ff3a26', 10: '#47e06a',
 };
 
-// (v11) Atlas v3: kristallen (rotsen_pak.py, 3 rijen 900/720/400 px,
-// 1702x2020): u0, v0, du, dv + maten in meter. Overgenomen uit
+// (v12) Atlas v4: rotspartijen met kristal (rotsen_pak.py, 3 rijen 900/720/400
+// px, 1702x2020): u0, v0, du, dv + maten in meter. Overgenomen uit
 // rotsen-atlas.json van die bouwstap; een nieuwe atlas vraagt nieuwe waarden
 // (dev.js leest de json zelf in).
 export const ROCK_ATLAS = {
-  links: { rect: [0, 0.5544554, 0.8554642, 0.4455446], w: 0.2932967, h: 0.1813636, voet: -0.012 },
-  rechts: { rect: [0, 0.1980198, 1, 0.3564356], w: 0.3011098, h: 0.1273696, voet: -0.012 },
-  ver: { rect: [0, 0, 0.8531140, 0.1980198], w: 0.3767530, h: 0.1037662, voet: -0.012 },
+  links: { rect: [0, 0.5544554, 0.8736780, 0.4455446], w: 0.3186592, h: 0.1928984, voet: -0.012 },
+  rechts: { rect: [0, 0.1980198, 1, 0.3564356], w: 0.3223584, h: 0.1363711, voet: -0.012 },
+  ver: { rect: [0, 0, 0.8019976, 0.1980198], w: 0.3891784, h: 0.1139926, voet: -0.012 },
 };
 
 /** Zet de atlasmaten uit rotsen-atlas.json (bouwstap) in ROCK_ATLAS. */
@@ -98,21 +100,24 @@ const FRAG = /* glsl */`
     if (b.a < 0.02) discard;
     float g = texture2D(uGlowTex, uv).r;
     float z = texture2D(uZonTex, uv).r;
-    // (v11) kristal naar het item sheet van Serhat: een diep, bijna zwart
-    // lichaam in de colorway (met een bordeaux ondertoon), licht dat binnenin
-    // langs de facetranden en breuklijnen opkomt, en witte glans op de
-    // gepolijste vlakken. De basispas is neutraal grijs (rocks_render.py v3):
-    // de helderheid ervan is de 'doorschijnendheid'.
+    // (v12) rotspartij waar kristal doorheen breekt (rocks_render.py v4,
+    // Serhat 06-12: "te rechtvormig ... ziet geen textuur en vorm erin").
+    // Het gesteente blijft steen: neutraal-warm, met zijn eigen gelaagdheid,
+    // barsten en korrel uit de basispas. Het kristal neemt de colorway aan:
+    // een diep lichaam (de basispas geeft er glans en reflectie in), en de
+    // gloedpas geeft het binnenste (sluiers, breukvlakken, ribben). Waar de
+    // gloed boven ~0,04 komt is het kristal: de rots zelf is in die pas zwart
+    // op een paar aders na, en die mogen de kleur dragen.
     float lum = dot(b.rgb, vec3(0.3, 0.55, 0.15));
-    vec3 diep = mix(uRockTint * 0.05, vec3(0.045, 0.004, 0.008), 0.35);
-    float binnen = pow(smoothstep(0.1, 0.6, lum), 1.6);
-    vec3 rock = diep * (0.4 + 2.0 * lum) + uRockTint * binnen * 0.6;
-    rock += vec3(smoothstep(0.6, 0.95, lum)) * 0.85;         // witte glans
-    // gloed in de colorway, geconcentreerd op ribben en randen
-    // (v11) steilere curve: de ribben lichten fel op, de gepolijste vlakken
-    // blijven donker (een vol verlicht facet las als plastic)
-    float ge = pow(g, 1.9);
-    vec3 glow = (uRockTint * ge + vec3(pow(g, 3.5) * 0.45)) * uRockGlow * uGlowMul;
+    float m = smoothstep(0.035, 0.12, g);
+    float L = pow(lum, 0.75);
+    vec3 steen = mix(vec3(0.018, 0.010, 0.012), vec3(0.42, 0.36, 0.37), L);
+    steen += uRockTint * 0.03 * L + vec3(smoothstep(0.55, 0.95, lum)) * 0.6;
+    vec3 krist = uRockTint * (0.02 + 0.55 * lum) + vec3(0.015, 0.003, 0.008);
+    krist += vec3(smoothstep(0.5, 1.0, lum)) * 0.6;            // glans op de facetten
+    vec3 rock = mix(steen, krist, m);
+    float ge = pow(g, 1.5);
+    vec3 glow = (uRockTint * ge * 1.3 + vec3(pow(g, 3.0) * 0.6)) * uRockGlow * uGlowMul;
     // (v5) tegenlicht van de lage zon: warme rand aan de binnenkant
     vec3 zon = (uSkySun * 1.3 + uSunCore * 0.18) * pow(z, 1.15) * uZonAmt;
     vec3 col = rock + glow + zon;

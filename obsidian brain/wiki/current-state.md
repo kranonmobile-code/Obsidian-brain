@@ -8,14 +8,14 @@ type: current-state
 status: current
 confidence: confirmed
 updated: 2026-12-06
-verified_at: 2026-12-06T00:15:00Z
+verified_at: 2026-12-06T01:00:00Z
 verified_scopes:
   git_remote: 2026-08-24T08:40:47+02:00
   target_theme: 2026-09-02T15:36:00Z
   fable_theme: 2026-09-07T23:42:00Z
   installed_apps: 2026-08-22
   higgsfield_account: 2026-09-20
-  themes: 2026-12-06T00:15:00Z
+  themes: 2026-12-06T01:00:00Z
   shopify_admin: 2026-09-02T12:18:00Z
   public_storefront: 2026-09-02T12:21:00Z
   catalog: 2026-09-02T12:20:00Z
@@ -277,7 +277,7 @@ Deze meting dekt storefront, policies, kortingen en kanaalpublicatie op 24-08. Z
 |---|---|---|---|
 | **Fable + Ambassadors 21-09** | `204946178382` | **MAIN** | 2026-09-30T08:13:55Z |
 | Fable (vorige MAIN) | `203734876494` | UNPUBLISHED | 2026-09-30T08:13:55Z |
-| **VEYR AURELIS 3D draft 03-12** (kopie van MAIN) | `211644678478` | UNPUBLISHED | 2026-12-06T00:10:11Z (laatste bestandsschrijving, v11; hermeten ~00:15Z) |
+| **VEYR AURELIS 3D draft 03-12** (kopie van MAIN) | `211644678478` | UNPUBLISHED | 2026-12-06T00:57:52Z (laatste bestandsschrijving, v12; hermeten ~00:58Z) |
 | VEYR optimization review 15-10 (buiten sessies, inhoud onbekend) | `206910947662` | UNPUBLISHED | 2026-10-15T13:35:53Z |
 | Kopie van Fable | `204210241870` | UNPUBLISHED | 2026-09-11T23:21:41Z |
 | Kopie van VEYR scroll-intro draft 21-08 | `202626138446` | UNPUBLISHED | 2026-09-12T15:37:08Z |
@@ -285,7 +285,7 @@ Deze meting dekt storefront, policies, kortingen en kanaalpublicatie op 24-08. Z
 
 Daarnaast vijf oudere ongepubliceerde kopieën uit augustus (`202048012622`, `202140418382`, `202437263694`, `202546741582`, `202548609358`): twaalf thema's in totaal, de nieuwe 3D-draft meegerekend.
 
-**In de 3D-draft `211644678478` (`in-draft`, v11 sinds 06-12 ~00:10Z):** sectie `veyr-aurelis-3d` op de plek van Ravine; Ravine blijft in de template op `disabled: true`. v11 (op Serhats vraag van 05-12): tien colorways, de gouden groep eerst (Champagne Gold, Gold / Charcoal Black, Gold / Ruby Red, Gold / Emerald Green), dan zilver; een kleurbalk van gefacetteerde stenen in metalen zettingen met een rode ring om de gekozen; kristalrotsen (atlas v3) die in de colorwaytint meegloeien; de zon net boven de waterlijn zonder de harde band eronder; 40 posters v11. In dezelfde draft een nieuwe USP-strip in de hero: CSS-globe met de texturen uit Serhats pakket en de bestaande zeven USP-teksten op een gebogen band, zonder de pakketclaims (316L, hypoallergeen, waterbestendig, roestvrij). Actieweergave blijft **uit** (`sale_on: false`, [[veyr-prijsarchitectuur]]). Teruggelezen ~00:11Z, byte-exact gelijk aan de lokale bron: sectie `bfca1d11…` (36.341 B), CSS `b66240e3…` (44.116 B), `snippets/veyr-trust-strip.liquid` `7be9e6c9…` (24.824 B), `templates/index.json` `3f7688f8…` (23.208 B; `start_index` 9 = White / Silver, bundel v10, rotsen v3); boot `d6324b23…` ongewijzigd. In Files (READY): bundel v10 `f0b18024…` (641.716 B), rotsatlas v3, 40 posters v11, twee globe-texturen; oudere bundels en posters staan er nog. Draft-preview ~00:15Z (ingebouwde browser, emulatie 375 px en 1280 px): tier A, live, geen consolefouten, tien knoppen, Gold / Ruby Red kiest variant Gold-tone / Red 17 CM. Niet getest: een echte iPhone, een echte winkelwagen in de draft, `/nl`. MAIN `204946178382` ongewijzigd (`updatedAt` 2026-09-30T08:13:55Z, hermeten ~00:15Z; draait nog de vorige strip, `407ef7ba…`). Uitrollen v2–v11 met checksums: `assets/visuals/aurelis-3d/README.md`; strip: `assets/visuals/veyr-globe-marquee/veyr-globe-marquee.md`. Details: [[veyr-store]].
+**In de 3D-draft `211644678478` (`in-draft`, v12 sinds 06-12 00:57Z; v11 sinds ~00:10Z):** sectie `veyr-aurelis-3d` op de plek van Ravine; Ravine blijft in de template op `disabled: true`. v11 (op Serhats vraag van 05-12): tien colorways, de gouden groep eerst (Champagne Gold, Gold / Charcoal Black, Gold / Ruby Red, Gold / Emerald Green), dan zilver; een kleurbalk van gefacetteerde stenen in metalen zettingen met een rode ring om de gekozen; kristalrotsen (atlas v3) die in de colorwaytint meegloeien; de zon net boven de waterlijn zonder de harde band eronder; 40 posters v11. v12 (06-12, op Serhats feedback dat de kristalrotsen te recht, te weinig rotsig en zonder zichtbare textuur of materiaal waren): alleen de rotsen vernieuwd, atlas v4 (gebroken gesteente met gelaagdheid, barsten en spikkels; onregelmatige kristalscherven met breukvlakken en een korst kleine kristallen; kristal in de colorwaytint, rots blijft steen), bundel v11 `ac270c23…` (641.912 B), 40 posters v12; `templates/index.json` `387d19b0…` (23.220 B) teruggelezen ~00:58Z, sectie, CSS, boot en strip ongewijzigd. Draft-preview ~01:00Z (375 en 1280 px): thema-id 211644678478 geserveerd, tier A, rotsatlas v4 en posters v12 geladen, Gold / Emerald Green kleurt lus en kristallen mee, geen consolefouten. In dezelfde draft een nieuwe USP-strip in de hero: CSS-globe met de texturen uit Serhats pakket en de bestaande zeven USP-teksten op een gebogen band, zonder de pakketclaims (316L, hypoallergeen, waterbestendig, roestvrij). Actieweergave blijft **uit** (`sale_on: false`, [[veyr-prijsarchitectuur]]). Teruggelezen ~00:11Z, byte-exact gelijk aan de lokale bron: sectie `bfca1d11…` (36.341 B), CSS `b66240e3…` (44.116 B), `snippets/veyr-trust-strip.liquid` `7be9e6c9…` (24.824 B), `templates/index.json` `3f7688f8…` (23.208 B; `start_index` 9 = White / Silver, bundel v10, rotsen v3); boot `d6324b23…` ongewijzigd. In Files (READY): bundel v10 `f0b18024…` (641.716 B), rotsatlas v3, 40 posters v11, twee globe-texturen; oudere bundels en posters staan er nog. Draft-preview ~00:15Z (ingebouwde browser, emulatie 375 px en 1280 px): tier A, live, geen consolefouten, tien knoppen, Gold / Ruby Red kiest variant Gold-tone / Red 17 CM. Niet getest: een echte iPhone, een echte winkelwagen in de draft, `/nl`. MAIN `204946178382` ongewijzigd (`updatedAt` 2026-09-30T08:13:55Z, hermeten ~00:58Z; draait nog de vorige strip, `407ef7ba…`). Uitrollen v2–v12 met checksums: `assets/visuals/aurelis-3d/README.md`; strip: `assets/visuals/veyr-globe-marquee/veyr-globe-marquee.md`. Details: [[veyr-store]].
 
 **Product AURELIS (`catalog`-deel, hermeten 06-12 ~00:16Z):** optie 1 `Colorway` met tien waarden in deze volgorde (Gold-tone / Clear … Silver-tone / Royal Blue, dan Gold-tone / Black, Gold-tone / Red, Gold-tone / Green), optie 2 `Size` (17 CM, 19 CM), twintig varianten, alle `availableForSale`, €39,99, SKU overal `null`. De zes gouden varianten zijn op 05-12 20:37Z toegevoegd op Serhats opdracht, zonder eigen foto (12 productmedia ongewijzigd) en zonder `compareAtPrice`; de twaalf oudste varianten dragen nog `compareAtPrice` €89,99, Royal Blue en de gouden niet.
 
