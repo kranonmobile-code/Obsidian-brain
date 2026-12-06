@@ -6,10 +6,10 @@ project_id: serhat-second-brain
 knowledge_id: core-open-questions
 type: open-questions
 status: current
-updated: 2026-08-22
+updated: 2026-12-06
 fact_carrier: false
 owner: Serhat
-review_after: 2026-08-25
+review_after: 2026-09-20
 ---
 
 # ❓ Open vragen
@@ -74,8 +74,21 @@ review_after: 2026-08-25
 - Voldoen sampleproducten aan de EU REACH-nikkellimiet?
 - Hoe lopen IOSS, btw en invoerrechten bij CN→EU-zendingen; wie betaalt en wat ziet de klant?
 - Mag het privéadres publiek gebruikt worden of komt er een zakelijk/KBO-adres?
+- **Toegevoegd 02-09:** de op 02-09 verklaarde levertijd van *maximaal 10 dagen* — zijn dat 10 **kalenderdagen** of 10 **werkdagen**? Ik heb de verklaring als kalenderdagen vastgelegd, omdat een consument een onbepaalde "dagen" zo leest en dat de striktste lezing is. Bedoelt Serhat werkdagen (circa 14 kalenderdagen), dan is dat één woord in [[current-state]] en in de geleverde verzendtekst. De waarde zelf is een eigenaarsverklaring en staat niet ter discussie → [[current-state]] · [[veyr-trust-remediation]].
 - ~~Waar staat de pre-redactieversie van de policyteksten?~~ **Beantwoord 18-08:** de back-up was diezelfde dag verplaatst van de projectroot naar `obsidian-brain-backups\` om de zoekpadvervuiling weg te nemen; `CLAUDE.local.md` wijst nu naar het nieuwe pad. → [[veyr-policies-14d]].
 - Blijft de contentserie **"STEEL TEST"** als creatieve serienaam bestaan? Serhat staat `STAINLESS STEEL`/`316L` sinds 22-08 als exacte risicocopy toe, maar het labrapport verifieert de legering nog steeds niet ([[veyr-materiaalbewijs]]). Als de naam blijft, mag zij dus niet als lab-/bewijsstatus worden uitgelegd; alternatieven blijven bv. "PROOF" of "SHINE TEST" → [[veyr-growth]].
+
+## AURELIS 3D-sectie - toegevoegd 2026-12-03
+
+| Vraag | Eigenaar/route | Status |
+| Serhats productbeelden van de gouden varianten (05-12) noemen "0.3cm", het product heet "4 MM" en de beschrijving zegt "Width: 4 mm". Welke breedte heeft de gouden uitvoering echt? Leveranciersfeit; tot dan blijft de titel zoals hij is. | Serhat; leverancier · [[veyr-materiaalbewijs]] | open |
+| De productbeschrijving zegt "Choose from six signature colorways"; er zijn er nu tien (en sinds 26-09 al zeven). Aanpassen naar een getal of het getal weglaten? Copy, dus Serhats keuze. | Serhat; [[veyr-brand]] | open |
+| De zes gouden varianten (05-12) hebben geen SKU en geen eigen foto, net als de rest van AURELIS. Bij welke leverancier en welk artikel horen ze, zodat een bestelling uitvoerbaar is? | Serhat; fulfilment · [[decisions]] (AURELIS zonder SKU, geaccepteerd risico) | open |
+| Moeten de hint ("Pinch to zoom" / "Drag to rotate") en de colorwaynamen in de 3D-sectie op `/nl` ook vertaald worden? Nu alleen de knoptekst. | Serhat | open |
+|---|---|---|
+| Vervangt de 3D-sectie in draft `211644678478` de live Ravine-sectie, na een test op een echte telefoon? Publicatie is een aparte poort met daarna een schone live-controle. | Serhat; bouw en metingen in [[veyr-store]] | open |
+| Mag een armband die in water duikt het beeld van AURELIS zijn? De sectie zegt niets over water, maar beeld kan als "waterbestendig" gelezen worden. Waterbestendigheid is een leveranciersfeit; Serhats claimkeuze van 22-08 dekt copy, en of ze ook dit beeld dekt is zijn beslissing. | Serhat; [[veyr-brand]] · [[decisions]] | open |
+| Sinds v2 (04-12) draait de lus volledig rond, op Serhats vraag en met zijn foto's van de binnenkant van de sluiting; de **buitenkant** van de sluiting en de onderste bandrand zijn daarbij afgeleid, niet gefotografeerd. Steendiameter, aantal stenen per maat, steek en sluitingslengte zijn afgeleid, niet gemeten. Een foto van de buitenkant of een schuifmaatmeting maakt beide hard. | Serhat (foto, schuifmaat of leveranciersvraag) | open |
 
 ## Nachtwinkel — geparkeerd
 
@@ -109,6 +122,30 @@ Serhat heeft deze punten op 2026-08-18 zelf verklaard. Ze zijn daarmee geen open
 | Is de publicatie van `202626138446` (22-08 19:27Z, buiten de sessies om) bedoeld, en wanneer volgen de nog ontbrekende cart-/checkout- en fysieke toestelcontroles? De launchaudit van 24-08 heeft de publieke staat en zichtbare inhoud al gedeeltelijk geverifieerd. | [[hot]] publicatiepoort | open |
 | Moeten de 9 actieve maar niet naar het Online Store-kanaal gepubliceerde producten (o.a. Rope Bracelet 6, Hammered Cuff 6, Paperclip-lijn) online komen of bewust offline blijven? | catalogusbeslissing Serhat; meting in [[current-state]] | open |
 
+## FABLE-draft en de opdracht van 04-09 - toegevoegd 2026-09-06
+
+| Vraag | Eigenaar/route | Status |
+|---|---|---|
+| Welke draft wordt de publicatiekandidaat: `202653794638` (trustreparaties 02-09) of FABLE `203734876494` (secties, kwaliteitspagina en 3D-bar 04–06-09)? Ze zijn niet samengevoegd; publiceren van de één laat het werk in de ander achter. | Serhat kiest; meting in [[current-state]] | open |
+| De identiteitslijn **`Noticed, not loud.`** staat als eyebrow op FABLE. In de vault bestond geen exacte Engelse regel voor *"valt op maar schreeuwt niet"*; deze is door mij voorgesteld, niet door Serhat verklaard. Wordt hij de vaste identiteitslijn, dan hoort hij in [[veyr-merkkern]]. | Serhat beslist; redenering in [[veyr-overtuigingskader]] | `voorstel` |
+| Serhats briefing van 04-09 vraagt superlatieven ("de beste in de markt", "top top top kwaliteit", "highest proven quality on the market"). Die botsen met de **beslissen** volume-as van [[veyr-merkkern]] en zijn bovendien niet te bewijzen. Ik heb ze niet gebouwd. Wint de volume-as, of wijzigt Serhat de merkkern expliciet? | Serhat; [[veyr-merkkern]] · [[veyr-overtuigingskader]] | open |
+| De levenslange garantie: wat is de reikwijdte (welke gebreken, welke uitsluitingen, overdraagbaar of niet) en welke juridische naam en welk adres van de garant komen in de verklaring? Zonder die twee velden kan art. 17 Richtlijn 2019/771 niet worden gehaald en blijft hoofdstuk *Our own guarantee* uitgeschakeld. | Serhat; concepttekst is geleverd | open, blokkeert publicatie van dat hoofdstuk |
+| ~~Het navigatiepaneel toont **`Waterproof 316L`**~~ — **gesloten 07-09:** gesplitst in `Waterproof` · `316L stainless steel`, beide exacte strings; hetzelfde voor `Premium stainless steel` in de topbar. Als Serhat de samentrekking alsnog als toegestane variant wil, hoort dat een expliciete uitbreiding van de lijst in [[veyr-brand]] te zijn. | Serhat; lijst in [[veyr-brand]] | gesloten |
+| Mag het BACL-testrapport als geredigeerde PDF publiek op de kwaliteitspagina, of blijft het "kopie op aanvraag"? Nu staat de mildere formulering er. | Serhat; [[veyr-materiaalbewijs]] | open |
+| Is de AURELIS-leverancier dezelfde partij als die van het BACL-rapport? Zolang dat niet bevestigd is, mag de kwaliteitspagina het rapport niet aan een eigen artikel koppelen. | Serhat; derdenfeit | open |
+| De drie onschadelijk gemaakte diagnosebestanden op FABLE (`sections/veyr-mf-v3.liquid`, `snippets/veyr-mf-probe2.liquid`, `snippets/veyr-upsert-probe.liquid`) kunnen alleen in Admin verwijderd worden. Nu opruimen of laten staan tot de publicatiekeuze? | Serhat in Admin; meting in [[current-state]] | open |
+| Blijft de intro-hindernisbaan bij het eerste bezoek (orb → store-intro met scroll-lock → scroll-intro *Tap me / Swipe up*)? Drie overlays vóór de eerste sectie; scrollen geblokkeerd tot de intro klaar is. Meting: [[current-state]]. | Serhat; [[veyr-merkkern]] grens 2 | open, weegt zwaar |
+| ~~De FAQ-sectie rendert wit op een zwarte site en zet *"men 22–30 in BE/NL"* in publieke copy~~ — **gesloten 07-09:** `scheme-2` in plaats van `scheme-1`, en de doelgroepregel is uit zichtbare copy én JSON-LD. **Nog open:** `18K gold finish` staat er bewust nog. Het is een variant van de exacte string, maar een verzwakkende variant; terug naar de kale `18K Gold` zou de claim juist versterken tegen een `contradicted` bewijsstand. Wil Serhat de variant expliciet toevoegen aan de lijst, of blijft het een gedoogde afzwakking? | Serhat; [[veyr-brand]] · [[veyr-materiaalbewijs]] | open (alleen nog `18K gold finish`) |
+| **De twee laatste publicatieblokkades op FABLE hangen aan elkaar:** `Limited offer while stock lasts` rendert alleen bij een doorstreepprijs. Wie de doorstreepprijzen op de 94 varianten wist, haalt die verboden schaarsteregel automatisch mee weg; wie ze houdt, moet 30 dagen prijshistorie kunnen tonen én de schaarsteregel apart schrappen. Welke van de twee? | Serhat; [[veyr-prijsarchitectuur]] · [[current-state]] | open, laatste blokkade vóór publicatie |
+| De manifestsectie beslaat 4.621 px van een homepage van 8.795 px (52,5%, elf viewports). Dat is mijn eigen bouwwerk en mijn eigen meting. `beat_height` terug van 130 naar ~100 zou het naar ongeveer een derde brengen; ook de sectievolgorde (material vóór de ball court) is een open smaakkeuze. Ik heb geen van beide eigenmachtig gewijzigd omdat het zijn homepage-indeling is. | Serhat; instelling staat in de theme-editor | open |
+| **Productpagina — de vouw.** De koopknop staat op 836 px bij een scherm van 844: net eronder. Ik heb er 133 px afgehaald (betaalstrip verplaatst, nepkeuze weggehaald), maar de resterende winst zit in dingen die van jou zijn: de hoeveelheidsstepper weghalen bij een ketting van €22,99, of de drie claimbadges boven de titel verplaatsen. Beide zijn ontwerpkeuzes, geen defecten. | Serhat; meting in [[current-state]] | open |
+| **Productpagina — geen enkel beeld op het lichaam.** Zeven foto's van de Curb Chain 1,8 MM, allemaal het juweel op leisteen. Breedte (1,8 mm) en lengte (55 cm) zijn precies wat een koper wil zien en zonder hals is geen van beide te beoordelen; de Bold Curb 5 MM heeft die opname wél en wint daardoor visueel op zijn eigen cross-sellkaart. Eén halsopname per kleur, onder de productlock (schakels, sluiting, proporties exact). | Serhat levert of keurt het beeld | open, grootste conversiehefboom van de PDP |
+| **Productpagina — *Pairs well with* en *Shop The Full Collection* tonen dezelfde vier producten.** Beide vullen zich uit collectie `all`, dus dezelfde vier alfabetisch eerste artikelen staan twee keer op één pagina, de tweede keer met `Save %`-badges. De beschrijving noemt de échte combinatie zelf (*layered with the Bold Curb Chain 5 MM*). Route: Shopify Search & Discovery complementary products invullen (gratis, ±10 min voor 28 producten), of één van de twee secties weghalen. Ik heb geen sectie verwijderd — dat is je pagina-indeling. | Serhat; app of theme-editor | open |
+| **Themakleurschema's.** `scheme-2` heeft zwarte knoptekst op een zwarte knop en zwarte invoertekst op een zwart invoerveld; winkelwagenlade, quick-add en popovers draaien daarop. `scheme-1` is wit op een zwarte site, waardoor de knop *Continue shopping* in de lege winkelwagen saliegroen is. En de productkaarten verwijzen naar een schema dat niet in `settings_data.json` bestaat. Alledrie op te lossen in de theme-editor onder Kleuren; ik heb themabrede kleuren bewust niet zelf herschreven. | Serhat in de theme-editor | open |
+| **Productpagina — de wisselknop voor kleur verwisselt de foto niet.** Wie *18K Gold* kiest moet zelf zeven thumbnails afzoeken. De code kan dat oplossen, maar alleen als per variant een beeld is toegewezen in Admin (Producten → Media → variant koppelen). Twee minuten werk per product; zonder die koppeling heeft de codewijziging niets om naartoe te springen. | Serhat koppelt de beelden, daarna is het code | open |
+| Bestaat de mailbox `support@veyrjewelry.com` die FAQ, JSON-LD en footer nu noemen, en wordt hij gelezen? | Serhat; derdenfeit (DNS/mailbox) | open, blokkeert de FAQ-belofte |
+| ~~Header: `Reviews` linkt naar een niet-bestaand anker en `Bracelet sale` naar een collectie zonder gedateerde sale~~ — **gesloten 07-09:** beide `Reviews`-links en de bijbehorende anker-JS zijn weg, en `Sale`/`Bracelet sale` zijn verwijderd omdat ze naar dezelfde collectie wezen als `Bracelets`. Komt er een echte gedateerde promotie, dan hoort er een eigen collectie of landingspagina bij, geen dubbele link. | Serhat; menu in Admin | gesloten |
+
 ## Launchaudit 24-08 - eigenaarsbeslissingen
 
 | Vraag | Route | Status |
@@ -119,3 +156,15 @@ Serhat heeft deze punten op 2026-08-18 zelf verklaard. Ze zijn daarmee geen open
 | Welke ene levertijd wordt overal getoond, gemeten aan echte Fulfiz-doorlooptijd (nu vier tegenstrijdige beloftes, echte order kwam uit China)? | [[veyr-trust-remediation]] | open |
 | Blijft de ZAEVR-promotie bestaan (dan een echte code met vaste einddatum) of verdwijnt de sectie? | [[veyr-launch-audit-2026-08-24]] | open |
 | Moeten de 9 niet-gepubliceerde producten op het Webshop-kanaal, en moeten drie ketens handmatig in de Chains-collectie? | [[current-state]] | open |
+
+## AURELIS: zevende kleurstelling ontbreekt nog in Shopify (21-09, beslist door Serhat)
+
+**Beantwoord door Serhat op 21-09: het zijn zeven kleurstellingen.** Zijn woord is het assortiment ([[decisions]] 21-09). Wat overblijft is uitvoering, geen vraag: Shopify Admin toont op 21-09 nog **zes** `Colorway`-waarden. De zevende — de diepe koningsblauwe steen — moet als variant worden toegevoegd (naam, twee maten, prijs, hero-beeld) vóórdat de video die kleur mag tonen, anders belooft de sectie iets wat niet in de winkelwagen past.
+
+Welke plaat "Ice Blue" is, is gemeten: de tint van het bestaande Shopify-hero `04-zilver-blauwe-stenen` is 200°, de lichte cyaanplaat 203°, de diepe koningsblauwe 235°. Ice Blue = de lichte. **Open voor Serhat: de naam van de zevende** (voorstel: `Silver-tone / Royal Blue`) → [[veyr-seedance-recepten]].
+
+## Is de live winkel schoon? FABLE is gepubliceerd, de blockers zijn niet hermeten (22-09)
+
+`203734876494` staat sinds uiterlijk 12-09 op `MAIN` ([[current-state]] scope `themes`). Op 07-09 blokkeerden twee eigenaarskeuzes publicatie: `Limited offer while stock lasts` op elke PDP (per-se verboden schaarste) en de doorstreepprijzen met `Save 28–55%` zonder 30-dagenhistorie. Of die nog live staan is **niet gemeten**.
+
+Dit is geen verwijt over de publicatiekeuze — die is van Serhat. Het is een open feit: zolang het niet hermeten is, kan niemand zeggen wat een klant vandaag ziet. Eén meting van de live PDP en de overzichten beslecht het.

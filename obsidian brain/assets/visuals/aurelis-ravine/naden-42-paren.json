@@ -1,0 +1,341 @@
+{
+ "dissolve": 0.35,
+ "paren": [
+  {
+   "van": "helder",
+   "naar": "goud",
+   "naadpiek": 6.94,
+   "omheen": 11.37,
+   "verhouding": 0.61,
+   "verhouding_oude_maat": 0.52
+  },
+  {
+   "van": "helder",
+   "naar": "ijsblauw",
+   "naadpiek": 5.43,
+   "omheen": 13.03,
+   "verhouding": 0.42,
+   "verhouding_oude_maat": 0.41
+  },
+  {
+   "van": "helder",
+   "naar": "groen",
+   "naadpiek": 6.42,
+   "omheen": 13.04,
+   "verhouding": 0.49,
+   "verhouding_oude_maat": 0.48
+  },
+  {
+   "van": "helder",
+   "naar": "zwart",
+   "naadpiek": 5.89,
+   "omheen": 10.61,
+   "verhouding": 0.55,
+   "verhouding_oude_maat": 0.44
+  },
+  {
+   "van": "helder",
+   "naar": "rood",
+   "naadpiek": 5.89,
+   "omheen": 10.6,
+   "verhouding": 0.56,
+   "verhouding_oude_maat": 0.44
+  },
+  {
+   "van": "helder",
+   "naar": "koningsblauw",
+   "naadpiek": 5.59,
+   "omheen": 10.6,
+   "verhouding": 0.53,
+   "verhouding_oude_maat": 0.42
+  },
+  {
+   "van": "goud",
+   "naar": "helder",
+   "naadpiek": 6.58,
+   "omheen": 11.92,
+   "verhouding": 0.55,
+   "verhouding_oude_maat": 0.57
+  },
+  {
+   "van": "goud",
+   "naar": "ijsblauw",
+   "naadpiek": 4.53,
+   "omheen": 11.56,
+   "verhouding": 0.39,
+   "verhouding_oude_maat": 0.4
+  },
+  {
+   "van": "goud",
+   "naar": "groen",
+   "naadpiek": 3.1,
+   "omheen": 12.52,
+   "verhouding": 0.25,
+   "verhouding_oude_maat": 0.27
+  },
+  {
+   "van": "goud",
+   "naar": "zwart",
+   "naadpiek": 5.78,
+   "omheen": 11.47,
+   "verhouding": 0.5,
+   "verhouding_oude_maat": 0.5
+  },
+  {
+   "van": "goud",
+   "naar": "rood",
+   "naadpiek": 5.92,
+   "omheen": 11.48,
+   "verhouding": 0.52,
+   "verhouding_oude_maat": 0.52
+  },
+  {
+   "van": "goud",
+   "naar": "koningsblauw",
+   "naadpiek": 5.36,
+   "omheen": 11.47,
+   "verhouding": 0.47,
+   "verhouding_oude_maat": 0.47
+  },
+  {
+   "van": "ijsblauw",
+   "naar": "helder",
+   "naadpiek": 5.15,
+   "omheen": 11.91,
+   "verhouding": 0.43,
+   "verhouding_oude_maat": 0.62
+  },
+  {
+   "van": "ijsblauw",
+   "naar": "goud",
+   "naadpiek": 3.9,
+   "omheen": 11.36,
+   "verhouding": 0.34,
+   "verhouding_oude_maat": 0.47
+  },
+  {
+   "van": "ijsblauw",
+   "naar": "groen",
+   "naadpiek": 3.24,
+   "omheen": 12.54,
+   "verhouding": 0.26,
+   "verhouding_oude_maat": 0.39
+  },
+  {
+   "van": "ijsblauw",
+   "naar": "zwart",
+   "naadpiek": 4.52,
+   "omheen": 8.86,
+   "verhouding": 0.51,
+   "verhouding_oude_maat": 0.54
+  },
+  {
+   "van": "ijsblauw",
+   "naar": "rood",
+   "naadpiek": 4.47,
+   "omheen": 9.12,
+   "verhouding": 0.49,
+   "verhouding_oude_maat": 0.54
+  },
+  {
+   "van": "ijsblauw",
+   "naar": "koningsblauw",
+   "naadpiek": 3.49,
+   "omheen": 10.15,
+   "verhouding": 0.34,
+   "verhouding_oude_maat": 0.42
+  },
+  {
+   "van": "groen",
+   "naar": "helder",
+   "naadpiek": 5.92,
+   "omheen": 12.92,
+   "verhouding": 0.46,
+   "verhouding_oude_maat": 0.46
+  },
+  {
+   "van": "groen",
+   "naar": "goud",
+   "naadpiek": 3.01,
+   "omheen": 12.11,
+   "verhouding": 0.25,
+   "verhouding_oude_maat": 0.23
+  },
+  {
+   "van": "groen",
+   "naar": "ijsblauw",
+   "naadpiek": 3.74,
+   "omheen": 12.94,
+   "verhouding": 0.29,
+   "verhouding_oude_maat": 0.29
+  },
+  {
+   "van": "groen",
+   "naar": "zwart",
+   "naadpiek": 5.29,
+   "omheen": 11.56,
+   "verhouding": 0.46,
+   "verhouding_oude_maat": 0.41
+  },
+  {
+   "van": "groen",
+   "naar": "rood",
+   "naadpiek": 5.45,
+   "omheen": 12.11,
+   "verhouding": 0.45,
+   "verhouding_oude_maat": 0.42
+  },
+  {
+   "van": "groen",
+   "naar": "koningsblauw",
+   "naadpiek": 4.79,
+   "omheen": 12.11,
+   "verhouding": 0.4,
+   "verhouding_oude_maat": 0.37
+  },
+  {
+   "van": "zwart",
+   "naar": "helder",
+   "naadpiek": 5.58,
+   "omheen": 10.74,
+   "verhouding": 0.52,
+   "verhouding_oude_maat": 1.22
+  },
+  {
+   "van": "zwart",
+   "naar": "goud",
+   "naadpiek": 5.45,
+   "omheen": 9.53,
+   "verhouding": 0.57,
+   "verhouding_oude_maat": 1.2
+  },
+  {
+   "van": "zwart",
+   "naar": "ijsblauw",
+   "naadpiek": 5.81,
+   "omheen": 9.33,
+   "verhouding": 0.62,
+   "verhouding_oude_maat": 1.27
+  },
+  {
+   "van": "zwart",
+   "naar": "groen",
+   "naadpiek": 4.79,
+   "omheen": 10.49,
+   "verhouding": 0.46,
+   "verhouding_oude_maat": 1.05
+  },
+  {
+   "van": "zwart",
+   "naar": "rood",
+   "naadpiek": 2.09,
+   "omheen": 7.93,
+   "verhouding": 0.26,
+   "verhouding_oude_maat": 0.46
+  },
+  {
+   "van": "zwart",
+   "naar": "koningsblauw",
+   "naadpiek": 5.1,
+   "omheen": 8.29,
+   "verhouding": 0.62,
+   "verhouding_oude_maat": 1.12
+  },
+  {
+   "van": "rood",
+   "naar": "helder",
+   "naadpiek": 5.55,
+   "omheen": 10.73,
+   "verhouding": 0.52,
+   "verhouding_oude_maat": 0.92
+  },
+  {
+   "van": "rood",
+   "naar": "goud",
+   "naadpiek": 5.3,
+   "omheen": 10.3,
+   "verhouding": 0.51,
+   "verhouding_oude_maat": 0.88
+  },
+  {
+   "van": "rood",
+   "naar": "ijsblauw",
+   "naadpiek": 5.76,
+   "omheen": 8.34,
+   "verhouding": 0.69,
+   "verhouding_oude_maat": 0.96
+  },
+  {
+   "van": "rood",
+   "naar": "groen",
+   "naadpiek": 4.83,
+   "omheen": 10.51,
+   "verhouding": 0.46,
+   "verhouding_oude_maat": 0.8
+  },
+  {
+   "van": "rood",
+   "naar": "zwart",
+   "naadpiek": 2.03,
+   "omheen": 7.11,
+   "verhouding": 0.29,
+   "verhouding_oude_maat": 0.34
+  },
+  {
+   "van": "rood",
+   "naar": "koningsblauw",
+   "naadpiek": 5.08,
+   "omheen": 8.29,
+   "verhouding": 0.61,
+   "verhouding_oude_maat": 0.84
+  },
+  {
+   "van": "koningsblauw",
+   "naar": "helder",
+   "naadpiek": 5.14,
+   "omheen": 11.87,
+   "verhouding": 0.43,
+   "verhouding_oude_maat": 0.85
+  },
+  {
+   "van": "koningsblauw",
+   "naar": "goud",
+   "naadpiek": 5.22,
+   "omheen": 10.78,
+   "verhouding": 0.48,
+   "verhouding_oude_maat": 0.87
+  },
+  {
+   "van": "koningsblauw",
+   "naar": "ijsblauw",
+   "naadpiek": 3.6,
+   "omheen": 10.17,
+   "verhouding": 0.35,
+   "verhouding_oude_maat": 0.6
+  },
+  {
+   "van": "koningsblauw",
+   "naar": "groen",
+   "naadpiek": 4.62,
+   "omheen": 12.45,
+   "verhouding": 0.37,
+   "verhouding_oude_maat": 0.77
+  },
+  {
+   "van": "koningsblauw",
+   "naar": "zwart",
+   "naadpiek": 5.16,
+   "omheen": 8.87,
+   "verhouding": 0.58,
+   "verhouding_oude_maat": 0.86
+  },
+  {
+   "van": "koningsblauw",
+   "naar": "rood",
+   "naadpiek": 5.12,
+   "omheen": 9.12,
+   "verhouding": 0.56,
+   "verhouding_oude_maat": 0.85
+  }
+ ]
+}

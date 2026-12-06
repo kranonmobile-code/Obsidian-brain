@@ -1,0 +1,719 @@
+{%- comment -%}
+  VEYR — AURELIS "Ravine" colour chooser.
+
+  Replaces the Ball Court selector. Same contract, different film model.
+
+  Ball Court drove one continuous film and seeked to a time anchor per colour.
+  Here every colour owns a discrete 0,9 s arrival clip: the jewel rises out of
+  the water and settles. Those clips are concatenated into two masters — a
+  forward master with the arrivals and a reverse master with the departures, in
+  the same colour order — so a colour is a byte range, not a moment in a story.
+  Each clip boundary carries a forced keyframe, so a seek lands frame-exact
+  instead of decoding back to the previous keyframe.
+
+  Two properties make the switch invisible, and both are measured, not assumed:
+
+  1. out-X starts on exactly the frame in-X ends on, because the departure is
+     the arrival reversed. Handing over at the rest pose crossfades two
+     identical frames.
+  2. The seam between two colours falls on empty water, in the 350 ms head
+     every clip begins with. Measured over all 42 ordered pairs: 0,2x to 0,7x
+     against the motion around it, so the join is quieter than the film itself.
+
+  Options are matched by POSITION, never by name. A translated storefront
+  renames both the option and its values, so a name match would quietly bind
+  the wrong option and every colour would read as unavailable.
+
+  Cart mutations run exclusively through the theme's own
+  <product-form-component>; this section never posts to /cart/add itself.
+
+  Behaviour: assets/veyr-aurelis-ravine.js
+  Styling:   assets/veyr-aurelis-ravine.css
+{%- endcomment -%}
+
+{%- liquid
+  assign product = section.settings.product
+  assign states = section.blocks
+
+  assign colour_option_index = section.settings.colour_option_position | default: 1
+  assign colour_idx = colour_option_index | minus: 1
+  assign colour_option = product.options_with_values[colour_idx]
+  assign colour_option_name = colour_option.name
+
+  comment
+    The size option is simply the first option that is not the colour one.
+  endcomment
+  assign size_option_name = ''
+  assign size_option_index = 0
+  for option in product.options_with_values
+    if forloop.index != colour_option_index and size_option_index == 0
+      assign size_option_name = option.name
+      assign size_option_index = forloop.index
+    endif
+  endfor
+-%}
+
+{%- comment -%}
+  Resolve every colour state to the value string this storefront actually
+  renders. An exact match on the configured value wins (primary locale);
+  otherwise the configured position decides (any locale). ~NONE~ marks a
+  film-only state that has no colourway and cannot be ordered.
+{%- endcomment -%}
+{%- capture resolved_raw -%}
+  {%- for block in states -%}
+    {%- liquid
+      assign configured = block.settings.option_value | strip
+      assign resolved = ''
+      for v in colour_option.values
+        assign vname = v.name | default: v
+        if resolved == '' and configured != '' and vname == configured
+          assign resolved = vname
+        endif
+      endfor
+      if resolved == ''
+        assign vpos = block.settings.option_position | default: 0
+        if vpos > 0
+          assign vidx = vpos | minus: 1
+          assign vraw = colour_option.values[vidx]
+          assign resolved = vraw.name | default: vraw
+        endif
+      endif
+      if resolved == blank
+        assign resolved = '~NONE~'
+      endif
+    -%}
+    {{- resolved -}}
+    {%- unless forloop.last %}~|~{% endunless -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- assign resolved_values = resolved_raw | split: '~|~' -%}
+
+{%- liquid
+  comment
+    Which colour opens the scene. A ?variant= deep link decides it; otherwise
+    the section setting does. product.selected_variant is set only when the URL
+    actually carries a variant, so it cannot silently override the setting.
+  endcomment
+  assign start_index = section.settings.start_index | minus: 1
+  assign active_index = start_index
+  assign deep_linked = false
+
+  if product.selected_variant != blank
+    assign deep_linked = true
+    assign deep_colour = ''
+    for opt in product.selected_variant.options
+      if forloop.index == colour_option_index
+        assign deep_colour = opt
+      endif
+    endfor
+    assign active_found = false
+    for value in resolved_values
+      if active_found == false and value != '~NONE~' and value == deep_colour
+        assign active_index = forloop.index0
+        assign active_found = true
+      endif
+    endfor
+  endif
+
+  assign active_block = states[active_index]
+  assign active_value = resolved_values[active_index]
+  if active_value == '~NONE~'
+    assign active_value = ''
+  endif
+
+  assign current_variant = product.selected_or_first_available_variant
+  if deep_linked
+    assign current_variant = product.selected_variant
+  elsif active_value != ''
+    assign picked = false
+    for variant in product.variants
+      assign vc = ''
+      for opt in variant.options
+        if forloop.index == colour_option_index
+          assign vc = opt
+        endif
+      endfor
+      if vc == active_value
+        if picked == false
+          assign current_variant = variant
+          assign picked = true
+        endif
+        if variant.available and current_variant.available == false
+          assign current_variant = variant
+        endif
+      endif
+    endfor
+  endif
+
+  assign current_colour = ''
+  assign current_size = ''
+  for opt in current_variant.options
+    if forloop.index == colour_option_index
+      assign current_colour = opt
+    endif
+    if forloop.index == size_option_index
+      assign current_size = opt
+    endif
+  endfor
+
+  assign active_label = active_block.settings.label | default: current_colour
+  assign active_poster = active_block.settings.poster_url | strip
+-%}
+
+{{ 'veyr-aurelis-ravine.css' | asset_url | stylesheet_tag }}
+
+{%- if product == blank -%}
+  {%- if request.design_mode -%}
+    <div class="veyr-rav veyr-rav--empty">
+      <p>Select the AURELIS product in this section's settings.</p>
+    </div>
+  {%- endif -%}
+{%- else -%}
+
+  {%- capture variant_json -%}
+    [
+    {%- for variant in product.variants -%}
+      {%- liquid
+        assign v_colour = ''
+        assign v_size = ''
+        for opt in variant.options
+          if forloop.index == colour_option_index
+            assign v_colour = opt
+          endif
+          if forloop.index == size_option_index
+            assign v_size = opt
+          endif
+        endfor
+      -%}
+      {
+      "id": {{ variant.id | json }},
+      "colour": {{ v_colour | json }},
+      "size": {{ v_size | json }},
+      "available": {{ variant.available | json }},
+      "price": {{ variant.price | money | strip_html | strip | json }},
+      "url": {{ variant.url | json }}
+      }{%- unless forloop.last %},{% endunless -%}
+    {%- endfor -%}
+    ]
+  {%- endcapture -%}
+
+  {%- capture state_json -%}
+    [
+    {%- for block in states -%}
+      {%- liquid
+        assign clip_start = block.settings.clip_start | default: '0' | times: 1.0
+        assign clip_duration = block.settings.clip_duration | default: '0.9' | times: 1.0
+        assign state_value = resolved_values[forloop.index0]
+        if state_value == '~NONE~'
+          assign state_value = ''
+        endif
+      -%}
+      {
+      "label": {{ block.settings.label | default: 'Colour' | json }},
+      "optionValue": {{ state_value | json }},
+      "swatch": {{ block.settings.swatch | default: '#888888' | json }},
+      "start": {{ clip_start | json }},
+      "duration": {{ clip_duration | json }},
+      "poster": {{ block.settings.poster_url | strip | json }},
+      "debugName": {{ block.settings.debug_name | strip | json }}
+      }{%- unless forloop.last %},{% endunless -%}
+    {%- endfor -%}
+    ]
+  {%- endcapture -%}
+
+  <veyr-aurelis-ravine
+    class="veyr-rav"
+    id="veyr-rav-{{ section.id }}"
+    data-section-id="{{ section.id }}"
+    data-start-index="{{ active_index }}"
+    data-dissolve-ms="{{ section.settings.dissolve_ms | default: 350 }}"
+    data-colour-option="{{ colour_option_name | escape }}"
+    data-size-option="{{ size_option_name | escape }}"
+    style="--veyr-rav-aspect: {{ section.settings.video_aspect | default: '16 / 9' }};"
+  >
+    <script type="application/json" data-veyr-rav-variants>{{ variant_json }}</script>
+    <script type="application/json" data-veyr-rav-states>{{ state_json }}</script>
+    <script type="application/json" data-veyr-rav-media>
+      {
+        "forward": {{ section.settings.video_forward_url | strip | json }},
+        "reverse": {{ section.settings.video_reverse_url | strip | json }}
+      }
+    </script>
+
+    <div class="veyr-rav__stage">
+
+      {%- comment -%}
+        De film is de achtergrond van de hele sectie; alles hierna ligt erop.
+        De armband staat horizontaal op 25-74% en verticaal op 30-60% van het
+        kader, dus de enige werkelijk lege zones zijn de waterband onderaan en
+        de mistband bovenaan - niet de linkerkolom, want daar hangt het rode
+        blad. Daarom staat de kop boven en de bediening onder, en blijft het
+        midden vrij voor het juweel.
+      {%- endcomment -%}
+      <div class="veyr-rav__film">
+        <div class="veyr-rav__frame" data-veyr-rav-frame>
+          <img
+            class="veyr-rav__poster"
+            data-veyr-rav-poster
+            src="{{ active_poster }}"
+            alt="An AURELIS tennis bracelet suspended above the dark water of a stone ravine, water still running from the stones."
+            width="1280"
+            height="720"
+            decoding="async"
+            loading="lazy"
+          >
+          <video
+            class="veyr-rav__video"
+            data-veyr-rav-video="forward"
+            muted
+            playsinline
+            preload="none"
+            disablepictureinpicture
+            tabindex="-1"
+            aria-hidden="true"
+          ></video>
+          <video
+            class="veyr-rav__video"
+            data-veyr-rav-video="reverse"
+            muted
+            playsinline
+            preload="none"
+            disablepictureinpicture
+            tabindex="-1"
+            aria-hidden="true"
+          ></video>
+
+          {%- if section.settings.show_arrows -%}
+            <button
+              type="button"
+              class="veyr-rav__arrow veyr-rav__arrow--prev"
+              data-veyr-rav-prev
+              aria-label="Previous colour"
+            >
+              <span class="svg-wrapper" aria-hidden="true">
+                {{- 'icon-chevron-left.svg' | inline_asset_content -}}
+              </span>
+            </button>
+            <button
+              type="button"
+              class="veyr-rav__arrow veyr-rav__arrow--next"
+              data-veyr-rav-next
+              aria-label="Next colour"
+            >
+              <span class="svg-wrapper" aria-hidden="true">
+                {{- 'icon-chevron-right.svg' | inline_asset_content -}}
+              </span>
+            </button>
+          {%- endif -%}
+        </div>
+        <span class="veyr-rav__veil" aria-hidden="true"></span>
+      </div>
+
+      <div class="veyr-rav__overlay">
+        <div class="veyr-rav__head">
+          <p class="veyr-rav__eyebrow">AURELIS</p>
+
+          <h2 class="veyr-rav__title">{{ product.title }}</h2>
+
+          {%- if section.settings.short_description != blank -%}
+            <p class="veyr-rav__desc">{{ section.settings.short_description }}</p>
+          {%- endif -%}
+
+          <p class="veyr-rav__price" data-veyr-rav-price>
+            {{- current_variant.price | money -}}
+          </p>
+
+          <p class="veyr-rav__colourline">
+            <span class="veyr-rav__colourline-key">COLOR</span>
+            <span class="veyr-rav__colourline-dash" aria-hidden="true">—</span>
+            <span class="veyr-rav__colourline-value" data-veyr-rav-colour-name>{{ active_label }}</span>
+          </p>
+
+        </div>
+
+        <div class="veyr-rav__controls">
+          <div
+            class="veyr-rav__swatches"
+            role="radiogroup"
+            aria-label="{{ colour_option_name | default: 'Colour' | escape }}"
+            data-veyr-rav-swatches
+          >
+            {%- for block in states -%}
+              {%- liquid
+                assign value = resolved_values[forloop.index0]
+                if value == '~NONE~'
+                  assign value = ''
+                endif
+                assign matched_id = ''
+                assign matched_url = product.url
+                assign has_stock = false
+
+                for variant in product.variants
+                  assign v_colour = ''
+                  for opt in variant.options
+                    if forloop.index == colour_option_index
+                      assign v_colour = opt
+                    endif
+                  endfor
+                  if value != '' and v_colour == value
+                    if matched_id == ''
+                      assign matched_id = variant.id
+                      assign matched_url = variant.url
+                    endif
+                    if variant.available and has_stock == false
+                      assign has_stock = true
+                      assign matched_id = variant.id
+                      assign matched_url = variant.url
+                    endif
+                  endif
+                endfor
+
+                assign is_active = false
+                if forloop.index0 == active_index
+                  assign is_active = true
+                endif
+              -%}
+              <a
+                class="veyr-rav__swatch"
+                role="radio"
+                aria-checked="{{ is_active }}"
+                tabindex="{% if is_active %}0{% else %}-1{% endif %}"
+                href="{{ matched_url }}"
+                data-veyr-rav-swatch
+                data-index="{{ forloop.index0 }}"
+                data-option-value="{{ value | escape }}"
+                {% if matched_id == '' %}
+                  data-unmapped="true"
+                  aria-disabled="true"
+                {% elsif has_stock == false %}
+                  data-soldout="true"
+                {% endif %}
+                {{ block.shopify_attributes }}
+              >
+                <span
+                  class="veyr-rav__swatch-chip"
+                  style="--veyr-rav-swatch: {{ block.settings.swatch | default: '#888888' }};"
+                  aria-hidden="true"
+                ></span>
+                <span class="veyr-rav__swatch-label">{{ block.settings.label }}</span>
+                {%- if matched_id == '' -%}
+                  <span class="veyr-rav__swatch-note">Not available</span>
+                {%- elsif has_stock == false -%}
+                  <span class="veyr-rav__swatch-note">Sold out</span>
+                {%- endif -%}
+              </a>
+            {%- endfor -%}
+          </div>
+
+          {%- if section.settings.show_indicator -%}
+            <div class="veyr-rav__steps" aria-hidden="true" data-veyr-rav-steps>
+              {%- for block in states -%}
+                <span
+                  class="veyr-rav__step"
+                  data-index="{{ forloop.index0 }}"
+                  {% if forloop.index0 == active_index %}
+                    data-active="true"
+                  {% elsif forloop.index0 < active_index %}
+                    data-passed="true"
+                  {% endif %}
+                ></span>
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+
+          {%- if size_option_name != '' -%}
+            {%- assign size_idx = size_option_index | minus: 1 -%}
+            {%- assign size_option = product.options_with_values[size_idx] -%}
+            <fieldset class="veyr-rav__sizes" data-veyr-rav-sizes>
+              <legend class="veyr-rav__sizes-legend">{{ size_option_name }}</legend>
+              <div
+                class="veyr-rav__sizes-row"
+                role="radiogroup"
+                aria-label="{{ size_option_name | escape }}"
+              >
+                {%- for value in size_option.values -%}
+                  {%- liquid
+                    assign value_string = value.name | default: value
+                    assign is_active = false
+                    if value_string == current_size
+                      assign is_active = true
+                    endif
+
+                    comment
+                      Without JavaScript each size is a plain variant link, so the
+                      second option stays usable on a reload.
+                    endcomment
+                    assign size_url = ''
+                    assign size_sold_out = false
+                    for variant in product.variants
+                      assign vc = ''
+                      assign vs = ''
+                      for opt in variant.options
+                        if forloop.index == colour_option_index
+                          assign vc = opt
+                        endif
+                        if forloop.index == size_option_index
+                          assign vs = opt
+                        endif
+                      endfor
+                      if vc == current_colour and vs == value_string and size_url == ''
+                        assign size_url = variant.url
+                        unless variant.available
+                          assign size_sold_out = true
+                        endunless
+                      endif
+                    endfor
+                  -%}
+                  <a
+                    class="veyr-rav__size"
+                    role="radio"
+                    aria-checked="{{ is_active }}"
+                    tabindex="{% if is_active %}0{% else %}-1{% endif %}"
+                    href="{% if size_url != '' %}{{ size_url }}{% else %}{{ product.url }}{% endif %}"
+                    data-veyr-rav-size
+                    data-value="{{ value_string | escape }}"
+                    {% if size_url == '' %}aria-disabled="true"{% endif %}
+                    {% if size_sold_out %}data-unavailable="true"{% endif %}
+                  >
+                    {{ value_string }}
+                  </a>
+                {%- endfor -%}
+              </div>
+            </fieldset>
+          {%- endif -%}
+
+          {%- comment -%}
+            The theme's own product form. Without JavaScript this renders a normal,
+            working add-to-cart button; JavaScript hides it and reveals the slide
+            control, which submits this very form.
+          {%- endcomment -%}
+          {%- liquid
+            assign form_id = 'VeyrAurelisRavine-' | append: section.id
+            assign native_cta_id = form_id | append: '-native'
+            assign native_cta_text = 'products.product.add_to_cart' | t
+            assign quantity_error_max = 'products.product.quantity_error_max' | t
+          -%}
+          <product-form-component
+            class="veyr-rav__form"
+            data-section-id="{{ section.id }}"
+            data-product-id="{{ product.id }}"
+            data-product-url="{{ product.url }}"
+            on:submit="/handleSubmit"
+            data-quantity-default="1"
+            data-quantity-error-max="{{ quantity_error_max }}"
+          >
+            <div
+              class="visually-hidden"
+              aria-live="assertive"
+              role="status"
+              aria-atomic="true"
+              ref="liveRegion"
+            ></div>
+            {%- form 'product', product, id: form_id, data-type: 'add-to-cart-form' -%}
+              <input
+                type="hidden"
+                name="id"
+                ref="variantId"
+                value="{{ current_variant.id }}"
+                data-veyr-rav-variant-input
+              >
+              <span class="product-form-text__error hidden" ref="addToCartTextError">
+                <span class="svg-wrapper">
+                  {{- 'icon-error.svg' | inline_asset_content -}}
+                </span>
+              </span>
+              <div class="veyr-rav__cta-wrap" ref="productFormButtons">
+                {%- render 'add-to-cart-button',
+                  id: native_cta_id,
+                  class: 'veyr-rav__native-cta',
+                  can_add_to_cart: current_variant.available,
+                  product: product,
+                  add_to_cart_text: native_cta_text
+                -%}
+              </div>
+            {%- endform -%}
+          </product-form-component>
+
+          <div class="veyr-rav__slide" data-veyr-rav-slide hidden>
+            <p class="visually-hidden" id="veyr-rav-slide-help-{{ section.id }}">
+              Slide the handle to the end to add this item to your cart, or press Enter or Space to
+              add it directly.
+            </p>
+            <div class="veyr-rav__track" data-veyr-rav-track>
+              <span class="veyr-rav__track-fill" data-veyr-rav-fill aria-hidden="true"></span>
+              <span class="veyr-rav__track-text" data-veyr-rav-slide-text aria-hidden="true">
+                SLIDE TO ADD
+              </span>
+              <button
+                type="button"
+                class="veyr-rav__handle"
+                data-veyr-rav-handle
+                aria-label="{{ native_cta_text }}"
+                aria-describedby="veyr-rav-slide-help-{{ section.id }}"
+              >
+                <span class="veyr-rav__handle-icon" aria-hidden="true">
+                  {{- 'icon-arrow.svg' | inline_asset_content -}}
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <p class="veyr-rav__status" data-veyr-rav-status role="status" aria-live="polite"></p>
+        </div>
+      </div>
+
+    </div>
+  </veyr-aurelis-ravine>
+
+  <script src="{{ 'veyr-aurelis-ravine.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "VEYR AURELIS Ravine",
+  "tag": "section",
+  "class": "veyr-rav-section",
+  "settings": [
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Product"
+    },
+    {
+      "type": "text",
+      "id": "short_description",
+      "label": "Short description",
+      "info": "Optional single line under the title. Leave empty to hide it."
+    },
+    {
+      "type": "range",
+      "id": "colour_option_position",
+      "label": "Colour option position",
+      "info": "Which product option carries the colour. Position, not name, so a translated storefront cannot break the match.",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "default": 1
+    },
+    {
+      "type": "header",
+      "content": "Film"
+    },
+    {
+      "type": "text",
+      "id": "video_forward_url",
+      "label": "Forward master URL",
+      "info": "All arrival clips concatenated, in block order."
+    },
+    {
+      "type": "text",
+      "id": "video_reverse_url",
+      "label": "Reverse master URL",
+      "info": "All departure clips concatenated, in the same block order and at the same offsets."
+    },
+    {
+      "type": "text",
+      "id": "video_aspect",
+      "label": "Video aspect ratio",
+      "default": "16 / 9"
+    },
+    {
+      "type": "range",
+      "id": "dissolve_ms",
+      "label": "Seam dissolve",
+      "info": "Crossfade over the empty-water head. Measured optimum is 350 ms; longer runs past the empty water and into the rising jewel.",
+      "min": 0,
+      "max": 800,
+      "step": 50,
+      "unit": "ms",
+      "default": 350
+    },
+    {
+      "type": "header",
+      "content": "Behaviour"
+    },
+    {
+      "type": "range",
+      "id": "start_index",
+      "label": "Opening colour",
+      "min": 1,
+      "max": 7,
+      "step": 1,
+      "default": 1
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show previous / next arrows",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_indicator",
+      "label": "Show position indicator",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "state",
+      "name": "Colour state",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Public colour name"
+        },
+        {
+          "type": "range",
+          "id": "option_position",
+          "label": "Colour value position",
+          "info": "Which value of the colour option this state is, counted from 1 in the order the product lists them. 0 means film-only: reachable, but not orderable.",
+          "min": 0,
+          "max": 20,
+          "step": 1,
+          "default": 0
+        },
+        {
+          "type": "text",
+          "id": "option_value",
+          "label": "Option value (reference)",
+          "info": "The value in the primary language. Used when it matches exactly; otherwise the position above decides."
+        },
+        {
+          "type": "color",
+          "id": "swatch",
+          "label": "Swatch colour",
+          "default": "#888888"
+        },
+        {
+          "type": "text",
+          "id": "clip_start",
+          "label": "Clip start in the masters (seconds)"
+        },
+        {
+          "type": "text",
+          "id": "clip_duration",
+          "label": "Clip duration (seconds)"
+        },
+        {
+          "type": "text",
+          "id": "poster_url",
+          "label": "Poster URL"
+        },
+        {
+          "type": "text",
+          "id": "debug_name",
+          "label": "Technical name"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "VEYR AURELIS Ravine"
+    }
+  ]
+}
+{% endschema %}

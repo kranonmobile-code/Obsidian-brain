@@ -1,0 +1,584 @@
+{%- comment -%}
+  VEYR trust strip — animated rope chains + a rotating 3D drum of USP items.
+
+  Two variants share this one source of truth:
+    variant: 'overlay'  -> transparent, sits inside the hero over the background video
+    variant: 'section'  -> standalone band with its own dark backdrop
+
+  Params: variant, chain_url, ticker_speed (s = one full revolution of the drum), chain_speed (s)
+
+  Owner instruction (04-09): the text gets a 3D effect — items turn on a drum and the
+  item in the middle is the largest, so the eye is led to one place. Implemented as a
+  pure-CSS cylinder: every item runs the same orbit keyframe, offset by a negative
+  animation-delay of -i * T / n. No per-frame layout reads, no JavaScript. The item
+  facing the viewer is nearest the camera (largest, brightest); neighbours recede;
+  items behind the drum are hidden (backface + opacity). Reduced motion degrades to a
+  static, fully legible, horizontally scrollable row.
+
+  Owner instruction (09-09): "much closer together, more filled — it is too slow and too
+  empty". The drum, the seven items and the 3D effect all stay; only density and pace changed.
+  See the note above @keyframes veyrStripOrbit and the speed defaults below.
+
+  Owner delivery (22-09): the seven flat stroke icons are replaced by the seven VEYR
+  jewel icons — polished silver, cherry-burgundy enamel and Tiffany-blue highlights,
+  each carrying its own gradients, filter and CSS animation. Three consequences:
+
+    1. The old rules `.veyr-strip__icon path { fill: none; stroke: currentColor }` and
+       the green pill chrome are GONE. They would have stripped every fill and painted
+       the whole icon as a green outline.
+    2. The slot grew from 19px to 46px (36px under 640px). The icons are drawn for
+       120-140px; at 19px the facets and the enamel were invisible mush. The band
+       height is unchanged, so the hero's --veyr-hero-strip contract still holds.
+    3. Every id inside an icon is suffixed with the render variant, because a gradient
+       is referenced by id: two instances on one page would otherwise share one set of
+       defs and the CSS would animate both through a single selector.
+
+  The icons animate themselves (float / tilt / pulse / glint / orbit / drive / speed /
+  return / ripple). The strip's own veyrStripPulse and veyrStripStroke were removed:
+  stacking them on top produced two competing rhythms on the same element.
+
+  Copy rule (19-08): every claim in this ticker must be true today.
+  Brand voice items carry the world (voltage / landing / worn); commerce
+  items carry only facts we actually honour (shipping, returns, tracking).
+  Copy change (05-09): "Silver-tone steel / built for every day" replaced by the exact
+  owner-authorized strings STAINLESS STEEL / MADE FOR DAILY WEAR (two separate strings,
+  never fused; evidence_status unverified — see veyr-brand.md).
+
+  Chain art (20-08): gold/silver twisted rope with sparkles, cut seamless from
+  Serhat's reference and keyed to transparency. Tile is 225x48, so the CSS
+  tile width must stay at chain-height x 4.69 to keep the aspect true.
+
+  Height contract: --veyr-strip-h (104 / 84 at <=640px) is reserved by veyr-hero.liquid as
+  --veyr-hero-strip. The drum lives inside that band; do not grow it without changing both.
+{%- endcomment -%}
+
+{%- comment -%}
+  Owner delivery (05-12, "check afbeelding 6 en de folders voor nieuwe usp strip
+  inhoud; verander niet te veel"): the VEYR Globe Marquee asset pack.
+    - A decorative globe sits in the centre of the band, between and over the two
+      rope chains: the pack's own map and "VEYR JEWELRY" ribbon textures. Built in
+      CSS, not from the pack's GLB (1.27 MB) or GIF (2.5 MB): this strip is above
+      the fold, and the only Three.js on the page loads much further down with the
+      AURELIS section. The map turns (background scroll under a spherical shade),
+      the ribbon is a real curved CSS-3D band of 24 panels that turns the other
+      way; its back half is hidden by backface culling, so it wraps the sphere.
+    - The USPs run as one continuous horizontal belt on a cylinder
+      (rotateY(theta) translateZ(r)): front-facing and sharp beside the globe,
+      turned, compressed and faded towards the edges. The centre of the belt is
+      masked out, so moving text never crosses the globe.
+    - Icons: the pack's rose-chrome line icons (one shared <defs>, so the second
+      copy of the belt costs no extra gradients). Parcel and return arrow were
+      drawn in the same style for the two commerce items the pack has no icon for.
+    - Copy is unchanged, item for item. The pack's own labels (316L, hypoallergenic,
+      water resistant, rust-free) are NOT used: they are product claims without
+      evidence (trust gate). The water-drop icon is therefore not used either.
+    - The belt is two copies of the seven items; the second copy is aria-hidden.
+    - Speed: the hero's ticker_speed still drives it; one full turn of the belt
+      takes 4 x ticker_speed seconds (16 -> 64 s), so a single item crosses the
+      front at roughly the old pace.
+    - Off screen the strip pauses (IntersectionObserver sets data-off). Reduced
+      motion: a static globe and the existing flat, scrollable row.
+{%- endcomment -%}
+
+{%- liquid
+  assign variant = variant | default: 'section'
+  assign chain = chain_url
+  if chain == blank
+    assign chain = 'https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-chain-rope-bling.png?v=1787185875'
+  endif
+  assign t_speed = ticker_speed | default: 16
+  assign belt_speed = t_speed | times: 4
+  assign c_speed = chain_speed | default: 14
+  assign icon_uid = variant | prepend: '-'
+  assign usp_icons = 'bolt,sparkle,infinity,shield,parcel,return,pin' | split: ','
+  assign usp_titles = 'Full voltage|Where it lands, it stays|Worn, not displayed|STAINLESS STEEL|Free shipping|14-day returns|Tracked delivery' | split: '|'
+  assign usp_subs = 'the current collection|jewelry with presence|made for daily rotation|MADE FOR DAILY WEAR|over &euro;30|try it at home|across Europe' | split: '|'
+-%}
+
+<div
+  class="veyr-strip veyr-strip--{{ variant }}"
+  style="
+    --veyr-strip-chain: url('{{ chain }}');
+    --veyr-strip-belt-speed: {{ belt_speed }}s;
+    --veyr-strip-chain-speed: {{ c_speed }}s;
+    --veyr-strip-n: 21;
+    --veyr-globe-map: url('{{ 'veyr-globe-map-v1.webp' | file_url }}');
+    --veyr-globe-ribbon: url('{{ 'veyr-globe-ribbon-v2.webp' | file_url }}');
+  "
+>
+  <svg class="veyr-strip__defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="vs-chrome{{ icon_uid }}" x1="0" y1="0" x2=".8" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#fff8ef"/><stop offset=".26" stop-color="#c3b4b5"/><stop offset=".47" stop-color="#6e434c"/><stop offset=".63" stop-color="#fce9e1"/><stop offset=".82" stop-color="#ba7882"/><stop offset="1" stop-color="#fff4ed"/></linearGradient>
+      <linearGradient id="vs-enamel{{ icon_uid }}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3d0710"/><stop offset=".5" stop-color="#8e152b"/><stop offset="1" stop-color="#210209"/></linearGradient>
+      <filter id="vs-glow{{ icon_uid }}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+      <g id="vs-bolt{{ icon_uid }}" stroke-linecap="round" stroke-linejoin="round"><path d="M36 5 11 36h19l-3 23 26-34H34Z"/></g>
+      <g id="vs-sparkle{{ icon_uid }}" stroke-linecap="round" stroke-linejoin="round"><path d="M28 9c1 14 5 20 19 23-14 3-18 9-19 23-2-14-6-20-20-23 14-3 18-9 20-23Z"/><path d="M47 5c1 7 3 10 10 11-7 1-9 4-10 11-1-7-3-10-10-11 7-1 9-4 10-11ZM48 39c1 5 3 7 8 8-5 1-7 3-8 8-1-5-3-7-8-8 5-1 7-3 8-8Z"/></g>
+      <g id="vs-infinity{{ icon_uid }}" stroke-linecap="round" stroke-linejoin="round"><path d="M32 32C25 23 21 19 15 19a13 13 0 1 0 0 26c6 0 10-4 17-13s11-13 17-13a13 13 0 1 1 0 26c-6 0-10-4-17-13Z"/></g>
+      <g id="vs-shield{{ icon_uid }}" stroke-linecap="round" stroke-linejoin="round"><path d="M32 8 51 15v14c0 12-8 21-19 27C21 50 13 41 13 29V15Z"/><path d="m22 31 7 7 14-15"/></g>
+      <g id="vs-parcel{{ icon_uid }}" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7 53 17.5v29L32 57 11 46.5v-29Z"/><path d="m11 17.5 21 10.5 21-10.5M32 28v29"/><path d="m21.5 12.2 21 10.6"/></g>
+      <g id="vs-return{{ icon_uid }}" stroke-linecap="round" stroke-linejoin="round"><path d="M49 35a17 17 0 1 1-5.4-12.4"/><path d="M45.5 9.5v13.6H32"/></g>
+      <g id="vs-pin{{ icon_uid }}" stroke-linecap="round" stroke-linejoin="round"><path d="M32 57S13 39 13 26a19 19 0 1 1 38 0c0 13-19 31-19 31Z"/><circle cx="32" cy="26" r="7"/></g>
+    </defs>
+  </svg>
+
+  <span class="veyr-strip__chain veyr-strip__chain--top" aria-hidden="true"></span>
+
+  <div class="veyr-strip__viewport" aria-label="VEYR quality and trust highlights">
+    <div class="veyr-strip__ring" role="list">
+      {%- for copy in (0..2) -%}
+        {%- for icon in usp_icons -%}
+          {%- assign k = forloop.index0 -%}
+          {%- assign slot = copy | times: 7 | plus: k -%}
+          <div class="veyr-strip__item"{% if copy == 0 %} role="listitem"{% else %} aria-hidden="true"{% endif %} style="--i: {{ slot }};">
+            <span class="veyr-strip__icon" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false"><g fill="none"><use href="#vs-{{ icon }}{{ icon_uid }}" stroke="#f82c51" stroke-width="6" opacity=".5" filter="url(#vs-glow{{ icon_uid }})"/><use href="#vs-{{ icon }}{{ icon_uid }}" stroke="#22030b" stroke-width="5.8"/><use href="#vs-{{ icon }}{{ icon_uid }}" stroke="url(#vs-enamel{{ icon_uid }})" stroke-width="4.6"/><use href="#vs-{{ icon }}{{ icon_uid }}" stroke="url(#vs-chrome{{ icon_uid }})" stroke-width="2.6"/><use href="#vs-{{ icon }}{{ icon_uid }}" stroke="#fff2e9" stroke-width=".55" opacity=".55" transform="translate(-.35,-.55)"/></g></svg></span>
+            <span class="veyr-strip__copy"><strong>{{ usp_titles[k] }}</strong><small>{{ usp_subs[k] }}</small></span>
+          </div>
+        {%- endfor -%}
+      {%- endfor -%}
+    </div>
+  </div>
+
+  <div class="veyr-strip__globe" aria-hidden="true">
+    <span class="veyr-strip__sphere"></span>
+    <span class="veyr-strip__ribbon">
+      {%- for p in (0..23) -%}<span style="--p: {{ p }};"></span>{%- endfor -%}
+    </span>
+  </div>
+
+  <span class="veyr-strip__chain veyr-strip__chain--bottom" aria-hidden="true"></span>
+</div>
+
+<style>
+  .veyr-strip {
+    --veyr-strip-h: 104px;
+    --veyr-strip-chain-h: 22px;
+    --veyr-strip-chain-tile: 103px;
+    /* belt geometry: cylinder radius, camera distance, the hole the globe sits in */
+    --veyr-strip-r: clamp(902px, 50vw, 960px);
+    --veyr-strip-item-w: 260px;
+    --veyr-strip-persp: calc(var(--veyr-strip-r) * 2.6);
+    --veyr-strip-icon: 38px;
+    --veyr-strip-gap: 104px;
+    --veyr-globe: 92px;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: var(--veyr-strip-h);
+    color: #f5f5f5;
+  }
+
+  .veyr-strip__defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+  /* ---- overlay: lives inside the hero, on top of the background video ---- */
+  .veyr-strip--overlay {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+    background: transparent;
+  }
+
+  /* the film fades into an almost-black burgundy band (pack: reference image) */
+  .veyr-strip--overlay::before {
+    content: "";
+    position: absolute;
+    /* (v14) the film ends at the strip's top edge on phones and used to leave a hard
+       line there: the fade now starts 46px higher and is already near-opaque at that edge */
+    inset: -46px 0 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgba(8, 2, 4, 0) 0%,
+      rgba(12, 3, 5, 0.5) 16%,
+      rgba(14, 3, 6, 0.84) 30%,
+      rgba(14, 2, 6, 0.9) 100%
+    );
+  }
+
+  /* ---- section: standalone band, keeps its own backdrop ---- */
+  .veyr-strip--section {
+    background:
+      radial-gradient(circle at 50% 50%, rgba(154, 44, 36, 0.2) 0%, rgba(154, 44, 36, 0) 42%),
+      linear-gradient(180deg, #0b0205 0%, #14040a 52%, #0b0205 100%);
+  }
+
+  /* ---- rope chains ---- */
+  .veyr-strip__chain {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: var(--veyr-strip-chain-h);
+    z-index: 2;
+    overflow: hidden;
+    pointer-events: none;
+    filter:
+      drop-shadow(0 0 10px rgba(255, 208, 140, 0.26))
+      drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
+  }
+
+  .veyr-strip__chain::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: calc(100% + var(--veyr-strip-chain-tile));
+    background-image: var(--veyr-strip-chain);
+    background-repeat: repeat-x;
+    background-size: var(--veyr-strip-chain-tile) 100%;
+    will-change: transform;
+  }
+
+  .veyr-strip__chain--top { top: 0; }
+  .veyr-strip__chain--bottom { bottom: 0; }
+
+  /* ---- the belt ---- */
+  .veyr-strip__viewport {
+    position: relative;
+    z-index: 1;
+    min-height: var(--veyr-strip-h);
+    overflow: hidden;
+    perspective: var(--veyr-strip-persp);
+    perspective-origin: 50% 50%;
+    /* fade at both edges, and a hole in the middle where the globe sits */
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 calc(50% - var(--veyr-strip-gap) * 1.3), transparent calc(50% - var(--veyr-strip-gap) * 0.5), transparent calc(50% + var(--veyr-strip-gap) * 0.5), #000 calc(50% + var(--veyr-strip-gap) * 1.3), #000 92%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 calc(50% - var(--veyr-strip-gap) * 1.3), transparent calc(50% - var(--veyr-strip-gap) * 0.5), transparent calc(50% + var(--veyr-strip-gap) * 0.5), #000 calc(50% + var(--veyr-strip-gap) * 1.3), #000 92%, transparent 100%);
+  }
+
+  .veyr-strip__ring {
+    position: absolute;
+    inset: var(--veyr-strip-chain-h) 0;
+    transform-style: preserve-3d;
+    /* the front of the cylinder sits at z = 0: true size there */
+    transform: translateZ(calc(var(--veyr-strip-r) * -1));
+  }
+
+  .veyr-strip__item {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 2px;
+    width: var(--veyr-strip-item-w);
+    box-sizing: border-box;
+    white-space: nowrap;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    transform: translate(-50%, -50%) rotateY(calc(var(--i) * -360deg / var(--veyr-strip-n))) translateZ(var(--veyr-strip-r));
+    will-change: transform;
+  }
+
+  .veyr-strip__icon {
+    display: inline-flex;
+    width: var(--veyr-strip-icon);
+    height: var(--veyr-strip-icon);
+    flex: 0 0 auto;
+  }
+
+  .veyr-strip__icon svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+  }
+
+  .veyr-strip__copy {
+    display: grid;
+    gap: 4px;
+    line-height: 1;
+  }
+
+  .veyr-strip__copy strong {
+    color: #f7f2ef;
+    font-size: 14.5px;
+    font-weight: 850;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    line-height: 1.1;
+    white-space: normal;
+  }
+
+  .veyr-strip__copy small {
+    color: rgba(255, 236, 232, 0.66);
+    font-size: 11.5px;
+    font-weight: 650;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .veyr-strip--overlay .veyr-strip__copy strong { text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85); }
+  .veyr-strip--overlay .veyr-strip__copy small {
+    color: rgba(255, 236, 232, 0.72);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+  }
+
+  /* ---- the globe ---- */
+  .veyr-strip__globe {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 3;
+    width: var(--veyr-globe);
+    height: var(--veyr-globe);
+    margin: calc(var(--veyr-globe) / -2) 0 0 calc(var(--veyr-globe) / -2);
+    pointer-events: none;
+    perspective: calc(var(--veyr-globe) * 5);
+  }
+
+  /* a dark burgundy pool around the globe: it lifts it off the chains */
+  .veyr-strip__globe::before {
+    content: "";
+    position: absolute;
+    inset: -34%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(18, 2, 6, 0.92) 0 44%, rgba(120, 10, 30, 0.22) 56%, rgba(18, 2, 6, 0) 70%);
+  }
+
+  .veyr-strip__sphere {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: #1d0409 var(--veyr-globe-map) 0 0 / auto 100% repeat-x;
+    box-shadow: 0 0 22px rgba(248, 44, 81, 0.38), 0 0 4px rgba(255, 110, 130, 0.5);
+  }
+
+  /* sphere shading: lit from the upper left, dark limb, thin ruby rim */
+  .veyr-strip__sphere::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 34% 28%, rgba(255, 214, 214, 0.32) 0, rgba(255, 214, 214, 0) 38%),
+      radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) 46%, rgba(10, 0, 3, 0.55) 70%, rgba(6, 0, 2, 0.92) 100%);
+    box-shadow: inset 0 0 0 1px rgba(255, 110, 130, 0.42), inset -6px -8px 14px rgba(0, 0, 0, 0.5);
+  }
+
+  /* ribbon: 24 panels on a cylinder (r = .62 x globe); the texture repeats
+     exactly three times around, so the seam is invisible */
+  .veyr-strip__ribbon {
+    --rr: calc(var(--veyr-globe) * 0.62);
+    --rw: calc(var(--rr) * 0.2618);
+    --rh: calc(var(--rr) * 0.34);
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0;
+    height: 0;
+    transform-style: preserve-3d;
+    transform: rotateZ(-13deg) rotateX(-14deg) rotateY(0deg);
+  }
+
+  .veyr-strip__ribbon span {
+    position: absolute;
+    left: calc(var(--rw) / -2);
+    top: calc(var(--rh) / -2);
+    width: calc(var(--rw) + 0.6px);
+    height: var(--rh);
+    background: var(--veyr-globe-ribbon) calc(var(--p) * var(--rw) * -1) 0 / auto 100% repeat-x;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    transform: rotateY(calc(var(--p) * 15deg)) translateZ(var(--rr));
+  }
+
+
+  @media (prefers-reduced-motion: no-preference) {
+    .veyr-strip__chain--top::before {
+      animation: veyrStripChain var(--veyr-strip-chain-speed) linear infinite;
+    }
+
+    .veyr-strip__chain--bottom::before {
+      animation: veyrStripChain var(--veyr-strip-chain-speed) linear infinite reverse;
+    }
+
+    /* every item runs the same lap; the negative delay spreads them evenly around */
+    .veyr-strip__item {
+      animation: veyrStripBelt var(--veyr-strip-belt-speed) linear infinite;
+      animation-delay: calc(var(--veyr-strip-belt-speed) / var(--veyr-strip-n) * var(--i) * -1);
+    }
+
+    .veyr-strip__sphere { animation: veyrGlobeTurn 16s linear infinite; }
+    .veyr-strip__ribbon { animation: veyrGlobeRibbon 8s linear infinite; }
+  }
+
+  /* One lap, right to left across the front. The item faces the camera at 50%
+     and is turned with the cylinder everywhere else (compressed, then culled
+     at the back), so the belt reads as a band, not as a list. */
+  @keyframes veyrStripBelt {
+    from { transform: translate(-50%, -50%) rotateY(180deg) translateZ(var(--veyr-strip-r)); }
+    to { transform: translate(-50%, -50%) rotateY(-180deg) translateZ(var(--veyr-strip-r)); }
+  }
+
+  @keyframes veyrStripChain {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(calc(var(--veyr-strip-chain-tile) * -1), 0, 0); }
+  }
+
+  /* the map turns one way (two globe widths = one full map), the ribbon the other */
+  @keyframes veyrGlobeTurn {
+    to { background-position: calc(var(--veyr-globe) * -2) 0; }
+  }
+
+  @keyframes veyrGlobeRibbon {
+    to { transform: rotateZ(-13deg) rotateX(-14deg) rotateY(360deg); }
+  }
+
+  /* off screen: nothing runs */
+  .veyr-strip[data-off] *,
+  .veyr-strip[data-off] *::before,
+  .veyr-strip[data-off] *::after { animation-play-state: paused !important; }
+
+  /* keep this breakpoint in sync with veyr-hero.liquid — the hero reserves
+     --veyr-hero-strip px of padding for this strip, so both must switch together */
+  @media screen and (max-width: 640px) {
+    .veyr-strip {
+      --veyr-strip-h: 84px;
+      --veyr-strip-chain-h: 18px;
+      --veyr-strip-chain-tile: 84px;
+      --veyr-strip-r: 153vw;
+      --veyr-strip-item-w: 164px;
+      --veyr-strip-persp: calc(var(--veyr-strip-r) * 2.4);
+      --veyr-strip-icon: 28px;
+      --veyr-strip-gap: 50px;
+      --veyr-globe: 70px;
+    }
+
+    .veyr-strip__viewport {
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 calc(50% - var(--veyr-strip-gap) * 1.25), transparent calc(50% - var(--veyr-strip-gap) * 0.6), transparent calc(50% + var(--veyr-strip-gap) * 0.6), #000 calc(50% + var(--veyr-strip-gap) * 1.25), #000 94%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 calc(50% - var(--veyr-strip-gap) * 1.25), transparent calc(50% - var(--veyr-strip-gap) * 0.6), transparent calc(50% + var(--veyr-strip-gap) * 0.6), #000 calc(50% + var(--veyr-strip-gap) * 1.25), #000 94%, transparent 100%);
+    }
+
+    .veyr-strip__item { gap: 5px; }
+
+    /* titles may wrap to two lines here: the band is 48px between the chains */
+    .veyr-strip__copy { gap: 3px; }
+
+    .veyr-strip__copy strong {
+      max-width: 131px;
+      font-size: 11px;
+      line-height: 1.12;
+      letter-spacing: 0.09em;
+      white-space: normal;
+    }
+
+    .veyr-strip__copy small {
+      font-size: 8.4px;
+      letter-spacing: 0.04em;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .veyr-strip__chain::before,
+    .veyr-strip__item,
+    .veyr-strip__sphere,
+    .veyr-strip__ribbon {
+      animation: none !important;
+      transition-duration: 0.01ms !important;
+    }
+
+    /* the belt flattens into a plain, fully legible row you can scroll; the
+       globe stands still at its start */
+    .veyr-strip__viewport {
+      perspective: none;
+      -webkit-mask-image: none;
+      mask-image: none;
+      overflow-x: auto;
+      scrollbar-width: none;
+      display: flex;
+      align-items: center;
+      padding-left: calc(var(--veyr-globe) + 36px);
+    }
+
+    .veyr-strip__viewport::-webkit-scrollbar {
+      display: none;
+    }
+
+    .veyr-strip__globe {
+      left: 18px;
+      margin-left: 0;
+    }
+
+    .veyr-strip__ring {
+      position: static;
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      padding: 0 24px 0 0;
+      width: max-content;
+      transform: none;
+    }
+
+    .veyr-strip__item {
+      position: static;
+      transform: none;
+      will-change: auto;
+    }
+
+    .veyr-strip__item[aria-hidden="true"] { display: none; }
+  }
+</style>
+
+<script>
+  /* A scroll container with no focusable content cannot be reached by keyboard (WCAG 2.1.1).
+     At reduced motion the belt flattens into a horizontally scrolling row, so that row needs
+     a tab stop — but only while it can really be scrolled, so the animated belt (which clips
+     with overflow:hidden) adds no useless stop. Re-checked on resize, on a reduced-motion
+     change and once the fonts have settled.
+     (05-12) Off screen the whole strip pauses: data-off stops every animation in it. */
+  (function () {
+    var sync = function () {
+      var list = document.querySelectorAll('.veyr-strip__viewport');
+      for (var i = 0; i < list.length; i++) {
+        var vp = list[i];
+        var ox = getComputedStyle(vp).overflowX;
+        var scrollable = (ox === 'auto' || ox === 'scroll') && vp.scrollWidth > vp.clientWidth + 1;
+        if (scrollable) {
+          vp.setAttribute('tabindex', '0');
+          vp.setAttribute('role', 'group');
+        } else {
+          vp.removeAttribute('tabindex');
+          vp.removeAttribute('role');
+        }
+      }
+    };
+
+    sync();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(sync);
+    }
+
+    if ('IntersectionObserver' in window) {
+      var strips = document.querySelectorAll('.veyr-strip');
+      var io = new IntersectionObserver(function (entries) {
+        for (var j = 0; j < entries.length; j++) {
+          if (entries[j].isIntersecting) entries[j].target.removeAttribute('data-off');
+          else entries[j].target.setAttribute('data-off', '');
+        }
+      });
+      for (var s = 0; s < strips.length; s++) {
+        if (!strips[s].dataset.veyrWatched) {
+          strips[s].dataset.veyrWatched = '1';
+          io.observe(strips[s]);
+        }
+      }
+    }
+
+    if (!window.veyrStripA11yBound) {
+      window.veyrStripA11yBound = true;
+      window.addEventListener('resize', sync, { passive: true });
+      if (window.matchMedia) {
+        var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+        if (mq.addEventListener) {
+          mq.addEventListener('change', sync);
+        } else if (mq.addListener) {
+          mq.addListener(sync);
+        }
+      }
+    }
+  })();
+</script>

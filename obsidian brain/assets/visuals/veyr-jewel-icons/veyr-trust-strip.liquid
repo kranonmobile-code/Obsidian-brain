@@ -1,0 +1,701 @@
+{%- comment -%}
+  VEYR trust strip — animated rope chains + a rotating 3D drum of USP items.
+
+  Two variants share this one source of truth:
+    variant: 'overlay'  -> transparent, sits inside the hero over the background video
+    variant: 'section'  -> standalone band with its own dark backdrop
+
+  Params: variant, chain_url, ticker_speed (s = one full revolution of the drum), chain_speed (s)
+
+  Owner instruction (04-09): the text gets a 3D effect — items turn on a drum and the
+  item in the middle is the largest, so the eye is led to one place. Implemented as a
+  pure-CSS cylinder: every item runs the same orbit keyframe, offset by a negative
+  animation-delay of -i * T / n. No per-frame layout reads, no JavaScript. The item
+  facing the viewer is nearest the camera (largest, brightest); neighbours recede;
+  items behind the drum are hidden (backface + opacity). Reduced motion degrades to a
+  static, fully legible, horizontally scrollable row.
+
+  Owner instruction (09-09): "much closer together, more filled — it is too slow and too
+  empty". The drum, the seven items and the 3D effect all stay; only density and pace changed.
+  See the note above @keyframes veyrStripOrbit and the speed defaults below.
+
+  Owner delivery (22-09): the seven flat stroke icons are replaced by the seven VEYR
+  jewel icons — polished silver, cherry-burgundy enamel and Tiffany-blue highlights,
+  each carrying its own gradients, filter and CSS animation. Three consequences:
+
+    1. The old rules `.veyr-strip__icon path { fill: none; stroke: currentColor }` and
+       the green pill chrome are GONE. They would have stripped every fill and painted
+       the whole icon as a green outline.
+    2. The slot grew from 19px to 46px (36px under 640px). The icons are drawn for
+       120-140px; at 19px the facets and the enamel were invisible mush. The band
+       height is unchanged, so the hero's --veyr-hero-strip contract still holds.
+    3. Every id inside an icon is suffixed with the render variant, because a gradient
+       is referenced by id: two instances on one page would otherwise share one set of
+       defs and the CSS would animate both through a single selector.
+
+  The icons animate themselves (float / tilt / pulse / glint / orbit / drive / speed /
+  return / ripple). The strip's own veyrStripPulse and veyrStripStroke were removed:
+  stacking them on top produced two competing rhythms on the same element.
+
+  Copy rule (19-08): every claim in this ticker must be true today.
+  Brand voice items carry the world (voltage / landing / worn); commerce
+  items carry only facts we actually honour (shipping, returns, tracking).
+  Copy change (05-09): "Silver-tone steel / built for every day" replaced by the exact
+  owner-authorized strings STAINLESS STEEL / MADE FOR DAILY WEAR (two separate strings,
+  never fused; evidence_status unverified — see veyr-brand.md).
+
+  Chain art (20-08): gold/silver twisted rope with sparkles, cut seamless from
+  Serhat's reference and keyed to transparency. Tile is 225x48, so the CSS
+  tile width must stay at chain-height x 4.69 to keep the aspect true.
+
+  Height contract: --veyr-strip-h (104 / 84 at <=640px) is reserved by veyr-hero.liquid as
+  --veyr-hero-strip. The drum lives inside that band; do not grow it without changing both.
+{%- endcomment -%}
+
+{%- liquid
+  assign variant = variant | default: 'section'
+  assign chain = chain_url
+  if chain == blank
+    assign chain = 'https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-chain-rope-bling.png?v=1787185875'
+  endif
+  assign t_speed = ticker_speed | default: 16
+  assign c_speed = chain_speed | default: 14
+  assign icon_uid = variant | prepend: '-'
+-%}
+
+<div
+  class="veyr-strip veyr-strip--{{ variant }}"
+  style="
+    --veyr-strip-chain: url('{{ chain }}');
+    --veyr-strip-ticker-speed: {{ t_speed }}s;
+    --veyr-strip-chain-speed: {{ c_speed }}s;
+    --veyr-strip-n: 7;
+  "
+>
+  <span class="veyr-strip__chain veyr-strip__chain--top" aria-hidden="true"></span>
+
+  <div class="veyr-strip__viewport" aria-label="VEYR quality and trust highlights">
+    <div class="veyr-strip__ring" role="list">
+      <div class="veyr-strip__item" role="listitem" style="--i: 0;">
+        <span class="veyr-strip__icon"><svg xmlns="http://www.w3.org/2000/svg" id="v-full-voltage{{ icon_uid }}" viewBox="0 0 128 128" role="img" aria-labelledby="v-full-voltage-title{{ icon_uid }} v-full-voltage-desc{{ icon_uid }}"><title id="v-full-voltage-title{{ icon_uid }}">Full voltage</title><desc id="v-full-voltage-desc{{ icon_uid }}">VEYR: polished silver and cherry-burgundy enamel, Tiffany-blue highlights. Een rustige energiepuls.</desc><defs>
+<linearGradient id="v-full-voltage-chrome{{ icon_uid }}" x1="0" y1="0" x2=".85" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fbffff"/><stop offset=".18" stop-color="#aebbc4"/><stop offset=".34" stop-color="#f9ffff"/><stop offset=".48" stop-color="#6d7b8b"/><stop offset=".56" stop-color="#263344"/><stop offset=".74" stop-color="#beced5"/><stop offset=".9" stop-color="#ffffff"/><stop offset="1" stop-color="#657582"/></linearGradient>
+<linearGradient id="v-full-voltage-ruby{{ icon_uid }}" x1=".12" y1="0" x2=".9" y2="1"><stop stop-color="#ff9aaf"/><stop offset=".12" stop-color="#e94b70"/><stop offset=".35" stop-color="#ad173d"/><stop offset=".64" stop-color="#720a28"/><stop offset=".81" stop-color="#390515"/><stop offset="1" stop-color="#be2b4b"/></linearGradient>
+<linearGradient id="v-full-voltage-side{{ icon_uid }}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#591025"/><stop offset=".46" stop-color="#170e1b"/><stop offset=".8" stop-color="#852138"/><stop offset="1" stop-color="#180914"/></linearGradient>
+<linearGradient id="v-full-voltage-ice{{ icon_uid }}" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#eefffd"/><stop offset=".32" stop-color="#b3fff4"/><stop offset=".55" stop-color="#81d8d0"/><stop offset="1" stop-color="#226b77"/></linearGradient>
+<linearGradient id="v-full-voltage-dark{{ icon_uid }}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#55606d"/><stop offset=".42" stop-color="#141825"/><stop offset="1" stop-color="#3e2431"/></linearGradient>
+<linearGradient id="v-full-voltage-glass{{ icon_uid }}" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="#ffffff" stop-opacity=".65"/><stop offset=".55" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<radialGradient id="v-full-voltage-glow{{ icon_uid }}"><stop stop-color="#c8224b" stop-opacity=".3"/><stop offset="1" stop-color="#c8224b" stop-opacity="0"/></radialGradient>
+<radialGradient id="v-full-voltage-gem{{ icon_uid }}"><stop stop-color="#f5ffff"/><stop offset=".3" stop-color="#b4fff4"/><stop offset=".7" stop-color="#57b5b9"/><stop offset="1" stop-color="#1e596a"/></radialGradient>
+<filter id="v-full-voltage-shadow{{ icon_uid }}" x="-35%" y="-30%" width="180%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="2" result="blur"/><feOffset in="blur" dx="0" dy="4" result="offset"/><feFlood flood-color="#03020b" flood-opacity=".5" result="color"/><feComposite in="color" in2="offset" operator="in" result="shade"/><feMerge><feMergeNode in="shade"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs><style>
+#v-full-voltage{{ icon_uid }} .float{animation:v-full-voltage-float 5.6s ease-in-out infinite;transform-origin:64px 64px}
+#v-full-voltage{{ icon_uid }} .tilt{animation:v-full-voltage-tilt 7s ease-in-out infinite;transform-origin:64px 64px}
+#v-full-voltage{{ icon_uid }} .pulse{animation:v-full-voltage-pulse 4.8s ease-in-out infinite}
+#v-full-voltage{{ icon_uid }} .glint{animation:v-full-voltage-glint 6.4s ease-in-out infinite}
+#v-full-voltage{{ icon_uid }} .orbit{animation:v-full-voltage-orbit 14s linear infinite;transform-origin:62px 62px}
+#v-full-voltage{{ icon_uid }} .drive{animation:v-full-voltage-drive 5s ease-in-out infinite}
+#v-full-voltage{{ icon_uid }} .speed{animation:v-full-voltage-speed 5s ease-in-out infinite}
+#v-full-voltage{{ icon_uid }} .return{animation:v-full-voltage-return 6s ease-in-out infinite;transform-origin:62px 61px}
+#v-full-voltage{{ icon_uid }} .ripple{animation:v-full-voltage-ripple 5.6s ease-out infinite;transform-origin:65px 112px}
+@keyframes v-full-voltage-float{0%,100%{transform:translateY(1px)}50%{transform:translateY(-3px)}}
+@keyframes v-full-voltage-tilt{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes v-full-voltage-pulse{0%,100%{opacity:.5}45%,60%{opacity:1}}
+@keyframes v-full-voltage-glint{0%,18%,60%,100%{opacity:.18;transform:scale(.55)}35%,42%{opacity:1;transform:scale(1)}}
+@keyframes v-full-voltage-orbit{to{transform:rotate(360deg)}}
+@keyframes v-full-voltage-drive{0%,100%{transform:translateX(-2px)}50%{transform:translateX(3px)}}
+@keyframes v-full-voltage-speed{0%,100%{opacity:.35;transform:translateX(2px)}50%{opacity:1;transform:translateX(-3px)}}
+@keyframes v-full-voltage-return{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(10deg)}}
+@keyframes v-full-voltage-ripple{0%{opacity:.65;transform:scale(.8)}75%,100%{opacity:0;transform:scale(1.5)}}
+@media(prefers-reduced-motion:reduce){#v-full-voltage{{ icon_uid }} *{animation:none!important}}
+</style><g class="float" filter="url(#v-full-voltage-shadow{{ icon_uid }})"><path d="M73 15L28 68Q26 71 31 71H52L46 109L98 51Q100 48 96 48H71Z" transform="translate(5 6)" fill="url(#v-full-voltage-side{{ icon_uid }})" stroke="#54253b" stroke-width="1"/><path d="M73 15L28 68Q26 71 31 71H52L46 109L98 51Q100 48 96 48H71Z" fill="url(#v-full-voltage-chrome{{ icon_uid }})" stroke="#d5d6dc" stroke-width=".7"/><path d="M68 26L35 65H59L54 94L90 55H64Z" fill="url(#v-full-voltage-ruby{{ icon_uid }})" stroke="#f28da0" stroke-opacity=".4" stroke-width=".7"/><path d="M35 65L68 26L60 53" fill="url(#v-full-voltage-glass{{ icon_uid }})"/><path class="pulse" d="M53 97L86 59" fill="none" stroke="url(#v-full-voltage-ice{{ icon_uid }})" stroke-width="2.4" stroke-linecap="round"/><g class="glint" style="transform-origin:67px 29px"><path d="M67 23.75Q67.75 28.25 72.25 29Q67.75 29.75 67 34.25Q66.25 29.75 61.75 29Q66.25 28.25 67 23.75" fill="#edfffc"/></g></g></svg></span>
+        <span class="veyr-strip__copy"><strong>Full voltage</strong><small>the current collection</small></span>
+      </div>
+
+      <div class="veyr-strip__item" role="listitem" style="--i: 1;">
+        <span class="veyr-strip__icon"><svg xmlns="http://www.w3.org/2000/svg" id="v-presence{{ icon_uid }}" viewBox="0 0 128 128" role="img" aria-labelledby="v-presence-title{{ icon_uid }} v-presence-desc{{ icon_uid }}"><title id="v-presence-title{{ icon_uid }}">Where it lands, it stays</title><desc id="v-presence-desc{{ icon_uid }}">VEYR: polished silver and cherry-burgundy enamel, Tiffany-blue highlights. Een subtiele kanteling met glans.</desc><defs>
+<linearGradient id="v-presence-chrome{{ icon_uid }}" x1="0" y1="0" x2=".85" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fbffff"/><stop offset=".18" stop-color="#aebbc4"/><stop offset=".34" stop-color="#f9ffff"/><stop offset=".48" stop-color="#6d7b8b"/><stop offset=".56" stop-color="#263344"/><stop offset=".74" stop-color="#beced5"/><stop offset=".9" stop-color="#ffffff"/><stop offset="1" stop-color="#657582"/></linearGradient>
+<linearGradient id="v-presence-ruby{{ icon_uid }}" x1=".12" y1="0" x2=".9" y2="1"><stop stop-color="#ff9aaf"/><stop offset=".12" stop-color="#e94b70"/><stop offset=".35" stop-color="#ad173d"/><stop offset=".64" stop-color="#720a28"/><stop offset=".81" stop-color="#390515"/><stop offset="1" stop-color="#be2b4b"/></linearGradient>
+<linearGradient id="v-presence-side{{ icon_uid }}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#591025"/><stop offset=".46" stop-color="#170e1b"/><stop offset=".8" stop-color="#852138"/><stop offset="1" stop-color="#180914"/></linearGradient>
+<linearGradient id="v-presence-ice{{ icon_uid }}" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#eefffd"/><stop offset=".32" stop-color="#b3fff4"/><stop offset=".55" stop-color="#81d8d0"/><stop offset="1" stop-color="#226b77"/></linearGradient>
+<linearGradient id="v-presence-dark{{ icon_uid }}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#55606d"/><stop offset=".42" stop-color="#141825"/><stop offset="1" stop-color="#3e2431"/></linearGradient>
+<linearGradient id="v-presence-glass{{ icon_uid }}" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="#ffffff" stop-opacity=".65"/><stop offset=".55" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<radialGradient id="v-presence-glow{{ icon_uid }}"><stop stop-color="#c8224b" stop-opacity=".3"/><stop offset="1" stop-color="#c8224b" stop-opacity="0"/></radialGradient>
+<radialGradient id="v-presence-gem{{ icon_uid }}"><stop stop-color="#f5ffff"/><stop offset=".3" stop-color="#b4fff4"/><stop offset=".7" stop-color="#57b5b9"/><stop offset="1" stop-color="#1e596a"/></radialGradient>
+<filter id="v-presence-shadow{{ icon_uid }}" x="-35%" y="-30%" width="180%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="2" result="blur"/><feOffset in="blur" dx="0" dy="4" result="offset"/><feFlood flood-color="#03020b" flood-opacity=".5" result="color"/><feComposite in="color" in2="offset" operator="in" result="shade"/><feMerge><feMergeNode in="shade"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs><style>
+#v-presence{{ icon_uid }} .float{animation:v-presence-float 5.6s ease-in-out infinite;transform-origin:64px 64px}
+#v-presence{{ icon_uid }} .tilt{animation:v-presence-tilt 7s ease-in-out infinite;transform-origin:64px 64px}
+#v-presence{{ icon_uid }} .pulse{animation:v-presence-pulse 4.8s ease-in-out infinite}
+#v-presence{{ icon_uid }} .glint{animation:v-presence-glint 6.4s ease-in-out infinite}
+#v-presence{{ icon_uid }} .orbit{animation:v-presence-orbit 14s linear infinite;transform-origin:62px 62px}
+#v-presence{{ icon_uid }} .drive{animation:v-presence-drive 5s ease-in-out infinite}
+#v-presence{{ icon_uid }} .speed{animation:v-presence-speed 5s ease-in-out infinite}
+#v-presence{{ icon_uid }} .return{animation:v-presence-return 6s ease-in-out infinite;transform-origin:62px 61px}
+#v-presence{{ icon_uid }} .ripple{animation:v-presence-ripple 5.6s ease-out infinite;transform-origin:65px 112px}
+@keyframes v-presence-float{0%,100%{transform:translateY(1px)}50%{transform:translateY(-3px)}}
+@keyframes v-presence-tilt{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes v-presence-pulse{0%,100%{opacity:.5}45%,60%{opacity:1}}
+@keyframes v-presence-glint{0%,18%,60%,100%{opacity:.18;transform:scale(.55)}35%,42%{opacity:1;transform:scale(1)}}
+@keyframes v-presence-orbit{to{transform:rotate(360deg)}}
+@keyframes v-presence-drive{0%,100%{transform:translateX(-2px)}50%{transform:translateX(3px)}}
+@keyframes v-presence-speed{0%,100%{opacity:.35;transform:translateX(2px)}50%{opacity:1;transform:translateX(-3px)}}
+@keyframes v-presence-return{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(10deg)}}
+@keyframes v-presence-ripple{0%{opacity:.65;transform:scale(.8)}75%,100%{opacity:0;transform:scale(1.5)}}
+@media(prefers-reduced-motion:reduce){#v-presence{{ icon_uid }} *{animation:none!important}}
+</style><g class="tilt" filter="url(#v-presence-shadow{{ icon_uid }})"><path d="M61 17L75 43L105 48L83 70L88 101L61 87L34 101L39 70L17 48L47 43Z" transform="translate(5 6)" fill="url(#v-presence-side{{ icon_uid }})" stroke="#54253b" stroke-width="1"/><path d="M61 17L75 43L105 48L83 70L88 101L61 87L34 101L39 70L17 48L47 43Z" fill="url(#v-presence-chrome{{ icon_uid }})" stroke="#d5d6dc" stroke-width=".7"/><path d="M61 25L71 48L96 52L78 68L82 93L61 81L40 93L44 68L26 52L51 48Z" fill="url(#v-presence-ruby{{ icon_uid }})" stroke="#f28da0" stroke-opacity=".4" stroke-width=".7"/><path d="M61 25V61L26 52L51 48Z" fill="#f27f92" opacity=".5"/><path d="M61 61L96 52L78 68L82 93Z" fill="#220b20" opacity=".6"/><path d="M61 61L40 93L44 68L26 52Z" fill="#db3860" opacity=".35"/><path d="M61 25L61 61L82 93M26 52L61 61L96 52M40 93L61 61" fill="none" stroke="#ffa4b8" stroke-opacity=".3" stroke-width=".8"/><circle cx="61" cy="61" r="6.5" fill="url(#v-presence-chrome{{ icon_uid }})"/><circle cx="61" cy="61" r="3.7" fill="url(#v-presence-gem{{ icon_uid }})"/><g class="glint" style="transform-origin:48px 42px"><path d="M48 36.4Q48.8 41.2 53.6 42Q48.8 42.8 48 47.6Q47.2 42.8 42.4 42Q47.2 41.2 48 36.4" fill="#edfffc"/></g></g></svg></span>
+        <span class="veyr-strip__copy"><strong>Where it lands, it stays</strong><small>jewelry with presence</small></span>
+      </div>
+
+      <div class="veyr-strip__item" role="listitem" style="--i: 2;">
+        <span class="veyr-strip__icon"><svg xmlns="http://www.w3.org/2000/svg" id="v-daily-rotation{{ icon_uid }}" viewBox="0 0 128 128" role="img" aria-labelledby="v-daily-rotation-title{{ icon_uid }} v-daily-rotation-desc{{ icon_uid }}"><title id="v-daily-rotation-title{{ icon_uid }}">Worn, not displayed</title><desc id="v-daily-rotation-desc{{ icon_uid }}">VEYR: polished silver and cherry-burgundy enamel, Tiffany-blue highlights. Een draaiende lichtboog rond een zegel.</desc><defs>
+<linearGradient id="v-daily-rotation-chrome{{ icon_uid }}" x1="0" y1="0" x2=".85" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fbffff"/><stop offset=".18" stop-color="#aebbc4"/><stop offset=".34" stop-color="#f9ffff"/><stop offset=".48" stop-color="#6d7b8b"/><stop offset=".56" stop-color="#263344"/><stop offset=".74" stop-color="#beced5"/><stop offset=".9" stop-color="#ffffff"/><stop offset="1" stop-color="#657582"/></linearGradient>
+<linearGradient id="v-daily-rotation-ruby{{ icon_uid }}" x1=".12" y1="0" x2=".9" y2="1"><stop stop-color="#ff9aaf"/><stop offset=".12" stop-color="#e94b70"/><stop offset=".35" stop-color="#ad173d"/><stop offset=".64" stop-color="#720a28"/><stop offset=".81" stop-color="#390515"/><stop offset="1" stop-color="#be2b4b"/></linearGradient>
+<linearGradient id="v-daily-rotation-side{{ icon_uid }}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#591025"/><stop offset=".46" stop-color="#170e1b"/><stop offset=".8" stop-color="#852138"/><stop offset="1" stop-color="#180914"/></linearGradient>
+<linearGradient id="v-daily-rotation-ice{{ icon_uid }}" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#eefffd"/><stop offset=".32" stop-color="#b3fff4"/><stop offset=".55" stop-color="#81d8d0"/><stop offset="1" stop-color="#226b77"/></linearGradient>
+<linearGradient id="v-daily-rotation-dark{{ icon_uid }}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#55606d"/><stop offset=".42" stop-color="#141825"/><stop offset="1" stop-color="#3e2431"/></linearGradient>
+<linearGradient id="v-daily-rotation-glass{{ icon_uid }}" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="#ffffff" stop-opacity=".65"/><stop offset=".55" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<radialGradient id="v-daily-rotation-glow{{ icon_uid }}"><stop stop-color="#c8224b" stop-opacity=".3"/><stop offset="1" stop-color="#c8224b" stop-opacity="0"/></radialGradient>
+<radialGradient id="v-daily-rotation-gem{{ icon_uid }}"><stop stop-color="#f5ffff"/><stop offset=".3" stop-color="#b4fff4"/><stop offset=".7" stop-color="#57b5b9"/><stop offset="1" stop-color="#1e596a"/></radialGradient>
+<filter id="v-daily-rotation-shadow{{ icon_uid }}" x="-35%" y="-30%" width="180%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="2" result="blur"/><feOffset in="blur" dx="0" dy="4" result="offset"/><feFlood flood-color="#03020b" flood-opacity=".5" result="color"/><feComposite in="color" in2="offset" operator="in" result="shade"/><feMerge><feMergeNode in="shade"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs><style>
+#v-daily-rotation{{ icon_uid }} .float{animation:v-daily-rotation-float 5.6s ease-in-out infinite;transform-origin:64px 64px}
+#v-daily-rotation{{ icon_uid }} .tilt{animation:v-daily-rotation-tilt 7s ease-in-out infinite;transform-origin:64px 64px}
+#v-daily-rotation{{ icon_uid }} .pulse{animation:v-daily-rotation-pulse 4.8s ease-in-out infinite}
+#v-daily-rotation{{ icon_uid }} .glint{animation:v-daily-rotation-glint 6.4s ease-in-out infinite}
+#v-daily-rotation{{ icon_uid }} .orbit{animation:v-daily-rotation-orbit 14s linear infinite;transform-origin:62px 62px}
+#v-daily-rotation{{ icon_uid }} .drive{animation:v-daily-rotation-drive 5s ease-in-out infinite}
+#v-daily-rotation{{ icon_uid }} .speed{animation:v-daily-rotation-speed 5s ease-in-out infinite}
+#v-daily-rotation{{ icon_uid }} .return{animation:v-daily-rotation-return 6s ease-in-out infinite;transform-origin:62px 61px}
+#v-daily-rotation{{ icon_uid }} .ripple{animation:v-daily-rotation-ripple 5.6s ease-out infinite;transform-origin:65px 112px}
+@keyframes v-daily-rotation-float{0%,100%{transform:translateY(1px)}50%{transform:translateY(-3px)}}
+@keyframes v-daily-rotation-tilt{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes v-daily-rotation-pulse{0%,100%{opacity:.5}45%,60%{opacity:1}}
+@keyframes v-daily-rotation-glint{0%,18%,60%,100%{opacity:.18;transform:scale(.55)}35%,42%{opacity:1;transform:scale(1)}}
+@keyframes v-daily-rotation-orbit{to{transform:rotate(360deg)}}
+@keyframes v-daily-rotation-drive{0%,100%{transform:translateX(-2px)}50%{transform:translateX(3px)}}
+@keyframes v-daily-rotation-speed{0%,100%{opacity:.35;transform:translateX(2px)}50%{opacity:1;transform:translateX(-3px)}}
+@keyframes v-daily-rotation-return{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(10deg)}}
+@keyframes v-daily-rotation-ripple{0%{opacity:.65;transform:scale(.8)}75%,100%{opacity:0;transform:scale(1.5)}}
+@media(prefers-reduced-motion:reduce){#v-daily-rotation{{ icon_uid }} *{animation:none!important}}
+</style><g class="float" filter="url(#v-daily-rotation-shadow{{ icon_uid }})"><circle cx="67" cy="69" r="40" fill="url(#v-daily-rotation-side{{ icon_uid }})"/><circle cx="62" cy="62" r="40" fill="url(#v-daily-rotation-chrome{{ icon_uid }})" stroke="#d5dfe3" stroke-width=".7"/><circle cx="62" cy="62" r="33" fill="url(#v-daily-rotation-ruby{{ icon_uid }})"/><circle cx="62" cy="62" r="28" fill="none" stroke="#ec5b7b" stroke-opacity=".25" stroke-width="1"/><path d="M38 60L55 77L86 43" fill="none" stroke="#310c20" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" transform="translate(2 3)"/><path d="M38 60L55 77L86 43" fill="none" stroke="url(#v-daily-rotation-chrome{{ icon_uid }})" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><path d="M39 58L55 73L84 43" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.3" stroke-linecap="round"/><g class="orbit"><path d="M62 12A50 50 0 0 1 108 43" fill="none" stroke="url(#v-daily-rotation-ice{{ icon_uid }})" stroke-width="2.5" stroke-linecap="round"/><path d="M103 39L109 46L112 36" fill="none" stroke="#81d8d0" stroke-width="2" stroke-linecap="round"/></g><g class="glint" style="transform-origin:34px 38px"><path d="M34 33.1Q34.7 37.3 38.9 38Q34.7 38.7 34 42.9Q33.3 38.7 29.1 38Q33.3 37.3 34 33.1" fill="#edfffc"/></g></g></svg></span>
+        <span class="veyr-strip__copy"><strong>Worn, not displayed</strong><small>made for daily rotation</small></span>
+      </div>
+
+      <div class="veyr-strip__item" role="listitem" style="--i: 3;">
+        <span class="veyr-strip__icon"><svg xmlns="http://www.w3.org/2000/svg" id="v-stainless-steel{{ icon_uid }}" viewBox="0 0 128 128" role="img" aria-labelledby="v-stainless-steel-title{{ icon_uid }} v-stainless-steel-desc{{ icon_uid }}"><title id="v-stainless-steel-title{{ icon_uid }}">STAINLESS STEEL</title><desc id="v-stainless-steel-desc{{ icon_uid }}">VEYR: polished silver and cherry-burgundy enamel, Tiffany-blue highlights. Een glans over het metalen schild.</desc><defs>
+<linearGradient id="v-stainless-steel-chrome{{ icon_uid }}" x1="0" y1="0" x2=".85" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fbffff"/><stop offset=".18" stop-color="#aebbc4"/><stop offset=".34" stop-color="#f9ffff"/><stop offset=".48" stop-color="#6d7b8b"/><stop offset=".56" stop-color="#263344"/><stop offset=".74" stop-color="#beced5"/><stop offset=".9" stop-color="#ffffff"/><stop offset="1" stop-color="#657582"/></linearGradient>
+<linearGradient id="v-stainless-steel-ruby{{ icon_uid }}" x1=".12" y1="0" x2=".9" y2="1"><stop stop-color="#ff9aaf"/><stop offset=".12" stop-color="#e94b70"/><stop offset=".35" stop-color="#ad173d"/><stop offset=".64" stop-color="#720a28"/><stop offset=".81" stop-color="#390515"/><stop offset="1" stop-color="#be2b4b"/></linearGradient>
+<linearGradient id="v-stainless-steel-side{{ icon_uid }}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#591025"/><stop offset=".46" stop-color="#170e1b"/><stop offset=".8" stop-color="#852138"/><stop offset="1" stop-color="#180914"/></linearGradient>
+<linearGradient id="v-stainless-steel-ice{{ icon_uid }}" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#eefffd"/><stop offset=".32" stop-color="#b3fff4"/><stop offset=".55" stop-color="#81d8d0"/><stop offset="1" stop-color="#226b77"/></linearGradient>
+<linearGradient id="v-stainless-steel-dark{{ icon_uid }}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#55606d"/><stop offset=".42" stop-color="#141825"/><stop offset="1" stop-color="#3e2431"/></linearGradient>
+<linearGradient id="v-stainless-steel-glass{{ icon_uid }}" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="#ffffff" stop-opacity=".65"/><stop offset=".55" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<radialGradient id="v-stainless-steel-glow{{ icon_uid }}"><stop stop-color="#c8224b" stop-opacity=".3"/><stop offset="1" stop-color="#c8224b" stop-opacity="0"/></radialGradient>
+<radialGradient id="v-stainless-steel-gem{{ icon_uid }}"><stop stop-color="#f5ffff"/><stop offset=".3" stop-color="#b4fff4"/><stop offset=".7" stop-color="#57b5b9"/><stop offset="1" stop-color="#1e596a"/></radialGradient>
+<filter id="v-stainless-steel-shadow{{ icon_uid }}" x="-35%" y="-30%" width="180%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="2" result="blur"/><feOffset in="blur" dx="0" dy="4" result="offset"/><feFlood flood-color="#03020b" flood-opacity=".5" result="color"/><feComposite in="color" in2="offset" operator="in" result="shade"/><feMerge><feMergeNode in="shade"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs><style>
+#v-stainless-steel{{ icon_uid }} .float{animation:v-stainless-steel-float 5.6s ease-in-out infinite;transform-origin:64px 64px}
+#v-stainless-steel{{ icon_uid }} .tilt{animation:v-stainless-steel-tilt 7s ease-in-out infinite;transform-origin:64px 64px}
+#v-stainless-steel{{ icon_uid }} .pulse{animation:v-stainless-steel-pulse 4.8s ease-in-out infinite}
+#v-stainless-steel{{ icon_uid }} .glint{animation:v-stainless-steel-glint 6.4s ease-in-out infinite}
+#v-stainless-steel{{ icon_uid }} .orbit{animation:v-stainless-steel-orbit 14s linear infinite;transform-origin:62px 62px}
+#v-stainless-steel{{ icon_uid }} .drive{animation:v-stainless-steel-drive 5s ease-in-out infinite}
+#v-stainless-steel{{ icon_uid }} .speed{animation:v-stainless-steel-speed 5s ease-in-out infinite}
+#v-stainless-steel{{ icon_uid }} .return{animation:v-stainless-steel-return 6s ease-in-out infinite;transform-origin:62px 61px}
+#v-stainless-steel{{ icon_uid }} .ripple{animation:v-stainless-steel-ripple 5.6s ease-out infinite;transform-origin:65px 112px}
+@keyframes v-stainless-steel-float{0%,100%{transform:translateY(1px)}50%{transform:translateY(-3px)}}
+@keyframes v-stainless-steel-tilt{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes v-stainless-steel-pulse{0%,100%{opacity:.5}45%,60%{opacity:1}}
+@keyframes v-stainless-steel-glint{0%,18%,60%,100%{opacity:.18;transform:scale(.55)}35%,42%{opacity:1;transform:scale(1)}}
+@keyframes v-stainless-steel-orbit{to{transform:rotate(360deg)}}
+@keyframes v-stainless-steel-drive{0%,100%{transform:translateX(-2px)}50%{transform:translateX(3px)}}
+@keyframes v-stainless-steel-speed{0%,100%{opacity:.35;transform:translateX(2px)}50%{opacity:1;transform:translateX(-3px)}}
+@keyframes v-stainless-steel-return{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(10deg)}}
+@keyframes v-stainless-steel-ripple{0%{opacity:.65;transform:scale(.8)}75%,100%{opacity:0;transform:scale(1.5)}}
+@media(prefers-reduced-motion:reduce){#v-stainless-steel{{ icon_uid }} *{animation:none!important}}
+</style><g class="tilt" filter="url(#v-stainless-steel-shadow{{ icon_uid }})"><path d="M61 16L100 31V60Q100 90 61 110Q22 91 22 60V31Z" transform="translate(5 6)" fill="url(#v-stainless-steel-side{{ icon_uid }})" stroke="#54253b" stroke-width="1"/><path d="M61 16L100 31V60Q100 90 61 110Q22 91 22 60V31Z" fill="url(#v-stainless-steel-chrome{{ icon_uid }})" stroke="#d5d6dc" stroke-width=".7"/><path d="M61 24L92 36V60Q92 84 61 101Q30 84 30 60V36Z" fill="url(#v-stainless-steel-ruby{{ icon_uid }})" stroke="#f28da0" stroke-opacity=".4" stroke-width=".7"/><path d="M61 24V101Q30 84 30 60V36Z" fill="url(#v-stainless-steel-glass{{ icon_uid }})" opacity=".6"/><path d="M61 29L87 39V60Q87 82 61 96Q35 81 35 60V39Z" fill="none" stroke="#f47b96" stroke-opacity=".35"/><path d="M44 60L57 73L81 47" fill="none" stroke="#290b1c" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" transform="translate(2 3)"/><path d="M44 60L57 73L81 47" fill="none" stroke="url(#v-stainless-steel-chrome{{ icon_uid }})" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><path class="pulse" d="M82 72Q76 84 63 91" stroke="url(#v-stainless-steel-ice{{ icon_uid }})" stroke-width="2" fill="none" stroke-linecap="round"/><g class="glint" style="transform-origin:33px 35px"><path d="M33 29.4Q33.8 34.2 38.6 35Q33.8 35.8 33 40.6Q32.2 35.8 27.4 35Q32.2 34.2 33 29.4" fill="#edfffc"/></g></g></svg></span>
+        <span class="veyr-strip__copy"><strong>STAINLESS STEEL</strong><small>MADE FOR DAILY WEAR</small></span>
+      </div>
+
+      <div class="veyr-strip__item" role="listitem" style="--i: 4;">
+        <span class="veyr-strip__icon"><svg xmlns="http://www.w3.org/2000/svg" id="v-free-shipping{{ icon_uid }}" viewBox="0 0 128 128" role="img" aria-labelledby="v-free-shipping-title{{ icon_uid }} v-free-shipping-desc{{ icon_uid }}"><title id="v-free-shipping-title{{ icon_uid }}">Free shipping</title><desc id="v-free-shipping-desc{{ icon_uid }}">VEYR: polished silver and cherry-burgundy enamel, Tiffany-blue highlights. Een lichte rijbeweging.</desc><defs>
+<linearGradient id="v-free-shipping-chrome{{ icon_uid }}" x1="0" y1="0" x2=".85" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fbffff"/><stop offset=".18" stop-color="#aebbc4"/><stop offset=".34" stop-color="#f9ffff"/><stop offset=".48" stop-color="#6d7b8b"/><stop offset=".56" stop-color="#263344"/><stop offset=".74" stop-color="#beced5"/><stop offset=".9" stop-color="#ffffff"/><stop offset="1" stop-color="#657582"/></linearGradient>
+<linearGradient id="v-free-shipping-ruby{{ icon_uid }}" x1=".12" y1="0" x2=".9" y2="1"><stop stop-color="#ff9aaf"/><stop offset=".12" stop-color="#e94b70"/><stop offset=".35" stop-color="#ad173d"/><stop offset=".64" stop-color="#720a28"/><stop offset=".81" stop-color="#390515"/><stop offset="1" stop-color="#be2b4b"/></linearGradient>
+<linearGradient id="v-free-shipping-side{{ icon_uid }}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#591025"/><stop offset=".46" stop-color="#170e1b"/><stop offset=".8" stop-color="#852138"/><stop offset="1" stop-color="#180914"/></linearGradient>
+<linearGradient id="v-free-shipping-ice{{ icon_uid }}" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#eefffd"/><stop offset=".32" stop-color="#b3fff4"/><stop offset=".55" stop-color="#81d8d0"/><stop offset="1" stop-color="#226b77"/></linearGradient>
+<linearGradient id="v-free-shipping-dark{{ icon_uid }}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#55606d"/><stop offset=".42" stop-color="#141825"/><stop offset="1" stop-color="#3e2431"/></linearGradient>
+<linearGradient id="v-free-shipping-glass{{ icon_uid }}" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="#ffffff" stop-opacity=".65"/><stop offset=".55" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<radialGradient id="v-free-shipping-glow{{ icon_uid }}"><stop stop-color="#c8224b" stop-opacity=".3"/><stop offset="1" stop-color="#c8224b" stop-opacity="0"/></radialGradient>
+<radialGradient id="v-free-shipping-gem{{ icon_uid }}"><stop stop-color="#f5ffff"/><stop offset=".3" stop-color="#b4fff4"/><stop offset=".7" stop-color="#57b5b9"/><stop offset="1" stop-color="#1e596a"/></radialGradient>
+<filter id="v-free-shipping-shadow{{ icon_uid }}" x="-35%" y="-30%" width="180%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="2" result="blur"/><feOffset in="blur" dx="0" dy="4" result="offset"/><feFlood flood-color="#03020b" flood-opacity=".5" result="color"/><feComposite in="color" in2="offset" operator="in" result="shade"/><feMerge><feMergeNode in="shade"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs><style>
+#v-free-shipping{{ icon_uid }} .float{animation:v-free-shipping-float 5.6s ease-in-out infinite;transform-origin:64px 64px}
+#v-free-shipping{{ icon_uid }} .tilt{animation:v-free-shipping-tilt 7s ease-in-out infinite;transform-origin:64px 64px}
+#v-free-shipping{{ icon_uid }} .pulse{animation:v-free-shipping-pulse 4.8s ease-in-out infinite}
+#v-free-shipping{{ icon_uid }} .glint{animation:v-free-shipping-glint 6.4s ease-in-out infinite}
+#v-free-shipping{{ icon_uid }} .orbit{animation:v-free-shipping-orbit 14s linear infinite;transform-origin:62px 62px}
+#v-free-shipping{{ icon_uid }} .drive{animation:v-free-shipping-drive 5s ease-in-out infinite}
+#v-free-shipping{{ icon_uid }} .speed{animation:v-free-shipping-speed 5s ease-in-out infinite}
+#v-free-shipping{{ icon_uid }} .return{animation:v-free-shipping-return 6s ease-in-out infinite;transform-origin:62px 61px}
+#v-free-shipping{{ icon_uid }} .ripple{animation:v-free-shipping-ripple 5.6s ease-out infinite;transform-origin:65px 112px}
+@keyframes v-free-shipping-float{0%,100%{transform:translateY(1px)}50%{transform:translateY(-3px)}}
+@keyframes v-free-shipping-tilt{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes v-free-shipping-pulse{0%,100%{opacity:.5}45%,60%{opacity:1}}
+@keyframes v-free-shipping-glint{0%,18%,60%,100%{opacity:.18;transform:scale(.55)}35%,42%{opacity:1;transform:scale(1)}}
+@keyframes v-free-shipping-orbit{to{transform:rotate(360deg)}}
+@keyframes v-free-shipping-drive{0%,100%{transform:translateX(-2px)}50%{transform:translateX(3px)}}
+@keyframes v-free-shipping-speed{0%,100%{opacity:.35;transform:translateX(2px)}50%{opacity:1;transform:translateX(-3px)}}
+@keyframes v-free-shipping-return{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(10deg)}}
+@keyframes v-free-shipping-ripple{0%{opacity:.65;transform:scale(.8)}75%,100%{opacity:0;transform:scale(1.5)}}
+@media(prefers-reduced-motion:reduce){#v-free-shipping{{ icon_uid }} *{animation:none!important}}
+</style><g class="drive" filter="url(#v-free-shipping-shadow{{ icon_uid }})"><path d="M20 43L37 31H80L63 43Z" fill="url(#v-free-shipping-chrome{{ icon_uid }})"/><path d="M63 43L80 31V72L63 84Z" fill="url(#v-free-shipping-side{{ icon_uid }})"/><path d="M20 43H63V84H20Z" fill="url(#v-free-shipping-ruby{{ icon_uid }})" stroke="#e46b89" stroke-width=".8"/><path d="M24 47H59V61H24Z" fill="url(#v-free-shipping-glass{{ icon_uid }})"/><path d="M30 37H70" stroke="#fff" opacity=".65"/><path d="M65 57L79 48H97L111 66V81L96 91H64Z" fill="url(#v-free-shipping-side{{ icon_uid }})" stroke="#927a89" stroke-width=".6"/><path d="M64 57H84L98 74V90H64Z" fill="url(#v-free-shipping-chrome{{ icon_uid }})"/><path d="M69 62H81L90 74H69Z" fill="url(#v-free-shipping-ice{{ icon_uid }})" stroke="#243749" stroke-width=".8"/><path d="M84 57L97 49L108 65L96 74Z" fill="url(#v-free-shipping-ruby{{ icon_uid }})"/><path d="M21 80H64V87H21Z" fill="url(#v-free-shipping-chrome{{ icon_uid }})"/><path d="M92 79H98V84H92Z" fill="#ecffff"/><path d="M68 78H76" stroke="#3b4253" stroke-width="2" stroke-linecap="round"/>
+<g><ellipse cx="38" cy="88" rx="11" ry="13" fill="#12131e"/><ellipse cx="36" cy="87" rx="8" ry="11" fill="url(#v-free-shipping-chrome{{ icon_uid }})"/><ellipse cx="36" cy="87" rx="4.5" ry="6.5" fill="url(#v-free-shipping-dark{{ icon_uid }})"/><circle cx="35" cy="86" r="2" fill="#81d8d0"/></g><g><ellipse cx="83" cy="91" rx="11" ry="13" fill="#12131e"/><ellipse cx="81" cy="90" rx="8" ry="11" fill="url(#v-free-shipping-chrome{{ icon_uid }})"/><ellipse cx="81" cy="90" rx="4.5" ry="6.5" fill="url(#v-free-shipping-dark{{ icon_uid }})"/><circle cx="80" cy="89" r="2" fill="#81d8d0"/></g><path class="speed" d="M10 58H26M8 66H22M12 74H28" fill="none" stroke="url(#v-free-shipping-ice{{ icon_uid }})" stroke-width="2.5" stroke-linecap="round"/><g class="glint" style="transform-origin:33px 36px"><path d="M33 31.1Q33.7 35.3 37.9 36Q33.7 36.7 33 40.9Q32.3 36.7 28.1 36Q32.3 35.3 33 31.1" fill="#edfffc"/></g></g></svg></span>
+        <span class="veyr-strip__copy"><strong>Free shipping</strong><small>over &euro;30</small></span>
+      </div>
+
+      <div class="veyr-strip__item" role="listitem" style="--i: 5;">
+        <span class="veyr-strip__icon"><svg xmlns="http://www.w3.org/2000/svg" id="v-returns{{ icon_uid }}" viewBox="0 0 128 128" role="img" aria-labelledby="v-returns-title{{ icon_uid }} v-returns-desc{{ icon_uid }}"><title id="v-returns-title{{ icon_uid }}">14-day returns</title><desc id="v-returns-desc{{ icon_uid }}">VEYR: polished silver and cherry-burgundy enamel, Tiffany-blue highlights. Een retourpijl die zacht heen en weer draait.</desc><defs>
+<linearGradient id="v-returns-chrome{{ icon_uid }}" x1="0" y1="0" x2=".85" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fbffff"/><stop offset=".18" stop-color="#aebbc4"/><stop offset=".34" stop-color="#f9ffff"/><stop offset=".48" stop-color="#6d7b8b"/><stop offset=".56" stop-color="#263344"/><stop offset=".74" stop-color="#beced5"/><stop offset=".9" stop-color="#ffffff"/><stop offset="1" stop-color="#657582"/></linearGradient>
+<linearGradient id="v-returns-ruby{{ icon_uid }}" x1=".12" y1="0" x2=".9" y2="1"><stop stop-color="#ff9aaf"/><stop offset=".12" stop-color="#e94b70"/><stop offset=".35" stop-color="#ad173d"/><stop offset=".64" stop-color="#720a28"/><stop offset=".81" stop-color="#390515"/><stop offset="1" stop-color="#be2b4b"/></linearGradient>
+<linearGradient id="v-returns-side{{ icon_uid }}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#591025"/><stop offset=".46" stop-color="#170e1b"/><stop offset=".8" stop-color="#852138"/><stop offset="1" stop-color="#180914"/></linearGradient>
+<linearGradient id="v-returns-ice{{ icon_uid }}" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#eefffd"/><stop offset=".32" stop-color="#b3fff4"/><stop offset=".55" stop-color="#81d8d0"/><stop offset="1" stop-color="#226b77"/></linearGradient>
+<linearGradient id="v-returns-dark{{ icon_uid }}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#55606d"/><stop offset=".42" stop-color="#141825"/><stop offset="1" stop-color="#3e2431"/></linearGradient>
+<linearGradient id="v-returns-glass{{ icon_uid }}" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="#ffffff" stop-opacity=".65"/><stop offset=".55" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<radialGradient id="v-returns-glow{{ icon_uid }}"><stop stop-color="#c8224b" stop-opacity=".3"/><stop offset="1" stop-color="#c8224b" stop-opacity="0"/></radialGradient>
+<radialGradient id="v-returns-gem{{ icon_uid }}"><stop stop-color="#f5ffff"/><stop offset=".3" stop-color="#b4fff4"/><stop offset=".7" stop-color="#57b5b9"/><stop offset="1" stop-color="#1e596a"/></radialGradient>
+<filter id="v-returns-shadow{{ icon_uid }}" x="-35%" y="-30%" width="180%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="2" result="blur"/><feOffset in="blur" dx="0" dy="4" result="offset"/><feFlood flood-color="#03020b" flood-opacity=".5" result="color"/><feComposite in="color" in2="offset" operator="in" result="shade"/><feMerge><feMergeNode in="shade"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs><style>
+#v-returns{{ icon_uid }} .float{animation:v-returns-float 5.6s ease-in-out infinite;transform-origin:64px 64px}
+#v-returns{{ icon_uid }} .tilt{animation:v-returns-tilt 7s ease-in-out infinite;transform-origin:64px 64px}
+#v-returns{{ icon_uid }} .pulse{animation:v-returns-pulse 4.8s ease-in-out infinite}
+#v-returns{{ icon_uid }} .glint{animation:v-returns-glint 6.4s ease-in-out infinite}
+#v-returns{{ icon_uid }} .orbit{animation:v-returns-orbit 14s linear infinite;transform-origin:62px 62px}
+#v-returns{{ icon_uid }} .drive{animation:v-returns-drive 5s ease-in-out infinite}
+#v-returns{{ icon_uid }} .speed{animation:v-returns-speed 5s ease-in-out infinite}
+#v-returns{{ icon_uid }} .return{animation:v-returns-return 6s ease-in-out infinite;transform-origin:62px 61px}
+#v-returns{{ icon_uid }} .ripple{animation:v-returns-ripple 5.6s ease-out infinite;transform-origin:65px 112px}
+@keyframes v-returns-float{0%,100%{transform:translateY(1px)}50%{transform:translateY(-3px)}}
+@keyframes v-returns-tilt{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes v-returns-pulse{0%,100%{opacity:.5}45%,60%{opacity:1}}
+@keyframes v-returns-glint{0%,18%,60%,100%{opacity:.18;transform:scale(.55)}35%,42%{opacity:1;transform:scale(1)}}
+@keyframes v-returns-orbit{to{transform:rotate(360deg)}}
+@keyframes v-returns-drive{0%,100%{transform:translateX(-2px)}50%{transform:translateX(3px)}}
+@keyframes v-returns-speed{0%,100%{opacity:.35;transform:translateX(2px)}50%{opacity:1;transform:translateX(-3px)}}
+@keyframes v-returns-return{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(10deg)}}
+@keyframes v-returns-ripple{0%{opacity:.65;transform:scale(.8)}75%,100%{opacity:0;transform:scale(1.5)}}
+@media(prefers-reduced-motion:reduce){#v-returns{{ icon_uid }} *{animation:none!important}}
+</style><g class="float" filter="url(#v-returns-shadow{{ icon_uid }})"><rect x="40" y="41" width="51" height="53" rx="10" fill="url(#v-returns-side{{ icon_uid }})"/><rect x="35" y="35" width="51" height="53" rx="10" fill="url(#v-returns-chrome{{ icon_uid }})"/><rect x="39" y="39" width="43" height="45" rx="7" fill="url(#v-returns-ruby{{ icon_uid }})"/><path d="M39 49H82" stroke="#f8a0b0" stroke-opacity=".6"/><path d="M49 32V43M72 32V43" stroke="url(#v-returns-chrome{{ icon_uid }})" stroke-width="5" stroke-linecap="round"/><g fill="url(#v-returns-chrome{{ icon_uid }})"><path d="M46 61L54 56H60V77H54V62L49 65Z"/><path fill-rule="evenodd" d="M68 56H75V68H79V73H75V77H69V73H60V68ZM69 63L65 68H69Z"/></g><g class="return"><path d="M30 83A44 44 0 1 0 29 33" fill="none" stroke="url(#v-returns-side{{ icon_uid }})" stroke-width="8" stroke-linecap="round" transform="translate(3 4)"/><path d="M30 83A44 44 0 1 0 29 33" fill="none" stroke="url(#v-returns-chrome{{ icon_uid }})" stroke-width="6" stroke-linecap="round"/><path d="M20 24L23 43L42 38Z" fill="url(#v-returns-ice{{ icon_uid }})" stroke="#c2fff6" stroke-width=".6"/></g><g class="glint" style="transform-origin:92px 33px"><path d="M92 28.45Q92.65 32.35 96.55 33Q92.65 33.65 92 37.55Q91.35 33.65 87.45 33Q91.35 32.35 92 28.45" fill="#edfffc"/></g></g></svg></span>
+        <span class="veyr-strip__copy"><strong>14-day returns</strong><small>try it at home</small></span>
+      </div>
+
+      <div class="veyr-strip__item" role="listitem" style="--i: 6;">
+        <span class="veyr-strip__icon"><svg xmlns="http://www.w3.org/2000/svg" id="v-tracked-delivery{{ icon_uid }}" viewBox="0 0 128 128" role="img" aria-labelledby="v-tracked-delivery-title{{ icon_uid }} v-tracked-delivery-desc{{ icon_uid }}"><title id="v-tracked-delivery-title{{ icon_uid }}">Tracked delivery</title><desc id="v-tracked-delivery-desc{{ icon_uid }}">VEYR: polished silver and cherry-burgundy enamel, Tiffany-blue highlights. Een zwevende pin met een zachte radar-ring.</desc><defs>
+<linearGradient id="v-tracked-delivery-chrome{{ icon_uid }}" x1="0" y1="0" x2=".85" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fbffff"/><stop offset=".18" stop-color="#aebbc4"/><stop offset=".34" stop-color="#f9ffff"/><stop offset=".48" stop-color="#6d7b8b"/><stop offset=".56" stop-color="#263344"/><stop offset=".74" stop-color="#beced5"/><stop offset=".9" stop-color="#ffffff"/><stop offset="1" stop-color="#657582"/></linearGradient>
+<linearGradient id="v-tracked-delivery-ruby{{ icon_uid }}" x1=".12" y1="0" x2=".9" y2="1"><stop stop-color="#ff9aaf"/><stop offset=".12" stop-color="#e94b70"/><stop offset=".35" stop-color="#ad173d"/><stop offset=".64" stop-color="#720a28"/><stop offset=".81" stop-color="#390515"/><stop offset="1" stop-color="#be2b4b"/></linearGradient>
+<linearGradient id="v-tracked-delivery-side{{ icon_uid }}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#591025"/><stop offset=".46" stop-color="#170e1b"/><stop offset=".8" stop-color="#852138"/><stop offset="1" stop-color="#180914"/></linearGradient>
+<linearGradient id="v-tracked-delivery-ice{{ icon_uid }}" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#eefffd"/><stop offset=".32" stop-color="#b3fff4"/><stop offset=".55" stop-color="#81d8d0"/><stop offset="1" stop-color="#226b77"/></linearGradient>
+<linearGradient id="v-tracked-delivery-dark{{ icon_uid }}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#55606d"/><stop offset=".42" stop-color="#141825"/><stop offset="1" stop-color="#3e2431"/></linearGradient>
+<linearGradient id="v-tracked-delivery-glass{{ icon_uid }}" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="#ffffff" stop-opacity=".65"/><stop offset=".55" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<radialGradient id="v-tracked-delivery-glow{{ icon_uid }}"><stop stop-color="#c8224b" stop-opacity=".3"/><stop offset="1" stop-color="#c8224b" stop-opacity="0"/></radialGradient>
+<radialGradient id="v-tracked-delivery-gem{{ icon_uid }}"><stop stop-color="#f5ffff"/><stop offset=".3" stop-color="#b4fff4"/><stop offset=".7" stop-color="#57b5b9"/><stop offset="1" stop-color="#1e596a"/></radialGradient>
+<filter id="v-tracked-delivery-shadow{{ icon_uid }}" x="-35%" y="-30%" width="180%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="2" result="blur"/><feOffset in="blur" dx="0" dy="4" result="offset"/><feFlood flood-color="#03020b" flood-opacity=".5" result="color"/><feComposite in="color" in2="offset" operator="in" result="shade"/><feMerge><feMergeNode in="shade"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs><style>
+#v-tracked-delivery{{ icon_uid }} .float{animation:v-tracked-delivery-float 5.6s ease-in-out infinite;transform-origin:64px 64px}
+#v-tracked-delivery{{ icon_uid }} .tilt{animation:v-tracked-delivery-tilt 7s ease-in-out infinite;transform-origin:64px 64px}
+#v-tracked-delivery{{ icon_uid }} .pulse{animation:v-tracked-delivery-pulse 4.8s ease-in-out infinite}
+#v-tracked-delivery{{ icon_uid }} .glint{animation:v-tracked-delivery-glint 6.4s ease-in-out infinite}
+#v-tracked-delivery{{ icon_uid }} .orbit{animation:v-tracked-delivery-orbit 14s linear infinite;transform-origin:62px 62px}
+#v-tracked-delivery{{ icon_uid }} .drive{animation:v-tracked-delivery-drive 5s ease-in-out infinite}
+#v-tracked-delivery{{ icon_uid }} .speed{animation:v-tracked-delivery-speed 5s ease-in-out infinite}
+#v-tracked-delivery{{ icon_uid }} .return{animation:v-tracked-delivery-return 6s ease-in-out infinite;transform-origin:62px 61px}
+#v-tracked-delivery{{ icon_uid }} .ripple{animation:v-tracked-delivery-ripple 5.6s ease-out infinite;transform-origin:65px 112px}
+@keyframes v-tracked-delivery-float{0%,100%{transform:translateY(1px)}50%{transform:translateY(-3px)}}
+@keyframes v-tracked-delivery-tilt{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes v-tracked-delivery-pulse{0%,100%{opacity:.5}45%,60%{opacity:1}}
+@keyframes v-tracked-delivery-glint{0%,18%,60%,100%{opacity:.18;transform:scale(.55)}35%,42%{opacity:1;transform:scale(1)}}
+@keyframes v-tracked-delivery-orbit{to{transform:rotate(360deg)}}
+@keyframes v-tracked-delivery-drive{0%,100%{transform:translateX(-2px)}50%{transform:translateX(3px)}}
+@keyframes v-tracked-delivery-speed{0%,100%{opacity:.35;transform:translateX(2px)}50%{opacity:1;transform:translateX(-3px)}}
+@keyframes v-tracked-delivery-return{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(10deg)}}
+@keyframes v-tracked-delivery-ripple{0%{opacity:.65;transform:scale(.8)}75%,100%{opacity:0;transform:scale(1.5)}}
+@media(prefers-reduced-motion:reduce){#v-tracked-delivery{{ icon_uid }} *{animation:none!important}}
+</style><ellipse class="ripple" cx="65" cy="112" rx="22" ry="5" stroke="#81d8d0" stroke-width="1.8" fill="none"/><g class="float" filter="url(#v-tracked-delivery-shadow{{ icon_uid }})"><path d="M61 14C41 14 27 28 27 48C27 72 61 108 61 108S95 72 95 48C95 28 81 14 61 14Z" transform="translate(5 6)" fill="url(#v-tracked-delivery-side{{ icon_uid }})" stroke="#54253b" stroke-width="1"/><path d="M61 14C41 14 27 28 27 48C27 72 61 108 61 108S95 72 95 48C95 28 81 14 61 14Z" fill="url(#v-tracked-delivery-chrome{{ icon_uid }})" stroke="#d5d6dc" stroke-width=".7"/><path d="M61 21C45 21 34 32 34 48C34 66 61 97 61 97S88 66 88 48C88 32 77 21 61 21Z" fill="url(#v-tracked-delivery-ruby{{ icon_uid }})" stroke="#f28da0" stroke-opacity=".4" stroke-width=".7"/><path d="M61 21C45 21 34 32 34 48C34 66 61 97 61 97C43 68 46 34 61 21Z" fill="url(#v-tracked-delivery-glass{{ icon_uid }})"/><circle cx="61" cy="46" r="18" fill="url(#v-tracked-delivery-chrome{{ icon_uid }})"/><circle cx="61" cy="46" r="13.3" fill="url(#v-tracked-delivery-dark{{ icon_uid }})"/><circle class="pulse" cx="61" cy="46" r="8.7" fill="url(#v-tracked-delivery-gem{{ icon_uid }})"/><circle cx="58" cy="42" r="2.5" fill="#f1fffc" opacity=".85"/><g class="glint" style="transform-origin:41px 28px"><path d="M41 23.1Q41.7 27.3 45.9 28Q41.7 28.7 41 32.9Q40.3 28.7 36.1 28Q40.3 27.3 41 23.1" fill="#edfffc"/></g></g></svg></span>
+        <span class="veyr-strip__copy"><strong>Tracked delivery</strong><small>across Europe</small></span>
+      </div>
+    </div>
+  </div>
+
+  <span class="veyr-strip__chain veyr-strip__chain--bottom" aria-hidden="true"></span>
+</div>
+
+<style>
+  .veyr-strip {
+    --veyr-strip-green: #86e49b;
+    --veyr-strip-red: #ee7468;
+    --veyr-strip-h: 104px;
+    --veyr-strip-chain-h: 22px;
+    --veyr-strip-chain-tile: 103px;
+    /* drum geometry: camera distance, drum radius, gap between items in degrees = 360 / n */
+    --veyr-strip-persp: 780px;
+    --veyr-strip-r: 300px;
+    --veyr-strip-icon: 46px;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: var(--veyr-strip-h);
+    color: #f5f5f5;
+  }
+
+  /* ---- overlay: lives inside the hero, on top of the background video ---- */
+  .veyr-strip--overlay {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+    background: transparent;
+  }
+
+  /* the only thing between the drum and the video: a soft legibility scrim */
+  .veyr-strip--overlay::before {
+    content: "";
+    position: absolute;
+    inset: -18px 0 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgba(5, 4, 4, 0) 0%,
+      rgba(5, 4, 4, 0.26) 34%,
+      rgba(5, 4, 4, 0.52) 68%,
+      rgba(5, 4, 4, 0.66) 100%
+    );
+  }
+
+  /* ---- section: standalone band, keeps its own backdrop ---- */
+  .veyr-strip--section {
+    background:
+      radial-gradient(circle at 50% 50%, rgba(154, 44, 36, 0.18) 0%, rgba(154, 44, 36, 0) 42%),
+      linear-gradient(180deg, #050505 0%, #0a0a0a 52%, #050505 100%);
+  }
+
+  .veyr-strip--section::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0.32;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: radial-gradient(circle at 50% 50%, #000 0%, transparent 74%);
+  }
+
+  /* ---- rope chains ---- */
+  .veyr-strip__chain {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: var(--veyr-strip-chain-h);
+    z-index: 2;
+    overflow: hidden;
+    pointer-events: none;
+    filter:
+      drop-shadow(0 0 10px rgba(255, 208, 140, 0.26))
+      drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
+  }
+
+  .veyr-strip__chain::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: calc(100% + var(--veyr-strip-chain-tile));
+    background-image: var(--veyr-strip-chain);
+    background-repeat: repeat-x;
+    background-size: var(--veyr-strip-chain-tile) 100%;
+    will-change: transform;
+  }
+
+  .veyr-strip__chain--top { top: 0; }
+  .veyr-strip__chain--bottom { bottom: 0; }
+
+  /* ---- the drum ---- */
+  .veyr-strip__viewport {
+    position: relative;
+    z-index: 1;
+    min-height: var(--veyr-strip-h);
+    overflow: hidden;
+    perspective: var(--veyr-strip-persp);
+    perspective-origin: 50% 50%;
+    mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
+  }
+
+  /* a warm pool of light where the front item lands: the eye goes here */
+  .veyr-strip__viewport::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(560px, 70vw);
+    height: 100%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 50%, rgba(255, 110, 80, 0.11) 0%, rgba(255, 110, 80, 0) 68%);
+  }
+
+  .veyr-strip__ring {
+    position: absolute;
+    inset: var(--veyr-strip-chain-h) 0;
+    transform-style: preserve-3d;
+  }
+
+  .veyr-strip__item {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 2px;
+    white-space: nowrap;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    /* resting state (no motion / before the keyframe takes over): the front of the drum */
+    transform: translate(-50%, -50%) rotateY(0deg) translateZ(var(--veyr-strip-r)) rotateY(0deg);
+    will-change: transform, opacity;
+  }
+
+  /* The jewel icons carry their own colour, gradients, filter and motion. This slot only
+     reserves the space and gets out of the way: no pill, no tint, no stroke override.
+     overflow stays visible because each icon's float animation lifts it a few px. */
+  .veyr-strip__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--veyr-strip-icon);
+    height: var(--veyr-strip-icon);
+    flex: 0 0 auto;
+    overflow: visible;
+  }
+
+  .veyr-strip__icon svg {
+    width: var(--veyr-strip-icon);
+    height: var(--veyr-strip-icon);
+    display: block;
+    overflow: visible;
+  }
+
+  .veyr-strip__copy {
+    display: grid;
+    gap: 3px;
+    line-height: 1;
+  }
+
+  .veyr-strip__copy strong {
+    color: #f7f7f7;
+    font-size: 13.5px;
+    font-weight: 850;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .veyr-strip__copy small {
+    color: rgba(255, 255, 255, 0.62);
+    font-size: 11.5px;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* over live video the copy needs its own contrast, not a panel behind it */
+  .veyr-strip--overlay .veyr-strip__copy strong { text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85); }
+  .veyr-strip--overlay .veyr-strip__copy small {
+    color: rgba(255, 255, 255, 0.72);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .veyr-strip__chain--top::before {
+      animation: veyrStripChain var(--veyr-strip-chain-speed) linear infinite;
+    }
+
+    .veyr-strip__chain--bottom::before {
+      animation: veyrStripChain var(--veyr-strip-chain-speed) linear infinite reverse;
+    }
+
+    /* every item runs the same orbit; the negative delay spreads them evenly around the drum */
+    .veyr-strip__item {
+      animation: veyrStripOrbit var(--veyr-strip-ticker-speed) linear infinite;
+      animation-delay: calc(var(--veyr-strip-ticker-speed) / var(--veyr-strip-n) * var(--i) * -1);
+    }
+  }
+
+  /* One revolution, right to left across the front. Perspective does the scaling: the
+     item at 0deg sits nearest the camera and reads largest; its neighbours at +-51.4deg are
+     smaller, dimmer and softly out of focus. The trailing rotateY turns each item partly back
+     towards the camera (55% of its own angle) so the drum still curves but the copy stays
+     legible; its keyframes are chosen so the tilt is symmetric on both sides and the item
+     faces the camera exactly at 0% and 100%.
+
+     Density (09-09, owner instruction "much closer together, more filled, less slow"):
+     14.3% of the cycle is exactly 51.4deg, i.e. where a neighbour actually sits, so its
+     opacity is pinned there at 0.55 instead of the old 0.06 (narrow) / 0.43 (wide). That,
+     not the geometry, is what left the bar looking empty on a phone. The blur is the depth
+     cue that lets a neighbour overlap the front item without reading as a collision.
+     One curve now serves every width; the separate narrow-screen curve, which deliberately
+     showed a single item at a time, has been retired. */
+  @keyframes veyrStripOrbit {
+    0%    { transform: translate(-50%, -50%) rotateY(0deg)    translateZ(var(--veyr-strip-r)) rotateY(0deg);     opacity: 1;    filter: brightness(1.12) blur(0); }
+    8%    { opacity: 0.86; filter: brightness(1.04) blur(0.42px); }
+    14.3% { opacity: 0.55; filter: brightness(0.94) blur(1.2px); }
+    20%   { opacity: 0.14; filter: brightness(0.9) blur(1.68px); }
+    24%   { opacity: 0; }
+    25%   { transform: translate(-50%, -50%) rotateY(-90deg)  translateZ(var(--veyr-strip-r)) rotateY(49.5deg);  opacity: 0; }
+    50%   { transform: translate(-50%, -50%) rotateY(-180deg) translateZ(var(--veyr-strip-r)) rotateY(99deg);    opacity: 0; }
+    75%   { transform: translate(-50%, -50%) rotateY(-270deg) translateZ(var(--veyr-strip-r)) rotateY(310.5deg); opacity: 0; }
+    76%   { opacity: 0; }
+    80%   { opacity: 0.14; filter: brightness(0.9) blur(1.68px); }
+    85.7% { opacity: 0.55; filter: brightness(0.94) blur(1.2px); }
+    92%   { opacity: 0.86; filter: brightness(1.04) blur(0.42px); }
+    100%  { transform: translate(-50%, -50%) rotateY(-360deg) translateZ(var(--veyr-strip-r)) rotateY(360deg);   opacity: 1;    filter: brightness(1.12) blur(0); }
+  }
+
+  @keyframes veyrStripChain {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(calc(var(--veyr-strip-chain-tile) * -1), 0, 0); }
+  }
+
+  /* keep this breakpoint in sync with veyr-hero.liquid — the hero reserves
+     --veyr-hero-strip px of padding for this strip, so both must switch together */
+  @media screen and (max-width: 640px) {
+    .veyr-strip {
+      --veyr-strip-h: 84px;
+      --veyr-strip-chain-h: 18px;
+      --veyr-strip-chain-tile: 84px;
+      --veyr-strip-persp: 720px;
+      --veyr-strip-r: 190px;
+      --veyr-strip-icon: 36px;
+    }
+
+    /* a narrow fade only: at 22% the neighbours dissolved before they could be read,
+       which is what made the bar look empty on a phone */
+    .veyr-strip__viewport {
+      mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+    }
+
+    .veyr-strip__viewport::after {
+      width: 86vw;
+    }
+
+    .veyr-strip__item { gap: 8px; }
+
+    .veyr-strip__copy strong {
+      font-size: 10.2px;
+      letter-spacing: 0.1em;
+    }
+
+    .veyr-strip__copy small {
+      font-size: 8.8px;
+      letter-spacing: 0.03em;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .veyr-strip__chain::before,
+    .veyr-strip__item {
+      animation: none !important;
+      transition-duration: 0.01ms !important;
+    }
+
+    /* the jewel icons animate themselves from inside their own <style>; that motion has
+       to stop here too, or reduced motion would still get seven moving things */
+    .veyr-strip__icon svg,
+    .veyr-strip__icon svg * {
+      animation: none !important;
+      transition-duration: 0.01ms !important;
+    }
+
+    /* the drum flattens into a plain, fully legible row you can scroll */
+    .veyr-strip__viewport {
+      perspective: none;
+      mask-image: none;
+      overflow-x: auto;
+      scrollbar-width: none;
+      display: flex;
+      align-items: center;
+    }
+
+    .veyr-strip__viewport::-webkit-scrollbar {
+      display: none;
+    }
+
+    .veyr-strip__viewport::after {
+      display: none;
+    }
+
+    .veyr-strip__ring {
+      position: static;
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      padding: 0 24px;
+      width: max-content;
+      transform: none;
+    }
+
+    .veyr-strip__item {
+      position: static;
+      transform: none;
+      opacity: 1;
+      will-change: auto;
+    }
+  }
+</style>
+
+<script>
+  /* A scroll container with no focusable content cannot be reached by keyboard (WCAG 2.1.1).
+     At reduced motion the drum flattens into a horizontally scrolling row, so that row needs
+     a tab stop — but only while it can really be scrolled, so the animated drum (which clips
+     with overflow:hidden) adds no useless stop. Re-checked on resize, on a reduced-motion
+     change and once the fonts have settled. */
+  (function () {
+    var sync = function () {
+      var list = document.querySelectorAll('.veyr-strip__viewport');
+      for (var i = 0; i < list.length; i++) {
+        var vp = list[i];
+        var ox = getComputedStyle(vp).overflowX;
+        var scrollable = (ox === 'auto' || ox === 'scroll') && vp.scrollWidth > vp.clientWidth + 1;
+        if (scrollable) {
+          vp.setAttribute('tabindex', '0');
+          vp.setAttribute('role', 'group');
+        } else {
+          vp.removeAttribute('tabindex');
+          vp.removeAttribute('role');
+        }
+      }
+    };
+
+    sync();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(sync);
+    }
+
+    if (!window.veyrStripA11yBound) {
+      window.veyrStripA11yBound = true;
+      window.addEventListener('resize', sync, { passive: true });
+      if (window.matchMedia) {
+        var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+        if (mq.addEventListener) {
+          mq.addEventListener('change', sync);
+        } else if (mq.addListener) {
+          mq.addListener(sync);
+        }
+      }
+    }
+  })();
+</script>
