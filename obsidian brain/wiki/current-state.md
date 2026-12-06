@@ -8,14 +8,14 @@ type: current-state
 status: current
 confidence: confirmed
 updated: 2026-12-06
-verified_at: 2026-12-06T14:55:00Z
+verified_at: 2026-12-06T15:25:00Z
 verified_scopes:
   git_remote: 2026-08-24T08:40:47+02:00
   target_theme: 2026-09-02T15:36:00Z
   fable_theme: 2026-09-07T23:42:00Z
   installed_apps: 2026-08-22
   higgsfield_account: 2026-09-20
-  themes: 2026-12-06T14:55:00Z
+  themes: 2026-12-06T15:25:00Z
   shopify_admin: 2026-09-02T12:18:00Z
   public_storefront: 2026-09-02T12:21:00Z
   catalog: 2026-09-02T12:20:00Z

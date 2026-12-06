@@ -6,6 +6,13 @@ Eén AURELIS-lus zweeft boven haar echte spiegelbeeld in donker Tiffany-blauw wa
 
 ![v12 in de draft, mobiel 375 px, Gold / Emerald Green](beelden/v12-draft-mobiel-goud-groen.jpg)
 
+## v14 (06-12) — rotsen verder naar binnen en scherper, veel meer sterren en vallende sterren
+
+Serhats vervolg: rotsen verder naar binnen en realistischer/scherper; ketting "uit het frame"; USP's even breed; meer vallende sterren en sterren achter de AURELIS-sectie. Uitvoering: atlas v6 (render 1400 px / 160 samples, 2025 × 2460, 484 kB; 13 rotsstekels en 3 satellieten per kristal), mobiel ndc ±0,7; sterren in drie lagen (stof, dicht, grote met kruisglinstering) en drie overlappende vallende-sterstromen (`sky.js`); strip: ketting terug op `top: 0` (de verschuiving van v13 zette hem op desktop los van de band, want daar loopt de film door tot onder de strip), de naad op telefoon weggewerkt met een hogere, steilere donkere overgang, items vaste breedte (260 px desktop, 164 px mobiel) met wrapbare titel. Posters v14 q 0,88 (mobiel 164–180 kB, desktop 219–241 kB: zwaarder dan v13, LCP op traag mobiel nameten). Template `index-3d-06-12-v14.json` (27.268 B), bundel v13 (643.606 B), strip 24.567 B md5 `8ed21f4b…`. Draft-preview 375 px: bundel v13, atlas v6, posters v14 geladen. Niet getest: echte iPhone, desktop in de draft zelf.
+
+![v14 mobiel](beelden/v14-draft-mobiel.jpg)
+![v14 poster](beelden/v14-poster-mobiel.jpg)
+
 ## v13 (06-12) — ruwere rotsen met zachte uitsnede, zon op de horizon, ketting over de naad, nieuwe globe
 
 Serhats vragen (06-12, drie beelden): de ketting boven de USP-strip over de naad met de hero leggen; een nieuwe globe met "VEYR JEWELRY" die rondom draait zonder rode lijn door de tekst; USP-teksten groter en dichter op elkaar; de rotsvervaging "te hard te zien" en de rotsen "te glad en recht"; en de zon "net 2 px boven de waterhorizon" omdat de lijn onder de zon te hard bleef.

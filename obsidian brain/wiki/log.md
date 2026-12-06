@@ -716,3 +716,7 @@ Uitrol 06-12 00:57Z in draft `211644678478`, MAIN onaangeraakt (`updatedAt` 2026
 ## [2026-12-06] build | AURELIS DREMPEL v13 + hero-strip: ruwere rotsen, zon op de horizon, ketting over de naad, nieuwe globe
 
 Serhats drie beelden: ketting over de hero/strip-naad, nieuwe globe met rondlopende "VEYR JEWELRY"-tekst zonder rode lijn, USP's groter en dichter, rotsvervaging te hard en rotsen te glad, zon 2 px boven de waterrand. Uitgevoerd in draft `211644678478`; MAIN onaangeraakt. Template teruggelezen (`d81a46f3…`), strip `5cee825b…`; bundel v12, rotsatlas v5, 40 posters v13 en globe-ribbon v2 READY. Ontdekt: Serhat had `sale_on` aangezet (09:08Z); bewaard, niet door mij gewijzigd. Niet getest op een echte iPhone.
+
+## [2026-12-06] build | AURELIS DREMPEL v14: rotsen scherper en dieper naar binnen, meer sterren en vallende sterren, strip-ketting terug in het kader
+
+Vervolg op v13: atlas v6 (1400 px, 160 samples), mobiele rotsen naar ±0,7, drie sterlagen en drie vallende-sterstromen, strip met vaste itembreedte en de ketting terug op `top: 0` (naad nu via gradient), posters v14 (zwaarder). Draft `211644678478` bijgewerkt (template 27.268 B, strip 24.567 B), MAIN onaangeraakt; niet op een echte iPhone getest.

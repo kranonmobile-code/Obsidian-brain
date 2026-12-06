@@ -303,7 +303,7 @@ def partij(naam, spec, matK, matR):
     Rx = random.Random(spec['zaad'] * 31)
     ext = []
     for k in spec['kristallen']:
-        for t in range(2):
+        for t in range(3):
             ext.append((k[0] + Rx.uniform(-0.016, 0.016), k[1] + Rx.uniform(-0.012, 0.012),
                         k[2] * Rx.uniform(0.38, 0.6), k[3] * Rx.uniform(0.22, 0.42),
                         Rx.choice((-1, 1)) * Rx.uniform(28, 62), Rx.uniform(-30, 30),
@@ -311,7 +311,7 @@ def partij(naam, spec, matK, matR):
                         100 + len(ext) + spec['zaad']))
     kr = [kristal(k, matK) for k in list(spec['kristallen']) + ext]
     stekels = []
-    for i in range(9):
+    for i in range(13):
         sx = Rx.uniform(min(b[0] - b[2] / 2 for b in spec['blokken']), max(b[0] + b[2] / 2 for b in spec['blokken']))
         sw = Rx.uniform(0.011, 0.024)
         stekels.append((sx, Rx.uniform(-0.012, 0.03), sw, sw * Rx.uniform(0.6, 1.0),

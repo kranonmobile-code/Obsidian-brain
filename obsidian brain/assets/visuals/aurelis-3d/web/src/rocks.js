@@ -36,9 +36,9 @@ export const ROCK_TINT = {
 // rotsen-atlas.json van die bouwstap; een nieuwe atlas vraagt nieuwe waarden
 // (dev.js leest de json zelf in).
 export const ROCK_ATLAS = {
-  links: { rect: [0, 0.5544554, 0.8401114, 0.4455446], w: 0.3220208, h: 0.1922324, voet: -0.012 },
-  rechts: { rect: [0, 0.1980198, 1, 0.3564356], w: 0.3418461, h: 0.1371081, voet: -0.012 },
-  ver: { rect: [0, 0, 0.7626741, 0.1980198], w: 0.3857192, h: 0.1126650, voet: -0.012 },
+  links: { rect: [0, 0.5528455, 0.9111111, 0.4471545], w: 0.3224587, h: 0.1922324, voet: -0.012 },
+  rechts: { rect: [0, 0.195122, 1, 0.3577236], w: 0.3155316, h: 0.1371081, voet: -0.012 },
+  ver: { rect: [0, 0, 0.8251852, 0.195122], w: 0.3921212, h: 0.112665, voet: -0.012 },
 };
 
 /** Zet de atlasmaten uit rotsen-atlas.json (bouwstap) in ROCK_ATLAS. */

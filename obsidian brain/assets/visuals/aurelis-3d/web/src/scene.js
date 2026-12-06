@@ -133,7 +133,7 @@ export const ROCK_PLACE = {
   // (knip 0,265); ver: twee stukken tussen scherven, 0,305-0,572 en 0,552-0,83
   // mobiel rechts pas na de eerste, naar links hellende scherf (u 0,30-0,39):
   // die stond achter de rand van de lus
-  M: { asp: 375 / 442, gloed: 0.0, items: [[-0.8, -0.42, 0.95, 0, 0.78], [0.8, -0.6, 1.1, 0.22, 1], null, null] },
+  M: { asp: 375 / 442, gloed: 0.0, items: [[-0.7, -0.42, 0.95, 0, 0.74], [0.7, -0.6, 1.1, 0.26, 1], null, null] },
   // (v5) desktop: twee volle partijen die de lus omlijsten, de verre
   // zeestapels als twee kleine groepjes (geknipt) in plaats van een rij
   D: { asp: 16 / 9, gloed: 0.0, items: [[-0.78, -0.45, 1.15, 0, 0.635], [0.82, -0.65, 1.3, 0.265, 1], [-0.55, -3.0, 1.7, 0.305, 0.572], [0.58, -3.4, 1.9, 0.552, 0.83]] },

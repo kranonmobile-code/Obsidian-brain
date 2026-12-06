@@ -226,42 +226,56 @@ const FRAG = /* glsl */`
   // de site erboven en zakt dan pas de zonsondergang in. Koel wit tegen het
   // rood, klein, en elk met een eigen trage fonkeling. Niet achter wolken, niet
   // in de gloed, niet in de spiegeling.
-  float sterren(vec3 d) {
-    vec2 uv = vec2(atan(d.x, -d.z), asin(clamp(d.y, -1.0, 1.0))) * 190.0;
+  // (v14) Serhat: "meer vallende sterren en sterren in de achtergrond". Drie
+  // lagen: fijn en dicht (stof), de oude laag met meer sterren, en een
+  // zeldzame grote laag met een kruisvormige glinstering. Vallende sterren:
+  // drie onafhankelijke stromen die elkaar overlappen.
+  float sterLaag(vec3 d, float schaal, float dichtheid, float grootte, float seed) {
+    vec2 uv = vec2(atan(d.x, -d.z), asin(clamp(d.y, -1.0, 1.0))) * schaal;
     vec2 i = floor(uv), f = fract(uv);
-    float h = skH(i + 0.37);
-    if (h < 0.94) return 0.0;
-    vec2 p = vec2(skH(i + 7.1), skH(i + 3.3)) * 0.6 + 0.2;
-    float r = length(f - p);
-    float sz = 0.07 + 0.11 * skH(i + 1.7);
-    float tw = 0.55 + 0.45 * sin(uStarT * (0.6 + 1.8 * skH(i + 9.2)) + 6.283 * skH(i + 4.4));
-    return smoothstep(sz, 0.0, r) * tw * (0.3 + 0.7 * pow(skH(i + 2.2), 2.0));
+    float h = skH(i + 0.37 + seed);
+    if (h < dichtheid) return 0.0;
+    vec2 p = vec2(skH(i + 7.1 + seed), skH(i + 3.3 + seed)) * 0.6 + 0.2;
+    vec2 q = f - p;
+    float r = length(q);
+    float sz = grootte * (0.6 + 0.9 * skH(i + 1.7 + seed));
+    float tw = 0.55 + 0.45 * sin(uStarT * (0.6 + 1.8 * skH(i + 9.2 + seed)) + 6.283 * skH(i + 4.4 + seed));
+    float kern = smoothstep(sz, 0.0, r);
+    float kruis = grootte > 0.12 ? 0.5 * smoothstep(sz * 3.2, 0.0, min(abs(q.x), abs(q.y)) * 6.0 + r) * smoothstep(sz * 6.0, 0.0, r) : 0.0;
+    return (kern + kruis) * tw * (0.3 + 0.7 * pow(skH(i + 2.2 + seed), 2.0));
   }
-  // af en toe een vallende ster: hoog, kort, schuin naar de horizon
-  float meteoor(vec3 d) {
-    float per = 13.0;
+  float sterren(vec3 d) {
+    return sterLaag(d, 190.0, 0.86, 0.15, 0.0)
+         + 0.7 * sterLaag(d, 420.0, 0.82, 0.12, 11.0)
+         + 1.5 * sterLaag(d, 85.0, 0.955, 0.20, 23.0);
+  }
+  // vallende ster: hoog, kort, schuin naar de horizon
+  float meteoorStroom(vec3 d, float per, float kans, float duur, float seed) {
     float k = floor(uStarT / per);
     float t = uStarT - k * per;
-    if (t > 0.75 || skH(vec2(k, 1.3)) < 0.35) return 0.0;
+    if (t > duur || skH(vec2(k, 1.3 + seed)) < kans) return 0.0;
     vec2 a = vec2(atan(d.x, -d.z), asin(clamp(d.y, -1.0, 1.0)));
-    vec2 s0 = vec2(mix(-0.35, 0.35, skH(vec2(k, 2.1))), mix(0.13, 0.19, skH(vec2(k, 5.7))));
-    vec2 dir = normalize(vec2(skH(vec2(k, 8.3)) < 0.5 ? -1.0 : 1.0, -0.42));
-    float u = t / 0.75;
-    vec2 kop = s0 + dir * 0.16 * u;
+    vec2 s0 = vec2(mix(-0.55, 0.55, skH(vec2(k, 2.1 + seed))), mix(0.10, 0.22, skH(vec2(k, 5.7 + seed))));
+    vec2 dir = normalize(vec2(skH(vec2(k, 8.3 + seed)) < 0.5 ? -1.0 : 1.0, -mix(0.25, 0.6, skH(vec2(k, 3.9 + seed)))));
+    float u = t / duur;
+    vec2 kop = s0 + dir * 0.2 * u;
     vec2 v = a - kop;
     float langs = dot(v, -dir);
     float dw = abs(v.x * dir.y - v.y * dir.x);
-    float staart = 0.05 * (1.0 - u * 0.4);
+    float staart = 0.075 * (1.0 - u * 0.4);
     float sp = clamp(langs / staart, 0.0, 1.0);
-    float breed = mix(0.0009, 0.0003, sp);           // dun uitlopende staart
-    float m = smoothstep(breed, 0.0, dw) * pow(1.0 - sp, 2.2) * step(-0.0015, langs);
-    m += 0.6 * exp(-dot(v, v) / 0.0000025);            // gloeiende kop
+    float breed = mix(0.0011, 0.0003, sp);
+    float m = smoothstep(breed, 0.0, dw) * pow(1.0 - sp, 2.0) * step(-0.0015, langs);
+    m += 0.8 * exp(-dot(v, v) / 0.000004);
     return m * sin(3.1416 * u);
+  }
+  float meteoor(vec3 d) {
+    return meteoorStroom(d, 5.3, 0.15, 0.8, 0.0) + meteoorStroom(d, 7.9, 0.2, 0.9, 40.0) + meteoorStroom(d, 11.3, 0.1, 0.7, 80.0);
   }
   void main() {
     vec3 c = skyCol(vDir);
     float el = vDir.y;
-    float nacht = smoothstep(0.02, 0.05, el) * (1.0 - gSkyCov) * (1.0 - uRefl);
+    float nacht = smoothstep(0.012, 0.04, el) * (1.0 - gSkyCov) * (1.0 - uRefl);
     vec3 koel = vec3(0.78, 0.86, 1.0);
     c += koel * (sterren(vDir) * 2.6 * uStars + meteoor(vDir) * 3.0 * uMeteor) * nacht;
     gl_FragColor = vec4(c, 1.0);

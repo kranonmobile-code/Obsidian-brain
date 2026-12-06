@@ -154,7 +154,8 @@
     --veyr-strip-chain-h: 22px;
     --veyr-strip-chain-tile: 103px;
     /* belt geometry: cylinder radius, camera distance, the hole the globe sits in */
-    --veyr-strip-r: min(66vw, 1200px);
+    --veyr-strip-r: clamp(902px, 50vw, 960px);
+    --veyr-strip-item-w: 260px;
     --veyr-strip-persp: calc(var(--veyr-strip-r) * 2.6);
     --veyr-strip-icon: 38px;
     --veyr-strip-gap: 104px;
@@ -182,14 +183,16 @@
   .veyr-strip--overlay::before {
     content: "";
     position: absolute;
-    inset: -18px 0 0;
+    /* (v14) the film ends at the strip's top edge on phones and used to leave a hard
+       line there: the fade now starts 46px higher and is already near-opaque at that edge */
+    inset: -46px 0 0;
     z-index: -1;
     pointer-events: none;
     background: linear-gradient(
       180deg,
       rgba(8, 2, 4, 0) 0%,
-      rgba(14, 3, 6, 0.42) 22%,
-      rgba(16, 3, 7, 0.8) 42%,
+      rgba(12, 3, 5, 0.5) 16%,
+      rgba(14, 3, 6, 0.84) 30%,
       rgba(14, 2, 6, 0.9) 100%
     );
   }
@@ -228,9 +231,7 @@
     will-change: transform;
   }
 
-  /* (v13) the hero film ends exactly where the strip starts and left a thin dark seam;
-     the top rope now sits half over that edge and covers it */
-  .veyr-strip__chain--top { top: calc(var(--veyr-strip-chain-h) * -0.5); }
+  .veyr-strip__chain--top { top: 0; }
   .veyr-strip__chain--bottom { bottom: 0; }
 
   /* ---- the belt ---- */
@@ -262,6 +263,8 @@
     align-items: center;
     gap: 10px;
     padding: 0 2px;
+    width: var(--veyr-strip-item-w);
+    box-sizing: border-box;
     white-space: nowrap;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
@@ -291,18 +294,19 @@
 
   .veyr-strip__copy strong {
     color: #f7f2ef;
-    font-size: 15.5px;
+    font-size: 14.5px;
     font-weight: 850;
-    letter-spacing: 0.11em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    white-space: nowrap;
+    line-height: 1.1;
+    white-space: normal;
   }
 
   .veyr-strip__copy small {
     color: rgba(255, 236, 232, 0.66);
-    font-size: 12.5px;
+    font-size: 11.5px;
     font-weight: 650;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     white-space: nowrap;
   }
@@ -436,7 +440,8 @@
       --veyr-strip-h: 84px;
       --veyr-strip-chain-h: 18px;
       --veyr-strip-chain-tile: 84px;
-      --veyr-strip-r: 125vw;
+      --veyr-strip-r: 153vw;
+      --veyr-strip-item-w: 164px;
       --veyr-strip-persp: calc(var(--veyr-strip-r) * 2.4);
       --veyr-strip-icon: 28px;
       --veyr-strip-gap: 50px;
@@ -454,7 +459,7 @@
     .veyr-strip__copy { gap: 3px; }
 
     .veyr-strip__copy strong {
-      max-width: 112px;
+      max-width: 131px;
       font-size: 11px;
       line-height: 1.12;
       letter-spacing: 0.09em;
@@ -462,8 +467,8 @@
     }
 
     .veyr-strip__copy small {
-      font-size: 8.8px;
-      letter-spacing: 0.06em;
+      font-size: 8.4px;
+      letter-spacing: 0.04em;
     }
   }
 
