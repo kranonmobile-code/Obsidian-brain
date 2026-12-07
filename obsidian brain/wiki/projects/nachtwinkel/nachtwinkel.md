@@ -1,11 +1,11 @@
 ---
-tags: [nachtwinkel, project, parked]
+tags: [nachtwinkel, project]
 project_id: serhat-second-brain
 knowledge_id: nachtwinkel-hub
 type: project
 status: current
-project_phase: geparkeerd
-updated: 2026-08-22
+project_phase: gerichte-ui-iteratie
+updated: 2026-12-08
 owner: Serhat
 fact_carrier: true
 lookup: true
@@ -15,9 +15,21 @@ authority_for:
   - nightcoins-loyalty-rules
 ---
 
-# 🌙 Nachtwinkel Herentals — app (geparkeerd)
+# 🌙 Nachtwinkel Herentals — app
 
-> **Status: geparkeerd tot VEYR gelanceerd is** (beslissing 2026-08-03, [[decisions]]). Doel blijft: published vóór ±2 sep 2026 — haalbaarheid herbeoordelen na VEYR-launch ([[goals-2026]]).
+## Actuele app en navigatie-opdracht — 2026-12-08
+
+Serhat vraagt de onderste paginaselector vloeiend te animeren zoals zijn referentievideo, met behoud van de bestaande iconen, kleur en huisstijl. Deze gerichte UI-opdracht is actief; de augustusplanning hieronder is historisch en bewijst geen actuele app- of launchstatus. De oudere zwart/wit/rood-werkbaseline wijkt af van de gecontroleerde appcode: de huidige navigatie gebruikt zwart en `#c8ff00`. Voor deze opdracht is de bestaande appstijl behouden.
+
+**Gemeten bronbasis:** Vercel-project `nachtwinkel-herentals` onder team Serhat Sahin, productie-deployment `dpl_Gu2sJztaUVnGBD1wNAchBJGcSQZ7` = READY. Homepage: `https://nachtwinkel-herentals.vercel.app`; admin is een aparte pagina binnen dezelfde app. Het bouwpakket en vier relevante publiek geserveerde bestanden kwamen op 08-12 overeen. Receipt en pakketcontrole: `nachtwinkel-updates/nav-motion/README.md` op de repositoryroot. Dit zegt niets over correcte betalingen of alle bedrijfsflows.
+
+**Status `in-draft`:** afgeronde codepatch met veerbeweging, vloeiende inkeping, opkomende neonknop en kleine iconanimaties. De vijf originele SVG's, labels en paginarouter zijn behouden. Onderbroken animaties, reduced motion, badge en navigatieroutes zijn met de echte appcode in DOM-tests gecontroleerd. Acht controleblokken groen; breedtes zijn gesimuleerde geometrie, geen browserrenderbewijs. Windows-browserbediening leverde onbruikbare venstergeometrie; visuele preview en fysieke iPhone-Safari-test staan nog open. Geen externe publicatie of wijziging van winkelgegevens.
+
+**Volgende stap:** preview beoordelen, de weergave op iPhone controleren en daarna afzonderlijk over publicatie beslissen. Bronvideo en ongewijzigde SHA-256-receipt: `sources/nachtwinkel/nav-reference-2026-12-08.mov` en `.json` → [[sources]].
+
+
+
+> **Historische planning 03-08: geparkeerd tot VEYR gelanceerd is** (beslissing 2026-08-03, [[decisions]]). Doel blijft: published vóór ±2 sep 2026 — haalbaarheid herbeoordelen na VEYR-launch ([[goals-2026]]).
 > **Mastercontext ingested 2026-08-06**: `sources/nachtwinkel-mastercontext-2026-08-03.md` (v3 aug 2026) — het volledige product-, loyalty- en gameontwerp. Deze pagina is de distillatie; game-detail → [[nachtwinkel-game]].
 > **Fase 0-prototype gebouwd 2026-08-06** (op Serhat's expliciete vraag, dezelfde dag): volledig speelbare demo van alle drie lagen in `nachtwinkel-prototype/` op de projectroot (index.html + styles.css + app.js, geen dependencies) — dubbelklik `index.html` of `node server.js` → localhost:8123. NightCoins/coupons gesimuleerd (prototype-regel §12.2); alle aannames in-app onder Profiel → "Over deze demo". Adversarieel gereviewd (20 subagents): 11 bevindingen gefixt, o.a. NC-tegoed-bank tegen capverlies en offline-pad voor achtergrond-gaps.
 > **v2 (zelfde dag): gamified UI** met 19 Higgsfield-assets (Recraft V4.1; scène, upgrade-art, mascotte, currencies — in `nachtwinkel-prototype/assets/gen/`), mockup-patronen (HUD-pills, COLLECT, missiekaarten, daily login) en NW-maanlogo uit de vorige app-build. §11.3-verboden (Gems/Energy/24-7/NC-per-sec) bewust NIET overgenomen; economie identiek aan v1.

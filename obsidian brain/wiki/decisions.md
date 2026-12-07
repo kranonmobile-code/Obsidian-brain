@@ -4,7 +4,7 @@ project_id: serhat-second-brain
 knowledge_id: core-decisions
 type: decision-log
 status: current
-updated: 2026-08-24
+updated: 2026-12-08
 owner: Serhat
 fact_carrier: false
 lookup: true
@@ -22,6 +22,7 @@ lookup: true
 
 | Datum | Beslissing | Waarom |
 |---|---|---|
+| 2026-12-08 | **Nachtwinkel-paginaselector krijgt beweging naar de aangeleverde video, met behoud van bestaande iconen, kleur en huisstijl** | Serhats expliciete UI-opdracht. De bestaande appcode is de visuele basis; bouw/preview zijn toegestaan, publicatie blijft afzonderlijk. Uitvoering en testgrenzen → [[nachtwinkel]]. |
 | 2026-08-02 | Obsidian-vault = tweede brein via MCP (`mcp-remote`-bridge, poort 27123, HTTP) | Desktop-config accepteert alleen stdio; HTTPS-poort heeft self-signed cert. Details in Claude-memory. |
 | 2026-08-03 | **VEYR eerst, nachtwinkel geparkeerd** | Serhat's expliciete keuze; 4 weken is te kort voor twee launches tegelijk. |
 | 2026-08-03 | Brein-structuur: `CLAUDE.md` op projectroot (auto-load) + `wiki/` in de vault (graph-viewable) | CLAUDE.md wordt alleen vanaf de projectroot automatisch geladen; de wiki moet in de vault voor de Obsidian-graph. |
