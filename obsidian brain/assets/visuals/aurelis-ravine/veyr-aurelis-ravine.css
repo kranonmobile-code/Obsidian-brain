@@ -1,0 +1,440 @@
+/* VEYR — AURELIS "Ravine" colour chooser.
+
+   De film is de achtergrond van de hele sectie; kop, swatches, maat en
+   slide-to-add liggen er als laag bovenop.
+
+   Waar die laag mag staan is niet vrij te kiezen. Gemeten op het kader:
+   de armband beslaat horizontaal 25-74% en verticaal 30-60%. Een tekstkolom
+   links zou dus precies op het linkeruiteinde van de armband vallen, en in
+   de linkerbovenhoek hangt bovendien het rode blad. De enige werkelijk lege
+   en donkere zones zijn de mistband bovenaan en de waterband onderaan.
+   Daarom: kop boven, bediening onder, en de middenrij blijft leeg voor het
+   juweel. De sluier dimt alleen die twee banden en laat 32-56% volledig
+   ongemoeid, zodat het product nooit door een grijze laag wordt gehaald. */
+
+.veyr-rav-section {
+  background: #04070a;
+  color: #d9dde2;
+}
+
+.veyr-rav {
+  display: block;
+}
+
+.veyr-rav__stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  min-height: 560px;
+  max-height: 780px;
+  overflow: hidden;
+  background: #04070a;
+}
+
+/* --------------------------------------------------------------- de film */
+
+.veyr-rav__film {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.veyr-rav__frame {
+  position: absolute;
+  inset: 0;
+}
+
+.veyr-rav__poster,
+.veyr-rav__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Both masters sit stacked; only the active one is opaque. The dissolve
+   duration is set from the section setting at switch time. */
+.veyr-rav__video {
+  opacity: 0;
+  transition: opacity .35s linear;
+  pointer-events: none;
+}
+
+.veyr-rav__video.is-active { opacity: 1; }
+.veyr-rav__poster { z-index: 1; transition: opacity .2s linear; }
+.veyr-rav__poster.is-hidden { opacity: 0; }
+.veyr-rav__video { z-index: 2; }
+.veyr-rav__video.is-active { z-index: 3; }
+
+.veyr-rav__veil {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(4, 7, 10, .86) 0%,
+    rgba(4, 7, 10, .58) 12%,
+    rgba(4, 7, 10, .12) 24%,
+    rgba(4, 7, 10, 0) 32%,
+    rgba(4, 7, 10, 0) 56%,
+    rgba(4, 7, 10, .38) 66%,
+    rgba(4, 7, 10, .82) 80%,
+    rgba(4, 7, 10, .96) 100%
+  );
+}
+
+/* ---------------------------------------------------------------- de laag */
+
+.veyr-rav__overlay {
+  position: relative;
+  z-index: 6;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: clamp(20px, 2.6vw, 40px) clamp(16px, 4vw, 48px);
+}
+
+.veyr-rav__head { grid-row: 1; max-width: 46ch; }
+.veyr-rav__controls { grid-row: 3; display: grid; gap: 10px; }
+
+.veyr-rav__eyebrow {
+  margin: 0 0 6px;
+  font-size: 11px;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: #aab0b7;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, .7);
+}
+
+.veyr-rav__title {
+  margin: 0 0 6px;
+  font-size: clamp(22px, 3.2vw, 38px);
+  line-height: 1.08;
+  font-weight: 500;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, .8);
+}
+
+.veyr-rav__desc {
+  margin: 0 0 10px;
+  max-width: 46ch;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #aab0b7;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, .75);
+}
+
+.veyr-rav__price {
+  margin: 0 0 10px;
+  font-size: clamp(16px, 2vw, 20px);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, .8);
+}
+
+.veyr-rav__colourline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, .8);
+}
+
+.veyr-rav__colourline-key { color: #aab0b7; }
+.veyr-rav__colourline-dash { color: #6a7078; }
+.veyr-rav__colourline-value { color: #f2f4f6; }
+
+/* --------------------------------------------------------------- swatches */
+
+/* Op de film moeten de knoppen hun eigen ondergrond houden, anders zakt de
+   tekst weg in het water eronder. */
+.veyr-rav__swatches {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.veyr-rav__swatch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 10px;
+  background: rgba(8, 11, 15, .62);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color .18s ease, background .18s ease;
+}
+
+.veyr-rav__swatch:hover { border-color: rgba(255, 255, 255, .34); }
+
+.veyr-rav__swatch[aria-checked='true'] {
+  border-color: #d65543;
+  background: rgba(24, 13, 11, .82);
+}
+
+.veyr-rav__swatch[data-unmapped='true'],
+.veyr-rav__swatch[data-soldout='true'] { opacity: .55; }
+
+.veyr-rav__swatch-chip {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--veyr-rav-swatch, #888);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28);
+}
+
+.veyr-rav__swatch-label { font-size: 12px; line-height: 1.2; }
+
+.veyr-rav__swatch-note {
+  margin-left: auto;
+  font-size: 10px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #aab0b7;
+}
+
+/* ------------------------------------------------------------------ steps */
+
+.veyr-rav__steps { display: flex; gap: 5px; margin: 0; }
+
+.veyr-rav__step {
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, .18);
+  transition: background .2s ease;
+}
+
+.veyr-rav__step[data-passed] { background: rgba(255, 255, 255, .34); }
+.veyr-rav__step[data-active] { background: #d65543; }
+
+/* ------------------------------------------------------------------ sizes */
+
+.veyr-rav__sizes { margin: 0; padding: 0; border: 0; }
+
+.veyr-rav__sizes-legend {
+  padding: 0;
+  margin: 0 0 6px;
+  font-size: 11px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: #aab0b7;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, .7);
+}
+
+.veyr-rav__sizes-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.veyr-rav__size {
+  min-width: 72px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 10px;
+  background: rgba(8, 11, 15, .62);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: inherit;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+.veyr-rav__size[aria-checked='true'] { border-color: #d65543; background: rgba(24, 13, 11, .82); }
+.veyr-rav__size[data-unavailable] { opacity: .45; text-decoration: line-through; }
+
+/* ------------------------------------------------------------------ slide */
+
+.veyr-rav__cta-wrap--replaced { display: none; }
+
+.veyr-rav__slide { margin: 0; }
+
+.veyr-rav__track {
+  position: relative;
+  height: 56px;
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, .16);
+  background: rgba(8, 11, 15, .70);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  overflow: hidden;
+  touch-action: none;
+}
+
+.veyr-rav__track-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  background: rgba(214, 85, 67, .28);
+}
+
+.veyr-rav__track-text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  letter-spacing: .26em;
+  text-transform: uppercase;
+  color: #c3c8ce;
+  pointer-events: none;
+}
+
+.veyr-rav__handle {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: #d65543;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  touch-action: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .5);
+}
+
+.veyr-rav__handle:active { cursor: grabbing; }
+.veyr-rav__handle svg { width: 18px; height: 18px; }
+
+.veyr-rav__slide[data-disabled] .veyr-rav__handle {
+  background: #3a4047;
+  cursor: not-allowed;
+}
+
+.veyr-rav__status {
+  margin: 0;
+  min-height: 1em;
+  font-size: 12px;
+  color: #aab0b7;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, .7);
+}
+
+/* ----------------------------------------------------------------- arrows */
+
+.veyr-rav__arrow {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 5;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(4, 7, 10, .5);
+  color: #d9dde2;
+  cursor: pointer;
+}
+
+.veyr-rav__arrow--prev { left: clamp(8px, 1.6vw, 20px); }
+.veyr-rav__arrow--next { right: clamp(8px, 1.6vw, 20px); }
+.veyr-rav__arrow svg { width: 20px; height: 20px; }
+
+/* ----------------------------------------------------------------- mobile */
+
+@media screen and (max-width: 749px) {
+  /* De sectie is hier volledig film: geen zwarte banden boven of onder, alles
+     ligt op het beeld. 1:1 toont het middelste 56% van het kader (22-78%) en
+     snijdt verticaal niets af. Gemeten op de posters van goud, helder en
+     koningsblauw blijft de armband daar met marge binnen; 4:5 en hoger sneed
+     hem wel af, en 16:9 liet maar 211px over - te weinig voor de bediening. */
+  .veyr-rav__stage {
+    aspect-ratio: 1 / 1;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .veyr-rav__poster,
+  .veyr-rav__video {
+    object-fit: cover;
+    object-position: center;
+  }
+
+  /* Kop staat op 0-20%, juweel op 30-60%, bediening op 62-96%. */
+  .veyr-rav__veil {
+    background: linear-gradient(
+      to bottom,
+      rgba(4, 7, 10, .90) 0%,
+      rgba(4, 7, 10, .55) 14%,
+      rgba(4, 7, 10, 0) 26%,
+      rgba(4, 7, 10, 0) 56%,
+      rgba(4, 7, 10, .55) 66%,
+      rgba(4, 7, 10, .90) 78%,
+      rgba(4, 7, 10, .96) 100%
+    );
+  }
+
+  .veyr-rav__overlay { padding: 14px 14px 16px; }
+
+  .veyr-rav__eyebrow { font-size: 9px; letter-spacing: .28em; margin-bottom: 2px; }
+  .veyr-rav__title { font-size: 18px; margin-bottom: 2px; }
+  .veyr-rav__desc { display: none; }
+  .veyr-rav__price { font-size: 13px; margin-bottom: 4px; }
+  .veyr-rav__colourline { font-size: 10px; letter-spacing: .14em; }
+
+  .veyr-rav__controls { gap: 7px; }
+
+  /* Alleen de stip: de naam van de gekozen kleur staat al in de COLOR-regel
+     bovenaan. Het label blijft in de DOM en alleen visueel verborgen, anders
+     verliest de radioknop zijn toegankelijke naam. */
+  .veyr-rav__swatches { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+
+  .veyr-rav__swatch {
+    position: relative;
+    min-height: 34px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 9px;
+  }
+
+  .veyr-rav__swatch-label,
+  .veyr-rav__swatch-note,
+  .veyr-rav__status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .veyr-rav__swatch-chip { width: 15px; height: 15px; }
+  .veyr-rav__steps { display: none; }
+
+  .veyr-rav__sizes-legend { display: none; }
+  .veyr-rav__sizes-row { gap: 6px; }
+  .veyr-rav__size { min-width: 56px; min-height: 30px; font-size: 12px; border-radius: 8px; }
+
+  .veyr-rav__track { height: 40px; border-radius: 20px; }
+  .veyr-rav__handle { width: 32px; height: 32px; top: 4px; left: 4px; }
+  .veyr-rav__handle svg { width: 13px; height: 13px; }
+  .veyr-rav__track-text { font-size: 10px; letter-spacing: .2em; }
+
+  /* Het kader is te smal voor pijlen naast het juweel; swipen en de stippen
+     dekken dezelfde handeling al. */
+  .veyr-rav__arrow { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .veyr-rav__video,
+  .veyr-rav__poster { transition: none; }
+}

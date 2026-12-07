@@ -1,0 +1,274 @@
+{
+  "veyr_trust_ticker": {
+    "type": "veyr-trust-ticker",
+    "disabled": true,
+    "name": "VEYR Trust Ticker",
+    "settings": {
+      "chain_image_url": "",
+      "ticker_speed": 24,
+      "chain_speed": 34
+    }
+  },
+  "veyr_proof_divider": {
+    "type": "veyr-proof-divider",
+    "disabled": true,
+    "name": "VEYR Soft Fade",
+    "settings": {}
+  },
+  "veyr_daily_wear_test": {
+    "type": "veyr-daily-wear-test",
+    "blocks": {
+      "proof_water": {
+        "type": "proof",
+        "settings": {
+          "label": "Water ready",
+          "title": "Showerproof shine",
+          "text": "Water, sweat and everyday wear are exactly what 316L steel is made for.",
+          "image_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/ChatGPT_Image_6_jul_2026_02_52_51_2.png?v=1783299281"
+        }
+      },
+      "proof_detail": {
+        "type": "proof",
+        "settings": {
+          "label": "Solid detail",
+          "title": "Finished like a watch",
+          "text": "Clean edges, polished surfaces and a clasp that feels secure in hand.",
+          "image_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/ChatGPT_Image_6_jul_2026_02_52_52_3.png?v=1783299280"
+        }
+      },
+      "proof_daily": {
+        "type": "proof",
+        "settings": {
+          "label": "All day",
+          "title": "Comfortable weight",
+          "text": "Sharp enough for night, subtle enough to leave on every morning.",
+          "image_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/ChatGPT_Image_6_jul_2026_02_52_51_1.png?v=1783299280"
+        }
+      },
+      "proof_gift": {
+        "type": "proof",
+        "settings": {
+          "label": "Gift ready",
+          "title": "Premium from the box",
+          "text": "A polished unboxing moment that feels considered, not disposable.",
+          "image_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/ChatGPT_Image_6_jul_2026_02_52_53_5.png?v=1783299279"
+        }
+      }
+    },
+    "block_order": [
+      "proof_water",
+      "proof_detail",
+      "proof_daily",
+      "proof_gift"
+    ],
+    "disabled": true,
+    "name": "VEYR Daily Wear Test",
+    "settings": {
+      "eyebrow": "Daily wear test",
+      "heading": "Made to stay on.",
+      "text": "VEYR pieces are built for the parts of life jewelry usually has to avoid: water, sweat, late nights and repeat wear.",
+      "hero_image_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/ChatGPT_Image_6_jul_2026_02_52_54_7.png?v=1783299281",
+      "side_image_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/ChatGPT_Image_6_jul_2026_02_52_51_1.png?v=1783299280",
+      "primary_label": "Shop bracelet sale",
+      "primary_url": "/collections/bracelets",
+      "secondary_label": "See best sellers",
+      "secondary_url": "#veyr-bestsellers"
+    }
+  },
+  "veyr_why": {
+    "type": "veyr-why",
+    "blocks": {
+      "why_water": {
+        "type": "benefit",
+        "settings": {
+          "title": "Waterproof, actually",
+          "text": "Shower, swim, train. 316L stainless steel doesn't mind water — it's made for it.",
+          "image_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/hf_20260807_081530_f473b542-d05d-4584-a956-5d1089312c02.png?v=1786090778"
+        }
+      },
+      "why_shine": {
+        "type": "benefit",
+        "settings": {
+          "title": "A shine that stays",
+          "text": "No plating to wear off, no green marks, no dulling. The finish is the metal itself.",
+          "image_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/hf_20260807_081530_5c9b17a2-4998-4b5b-96f2-39c4d3e8c025.png?v=1786090778"
+        }
+      },
+      "why_daily": {
+        "type": "benefit",
+        "settings": {
+          "title": "Made for daily rotation",
+          "text": "Comfortable weight, secure clasp, zero babying. Put it on and forget it exists.",
+          "image_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/hf_20260807_081530_b8e268ff-c755-4df6-bc45-a35d5e1f3bcf.png?v=1786090778"
+        }
+      }
+    },
+    "block_order": [
+      "why_water",
+      "why_shine",
+      "why_daily"
+    ],
+    "disabled": true,
+    "name": "VEYR Why",
+    "settings": {
+      "eyebrow": "The VEYR standard",
+      "heading": "Silver that lives like you do.",
+      "intro": "Most jewelry asks you to be careful. VEYR is built for the opposite — water, sweat, late nights and every day after.",
+      "image_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/hf_20260807_081530_77329395-0ba0-4c58-bba4-3aa5971e5509.png?v=1786090778",
+      "cta_label": "Shop the essentials",
+      "cta_url": "/collections/all"
+    }
+  },
+  "veyr_316l_science_compact": {
+    "type": "veyr-316l-science-compact",
+    "disabled": true,
+    "name": "VEYR 316L Science Compact",
+    "settings": {}
+  },
+  "veyr_standard_comparison": {
+    "type": "veyr-standard-comparison",
+    "disabled": true,
+    "name": "VEYR Standard Comparison",
+    "settings": {
+      "eyebrow": "The VEYR standard",
+      "heading": "Silver that does not need babying.",
+      "text": "Most plated jewelry looks good on day one. VEYR is made for the days after: water, skin contact, movement and repeat wear.",
+      "image_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/ChatGPT_Image_6_jul_2026_02_52_53_6.png?v=1783299278",
+      "cta_label": "Shop 316L pieces",
+      "cta_url": "/collections/all"
+    }
+  },
+  "veyr_lookbook": {
+    "type": "veyr-lookbook",
+    "blocks": {
+      "look_offduty": {
+        "type": "look",
+        "settings": {
+          "image_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/hf_20260807_081530_ea713f1d-a541-4873-8394-86cf750428bc.png?v=1786090778",
+          "tag": "Off-duty",
+          "link": "/collections/chains"
+        }
+      },
+      "look_gym": {
+        "type": "look",
+        "settings": {
+          "image_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/hf_20260807_081530_b8e268ff-c755-4df6-bc45-a35d5e1f3bcf.png?v=1786090778",
+          "tag": "Gym-ready",
+          "link": "/collections/chains"
+        }
+      },
+      "look_night": {
+        "type": "look",
+        "settings": {
+          "image_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/hf_20260807_081530_742fbcb4-ab75-4226-82da-0eeaeb47f685.png?v=1786090779",
+          "tag": "After dark",
+          "link": "/collections/chains"
+        }
+      },
+      "look_wrist": {
+        "type": "look",
+        "settings": {
+          "image_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/hf_20260807_081530_19d95ab0-f7b9-47ad-8380-9cd4a0c45736.png?v=1786090778",
+          "tag": "Wrist game",
+          "link": "/collections/bracelets"
+        }
+      },
+      "look_knit": {
+        "type": "look",
+        "settings": {
+          "image_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/hf_20260807_081530_906be628-2f7b-484f-a99d-930ec42baf17.png?v=1786090778",
+          "tag": "Everyday sharp",
+          "link": "/collections/all"
+        }
+      }
+    },
+    "block_order": [
+      "look_offduty",
+      "look_gym",
+      "look_night",
+      "look_wrist",
+      "look_knit"
+    ],
+    "disabled": true,
+    "name": "VEYR Lookbook",
+    "settings": {
+      "eyebrow": "The lookbook",
+      "heading": "In rotation.",
+      "subtext": "One chain, every setting — from gym floor to last call.",
+      "marquee_seconds": 38
+    }
+  },
+  "veyr_bracelet_promo_H6btjx": {
+    "type": "veyr-bracelet-promo",
+    "name": "VEYR Bracelet Promo",
+    "settings": {
+      "logo_image": "shopify://shop_images/FDBBEA3D-6C3D-414F-9EB1-9E32BD9FF86E.png",
+      "eyebrow": "Limited discount",
+      "card_top": "Use code",
+      "card_mid": "ZAEVR",
+      "card_bot": "For −25%",
+      "countdown_label": "Ends in",
+      "countdown_hours": 6,
+      "countdown_minutes": 44,
+      "countdown_seconds": 17,
+      "cta_label": "first 100 people!",
+      "target_url": "",
+      "max_width": 540
+    },
+    "disabled": true
+  },
+  "veyr_316l_education_premium_5_zFFM4e": {
+    "type": "veyr-316l-education-premium_5",
+    "blocks": {
+      "step_g6CKPz": {
+        "type": "step",
+        "settings": {
+          "step_title": "Water ready",
+          "step_text": "<p>316L stainless steel is made for contact with water, sweat and daily movement.</p>",
+          "external_step_image_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/ChatGPT_Image_6_jul_2026_02_52_51_2.png?v=1783299281"
+        }
+      },
+      "step_TM7e8J": {
+        "type": "step",
+        "settings": {
+          "step_title": "No green marks",
+          "step_text": "<p>No cheap plating layer sitting on top. The silver tone is built into the piece.</p>",
+          "external_step_image_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/ChatGPT_Image_6_jul_2026_02_52_54_7.png?v=1783299281"
+        }
+      },
+      "step_JqWXtp": {
+        "type": "step",
+        "settings": {
+          "step_title": "Solid feel",
+          "step_text": "<p>Polished links, clean edges and weight that feels intentional on the wrist.</p>",
+          "external_step_image_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/ChatGPT_Image_6_jul_2026_02_52_52_3.png?v=1783299280"
+        }
+      },
+      "step_BHBXHV": {
+        "type": "step",
+        "settings": {
+          "step_title": "Sharp finish",
+          "step_text": "<p>A bright silver look with a cleaner, harder-wearing daily finish.</p>",
+          "external_step_image_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/ChatGPT_Image_6_jul_2026_02_52_53_6.png?v=1783299278"
+        }
+      }
+    },
+    "block_order": [
+      "step_g6CKPz",
+      "step_TM7e8J",
+      "step_JqWXtp",
+      "step_BHBXHV"
+    ],
+    "disabled": true,
+    "name": "316L Education Premium",
+    "settings": {
+      "label": "Material",
+      "title": "Why VEYR uses 316L.",
+      "intro": "Premium shine without the plated-jewelry stress.",
+      "hero_image_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/ChatGPT_Image_6_jul_2026_02_52_51_2.png?v=1783299281",
+      "badge_text": "316L stainless steel: waterproof, tarnish resistant and built for daily wear.",
+      "cta_label": "Shop daily pieces",
+      "cta_url": "/collections/all"
+    }
+  }
+}

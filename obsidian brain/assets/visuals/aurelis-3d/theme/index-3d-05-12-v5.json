@@ -1,0 +1,548 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+/*
+ * VEYR index — AURELIS 3D (DREMPEL) v2 in place of Ravine; Ravine kept, disabled (04-12, draft)
+ */
+{
+  "sections": {
+    "veyr_live_bar": {
+      "type": "veyr-live-bar",
+      "blocks": {
+        "lb_rings": {
+          "type": "message",
+          "settings": {
+            "text": "The rings have landed",
+            "subtext": "Claddagh · open bands",
+            "link": "/collections/rings",
+            "visual": "rings",
+            "accent": true,
+            "countdown_end": ""
+          }
+        },
+        "lb_worn": {
+          "type": "message",
+          "settings": {
+            "text": "Made to be worn — not kept in a box",
+            "subtext": "Your daily rotation, upgraded",
+            "link": "/collections/all",
+            "visual": "none",
+            "accent": false,
+            "countdown_end": ""
+          }
+        },
+        "lb_shipping": {
+          "type": "message",
+          "settings": {
+            "text": "Shipping across Europe",
+            "subtext": "Tracked · free over €30",
+            "link": "/pages/faq",
+            "visual": "globe",
+            "accent": false,
+            "countdown_end": ""
+          }
+        },
+        "lb_returns": {
+          "type": "message",
+          "settings": {
+            "text": "14 days to change your mind — try it at home",
+            "subtext": "Unworn? Send it back, easy",
+            "link": "/pages/faq",
+            "visual": "none",
+            "accent": false,
+            "countdown_end": ""
+          }
+        }
+      },
+      "block_order": [
+        "lb_rings",
+        "lb_worn",
+        "lb_shipping",
+        "lb_returns"
+      ],
+      "custom_css": [
+        ".veyr-live-bar__progress {background: rgba(214, 85, 67, 0.1);}"
+      ],
+      "name": "VEYR Live Bar",
+      "settings": {
+        "rotate_seconds": 5,
+        "show_shimmer": false
+      }
+    },
+    "veyr_scroll_intro": {
+      "type": "veyr-scroll-intro",
+      "name": "VEYR Scroll Intro",
+      "settings": {
+        "video_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-intro-scrub.mp4?v=1787266577",
+        "poster_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-intro-poster.jpg?v=1787266575",
+        "logo_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-logo-emblem-transparent.png?v=1785714462",
+        "wordmark_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-wordmark-gothic-transparent.png?v=1787273560",
+        "fact_text": "",
+        "cta_label": "Tap me",
+        "once_per_visitor": true
+      }
+    },
+    "veyr_hero": {
+      "type": "veyr-hero",
+      "name": "VEYR Hero",
+      "settings": {
+        "video_url": "https://cdn.shopify.com/videos/c/vp/41e9fe9336a149d39a669ede36395065/41e9fe9336a149d39a669ede36395065.HD-720p-1.6Mbps-92047093.mp4",
+        "poster_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-zaevr-tijger-hero-poster.jpg?v=1787129570",
+        "image_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/ChatGPT_Image_6_jul_2026_02_52_52_4.png?v=1783299279",
+        "line_1": "WE'RE TAKING OVER.",
+        "line_2": "THE STRONGEST PRESENCE IN THE GAME.",
+        "show_trust_strip": true,
+        "chain_image_url": "",
+        "ticker_speed": 16,
+        "chain_speed": 14
+      }
+    },
+    "veyr_bestsellers": {
+      "type": "veyr-bestsellers",
+      "blocks": {
+        "bs_slot_1": {
+          "type": "product",
+          "settings": {
+            "product": "curb-chain-1-8-mm",
+            "claim_key": "waterproof"
+          }
+        },
+        "bs_slot_2": {
+          "type": "product",
+          "settings": {
+            "product": "bold-curb-chain-5-mm",
+            "claim_key": "made-for-daily-wear"
+          }
+        },
+        "bs_slot_3": {
+          "type": "product",
+          "settings": {
+            "product": "polished-serpentine-bracelet-1-8-mm",
+            "claim_key": "tarnish-resistant"
+          }
+        },
+        "bs_slot_4": {
+          "type": "product",
+          "settings": {
+            "product": "diamond-link-bracelet-11-mm",
+            "claim_key": "stainless-steel"
+          }
+        }
+      },
+      "block_order": [
+        "bs_slot_1",
+        "bs_slot_2",
+        "bs_slot_3",
+        "bs_slot_4"
+      ],
+      "name": "VEYR Best Sellers",
+      "settings": {
+        "eyebrow": "The daily rotation",
+        "heading": "Most worn pieces",
+        "collection": "best-sellers-1",
+        "products_to_show": 4
+      }
+    },
+    "veyr_aurelis_ravine": {
+      "type": "veyr-aurelis-ravine",
+      "blocks": {
+        "st_white": {
+          "type": "state",
+          "settings": {
+            "label": "White / Silver",
+            "option_position": 6,
+            "option_value": "Silver-tone / Clear",
+            "swatch": "#cfc5c1",
+            "clip_start": "0.00",
+            "clip_duration": "0.90",
+            "poster_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-ravine-poster-helder.jpg?v=1790385496",
+            "debug_name": "helder"
+          }
+        },
+        "st_emerald": {
+          "type": "state",
+          "settings": {
+            "label": "Emerald Green",
+            "option_position": 5,
+            "option_value": "Silver-tone / Green",
+            "swatch": "#516a54",
+            "clip_start": "2.70",
+            "clip_duration": "0.90",
+            "poster_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-ravine-poster-groen.jpg?v=1790385494",
+            "debug_name": "groen"
+          }
+        },
+        "st_cyan": {
+          "type": "state",
+          "settings": {
+            "label": "Cyan Blue",
+            "option_position": 4,
+            "option_value": "Silver-tone / Ice Blue",
+            "swatch": "#41888a",
+            "clip_start": "1.80",
+            "clip_duration": "0.90",
+            "poster_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-ravine-poster-ijsblauw.jpg?v=1790385495",
+            "debug_name": "ijsblauw"
+          }
+        },
+        "st_ruby": {
+          "type": "state",
+          "settings": {
+            "label": "Ruby Red",
+            "option_position": 3,
+            "option_value": "Silver-tone / Red",
+            "swatch": "#97393f",
+            "clip_start": "4.53",
+            "clip_duration": "0.93",
+            "poster_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-ravine-poster-rood.jpg?v=1790385494",
+            "debug_name": "rood"
+          }
+        },
+        "st_charcoal": {
+          "type": "state",
+          "settings": {
+            "label": "Charcoal Black",
+            "option_position": 2,
+            "option_value": "Silver-tone / Black",
+            "swatch": "#413e40",
+            "clip_start": "3.60",
+            "clip_duration": "0.93",
+            "poster_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-ravine-poster-zwart.jpg?v=1790385495",
+            "debug_name": "zwart"
+          }
+        },
+        "st_royal": {
+          "type": "state",
+          "settings": {
+            "label": "Royal Blue",
+            "option_position": 7,
+            "option_value": "Silver-tone / Royal Blue",
+            "swatch": "#333053",
+            "clip_start": "5.46",
+            "clip_duration": "0.90",
+            "poster_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-ravine-poster-koningsblauw.jpg?v=1790385494",
+            "debug_name": "koningsblauw"
+          }
+        },
+        "st_gold": {
+          "type": "state",
+          "settings": {
+            "label": "Champagne Gold",
+            "option_position": 1,
+            "option_value": "Gold-tone / Clear",
+            "swatch": "#a47d53",
+            "clip_start": "0.90",
+            "clip_duration": "0.90",
+            "poster_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-ravine-poster-goud.jpg?v=1790385495",
+            "debug_name": "goud"
+          }
+        }
+      },
+      "block_order": [
+        "st_white",
+        "st_emerald",
+        "st_cyan",
+        "st_ruby",
+        "st_charcoal",
+        "st_royal",
+        "st_gold"
+      ],
+      "name": "VEYR AURELIS Ravine",
+      "settings": {
+        "product": "aurelis-tennis-bracelet-4-mm",
+        "short_description": "",
+        "colour_option_position": 1,
+        "video_forward_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-ravine-forward.mp4?v=1790385497",
+        "video_reverse_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-ravine-reverse.mp4?v=1790385496",
+        "video_aspect": "16 / 9",
+        "dissolve_ms": 350,
+        "start_index": 1,
+        "show_arrows": true,
+        "show_indicator": true
+      },
+      "disabled": true
+    },
+    "veyr_aurelis_3d": {
+      "type": "veyr-aurelis-3d",
+      "blocks": {
+        "cw_goud": {
+          "type": "state",
+          "settings": {
+            "label": "Champagne Gold",
+            "option_position": 1,
+            "option_value": "Gold-tone / Clear",
+            "metal_hex": "#DDBC83",
+            "stone_hex": "#E9ECEF",
+            "stone_light": true,
+            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-1-17-m-v5.webp?v=1796472266",
+            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-1-19-m-v5.webp?v=1796472266",
+            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-1-17-d-v5.webp?v=1796472266",
+            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-1-19-d-v5.webp?v=1796472266"
+          }
+        },
+        "cw_zwart": {
+          "type": "state",
+          "settings": {
+            "label": "Charcoal Black",
+            "option_position": 2,
+            "option_value": "Silver-tone / Black",
+            "metal_hex": "#C1BCBB",
+            "stone_hex": "#1C1C1B",
+            "stone_light": false,
+            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-2-17-m-v5.webp?v=1796472266",
+            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-2-19-m-v5.webp?v=1796472266",
+            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-2-17-d-v5.webp?v=1796472266",
+            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-2-19-d-v5.webp?v=1796472266"
+          }
+        },
+        "cw_rood": {
+          "type": "state",
+          "settings": {
+            "label": "Ruby Red",
+            "option_position": 3,
+            "option_value": "Silver-tone / Red",
+            "metal_hex": "#C1BCBB",
+            "stone_hex": "#62090D",
+            "stone_light": false,
+            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-3-17-m-v5.webp?v=1796472266",
+            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-3-19-m-v5.webp?v=1796472266",
+            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-3-17-d-v5.webp?v=1796472266",
+            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-3-19-d-v5.webp?v=1796472266"
+          }
+        },
+        "cw_ijsblauw": {
+          "type": "state",
+          "settings": {
+            "label": "Cyan Blue",
+            "option_position": 4,
+            "option_value": "Silver-tone / Ice Blue",
+            "metal_hex": "#C1BCBB",
+            "stone_hex": "#1C87A9",
+            "stone_light": false,
+            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-4-17-m-v5.webp?v=1796472266",
+            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-4-19-m-v5.webp?v=1796472266",
+            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-4-17-d-v5.webp?v=1796472266",
+            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-4-19-d-v5.webp?v=1796472266"
+          }
+        },
+        "cw_groen": {
+          "type": "state",
+          "settings": {
+            "label": "Emerald Green",
+            "option_position": 5,
+            "option_value": "Silver-tone / Green",
+            "metal_hex": "#C1BCBB",
+            "stone_hex": "#085732",
+            "stone_light": false,
+            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-5-17-m-v5.webp?v=1796472266",
+            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-5-19-m-v5.webp?v=1796472266",
+            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-5-17-d-v5.webp?v=1796472266",
+            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-5-19-d-v5.webp?v=1796472266"
+          }
+        },
+        "cw_helder": {
+          "type": "state",
+          "settings": {
+            "label": "White / Silver",
+            "option_position": 6,
+            "option_value": "Silver-tone / Clear",
+            "metal_hex": "#C1BCBB",
+            "stone_hex": "#E9ECEF",
+            "stone_light": true,
+            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-6-17-m-v5.webp?v=1796472266",
+            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-6-19-m-v5.webp?v=1796472266",
+            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-6-17-d-v5.webp?v=1796472266",
+            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-6-19-d-v5.webp?v=1796472266"
+          }
+        },
+        "cw_koningsblauw": {
+          "type": "state",
+          "settings": {
+            "label": "Royal Blue",
+            "option_position": 7,
+            "option_value": "Silver-tone / Royal Blue",
+            "metal_hex": "#C1BCBB",
+            "stone_hex": "#0E2153",
+            "stone_light": false,
+            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-7-17-m-v5.webp?v=1796472266",
+            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-7-19-m-v5.webp?v=1796472266",
+            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-7-17-d-v5.webp?v=1796472266",
+            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-7-19-d-v5.webp?v=1796472266"
+          }
+        }
+      },
+      "block_order": [
+        "cw_goud",
+        "cw_zwart",
+        "cw_rood",
+        "cw_ijsblauw",
+        "cw_groen",
+        "cw_helder",
+        "cw_koningsblauw"
+      ],
+      "name": "VEYR AURELIS 3D",
+      "settings": {
+        "product": "aurelis-tennis-bracelet-4-mm",
+        "short_description": "",
+        "colour_option_position": 1,
+        "start_index": 6,
+        "above_fold": false,
+        "glb_filename": "veyr-aurelis-link-v4.glb",
+        "bundle_filename": "veyr-aurelis-3d-bundle-v5.js",
+        "links_17": 38,
+        "links_19": 43,
+        "rocks_basis_filename": "veyr-aurelis-rotsen-basis-v2.webp",
+        "rocks_gloed_filename": "veyr-aurelis-rotsen-gloed-v2.webp",
+        "rocks_zon_filename": "veyr-aurelis-rotsen-zon-v2.webp"
+      }
+    },
+    "veyr_material": {
+      "type": "veyr-material",
+      "name": "VEYR Material",
+      "settings": {}
+    },
+    "veyr_manifesto": {
+      "type": "veyr-manifesto",
+      "name": "VEYR Manifesto",
+      "settings": {}
+    },
+    "veyr_categories": {
+      "type": "veyr-category-bento",
+      "blocks": {
+        "cat_chains": {
+          "type": "category",
+          "settings": {
+            "fallback_category": "chains",
+            "collection": "chains",
+            "title": "Chains",
+            "link": "/collections/chains",
+            "use_collection_image": false,
+            "image_alt": ""
+          }
+        },
+        "cat_bracelets": {
+          "type": "category",
+          "settings": {
+            "fallback_category": "bracelets",
+            "collection": "bracelets",
+            "title": "Bracelets",
+            "link": "/collections/bracelets",
+            "use_collection_image": false,
+            "image_alt": ""
+          }
+        },
+        "cat_rings": {
+          "type": "category",
+          "settings": {
+            "fallback_category": "rings",
+            "collection": "rings",
+            "title": "Rings",
+            "link": "/collections/rings",
+            "use_collection_image": false,
+            "image_alt": ""
+          }
+        }
+      },
+      "block_order": [
+        "cat_chains",
+        "cat_bracelets",
+        "cat_rings"
+      ],
+      "name": "VEYR Category Bento",
+      "settings": {
+        "eyebrow": "Shop by category",
+        "heading": "Find your signature.",
+        "show_hint": true,
+        "hint": "Move to explore",
+        "max_width": 1380,
+        "desktop_card_height": 330,
+        "card_radius": 20,
+        "padding_top": 12,
+        "padding_bottom": 12
+      }
+    },
+    "veyr_ambassador_cta": {
+      "type": "veyr-ambassador-cta",
+      "name": "VEYR Ambassador CTA",
+      "settings": {
+        "eyebrow": "Ambassadors",
+        "code_example": "YOURNAME",
+        "discount_pct": "10",
+        "chip_note": "Your word, your code",
+        "heading_1": "No logo on the piece.",
+        "heading_2": "Your name on the code.",
+        "body": "Your people get 10% off. You get a share of every order they place.",
+        "button_label": "Become an ambassador",
+        "button_link": "shopify://pages/ambassadors",
+        "fine_print": "Belgian bank account, for now · paid out after the 14-day return window",
+        "bg_color": "#050505",
+        "text_color": "#d9dde2",
+        "muted_color": "#8b9096",
+        "accent_color": "#d65543",
+        "emblem_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-logo-emblem-transparent.png?v=1785714462"
+      }
+    },
+    "veyr_seo_faq": {
+      "type": "veyr-seo-faq",
+      "blocks": {
+        "q1": {
+          "type": "item",
+          "settings": {
+            "question": "Does VEYR offer free EU shipping?",
+            "answer": "Yes — free EU shipping from €30. Under that, shipping is calculated at checkout."
+          }
+        },
+        "q2": {
+          "type": "item",
+          "settings": {
+            "question": "How long do I have to return an order?",
+            "answer": "14 days after delivery. Email support@veyrjewelry.com with your order number."
+          }
+        },
+        "q3": {
+          "type": "item",
+          "settings": {
+            "question": "What does VEYR sell?",
+            "answer": "Men's chains, bracelets, and rings for daily rotation — in silver-tone and 18K gold finish."
+          }
+        },
+        "q4": {
+          "type": "item",
+          "settings": {
+            "question": "How do I contact support?",
+            "answer": "support@veyrjewelry.com — orders, shipping, and returns."
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3",
+        "q4"
+      ],
+      "settings": {
+        "eyebrow": "FAQ",
+        "heading": "Men's jewelry — quick answers"
+      }
+    }
+  },
+  "order": [
+    "veyr_live_bar",
+    "veyr_hero",
+    "veyr_aurelis_3d",
+    "veyr_aurelis_ravine",
+    "veyr_bestsellers",
+    "veyr_material",
+    "veyr_manifesto",
+    "veyr_categories",
+    "veyr_ambassador_cta",
+    "veyr_seo_faq",
+    "veyr_scroll_intro"
+  ]
+}

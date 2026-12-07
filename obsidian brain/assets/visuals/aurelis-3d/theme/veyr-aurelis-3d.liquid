@@ -1,0 +1,862 @@
+{%- comment -%}
+  VEYR — AURELIS DREMPEL: interactieve 3D-sectie.
+
+  Eén AURELIS-lus zweeft boven haar echte spiegelbeeld in turkoois, tropisch
+  water, tussen twee donkere kristalrotsen die gloeien in de gekozen kleur
+  (sinds 05-12). Kies je een kleur, dan gaat de sluiting als laatste onder en
+  komt ze als eerste terug. De lus draait vrij rondom, om beide assen, en zoomt
+  in en uit. De rotsen zijn texturen in Content > Files (rocks_*).
+  v4 (05-12): bordeaux lucht met een rode gloed links achter en mist op het
+  verre water; 360° staat standaard aan, maar alleen binnen een hitbox rond de
+  armband (de rest van de sectie scrollt de pagina); onderaan loopt het water
+  uit in de kleur van de volgende sectie.
+  v5 (05-12): bloedrode zonsondergang met de zon midden achter de lus,
+  lichtstralen, wolken en een zonnepad op donker Tiffany-blauw water; de
+  sluiting even dik als de schakels (model v4); rotsen met structuur, een warme
+  zonnerand en een verre derde groep (rotsatlas v2, drie texturen: basis,
+  gloed, zon); een duik spat op met druppels, wit water en grotere golven.
+  Bundel v5 hoort bij rotsatlas v2 (de atlasmaten zitten in de bundel).
+  v6 (05-12): donkerdere zonsondergang - zwarte sterrennacht bovenaan (met af
+  en toe een vallende ster) die naadloos aansluit op de sectie erboven, rood
+  alleen nog laag op de horizon; het water spiegelt de lucht van v5 en blijft
+  gelijk. Model v5: gladdere zettingen (alleen de zetting, de sluiting is
+  ongewijzigd), gepolijste reflecties en helderdere stenen in dezelfde tint.
+  Bundel v6 hoort bij model v5 en rotsatlas v2.
+  v8 (05-12): naam groot in chroom, prijs op een bordeaux plaat.
+  v9 (05-12): boven alleen de naam ("L'Original" + AURELIS) in schoon zilver,
+  gecentreerd, met licht dat traag door de letters rolt. Onderaan een
+  prijskaartje als smaragdgeslepen steen in een zilveren zetting, met de
+  doorstreepte prijs en een einddatum alleen als de verkoop is aangezet (zie
+  de instellingen: de doorstreepte prijs komt uit Shopify, niet uit het
+  thema). Add to cart vervangt slide-to-add. Een handgebaar toont dat je de
+  lus kunt draaien en inzoomen. Bundel v8: het water staat nooit meer stil.
+  v10 (05-12): de 3D is altijd actief en meteen bedienbaar; geen knop "View
+  in 3D" meer en geen terugval op een stilstaande poster (die sloeg aan op
+  iPhones in energiebesparing, 30 Hz). Een traag toestel krijgt minder
+  scherpte, nooit minder beweging (bundel v9). Het handgebaar komt om de 5
+  seconden terug zolang niemand de lus bedient.
+
+  Lagen, van onder naar boven: poster (pixelgelijk aan het eerste 3D-beeld),
+  canvas, sluiers, draaivlak, UI. De sectie werkt volledig zonder JavaScript
+  en zonder 3D: dan is het de poster met een gewoon productformulier.
+
+  Opties worden op POSITIE gekoppeld, nooit op naam. De winkelwagen loopt
+  uitsluitend via het eigen <product-form-component> van het thema; het canvas
+  staat daarbuiten, zodat een morph van het formulier de scene niet raakt.
+
+  Geen materiaalwoord, geen watercopy: de UI toont alleen naam, prijs,
+  kleurnaam en maat (v9: plus, alleen bij een aangezette verkoop, de
+  doorstreepte prijs en de einddatum die de eigenaar instelt).
+
+  Gedrag: assets/veyr-aurelis-3d-boot.js (klein, altijd) en de 3D-bundel
+          (three + scene, lazy) uit Content > Files, zie de instelling
+          bundle_filename. De bundel staat in Files en niet in assets omdat
+          themeFilesUpsert hem (654 KB) niet aannam; file_url levert hem van
+          hetzelfde winkeldomein (/cdn/shop/files/), dus zonder CORS.
+  Stijl:  assets/veyr-aurelis-3d.css
+{%- endcomment -%}
+
+{%- liquid
+  assign product = section.settings.product
+  assign states = section.blocks
+
+  assign colour_option_index = section.settings.colour_option_position | default: 1
+  assign colour_idx = colour_option_index | minus: 1
+  assign colour_option = product.options_with_values[colour_idx]
+  assign colour_option_name = colour_option.name
+
+  assign size_option_name = ''
+  assign size_option_index = 0
+  for option in product.options_with_values
+    if forloop.index != colour_option_index and size_option_index == 0
+      assign size_option_name = option.name
+      assign size_option_index = forloop.index
+    endif
+  endfor
+-%}
+
+{%- capture resolved_raw -%}
+  {%- for block in states -%}
+    {%- liquid
+      assign configured = block.settings.option_value | strip
+      assign resolved = ''
+      for v in colour_option.values
+        assign vname = v.name | default: v
+        if resolved == '' and configured != '' and vname == configured
+          assign resolved = vname
+        endif
+      endfor
+      if resolved == ''
+        assign vpos = block.settings.option_position | default: 0
+        if vpos > 0
+          assign vidx = vpos | minus: 1
+          assign vraw = colour_option.values[vidx]
+          assign resolved = vraw.name | default: vraw
+        endif
+      endif
+      if resolved == blank
+        assign resolved = '~NONE~'
+      endif
+    -%}
+    {{- resolved -}}
+    {%- unless forloop.last %}~|~{% endunless -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- assign resolved_values = resolved_raw | split: '~|~' -%}
+
+{%- liquid
+  assign start_index = section.settings.start_index | minus: 1
+  assign active_index = start_index
+  assign deep_linked = false
+
+  if product.selected_variant != blank
+    assign deep_linked = true
+    assign deep_colour = ''
+    for opt in product.selected_variant.options
+      if forloop.index == colour_option_index
+        assign deep_colour = opt
+      endif
+    endfor
+    assign active_found = false
+    for value in resolved_values
+      if active_found == false and value != '~NONE~' and value == deep_colour
+        assign active_index = forloop.index0
+        assign active_found = true
+      endif
+    endfor
+  endif
+
+  assign active_block = states[active_index]
+  assign active_value = resolved_values[active_index]
+  if active_value == '~NONE~'
+    assign active_value = ''
+  endif
+
+  assign current_variant = product.selected_or_first_available_variant
+  if deep_linked
+    assign current_variant = product.selected_variant
+  elsif active_value != ''
+    assign picked = false
+    for variant in product.variants
+      assign vc = ''
+      for opt in variant.options
+        if forloop.index == colour_option_index
+          assign vc = opt
+        endif
+      endfor
+      if vc == active_value
+        if picked == false
+          assign current_variant = variant
+          assign picked = true
+        endif
+        if variant.available and current_variant.available == false
+          assign current_variant = variant
+        endif
+      endif
+    endfor
+  endif
+
+  assign current_colour = ''
+  assign current_size = ''
+  for opt in current_variant.options
+    if forloop.index == colour_option_index
+      assign current_colour = opt
+    endif
+    if forloop.index == size_option_index
+      assign current_size = opt
+    endif
+  endfor
+
+  assign size_digits = current_size | remove: ' ' | downcase | remove: 'cm'
+  assign poster_key_m = 'poster_m_' | append: size_digits
+  assign poster_key_d = 'poster_d_' | append: size_digits
+  assign active_poster_m = active_block.settings[poster_key_m] | default: active_block.settings.poster_m_19 | strip
+  assign active_poster_d = active_block.settings[poster_key_d] | default: active_block.settings.poster_d_19 | strip
+  assign active_label = active_block.settings.label | default: current_colour
+
+  comment
+    (v9) Titel: twee regels uit de instellingen; leeg = eerste woord van de
+    producttitel. Per letter gesplitst voor de lichtgolf.
+  endcomment
+  assign title_1 = section.settings.title_line_1 | strip
+  assign title_2 = section.settings.title_line_2 | strip
+  if title_2 == blank
+    assign title_2 = product.title | split: ' ' | first
+  endif
+  assign title_1_chars = title_1 | split: ''
+  assign title_2_chars = title_2 | split: ''
+  assign t_name = product.title | split: ' ' | first
+  assign t_kind = product.title | remove_first: t_name | strip
+
+  comment
+    (v9) Verkoop. Een doorstreepte prijs toont alleen als (1) de eigenaar de
+    verkoop aanzet, (2) de einddatum leeg is of nog niet voorbij, en (3) de
+    variant in Shopify een compare-at-prijs boven de prijs heeft. Het thema
+    verzint nooit zelf een referentieprijs.
+  endcomment
+  assign sale_on = section.settings.sale_on
+  assign sale_ends = section.settings.sale_ends | strip
+  assign sale_label = section.settings.sale_label | default: 'Sale ends' | strip
+  assign sale_live = true
+  if sale_ends != blank
+    assign today_n = 'now' | date: '%Y%m%d' | plus: 0
+    assign ends_n = sale_ends | date: '%Y%m%d' | plus: 0
+    if ends_n < today_n
+      assign sale_live = false
+    endif
+  endif
+  if sale_live == false
+    assign sale_on = false
+  endif
+  assign show_was = false
+  if sale_on and current_variant.compare_at_price > current_variant.price
+    assign show_was = true
+  endif
+-%}
+
+{{ 'veyr-aurelis-3d.css' | asset_url | stylesheet_tag }}
+
+{%- if product == blank -%}
+  {%- if request.design_mode -%}
+    <div class="veyr-a3d veyr-a3d--empty">
+      <p>Select the AURELIS product in this section's settings.</p>
+    </div>
+  {%- endif -%}
+{%- else -%}
+
+  {%- capture variant_json -%}
+    [
+    {%- for variant in product.variants -%}
+      {%- liquid
+        assign v_colour = ''
+        assign v_size = ''
+        for opt in variant.options
+          if forloop.index == colour_option_index
+            assign v_colour = opt
+          endif
+          if forloop.index == size_option_index
+            assign v_size = opt
+          endif
+        endfor
+      -%}
+      {
+      "id": {{ variant.id | json }},
+      "colour": {{ v_colour | json }},
+      "size": {{ v_size | json }},
+      "available": {{ variant.available | json }},
+      "price": {{ variant.price | money | strip_html | strip | json }},
+      "compare": {% if sale_on and variant.compare_at_price > variant.price %}{{ variant.compare_at_price | money | strip_html | strip | json }}{% else %}null{% endif %},
+      "url": {{ variant.url | json }}
+      }{%- unless forloop.last %},{% endunless -%}
+    {%- endfor -%}
+    ]
+  {%- endcapture -%}
+
+  {%- capture state_json -%}
+    [
+    {%- for block in states -%}
+      {%- liquid
+        assign state_value = resolved_values[forloop.index0]
+        if state_value == '~NONE~'
+          assign state_value = ''
+        endif
+      -%}
+      {
+      "label": {{ block.settings.label | default: 'Colour' | json }},
+      "optionValue": {{ state_value | json }},
+      "position": {{ block.settings.option_position | default: 0 | json }},
+      "posters": {
+        "m17": {{ block.settings.poster_m_17 | strip | json }},
+        "m19": {{ block.settings.poster_m_19 | strip | json }},
+        "d17": {{ block.settings.poster_d_17 | strip | json }},
+        "d19": {{ block.settings.poster_d_19 | strip | json }}
+      }
+      }{%- unless forloop.last %},{% endunless -%}
+    {%- endfor -%}
+    ]
+  {%- endcapture -%}
+
+  {%- liquid
+    assign glb_name = section.settings.glb_filename | default: 'veyr-aurelis-link-v5.glb' | strip
+    assign glb_url = glb_name | file_url
+    assign bundle_name = section.settings.bundle_filename | default: 'veyr-aurelis-3d-bundle-v9.js' | strip
+    assign bundle_url = bundle_name | file_url
+    assign rocks_basis_name = section.settings.rocks_basis_filename | strip
+    assign rocks_gloed_name = section.settings.rocks_gloed_filename | strip
+    assign rocks_zon_name = section.settings.rocks_zon_filename | strip
+    assign links_17 = section.settings.links_17 | default: 38
+    assign links_19 = section.settings.links_19 | default: 43
+    assign form_id = 'VeyrAurelis3D-' | append: section.id
+    assign native_cta_id = form_id | append: '-native'
+    assign native_cta_text = 'products.product.add_to_cart' | t
+    assign quantity_error_max = 'products.product.quantity_error_max' | t
+  -%}
+
+  <veyr-aurelis-3d
+    class="veyr-a3d"
+    id="veyr-a3d-{{ section.id }}"
+    data-section-id="{{ section.id }}"
+    data-start-index="{{ active_index }}"
+    data-product-title="{{ product.title | escape }}"
+    data-cta-label="{{ native_cta_text | escape }}"
+  >
+    <script type="application/json" data-a3d-variants>{{ variant_json }}</script>
+    <script type="application/json" data-a3d-states>{{ state_json }}</script>
+    <script type="application/json" data-a3d-config>
+      {
+        "bundle": {{ bundle_url | json }},
+        "glb": {{ glb_url | json }},
+        "rocks": {%- if rocks_basis_name != blank and rocks_gloed_name != blank -%}
+          { "basis": {{ rocks_basis_name | file_url | json }}, "gloed": {{ rocks_gloed_name | file_url | json }}
+            {%- if rocks_zon_name != blank -%}, "zon": {{ rocks_zon_name | file_url | json }}{%- endif -%} }
+        {%- else -%} null {%- endif -%},
+        "links": { "17": {{ links_17 | json }}, "19": {{ links_19 | json }} },
+        "sale": { "on": {{ sale_on | json }} }
+      }
+    </script>
+
+    <div class="veyr-a3d__scene" data-a3d-scene>
+      <picture class="veyr-a3d__poster" data-a3d-poster>
+        {%- if active_poster_d != blank -%}
+          <source media="(min-width: 1024px)" srcset="{{ active_poster_d }}" width="2600" height="1000">
+        {%- endif -%}
+        <img
+          src="{{ active_poster_m }}"
+          alt="{{ product.title | escape }} – {{ active_label | escape }}"
+          width="1700"
+          height="1000"
+          decoding="async"
+          {% if section.settings.above_fold %}fetchpriority="high"{% else %}loading="lazy"{% endif %}
+        >
+      </picture>
+
+      <span class="veyr-a3d__veil veyr-a3d__veil--top" aria-hidden="true"></span>
+      <span class="veyr-a3d__veil veyr-a3d__veil--bottom" aria-hidden="true"></span>
+      <span class="veyr-a3d__axis veyr-a3d__axis--l" aria-hidden="true"></span>
+      <span class="veyr-a3d__axis veyr-a3d__axis--r" aria-hidden="true"></span>
+
+      <div
+        class="veyr-a3d__stage"
+        data-a3d-stage
+        tabindex="0"
+        role="application"
+        aria-roledescription="3D viewer"
+        aria-label="{{ product.title | escape }}"
+        aria-describedby="veyr-a3d-help-{{ section.id }}"
+        hidden
+      ></div>
+      <p class="visually-hidden" id="veyr-a3d-help-{{ section.id }}">
+        Drag on the bracelet to turn it in any direction. Pinch to zoom; with a mouse, click it first and then scroll.
+        With the keyboard: arrow keys turn, plus and minus zoom, Home returns to the start.
+      </p>
+      <button type="button" class="veyr-a3d__orbit" data-a3d-orbit aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
+          <path d="M20 12a8 3.5 0 1 1-4.2-3.08" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M15 6.6l1.2 2.4-2.6.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>360°</span>
+      </button>
+
+
+      {%- comment -%}
+        (v9) Handgebaar: een hand die de lus draait, daarna twee vingers die
+        inzoomen (met een muis: scrollen). (v10) Om de 5 seconden zolang
+        niemand de lus bedient, en pas als de 3D echt draait (boot zet data-hint).
+      {%- endcomment -%}
+      {%- if section.settings.show_hint -%}
+        <div class="veyr-a3d__hint" data-a3d-hint aria-hidden="true">
+          <span class="veyr-a3d__hint-arc"></span>
+          <span class="veyr-a3d__hint-touch veyr-a3d__hint-touch--drag"></span>
+          <span class="veyr-a3d__hint-touch veyr-a3d__hint-touch--a"></span>
+          <span class="veyr-a3d__hint-touch veyr-a3d__hint-touch--b"></span>
+          <span class="veyr-a3d__hint-mouse"></span>
+          <svg class="veyr-a3d__hint-hand" viewBox="0 0 48 48" focusable="false">
+            <path d="M17 24V8.5C17 6.6 18.6 5 20.5 5S24 6.6 24 8.5V20c0-1.4 1.1-2.5 2.5-2.5S29 18.6 29 20v1.5c0-1.4 1.1-2.5 2.5-2.5S34 20.1 34 21.5V23c0-1.4 1.1-2.5 2.5-2.5S39 21.6 39 23v9c0 6.6-4.9 11-11 11h-2.5c-3.6 0-6.1-1.4-8-4.2l-5.9-8.6c-.9-1.3-.6-3 .7-3.9s3-.6 3.9.7l.8 1.2z"/>
+          </svg>
+          <span class="veyr-a3d__hint-text">
+            <span class="veyr-a3d__hint-l1">Drag to rotate</span>
+            <span class="veyr-a3d__hint-l2 veyr-a3d__hint-l2--touch">Pinch to zoom</span>
+            <span class="veyr-a3d__hint-l2 veyr-a3d__hint-l2--mouse">Scroll to zoom</span>
+          </span>
+        </div>
+      {%- endif -%}
+
+      <div class="veyr-a3d__ui">
+        {%- comment -%}
+          (v9) Boven staat alleen de naam: "L'Original" en AURELIS, gecentreerd,
+          in schoon zilver. Elke letter is een eigen span (aria-hidden), zodat
+          het licht er traag als een golf doorheen rolt; de schermlezer leest
+          de gewone tekst.
+        {%- endcomment -%}
+        <div class="veyr-a3d__head">
+          <h2 class="veyr-a3d__title">
+            <span class="visually-hidden">{{ title_1 }} {{ title_2 }}, {{ product.title }}</span>
+            {%- if title_1 != blank -%}
+              <span class="veyr-a3d__t1" aria-hidden="true">
+                {%- for c in title_1_chars -%}
+                  <span class="veyr-a3d__ch" style="--i: {{ forloop.index0 }}" data-ch="{% unless c == ' ' %}{{ c | escape }}{% endunless %}">{% if c == ' ' %}&nbsp;{% else %}{{ c | escape }}{% endif %}</span>
+                {%- endfor -%}
+              </span>
+            {%- endif -%}
+            <span class="veyr-a3d__t2" aria-hidden="true">
+              {%- for c in title_2_chars -%}
+                <span class="veyr-a3d__ch" style="--i: {{ forloop.index0 | plus: 4 }}" data-ch="{% unless c == ' ' %}{{ c | escape }}{% endunless %}">{% if c == ' ' %}&nbsp;{% else %}{{ c | escape }}{% endif %}</span>
+              {%- endfor -%}
+            </span>
+          </h2>
+        </div>
+
+        <div class="veyr-a3d__wing veyr-a3d__wing--id">
+          {%- comment -%}
+            (v9) Prijskaartje als smaragdgeslepen steen in een zilveren zetting.
+            De doorstreepte prijs komt uitsluitend uit Shopify (compare-at) en
+            alleen als de verkoop is aangezet en nog loopt; zie de instelling.
+          {%- endcomment -%}
+          <div class="veyr-a3d__tag" data-a3d-tag{% if show_was %} data-sale{% endif %}{% if sale_on %} data-deal{% endif %}>
+            <span class="veyr-a3d__gem">
+              <span class="veyr-a3d__tag-glint" aria-hidden="true"></span>
+              <span class="veyr-a3d__eyelet" aria-hidden="true"></span>
+              {%- comment -%} (v16) Serhat: geen "Tennisarmband" meer op het kaartje; de naam staat al boven {%- endcomment -%}
+              <span class="veyr-a3d__tag-prices">
+                {%- if sale_on -%}
+                  <span class="veyr-a3d__deal" aria-hidden="true">Deal</span>
+                  <s class="veyr-a3d__was" data-a3d-was><span class="visually-hidden">Regular price</span> <span data-a3d-was-amount>{% if show_was %}{{ current_variant.compare_at_price | money }}{% endif %}</span></s>
+                {%- endif -%}
+                <span class="veyr-a3d__now"><span class="visually-hidden" data-a3d-now-label>{% if show_was %}Sale price{% else %}Price{% endif %}</span> <span data-a3d-price>{{ current_variant.price | money }}</span></span>
+              </span>
+            </span>
+          </div>
+          {%- if sale_on and sale_ends != blank -%}
+            <p class="veyr-a3d__deadline" data-a3d-deadline data-ends="{{ sale_ends | escape }}" data-label="{{ sale_label | escape }}">
+              <span class="veyr-a3d__deadline-dot" aria-hidden="true"></span>
+              <span data-a3d-deadline-label>{{ sale_label }} {{ sale_ends | date: '%-d %b' }}</span>
+              <span class="veyr-a3d__count" data-a3d-count aria-hidden="true"></span>
+            </p>
+          {%- endif -%}
+          {%- if section.settings.short_description != blank -%}
+            <p class="veyr-a3d__desc">{{ section.settings.short_description }}</p>
+          {%- endif -%}
+        </div>
+
+        <div class="veyr-a3d__wing veyr-a3d__wing--choice">
+          <p class="veyr-a3d__colour-line">
+            <span class="veyr-a3d__colour-key">{{ colour_option_name | default: 'Colour' }}</span>
+            <span class="veyr-a3d__colour" data-a3d-colour-name>{{ active_label }}</span>
+          </p>
+          <div
+            class="veyr-a3d__swatches"
+            role="radiogroup"
+            aria-label="{{ colour_option_name | default: 'Colour' | escape }}"
+          >
+            {%- assign prev_metal = '' -%}
+            {%- for block in states -%}
+              {%- liquid
+                assign value = resolved_values[forloop.index0]
+                if value == '~NONE~'
+                  assign value = ''
+                endif
+                comment
+                  (v11) goud en zilver als twee groepen: een fijne scheiding waar het metaal wisselt
+                endcomment
+                assign metal_kind = 'silver'
+                if value contains 'Gold'
+                  assign metal_kind = 'gold'
+                endif
+                assign metal_split = false
+                if forloop.first == false and metal_kind != prev_metal
+                  assign metal_split = true
+                endif
+                assign prev_metal = metal_kind
+                assign matched_id = ''
+                assign matched_url = product.url
+                assign has_stock = false
+                for variant in product.variants
+                  assign v_colour = ''
+                  for opt in variant.options
+                    if forloop.index == colour_option_index
+                      assign v_colour = opt
+                    endif
+                  endfor
+                  if value != '' and v_colour == value
+                    if matched_id == ''
+                      assign matched_id = variant.id
+                      assign matched_url = variant.url
+                    endif
+                    if variant.available and has_stock == false
+                      assign has_stock = true
+                      assign matched_id = variant.id
+                      assign matched_url = variant.url
+                    endif
+                  endif
+                endfor
+                assign is_active = false
+                if forloop.index0 == active_index
+                  assign is_active = true
+                endif
+              -%}
+              {%- if metal_split -%}<span class="veyr-a3d__swatch-break" aria-hidden="true"></span>{%- endif -%}
+              <a
+                class="veyr-a3d__swatch"
+                role="radio"
+                aria-checked="{{ is_active }}"
+                tabindex="{% if is_active %}0{% else %}-1{% endif %}"
+                href="{{ matched_url }}"
+                data-a3d-swatch
+                data-index="{{ forloop.index0 }}"
+                data-metal="{{ metal_kind }}"
+                {% if matched_id == '' %}
+                  data-unmapped="true"
+                  aria-disabled="true"
+                {% elsif has_stock == false %}
+                  data-soldout="true"
+                {% endif %}
+                style="--metal: {{ block.settings.metal_hex | default: '#C1BCBB' }}; --stone: {{ block.settings.stone_hex | default: '#E9ECEF' }};"
+                {{ block.shopify_attributes }}
+              >
+                <span class="veyr-a3d__chip{% if block.settings.stone_light %} veyr-a3d__chip--light{% endif %}" aria-hidden="true"></span>
+                <span class="veyr-a3d__swatch-label">{{ block.settings.label }}{% if matched_id == '' %} – not available{% elsif has_stock == false %} – sold out{% endif %}</span>
+              </a>
+            {%- endfor -%}
+          </div>
+
+          {%- if size_option_name != '' -%}
+            {%- assign size_idx = size_option_index | minus: 1 -%}
+            {%- assign size_option = product.options_with_values[size_idx] -%}
+            <fieldset class="veyr-a3d__sizes">
+              <legend class="veyr-a3d__sizes-legend">{{ size_option_name }}</legend>
+              <div class="veyr-a3d__sizes-row" role="radiogroup" aria-label="{{ size_option_name | escape }}">
+                {%- for value in size_option.values -%}
+                  {%- liquid
+                    assign value_string = value.name | default: value
+                    assign is_active = false
+                    if value_string == current_size
+                      assign is_active = true
+                    endif
+                    assign size_url = ''
+                    assign size_sold_out = false
+                    for variant in product.variants
+                      assign vc = ''
+                      assign vs = ''
+                      for opt in variant.options
+                        if forloop.index == colour_option_index
+                          assign vc = opt
+                        endif
+                        if forloop.index == size_option_index
+                          assign vs = opt
+                        endif
+                      endfor
+                      if vc == current_colour and vs == value_string and size_url == ''
+                        assign size_url = variant.url
+                        unless variant.available
+                          assign size_sold_out = true
+                        endunless
+                      endif
+                    endfor
+                  -%}
+                  <a
+                    class="veyr-a3d__size"
+                    role="radio"
+                    aria-checked="{{ is_active }}"
+                    tabindex="{% if is_active %}0{% else %}-1{% endif %}"
+                    href="{% if size_url != '' %}{{ size_url }}{% else %}{{ product.url }}{% endif %}"
+                    data-a3d-size
+                    data-value="{{ value_string | escape }}"
+                    {% if size_url == '' %}aria-disabled="true"{% endif %}
+                    {% if size_sold_out %}data-unavailable="true"{% endif %}
+                  >{{ value_string }}</a>
+                {%- endfor -%}
+              </div>
+            </fieldset>
+          {%- endif -%}
+
+          <product-form-component
+            class="veyr-a3d__form"
+            data-section-id="{{ section.id }}"
+            data-product-id="{{ product.id }}"
+            data-product-url="{{ product.url }}"
+            on:submit="/handleSubmit"
+            data-quantity-default="1"
+            data-quantity-error-max="{{ quantity_error_max }}"
+          >
+            <div
+              class="visually-hidden"
+              aria-live="assertive"
+              role="status"
+              aria-atomic="true"
+              ref="liveRegion"
+            ></div>
+            {%- form 'product', product, id: form_id, data-type: 'add-to-cart-form' -%}
+              <input
+                type="hidden"
+                name="id"
+                ref="variantId"
+                value="{{ current_variant.id }}"
+                data-a3d-variant-input
+              >
+              <span class="product-form-text__error hidden" ref="addToCartTextError">
+                <span class="svg-wrapper">
+                  {{- 'icon-error.svg' | inline_asset_content -}}
+                </span>
+              </span>
+              <div class="veyr-a3d__cta-wrap" ref="productFormButtons">
+                {%- render 'add-to-cart-button',
+                  id: native_cta_id,
+                  class: 'veyr-a3d__native-cta',
+                  can_add_to_cart: current_variant.available,
+                  product: product,
+                  add_to_cart_text: native_cta_text
+                -%}
+              </div>
+            {%- endform -%}
+          </product-form-component>
+
+          {%- comment -%}
+            (v9) Add to cart in plaats van slide-to-add: één knop in dezelfde
+            geslepen vorm als het prijskaartje, met een lichtpunt dat rond de
+            zilveren rand loopt. Hij verstuurt het formulier van het thema.
+          {%- endcomment -%}
+          <button type="button" class="veyr-a3d__cta" data-a3d-cta data-state="idle" hidden>
+            <span class="veyr-a3d__cta-body" aria-hidden="true"></span>
+            <span class="veyr-a3d__cta-fill" aria-hidden="true"></span>
+            <span class="veyr-a3d__cta-shine" aria-hidden="true"></span>
+            <span class="veyr-a3d__cta-label" data-a3d-cta-label>{{ native_cta_text }}</span>
+            <span class="veyr-a3d__cta-icon" aria-hidden="true">
+              <svg class="veyr-a3d__cta-bag" viewBox="0 0 24 24" width="18" height="18" focusable="false"><path d="M6.5 8.5h11l-.8 11.2a1.5 1.5 0 0 1-1.5 1.3H8.8a1.5 1.5 0 0 1-1.5-1.3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.2 10.5V7.2a2.8 2.8 0 0 1 5.6 0v3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              <svg class="veyr-a3d__cta-check" viewBox="0 0 24 24" width="18" height="18" focusable="false"><path d="M5.5 12.5l4.2 4.2 8.8-9.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </button>
+
+          <p class="veyr-a3d__status" data-a3d-status role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </veyr-aurelis-3d>
+
+  <script src="{{ 'veyr-aurelis-3d-boot.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "VEYR AURELIS 3D",
+  "tag": "section",
+  "class": "veyr-a3d-section",
+  "settings": [
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Product"
+    },
+    {
+      "type": "text",
+      "id": "title_line_1",
+      "label": "Title, first line",
+      "info": "Small italic line above the name, e.g. L'Original. Leave empty to show only the name.",
+      "default": "L'Original"
+    },
+    {
+      "type": "text",
+      "id": "title_line_2",
+      "label": "Title, name",
+      "info": "Large silver name. Leave empty to use the first word of the product title."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_hint",
+      "label": "Show the rotate and zoom gesture",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Sale"
+    },
+    {
+      "type": "paragraph",
+      "content": "The struck-through price comes only from the product's compare-at price in Shopify, never from this theme. Belgian law (art. VI.18 WER): a struck-through price must be the lowest price you actually charged in the 30 days before the sale. Shopify keeps no price history, so keep your own log."
+    },
+    {
+      "type": "checkbox",
+      "id": "sale_on",
+      "label": "Show sale (compare-at price)",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "sale_ends",
+      "label": "Sale ends (YYYY-MM-DD)",
+      "info": "Last day of the sale. Shows a live countdown; after this date the sale display switches itself off. Use a real end date only."
+    },
+    {
+      "type": "text",
+      "id": "sale_label",
+      "label": "Countdown label",
+      "default": "Sale ends"
+    },
+    {
+      "type": "header",
+      "content": "Text"
+    },
+    {
+      "type": "text",
+      "id": "short_description",
+      "label": "Short line (desktop)",
+      "info": "Optional. Only about visible construction; never a material, water or durability claim. Leave empty to hide it."
+    },
+    {
+      "type": "range",
+      "id": "colour_option_position",
+      "label": "Colour option position",
+      "info": "Which product option carries the colour. Position, not name, so a translated storefront cannot break the match.",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "start_index",
+      "label": "Opening colour",
+      "min": 1,
+      "max": 12,
+      "step": 1,
+      "default": 6
+    },
+    {
+      "type": "checkbox",
+      "id": "above_fold",
+      "label": "Section sits above the fold",
+      "info": "Loads the poster with high priority instead of lazily.",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Model"
+    },
+    {
+      "type": "text",
+      "id": "glb_filename",
+      "label": "Model file (Files)",
+      "info": "File name in Content > Files. Keep the version in the name: file URLs are cached for a year.",
+      "default": "veyr-aurelis-link-v5.glb"
+    },
+    {
+      "type": "text",
+      "id": "bundle_filename",
+      "label": "3D code file (Files)",
+      "info": "The three.js bundle in Content > Files. Version in the name, like the model.",
+      "default": "veyr-aurelis-3d-bundle-v9.js"
+    },
+    {
+      "type": "text",
+      "id": "rocks_basis_filename",
+      "label": "Rock texture (Files)",
+      "info": "Colour pass of the rock scenery in Content > Files. Leave both rock fields empty for open water only.",
+      "default": "veyr-aurelis-rotsen-basis-v2.webp"
+    },
+    {
+      "type": "text",
+      "id": "rocks_gloed_filename",
+      "label": "Rock glow texture (Files)",
+      "info": "Glow pass of the rock scenery, tinted per colourway in the browser.",
+      "default": "veyr-aurelis-rotsen-gloed-v2.webp"
+    },
+    {
+      "type": "text",
+      "id": "rocks_zon_filename",
+      "label": "Rock sunlight texture (Files)",
+      "info": "Warm backlight pass of the rock scenery (rock set v2 and later).",
+      "default": "veyr-aurelis-rotsen-zon-v2.webp"
+    },
+    {
+      "type": "range",
+      "id": "links_17",
+      "label": "Stones on 17 cm",
+      "min": 30,
+      "max": 50,
+      "step": 1,
+      "default": 38
+    },
+    {
+      "type": "range",
+      "id": "links_19",
+      "label": "Stones on 19 cm",
+      "min": 30,
+      "max": 50,
+      "step": 1,
+      "default": 43
+    }
+  ],
+  "blocks": [
+    {
+      "type": "state",
+      "name": "Colourway",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Public colour name"
+        },
+        {
+          "type": "range",
+          "id": "option_position",
+          "label": "Colour value position",
+          "info": "Which value of the colour option this is, counted from 1 in the order the product lists them. Also selects the metal and stone optics in 3D.",
+          "min": 0,
+          "max": 20,
+          "step": 1,
+          "default": 0
+        },
+        {
+          "type": "text",
+          "id": "option_value",
+          "label": "Option value (reference)",
+          "info": "The value in the primary language. Used when it matches exactly; otherwise the position decides."
+        },
+        {
+          "type": "color",
+          "id": "metal_hex",
+          "label": "Swatch ring (metal)",
+          "default": "#C1BCBB"
+        },
+        {
+          "type": "color",
+          "id": "stone_hex",
+          "label": "Swatch dot (stone)",
+          "default": "#E9ECEF"
+        },
+        {
+          "type": "checkbox",
+          "id": "stone_light",
+          "label": "Light stone (adds a fine dark edge)",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "poster_m_17",
+          "label": "Poster mobile, 17 cm"
+        },
+        {
+          "type": "text",
+          "id": "poster_m_19",
+          "label": "Poster mobile, 19 cm"
+        },
+        {
+          "type": "text",
+          "id": "poster_d_17",
+          "label": "Poster desktop, 17 cm"
+        },
+        {
+          "type": "text",
+          "id": "poster_d_19",
+          "label": "Poster desktop, 19 cm"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "presets": [
+    {
+      "name": "VEYR AURELIS 3D"
+    }
+  ]
+}
+{% endschema %}

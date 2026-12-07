@@ -1,0 +1,42 @@
+{
+ "volgorde": [
+  "helder",
+  "goud",
+  "ijsblauw",
+  "groen",
+  "zwart",
+  "rood",
+  "koningsblauw"
+ ],
+ "totaal": 6.36,
+ "offsets": {
+  "helder": {
+   "start": 0.0,
+   "duur": 0.9
+  },
+  "goud": {
+   "start": 0.9,
+   "duur": 0.9
+  },
+  "ijsblauw": {
+   "start": 1.8,
+   "duur": 0.9
+  },
+  "groen": {
+   "start": 2.7,
+   "duur": 0.9
+  },
+  "zwart": {
+   "start": 3.6,
+   "duur": 0.93
+  },
+  "rood": {
+   "start": 4.53,
+   "duur": 0.93
+  },
+  "koningsblauw": {
+   "start": 5.46,
+   "duur": 0.9
+  }
+ }
+}
