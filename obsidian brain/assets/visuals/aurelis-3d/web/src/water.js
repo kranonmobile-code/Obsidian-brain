@@ -106,6 +106,7 @@ const WATER_FRAG = /* glsl */`
   uniform float uSwell;
   uniform float uSwellDistort;
   uniform float uGust;
+  uniform vec2 uClear;     // (v16) m achter de lus: begin en einde van de overgang helder → spiegelend
   varying vec4 vUv;
   varying vec3 vW;
 
@@ -240,6 +241,7 @@ const WATER_FRAG = /* glsl */`
     float vlok = smoothstep(0.66, 0.82, fbm(p * vec2(170.0, 11.0) - vec2(0.0, t * 0.06)) + 0.3 * dens - 0.12);
     // waas: opgeklopt water rond de voet, zodat het schuim een massa is
     float waas = dens * 0.22 * (0.6 + 0.4 * fbm(p * vec2(60.0, 5.0)));
+    cov *= exp(-d / 0.045);   // (v16) het rif ligt tegen de voet, niet in een brede band ervoor
     return clamp(max(max(rim * 0.8, waas), max(lace * 0.6, vlok * dens * 1.1)), 0.0, 1.0);
   }
 
@@ -300,6 +302,35 @@ const WATER_FRAG = /* glsl */`
     body *= 0.9 + 0.25 * max(dot(n, normalize(uSunDir)), 0.0);
     vec3 col = mix(body, refl, min(F, uReflMax));
 
+    // (v16) Serhat: "die roodheid van de zon mag tot in de verte zijn; alles
+    // daaronder lichtblauw, rimpelend, schuimend zandwater". Achter de lus
+    // spiegelt het water de zonsondergang; ervoor is het ondiep en helder:
+    // licht zand met een net van caustics door turkoois water, schuimslierten,
+    // minder en koelere spiegeling. Felle delen (de armband) houden hun kleur.
+    float achter = uRing.y - p.y;
+    float dicht = 1.0 - smoothstep(uClear.x, uClear.y, achter);
+    if (dicht > 0.001) {
+      vec3 zandL = vec3(0.78, 0.66, 0.46);
+      vec3 aqua = vec3(0.0, 0.42, 0.68);
+      float diep = smoothstep(uClear.x - 0.5, uClear.y, achter);
+      vec3 ondiep = mix(zandL * vec3(0.7, 0.92, 0.9), aqua, 0.22 + 0.7 * diep);
+      ondiep *= 0.84 + 0.24 * fbm(b * 26.0);
+      float zr = sin(dot(b, vec2(120.0, 190.0)) + fbm(b * 16.0) * 6.0);
+      ondiep *= 0.95 + 0.07 * zr;
+      float cs2 = caustic(b * 62.0, uTime * 0.5, fw * 62.0);
+      ondiep += vec3(0.9, 0.98, 1.0) * (cs * 0.55 + pow(cs2, 1.6) * 0.9) * (1.0 - 0.45 * diep);
+      ondiep *= 0.92 + 0.22 * clamp(n.x * 5.0 + n.z * 4.0, -1.0, 1.0);
+      vec2 sq = p * vec2(55.0, 18.0) + vec2(uTime * 0.03, -uTime * 0.05);
+      sq += 0.7 * vec2(fbm(sq * 0.4 + 1.3), fbm(sq * 0.4 - 4.1));
+      float se = cellEdge(sq, uTime * 0.2);
+      float schuim = (1.0 - smoothstep(0.02, 0.075, se)) * smoothstep(0.48, 0.74, fbm(p * 6.0 + vec2(uTime * 0.02, 0.0)));
+      ondiep = mix(ondiep, uFoamCol * 1.05, schuim * 0.42);
+      float rl = dot(refl, vec3(0.3, 0.55, 0.15));
+      vec3 koel = mix(refl, vec3(rl) * vec3(0.8, 1.0, 1.06), 0.75 * (1.0 - smoothstep(0.25, 0.7, rl)));
+      float Fd = min(F, mix(uReflMax, 0.34, dicht));
+      col = mix(col, mix(ondiep, koel, Fd), dicht);
+    }
+
     // zon op golfflanken: zilveren haarlijnen in de kringen, stil water blijft glad
     vec3 H = normalize(uSunDir + V);
     float helling = length(vec2(hx, hz));
@@ -308,7 +339,7 @@ const WATER_FRAG = /* glsl */`
     // van de horizon naar de kijker (zoals in Serhats referenties)
     vec3 Rv = reflect(-V, n);
     float sg = max(dot(Rv, normalize(uSkySunDir)), 0.0);
-    col += uSunCore * (pow(sg, 3000.0) * 4.0 + pow(sg, 500.0) * 0.07) * uSunPath;
+    col += uSunCore * (pow(sg, 3000.0) * 4.0 + pow(sg, 500.0) * 0.07) * uSunPath * (1.0 - 0.9 * dicht);
     // (v4) kringen onder de armband: kammen lichten op in de gloed van de lucht
     col += (uSkySun * 0.7 + uNear * 0.25 + vec3(0.08)) * rcr * 1.1;
 
@@ -324,8 +355,15 @@ const WATER_FRAG = /* glsl */`
       float c1, c2;
       float fo = max(rockFoam(uRockA, uRectA, p, uTime, c1), rockFoam(uRockB, uRectB, p, uTime, c2));
       // (v5) schuim vangt de zonsondergang: warm wit, geen koud witte streep
-      vec3 fc = mix(uFoamCol, uSkySun * 1.2 + uSunCore * 0.08, 0.45) * (0.55 + 0.3 * zonkant);
-      col = mix(col, fc, fo * 0.5);
+      // (v16) Serhat: "wat moet dat zijn aan de voet? koraal? lichter, meer structuur".
+      // Een rif: knobbelig licht koraal (perzik tot roze) onder een kant van wit schuim.
+      float cvr = max(c1, c2);
+      float knb = fbm(p * vec2(260.0, 60.0));
+      float koraal = smoothstep(0.42, 0.62, knb + 0.25 * fbm(p * vec2(900.0, 160.0))) * smoothstep(0.15, 0.6, cvr);
+      vec3 korC = mix(vec3(0.85, 0.42, 0.36), vec3(1.0, 0.78, 0.62), smoothstep(0.5, 0.8, knb));
+      col = mix(col, korC * (0.55 + 0.45 * zonkant), koraal * 0.7);
+      vec3 fc = mix(uFoamCol, uSkySun * 1.2 + uSunCore * 0.08, 0.2) * (0.8 + 0.25 * zonkant);
+      col = mix(col, fc, fo * 0.68);
       // lichte turkooise gloed in het water rond de voet (opgewerveld, ondiep)
       col += uNear * 0.12 * max(c1, c2) * (1.0 - fo);
     }
@@ -425,6 +463,7 @@ export class WaterA {
           uSwell: { value: L.swell ?? 1.0 },
           uSwellDistort: { value: 0.22 },
           uGust: { value: 0.8 },
+          uClear: { value: new Vector2(0.01, 0.2) },
         },
         vertexShader: WATER_VERT,
         fragmentShader: WATER_FRAG,

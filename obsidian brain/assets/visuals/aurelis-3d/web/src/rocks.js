@@ -129,12 +129,24 @@ const FRAG = /* glsl */`
     // (v5) tegenlicht van de lage zon: warme rand aan de binnenkant
     vec3 zon = (uSkySun * 1.3 + uSunCore * 0.18) * pow(z, 1.15) * uZonAmt;
     vec3 col = rock + glow + zon;
+    // (v16) Serhat: "geef de kristallen meer felle gebroken lichtlijntjes".
+    // Hoogdoorlaat van gloed- en basispas: waar een breukvlak of facetrand
+    // feller is dan zijn omgeving, een witte lichtlijn die traag fonkelt.
+    float gb = texture2D(uGlowTex, uv, 2.5).r;
+    float lb = dot(texture2D(uBase, uv, 2.5).rgb, vec3(0.3, 0.55, 0.15));
+    float lijn = smoothstep(0.025, 0.11, g - gb) + 0.8 * smoothstep(0.05, 0.2, lum - lb);
+    float fonk = 0.55 + 0.45 * sin(uTime * 2.3 + vW.x * 260.0 + vW.y * 170.0);
+    col += (vec3(1.0, 0.97, 0.94) + uRockTint * 0.5) * clamp(lijn, 0.0, 1.4) * m * (0.65 + 0.6 * fonk);
     // voet: nat (donkerder, glanzend) en schuim dat tegen de rots slaat
     float y = (vUv.y - uWater.x) * uWater.y;                  // m boven het water
     float x = lu.x * 40.0;
     float tong = pow(vn(vec2(x * 0.9, 3.0 + uTime * 0.05)), 3.0);
     float rand = 0.0015 + 0.012 * tong + 0.0015 * vn(vec2(x * 5.0, uTime * 0.4));
     col *= mix(0.65, 1.0, smoothstep(0.0, 0.015, y));
+    // (v16) koraalkorst op de natte voet: licht, knobbelig, perzik tot roze
+    float kn = vn(vec2(x * 3.1, y * 700.0)) * 0.6 + vn(vec2(x * 7.3, y * 1500.0 + 3.0)) * 0.4;
+    float korst = smoothstep(0.5, 0.72, kn) * (1.0 - smoothstep(0.004, 0.016, y)) * (1.0 - m);
+    col = mix(col, mix(vec3(0.62, 0.3, 0.27), vec3(0.95, 0.72, 0.58), smoothstep(0.6, 0.85, kn)), korst * 0.75);
     // (v7) het schuim was blokkerig: de ruis (240 cellen per vlak, 900 per
     // meter hoogte) was fijner dan een pixel. Nu grover, twee octaven, met een
     // rand die meegroeit met de pixelmaat en naar het gemiddelde zakt waar de
@@ -147,14 +159,14 @@ const FRAG = /* glsl */`
     // (v5) ook de onderste rand gebroken: geen doorlopende witte streep
     float brk = smoothstep(0.25, 0.75, vn(vec2(x * 2.2, uTime * 0.25)));
     float sp = (1.0 - smoothstep(rand * 0.5, rand, y)) * mix(gat, 1.0, (1.0 - smoothstep(0.0, 0.003, y)) * brk);
-    vec3 fcol = mix(uFoamCol, uSkySun * 1.2 + uSunCore * 0.08, 0.45) * 0.8;
-    col = mix(col, fcol, clamp(sp, 0.0, 1.0) * 0.38 * (1.0 - uHazeAmt));
+    vec3 fcol = mix(uFoamCol, uSkySun * 1.2 + uSunCore * 0.08, 0.2) * 0.95;
+    col = mix(col, fcol, clamp(sp, 0.0, 1.0) * 0.7 * (1.0 - uHazeAmt));
     // atmosfeer: opgaan in exact de luchtkleur erachter; laag tegen het water
     // hangt de mist dikker
     vec3 dir = normalize(vW - uCamPos);
     vec3 lucht = skyColZ(normalize(vec3(dir.x, 0.012, dir.z)), 0.0);
     float laag = exp(-max(y, 0.0) / 0.035) * (0.75 + 0.25 * vn(vec2(x * 0.6, uTime * 0.03)));
-    col = mix(col, lucht, clamp(uHazeAmt + 0.45 * laag, 0.0, 0.9));
+    col = mix(col, lucht, clamp(uHazeAmt + 0.12 * laag, 0.0, 0.9));   // (v16) minder waas tegen het water: de voet is nu leesbaar
     gl_FragColor = vec4(col, b.a * uFade * knip);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>

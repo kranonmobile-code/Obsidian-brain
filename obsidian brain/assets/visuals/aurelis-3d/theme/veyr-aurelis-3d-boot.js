@@ -617,7 +617,12 @@ class VeyrAurelis3D extends HTMLElement {
     if (this.tagEl) this.tagEl.toggleAttribute('data-sale', sale);
     this.wasEls.forEach((el) => { el.textContent = sale ? variant.compare : ''; });
     this.nowLabelEls.forEach((el) => { el.textContent = sale ? 'Sale price' : 'Price'; });
-    if (this.deadline) this.deadline.hidden = !(sale && this.saleEnd);
+    // (v16) Serhat: "bij elke kleur die sale". De aftelklok en het DEAL-label
+    // horen bij de verkoopperiode zelf en staan bij elke kleur; de doorstreepte
+    // prijs blijft alleen waar Shopify een echte vergelijkprijs heeft.
+    const saleOn = Boolean(this.config.sale && this.config.sale.on && !this.saleOver);
+    if (this.tagEl) this.tagEl.toggleAttribute('data-deal', saleOn);
+    if (this.deadline) this.deadline.hidden = !(saleOn && this.saleEnd);
 
     this.sizes.forEach((el) => {
       const v = this.#match(s.optionValue, el.dataset.value);

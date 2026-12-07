@@ -412,15 +412,14 @@
             De doorstreepte prijs komt uitsluitend uit Shopify (compare-at) en
             alleen als de verkoop is aangezet en nog loopt; zie de instelling.
           {%- endcomment -%}
-          <div class="veyr-a3d__tag" data-a3d-tag{% if show_was %} data-sale{% endif %}>
+          <div class="veyr-a3d__tag" data-a3d-tag{% if show_was %} data-sale{% endif %}{% if sale_on %} data-deal{% endif %}>
             <span class="veyr-a3d__gem">
               <span class="veyr-a3d__tag-glint" aria-hidden="true"></span>
               <span class="veyr-a3d__eyelet" aria-hidden="true"></span>
-              {%- if t_kind != blank -%}
-                <span class="veyr-a3d__tag-kind">{{ t_kind }}</span>
-              {%- endif -%}
+              {%- comment -%} (v16) Serhat: geen "Tennisarmband" meer op het kaartje; de naam staat al boven {%- endcomment -%}
               <span class="veyr-a3d__tag-prices">
                 {%- if sale_on -%}
+                  <span class="veyr-a3d__deal" aria-hidden="true">Deal</span>
                   <s class="veyr-a3d__was" data-a3d-was><span class="visually-hidden">Regular price</span> <span data-a3d-was-amount>{% if show_was %}{{ current_variant.compare_at_price | money }}{% endif %}</span></s>
                 {%- endif -%}
                 <span class="veyr-a3d__now"><span class="visually-hidden" data-a3d-now-label>{% if show_was %}Sale price{% else %}Price{% endif %}</span> <span data-a3d-price>{{ current_variant.price | money }}</span></span>
@@ -428,7 +427,7 @@
             </span>
           </div>
           {%- if sale_on and sale_ends != blank -%}
-            <p class="veyr-a3d__deadline" data-a3d-deadline data-ends="{{ sale_ends | escape }}" data-label="{{ sale_label | escape }}"{% unless show_was %} hidden{% endunless %}>
+            <p class="veyr-a3d__deadline" data-a3d-deadline data-ends="{{ sale_ends | escape }}" data-label="{{ sale_label | escape }}">
               <span class="veyr-a3d__deadline-dot" aria-hidden="true"></span>
               <span data-a3d-deadline-label>{{ sale_label }} {{ sale_ends | date: '%-d %b' }}</span>
               <span class="veyr-a3d__count" data-a3d-count aria-hidden="true"></span>

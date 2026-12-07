@@ -424,8 +424,15 @@
     to { background-position: calc(var(--veyr-globe) * -2) 0; }
   }
 
+  /* (v16) the ribbon runs right to left across the front, so the text reads left to right.
+     Explicit steps: with only a `to` keyframe iOS Safari interpolated the computed matrix,
+     and a full turn is the identity matrix, so the ribbon stood still on iPhones. */
   @keyframes veyrGlobeRibbon {
-    to { transform: rotateZ(-13deg) rotateX(-14deg) rotateY(-360deg); }
+    0% { transform: rotateZ(-13deg) rotateX(-14deg) rotateY(0deg); }
+    25% { transform: rotateZ(-13deg) rotateX(-14deg) rotateY(-90deg); }
+    50% { transform: rotateZ(-13deg) rotateX(-14deg) rotateY(-180deg); }
+    75% { transform: rotateZ(-13deg) rotateX(-14deg) rotateY(-270deg); }
+    100% { transform: rotateZ(-13deg) rotateX(-14deg) rotateY(-360deg); }
   }
 
   /* off screen: nothing runs */

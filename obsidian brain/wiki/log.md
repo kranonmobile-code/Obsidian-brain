@@ -724,3 +724,7 @@ Vervolg op v13: atlas v6 (1400 px, 160 samples), mobiele rotsen naar ±0,7, drie
 ## [2026-12-07] build | AURELIS v15: maat/360° boven de kleurbalk, compactere sectieafstand
 
 Serhat haalde in de themabewerker `veyr_material` en `veyr_manifesto` uit de draft `211644678478` (22:47Z, md5 `209b5238…`): blijft zo, niet teruggezet (kopie: `theme/index-3d-07-12-v14-gebruiker.json`). Op mobiel staan nu maatrij en 360°-knop boven de kleurbalk (`veyr-aurelis-3d.css`); padding verkleind in bestsellers (onder 26 → 6 px mobiel), ambassador (64–132 → 28–64 px) en FAQ (56–96 → 24–48 px). Taalkeuze: shoplocales de/es/fr/it/nl bestaan maar zijn niet gepubliceerd, Arabisch ontbreekt; nog niet gebouwd. MAIN onaangeraakt.
+
+## [2026-12-08] build | AURELIS v16: zandwater vóór de lus, rif aan de rotsvoet, breuklijnen, DEAL-kaartje, globe-strip loopt weer
+
+Op Serhats vier beelden: rood alleen achter de lus, vooraan helder lichtblauw zandwater met caustics en schuim; koraalrif en wit schuim aan de rotsvoet; felle lichtlijnen in de kristallen; kaartje zonder soortregel met DEAL-label en grotere doorstreepte prijs, sterker wiegend; klok tussen 19 CM en 360° en bij elke kleur; kleurring gecentreerd; globe-ribbon met expliciete keyframes (stond stil op iOS). Doorstreepte €89,99 niet uitgebreid naar de acht varianten zonder vergelijkprijs (VI.18 WER, live productwijziging). Draft `211644678478`, Serhats template als basis; MAIN onaangeraakt. Niet op echte iPhone getest.

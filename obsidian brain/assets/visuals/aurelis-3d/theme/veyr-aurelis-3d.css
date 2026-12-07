@@ -1359,3 +1359,162 @@
   .veyr-a3d__cta-bag { animation: none !important; }
   .veyr-a3d__hint { display: none; }
 }
+
+/* ==== v16 (08-12, Serhat) ====================================================
+   - de rode ring van de gekozen kleur exact rond de steen (iOS Safari lijnde
+     een absoluut geplaatste ::before in een grid-cel uit binnen de rest van de
+     cel na left:50%: de ring schoof weg);
+   - de verkoopklok tussen 19 CM en 360°;
+   - het kaartje zonder "Tennisarmband", gevuld met de prijs, een DEAL-label en
+     een opvallender doorstreepte prijs; het wiegt sterker en schudt af en toe.
+   Alleen weergave: geen nieuwe prijs, geen nieuwe claim. */
+
+.veyr-a3d__swatch::before {
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  margin: auto;
+  place-self: center;
+}
+
+.veyr-a3d__tag {
+  animation: veyr-a3d-sway2 3.2s ease-in-out infinite, veyr-a3d-shake 4.8s ease-in-out 1.4s infinite;
+}
+@keyframes veyr-a3d-sway2 {
+  0%, 100% { transform: rotate(-3.8deg); }
+  50% { transform: rotate(1.6deg); }
+}
+@keyframes veyr-a3d-shake {
+  0%, 76%, 100% { rotate: 0deg; scale: 1; }
+  79% { rotate: -7deg; scale: 1.07; }
+  82% { rotate: 6deg; scale: 1.07; }
+  85% { rotate: -5deg; scale: 1.05; }
+  88% { rotate: 3.5deg; scale: 1.03; }
+  91% { rotate: -1.5deg; scale: 1.01; }
+}
+
+.veyr-a3d__tag-kind { display: none; }
+
+.veyr-a3d__tag-prices {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 2px;
+}
+
+.veyr-a3d__deal {
+  grid-row: 1;
+  justify-self: start;
+  padding: 3px 7px 2px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #ff6a3d, #c8141c);
+  color: #fff;
+  font-family: 'Instrument Sans', var(--font-body--family, sans-serif);
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  box-shadow: 0 0 12px rgba(255, 70, 40, .75), inset 0 1px 0 rgba(255, 255, 255, .4);
+  transform: rotate(-6deg);
+  animation: veyr-a3d-deal 1.5s ease-in-out infinite;
+}
+@keyframes veyr-a3d-deal {
+  0%, 100% { transform: rotate(-6deg) scale(1); }
+  50% { transform: rotate(-6deg) scale(1.14); }
+}
+.veyr-a3d__tag:not([data-deal]) .veyr-a3d__deal { display: none; }
+
+.veyr-a3d__was {
+  grid-row: 1;
+  position: relative;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0;
+  color: #ffe6df;
+  text-decoration: none;
+}
+.veyr-a3d__was::after {
+  content: '';
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  top: 50%;
+  height: 2.5px;
+  margin-top: -1px;
+  border-radius: 2px;
+  background: #ff3b2f;
+  box-shadow: 0 0 7px rgba(255, 59, 47, .95);
+  transform: rotate(-10deg);
+}
+
+.veyr-a3d__now {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  font-size: 37px;
+  line-height: .84;
+}
+
+@media (max-width: 1023px) {
+  .veyr-a3d__gem { height: 56px; padding: 0 14px 0 25px; }
+  .veyr-a3d__ui { grid-template-areas: 'sz sz .' 'sw sw sw' 'tag cta cta'; }
+  /* op de maatrij, tussen 19 CM (twee knoppen van 52 + 4) en de 360°-knop (66 breed) */
+  .veyr-a3d__deadline {
+    position: absolute;
+    z-index: 5;
+    bottom: 128px;
+    left: calc(max(12px, 50% - 210px) + 116px);
+    right: calc(max(12px, 50% - 210px) + 74px);
+    height: 42px;
+    justify-self: center;
+    max-width: calc(100% - max(12px, 50% - 210px) * 2 - 190px);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: center;
+    justify-content: center;
+    column-gap: 7px;
+    row-gap: 4px;
+    padding: 0 10px;
+    border-radius: 21px;
+    letter-spacing: .14em;
+  }
+  .veyr-a3d__deadline-dot { grid-row: 1 / span 2; }
+  .veyr-a3d__deadline > span:nth-child(2) {
+    font-size: 7.5px;
+    letter-spacing: .16em;
+    color: rgba(255, 226, 220, .82);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .veyr-a3d__count { font-size: 12px; letter-spacing: .05em; }
+}
+
+@media (max-width: 389px) {
+  .veyr-a3d__gem { padding: 0 11px 0 22px; }
+  .veyr-a3d__was { font-size: 15px; }
+  .veyr-a3d__now { font-size: 33px; }
+  .veyr-a3d__deal { font-size: 8px; padding: 3px 5px 2px; }
+}
+
+@media (max-width: 359px) {
+  .veyr-a3d__now { font-size: 30px; }
+  .veyr-a3d__deadline > span:nth-child(2) { display: none; }
+}
+
+@media (min-width: 1024px) {
+  .veyr-a3d__deal { font-size: 12px; padding: 4px 9px 3px; }
+  .veyr-a3d__was { font-size: 24px; }
+  .veyr-a3d__now { font-size: 62px; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .veyr-a3d__was { font-size: 20px; }
+  .veyr-a3d__now { font-size: 50px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .veyr-a3d__tag,
+  .veyr-a3d__deal { animation: none !important; }
+}

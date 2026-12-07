@@ -6,6 +6,27 @@ Eén AURELIS-lus zweeft boven haar echte spiegelbeeld in donker Tiffany-blauw wa
 
 ![v12 in de draft, mobiel 375 px, Gold / Emerald Green](beelden/v12-draft-mobiel-goud-groen.jpg)
 
+## v16 (08-12) — helder zandwater vóór de lus, rif aan de rotsvoet, felle breuklijnen, DEAL-kaartje
+
+Serhats vraag (08-12, vier beelden): kleurring gecentreerd; de verkoopklok tussen 19 CM en 360°; sale bij elke kleur; geen "Tennisarmband" op het kaartje, korting groter en mooier, kaartje vullen en meer laten wiebelen; de globe-tekst stond stil op de iPhone en moet rechts-naar-links lopen; het rood van de zon alleen tot net onder de armband, daarvoor lichtblauw rimpelend schuimend zandwater (zijn referentie: helder water over zand met caustics); de rotsvoet in het water duidelijker (koraal?), lichter, meer structuur; en meer felle gebroken lichtlijntjes in de kristallen.
+
+| Wat | Uitvoering |
+|---|---|
+| Water (`water.js`) | Vóór de lus (tot `uClear` 0,01–0,20 m erachter) ondiep helder water: zand met ribbels, turkoois naar achteren, een fijn net van caustics, schuimslierten; de spiegeling daar zwakker en koeler (felle delen zoals de armband houden hun kleur); het zonnepad stopt er. Achter de lus blijft de rode zonsondergang. |
+| Rotsvoet | In het water een rif van knobbelig licht koraal (perzik tot roze) onder witter schuim; op de rots zelf een lichte koraalkorst aan de natte voet en minder rode waas, zodat de overgang leesbaar is. |
+| Kristallen (`rocks.js`) | Hoogdoorlaat van gloed- en basispas: waar een breukvlak of facetrand feller is dan zijn omgeving een witte lichtlijn die traag fonkelt. |
+| Globe-strip | Expliciete keyframes 0/−90/−180/−270/−360°: iOS Safari interpoleerde met alleen een `to`-frame de matrix, en een volle draai is de eenheidsmatrix, dus de band stond stil. Richting: rechts naar links over de voorkant. |
+| Kaartje en klok (CSS, Liquid, boot) | Geen soortregel meer; DEAL-label, doorstreepte prijs groter met een rode schuine streep, nu-prijs 37 px (desktop 62); wiegt sterker en schudt om de ±5 s. De klok staat op de maatrij tussen 19 CM en 360° en bij elke kleur zolang de verkoop loopt. De kleurring staat via `inset: 0; margin: auto` exact rond de steen. |
+| Posters | 40 × v15 (q 0,8: mobiel 175–182 kB, desktop 240–248 kB), bundel v14 (647.220 B). |
+
+**Niet gedaan, bewust:** de doorgestreepte €89,99 bij elke kleur. Die komt uit de vergelijkprijs in Shopify en bestaat alleen op de twaalf oudste varianten. Hem op de acht andere zetten is een productwijziging die meteen op de gepubliceerde winkel staat, en een referentieprijs die die varianten nooit hadden (art. VI.18 WER: de laagste prijs van de voorbije 30 dagen). Klok en DEAL-label staan wel bij elke kleur.
+
+Uitrol 08-12 op draft `211644678478` (MAIN onaangeraakt, `updatedAt` 2026-09-30T08:13:55Z): sectie `a9617f20…`, CSS `fc65ee93…`, boot `26a10d64…`, strip `649f778e…`, template `feebb6a2…` (= `theme/index-3d-08-12-v16.json`, Serhats versie van 06-12 22:47Z zonder Material en Manifesto, met `sale_on` aan, alleen bundel en posters vervangen). Draft-preview 393 en 1280 px zonder consolefouten. Niet getest op een echte iPhone.
+
+![v16 mobiel 393 px](beelden/v16-draft-mobiel-393.jpg)
+![v16 desktop](beelden/v16-draft-desktop.jpg)
+![v16 poster](beelden/v16-poster-mobiel.jpg)
+
 ## v14 (06-12) — rotsen verder naar binnen en scherper, veel meer sterren en vallende sterren
 
 Serhats vervolg: rotsen verder naar binnen en realistischer/scherper; ketting "uit het frame"; USP's even breed; meer vallende sterren en sterren achter de AURELIS-sectie. Uitvoering: atlas v6 (render 1400 px / 160 samples, 2025 × 2460, 484 kB; 13 rotsstekels en 3 satellieten per kristal), mobiel ndc ±0,7; sterren in drie lagen (stof, dicht, grote met kruisglinstering) en drie overlappende vallende-sterstromen (`sky.js`); strip: ketting terug op `top: 0` (de verschuiving van v13 zette hem op desktop los van de band, want daar loopt de film door tot onder de strip), de naad op telefoon weggewerkt met een hogere, steilere donkere overgang, items vaste breedte (260 px desktop, 164 px mobiel) met wrapbare titel. Posters v14 q 0,88 (mobiel 164–180 kB, desktop 219–241 kB: zwaarder dan v13, LCP op traag mobiel nameten). Template `index-3d-06-12-v14.json` (27.268 B), bundel v13 (643.606 B), strip 24.567 B md5 `8ed21f4b…`. Draft-preview 375 px: bundel v13, atlas v6, posters v14 geladen. Niet getest: echte iPhone, desktop in de draft zelf.
