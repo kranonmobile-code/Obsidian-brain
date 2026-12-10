@@ -28,6 +28,20 @@ Elke kaart is opgebouwd als **2.5D gelaagde compositie**, geen 3D-scène:
 
    Het canvas draait op `requestAnimationFrame` en pauzeert buiten beeld (IntersectionObserver) en in een verborgen tab. Bij `prefers-reduced-motion` staat het uit.
 
+**Mobiel (< 768 px)** is elke categorie één compacte horizontale rij van ongeveer 245 px hoog, met 10 px tussen de kaarten:
+
+- **Links (43 %)**: de steen-scène met het sieraad, de effecten en de stuktelling. Die telling is ook de link naar de collectie.
+- **Rechts (57 %)**, van boven naar onder:
+  - titel;
+  - actief stuk en prijs;
+  - opties als kleine pills die zijwaarts scrollen, met de labels in één kolom;
+  - de thumbnail-rail;
+  - "Add to cart" en "View full details".
+
+Op mobiel vervallen de "Explore"-link, de voortgangsbalk en de pijlen op de steen. Het aantal deeltjes schaalt mee met de oppervlakte van de scène: ongeveer 12 vonken en 3 rookwolken.
+
+Vanaf 768 px blijft de gestapelde tablet- en desktopopbouw.
+
 Onder elke kaart staat een zijwaarts scrollbare rail. Het stuk in het midden wordt automatisch het actieve sieraad, met naam, prijs, opties en het add-to-cart-formulier van de theme (`product-form-component` en de snippet `add-to-cart-button`).
 
 **Status:** `in-draft`. Het staat alleen op het onbepubliceerde thema *VEYR AURELIS 3D draft 03-12* (`211644678478`). Er is niets gepubliceerd en er is geen live-verificatie op het MAIN-thema.
@@ -70,14 +84,14 @@ De stenen zijn maar 720 px hoog. Op desktop staan ze op ongeveer 530 px hoogte, 
 
 ## Theme-bestanden op de draft
 
-Ze zijn op 2026-12-10 geschreven via staged upload + `themeFilesUpsert` (URL-body). Daarna is de md5 teruggelezen en die is gelijk aan de lokale bytes:
+Ze zijn op 2026-12-10 geschreven via staged upload + `themeFilesUpsert` (URL-body). Daarna is de md5 teruggelezen en die is gelijk aan de lokale bytes. Dit is de stand na de mobiele rij-layout:
 
 | Draft-bestand | Bron hier | md5 |
 |---|---|---|
-| `sections/veyr-category-rail.liquid` | `theme/veyr-category-rail.liquid` | `e9620b0ba6164e99c137f28503d9df20` |
+| `sections/veyr-category-rail.liquid` | `theme/veyr-category-rail.liquid` | `9890ca246682395d7f56b2f658e22fd1` |
 | `snippets/veyr-category-rail-item.liquid` | `theme/veyr-category-rail-item.liquid` | `fc2bea4c68268de53c59461f040b2d64` |
-| `assets/veyr-category-rail.css` | `theme/veyr-category-rail.css` | `f6261e70b76e7a8289debaec77524884` |
-| `assets/veyr-category-rail.js` | `theme/veyr-category-rail.js` | `1900354615bfacc3fcc3dd6df25db9aa` |
+| `assets/veyr-category-rail.css` | `theme/veyr-category-rail.css` | `8c7c7dcdbc610e5e2ace085e82a57226` |
+| `assets/veyr-category-rail.js` | `theme/veyr-category-rail.js` | `574b59b5ce27a8ab161f4a4d62a2d763` |
 | `templates/index.json` | patch via `tools/template-patch.py` | voor `feebb6a2c151fb3fff857c8df252666b` → na `33e33dc673dd97dde2c5c6fdeac9ec2f` |
 
 **De template-patch is chirurgisch:**
@@ -111,6 +125,18 @@ Er is geen vrij tekstveld. In de conceptmockup staat "LIFETIME WARRANTY"; die cl
   - er blijft maar één sieraadfiguur in de DOM.
 - De FX-lus pauzeert in een verborgen tab en voor een kaart buiten beeld.
 - Er zijn geen consolefouten van de sectie zelf.
+- **Mobiele rij-layout** (zelfde dag, hermeten):
+
+  | Breedte | Kaarthoogte | Scène |
+  |---|---|---|
+  | 360 px | 243 px | 145 px breed |
+  | 390 px | 246 px | 158 px breed |
+  | 767 px | 249 px | 320 px breed |
+
+  - Op geen van die breedtes horizontale overflow.
+  - Optielabels zijn volledig zichtbaar.
+  - Een wissel in de rij-layout werkt.
+  - Desktop op 1280 px is ongewijzigd: 44 vonken, Explore-link en voortgangsbalk zijn aanwezig.
 
 Niet geverifieerd:
 

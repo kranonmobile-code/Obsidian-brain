@@ -132,7 +132,7 @@
                 | image_tag:
                   class: 'vcr-stage__bg',
                   widths: '640, 960, 1280',
-                  sizes: '(min-width: 990px) 56vw, 100vw',
+                  sizes: '(min-width: 990px) 56vw, (min-width: 768px) 100vw, 45vw',
                   loading: 'lazy',
                   alt: ''
               }}
@@ -162,7 +162,7 @@
                         | image_tag:
                           class: 'vcr-jewel__img',
                           widths: '600, 900, 1300',
-                          sizes: '(min-width: 990px) 34vw, 70vw',
+                          sizes: '(min-width: 990px) 34vw, (min-width: 768px) 70vw, 48vw',
                           loading: 'lazy',
                           alt: initial.title
                       }}
@@ -182,7 +182,7 @@
                         | image_tag:
                           class: 'vcr-jewel__img',
                           widths: '450, 700, 900',
-                          sizes: '(min-width: 990px) 30vw, 62vw',
+                          sizes: '(min-width: 990px) 30vw, (min-width: 768px) 62vw, 34vw',
                           loading: 'lazy',
                           alt: initial.title
                       }}
@@ -199,7 +199,7 @@
                 | image_tag:
                   class: 'vcr-stage__fg',
                   widths: '640, 960, 1280',
-                  sizes: '(min-width: 990px) 56vw, 100vw',
+                  sizes: '(min-width: 990px) 56vw, (min-width: 768px) 100vw, 45vw',
                   loading: 'lazy',
                   alt: ''
               }}
@@ -208,7 +208,13 @@
             <canvas class="vcr-stage__fx" data-fx aria-hidden="true"></canvas>
             <div class="vcr-stage__vignette" aria-hidden="true"></div>
 
-            <span class="vcr-stage__count">{{ n }} {% if n == 1 %}piece{% else %}pieces{% endif %}</span>
+            <a
+              class="vcr-stage__count"
+              href="{{ link }}"
+              aria-label="{{ block.settings.link_label | default: 'Explore' | escape }} — {{ n }} {% if n == 1 %}piece{% else %}pieces{% endif %}"
+            >
+              {{- n }} {% if n == 1 %}piece{% else %}pieces{% endif %}<span aria-hidden="true">&rarr;</span>
+            </a>
 
             <button type="button" class="vcr-stage__arrow vcr-stage__arrow--prev" data-prev aria-label="Previous piece">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>

@@ -508,3 +508,21 @@ Serhat vroeg om de sectie "Most worn pieces" op de meest recente draft te vervan
 - De headerlink "Most worn" wijst nog naar `#veyr-bestsellers`.
 
 Mapping, checksums en rollback staan in `assets/visuals/veyr-category-rail/README.md`. Status: `in-draft`. Er is niets gepubliceerd.
+
+## [2026-12-10] build | Category Rail op mobiel als compacte rijen
+
+Op Serhats opdracht is onder 768 px elke categoriekaart een horizontale rij van ongeveer 245 px, met 10 px ertussen. Links (43 %) staat de steen-scène; de stuktelling daarin is nu ook de collectielink. Rechts (57 %) staan titel, stuk en prijs, zijwaarts scrollende optie-pills, de thumbnail-rail en de knoppen.
+
+**Wat op mobiel verdwijnt:** de Explore-link, de voortgangsbalk en de pijlen op de steen.
+
+**Effecten:** het aantal deeltjes schaalt nu met de oppervlakte van de scène, wat ongeveer 12 vonken oplevert in de kleine scène.
+
+**Hermeten op de draft:**
+
+| Breedte | Kaarthoogte |
+|---|---|
+| 360 px | 243 px |
+| 390 px | 246 px |
+| 767 px | 249 px |
+
+Er is geen overflow. Desktop op 1280 px is ongewijzigd. Status: `in-draft`. Er is niets gepubliceerd.

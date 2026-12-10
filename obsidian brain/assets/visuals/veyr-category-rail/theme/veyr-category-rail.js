@@ -11,7 +11,7 @@
   if (customElements.get('veyr-rail-card')) return;
 
   const reduceQ = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const mobileQ = window.matchMedia('(max-width: 749px)');
+  const mobileQ = window.matchMedia('(max-width: 767.98px)');
   const fineQ = window.matchMedia('(hover: hover) and (pointer: fine)');
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const rand = (a, b) => a + Math.random() * (b - a);
@@ -58,11 +58,18 @@
       this.seed();
     }
 
+    // Particle budget follows the stage area (reference: the ~690×530 desktop
+    // stage), so the small mobile row scene stays as airy as the desktop one.
+    areaK() {
+      const k = ((this.w || 0) * (this.h || 0)) / (690 * 530);
+      return Math.min(1, Math.max(0.28, k));
+    }
+
     targets() {
-      const mobile = mobileQ.matches;
+      const k = this.areaK();
       const base = EMBER_COUNT[this.density] ?? EMBER_COUNT.medium;
-      const embers = base === 0 ? 0 : mobile ? Math.max(12, Math.round(base * 0.5)) : base;
-      const smoke = this.smokeOn ? (mobile ? 4 : 6) : 0;
+      const embers = base === 0 ? 0 : Math.max(10, Math.round(base * k));
+      const smoke = this.smokeOn ? Math.max(3, Math.round(6 * Math.min(1, k * 1.6))) : 0;
       return { embers, smoke };
     }
 
@@ -77,6 +84,7 @@
       this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const g = parseFloat(getComputedStyle(this.stage).getPropertyValue('--ground')) || 63;
       this.groundY = (this.h * g) / 100;
+      this.sizeK = Math.min(1, Math.max(0.72, Math.sqrt(this.areaK()) * 1.15));
     }
 
     seed() {
@@ -152,7 +160,9 @@
     }
 
     step(dt) {
-      const { embers: targetE } = this.targets();
+      const { embers: targetE, smoke: targetS } = this.targets();
+      while (this.smoke.length > targetS) this.smoke.pop();
+      while (this.smoke.length < targetS) this.smoke.push(this.puff());
       for (let i = this.embers.length - 1; i >= 0; i--) {
         const e = this.embers[i];
         e.age += dt;
@@ -211,7 +221,7 @@
         const alpha = Math.max(0, fadeIn * fadeOut * tw);
         if (alpha <= 0.01) continue;
         const spr = k < 0.3 ? this.sprites.hot : k < 0.65 ? this.sprites.mid : this.sprites.cool;
-        const size = e.size * (6 - k * 2.2);
+        const size = e.size * (6 - k * 2.2) * (this.sizeK || 1);
         ctx.globalAlpha = alpha;
         ctx.drawImage(spr, e.x - size / 2, e.y - size / 2, size, size);
       }
@@ -424,7 +434,7 @@
         fig.className = `vcr-jewel vcr-jewel--${c.mode === 'hang' ? 'hang' : 'float'}`;
         fig.style.setProperty('--s', String((Number(c.scale) || 100) / 100));
         fig.style.setProperty('--lift', `${Number(c.lift) || 0}%`);
-        img.sizes = '(min-width: 990px) 34vw, 70vw';
+        img.sizes = '(min-width: 990px) 34vw, (min-width: 768px) 70vw, 48vw';
         img.srcset = `${c.s} 600w, ${c.m} 900w, ${c.l} 1300w`;
         img.src = c.m;
         float.append(img);
@@ -436,7 +446,7 @@
       } else {
         fig.className = 'vcr-jewel vcr-jewel--photo';
         if (item.photo) {
-          img.sizes = '(min-width: 990px) 30vw, 62vw';
+          img.sizes = '(min-width: 990px) 30vw, (min-width: 768px) 62vw, 34vw';
           img.srcset = `${item.photo.s} 450w, ${item.photo.m} 700w, ${item.photo.l} 900w`;
           img.src = item.photo.m;
           float.append(img);
@@ -524,15 +534,19 @@
       const frag = document.createDocumentFragment();
       item.options.forEach((name, oi) => {
         const values = [...new Set(item.variants.map((x) => x.o[oi]))];
-        const fs = document.createElement('fieldset');
+        // a plain group (not fieldset/legend) so the label can sit inline on phones
+        const fs = document.createElement('div');
         fs.className = 'vcr-opt';
-        const lg = document.createElement('legend');
+        const lg = document.createElement('span');
         lg.className = 'vcr-opt__label';
         lg.textContent = name;
+        lg.setAttribute('aria-hidden', 'true');
         fs.append(lg);
         if (values.length <= 5) {
           const wrap = document.createElement('div');
           wrap.className = 'vcr-opt__chips';
+          wrap.setAttribute('role', 'radiogroup');
+          wrap.setAttribute('aria-label', name);
           values.forEach((val) => {
             const lab = document.createElement('label');
             lab.className = 'vcr-chip';
