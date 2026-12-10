@@ -620,3 +620,29 @@ Alle vijf teruggelezen en gelijk aan de bytes lokaal.
 Niet gemeten: een fractioneel schermschaal-toestel, iOS-energiebesparing en echte `prefers-reduced-motion`.
 
 Status: `in-draft`. Er is niets aan het thema gepubliceerd. Details: `assets/visuals/veyr-category-rail/README.md`.
+
+## [2026-12-11] build | Category Rail: overgang vanuit Aurelis als één geheel (mist v2)
+
+**Opdracht:** de overgang tussen Aurelis en "Find your signature." viel nog op (iPhone-screenshots); maak er één clean geheel van.
+
+**Oorzaken.**
+
+- Een steile rand bovenaan het verloop.
+- Een grijze band in het midden, door sRGB-stops.
+- Vlekkerige drijvende mist en rook over het grijs.
+- Een warm-koudwissel net onder de mist.
+- Een haarlijntje op de naad.
+- Vooral: de sluier onderaan Aurelis liep lineair naar wit en stopte abrupt. Die knik leest als een lichte streep (Mach-band).
+
+**Oplossing.**
+
+- Eén verloop wit → `#050505` met een gelijkmatige daling in OKLab-helderheid (smoothstep), zonder vlekken.
+- Het laatste stuk van de Aurelis-sluier loopt nu zacht uit via een rail-CSS-regel met `:has()`, alleen in deze combinatie. Het Aurelis-bestand is ongewijzigd.
+- 2 px overlap met mistkleur onder de naad.
+- De rook dooft naar boven uit en de warme gloed staat pas onder de mist.
+
+**Draft:** CSS-md5 `a943ef09…`, teruggelezen en gelijk aan de bytes lokaal.
+
+**Hermeten** op 390 en 800 px: één doorlopende lichtcurve, en de kaarten blijven 246 px. De naad op een echte iPhone is niet hermeten.
+
+Status: `in-draft`.

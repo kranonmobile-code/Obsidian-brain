@@ -41,10 +41,17 @@ Elke kaart is opgebouwd als **2.5D gelaagde compositie**, geen 3D-scène:
 
 **Atmosfeer (2026-12-11).** Twee lagen achter de inhoud:
 
-- **Mistovergang.** Bovenaan de sectie loopt een verloop van wit via ijsblauw en grijs naar het donker (150 px op mobiel, 230 px vanaf 768 px), met twee lagen langzaam drijvende, vage mist eroverheen. De lichte onderkant van de Aurelis-sectie loopt zo zonder naad over in het donker. De bovenkleur is instelbaar (`mist_color`, standaard wit) en de mist kan uit (`mist`). De bovenpadding stijgt met de mist mee (+64 px mobiel, +120 px desktop), zodat de kop onder de mist blijft.
+- **Mistovergang (v2, 2026-12-11).** De eerste versie viel op: een steile rand bovenaan, een grijze band in het midden, vlekkerige mist, rook over het grijs, een warm-koudwissel en op de iPhone een haarlijntje op de naad. Nu:
+  - één verloop van wit naar `#050505` (190 px op mobiel, 280 px vanaf 768 px). De helderheid daalt gelijkmatig: de stops zijn berekend in OKLab op een smoothstep-curve, met alleen in het lichte deel een vleugje ijsblauw. Er zijn geen drijvende vlekken meer;
+  - de sluier onderaan Aurelis liep lineair naar wit en stopte daar abrupt. Die knik las als een lichte streep (Mach-band). Een regel in de rail-CSS laat het laatste stuk zacht uitlopen naar `--a3d-next`. Die regel geldt alleen als de rail met mist er direct onder staat (`:has()`), en het Aurelis-bestand zelf is niet gewijzigd;
+  - de rail schuift 2 px onder Aurelis, en de eerste 8 px van de railachtergrond hebben de mistkleur. Een naad op een fractionele toestelpixel kan dus geen donker lijntje meer tonen;
+  - de rook dooft naar boven uit (masker van 50 % tot 115 % van de misthoogte) en de warme gloed van de sectie staat pas onder de mist;
+  - de bovenpadding stijgt mee (+100 px mobiel, +150 px desktop), zodat de kop op het donkere deel staat.
+
+  De bovenkleur is instelbaar (`mist_color`, standaard wit) en de mist kan uit (`mist`).
 - **Rookloop.** Een naadloze lus van 10 s witte rook op zwart (`web/veyr-rail-smoke-loop.mp4`, 432×768, 294 kB, plus een poster van 8 kB). Ze ligt over de sectie- en kaartachtergronden in `mix-blend-mode: screen` met `opacity: 0.25` (`smoke_loop_opacity`) en `pointer-events: none`. De lus is procedureel gegenereerd met `tools/smoke-loop.py`, omdat er geen rook-GIF bestond. Een MP4 is 10 à 20× lichter dan dezelfde GIF en heeft geen kleurbanding.
 - **Lagen.** Van achter naar voor: sectie- en kaartachtergrond, mist (z1), rook (z2), en dan kop, steen-scènes en infovlak (z3 en hoger). De steen-scènes isoleren hun eigen blend modes. Over tekst en sieraden ligt dus geen rook.
-- **Laden.** De video wordt pas opgehaald als de sectie binnen 200 px van beeld komt. Hij speelt alleen zichtbaar en in een zichtbare tab. Bij `prefers-reduced-motion` blijft alleen de poster staan en staat de mistdrift stil.
+- **Laden.** De video wordt pas opgehaald als de sectie binnen 200 px van beeld komt. Hij speelt alleen zichtbaar en in een zichtbare tab. Bij `prefers-reduced-motion` blijft alleen de poster staan.
 
 **Navigatie.** "Most worn" in het menu is vervangen: "Find your signature" in het uitklapmenu en "Signature" in de desktopnav. Beide wijzen naar `{{ routes.root_url }}#veyr-signature`, dus taalbewust (`/nl#veyr-signature` op `/nl`). Op de homepage scrolt een klik zacht naar de sectiekop en sluit het menu. `#veyr-bestsellers` blijft als alias op dezelfde plek bestaan, zodat oude links ook hier landen.
 
@@ -117,7 +124,7 @@ Ze zijn geschreven via staged upload + `themeFilesUpsert` (URL-body). Vóór elk
 |---|---|---|
 | `sections/veyr-category-rail.liquid` | `theme/veyr-category-rail.liquid` | `dc268952617c8d0397c65e59a1c31b9f` |
 | `snippets/veyr-category-rail-item.liquid` | `theme/veyr-category-rail-item.liquid` | `fc2bea4c68268de53c59461f040b2d64` |
-| `assets/veyr-category-rail.css` | `theme/veyr-category-rail.css` | `9f74b8ed2d1aaa3f4a0d647abb1b03cc` |
+| `assets/veyr-category-rail.css` | `theme/veyr-category-rail.css` | `a943ef09224a92d778847a80832297c5` (mist v2, 2026-12-11) |
 | `assets/veyr-category-rail.js` | `theme/veyr-category-rail.js` | `02eb8929b1b7bcad0f689cec301d23b1` |
 | `sections/veyr-header_5.liquid` | `theme/veyr-header_5.liquid` | voor `c52a027025d7e1ebdd30f5b0341946d1` → na `1a40f414f3fbbdf17222d6d38bcd9210` |
 | `templates/index.json` | `theme/index.json` | voor `33e33dc673dd97dde2c5c6fdeac9ec2f` → na `420651ac3c705b15d9fad7547a281452` |
@@ -204,6 +211,13 @@ Er is geen vrij tekstveld. In de conceptmockup staat "LIFETIME WARRANTY"; die cl
   - Kaarthoogtes: 246 px op 390 px, 545 px op 1280 px, zoals voorheen. Scène z3 met isolatie, kop z3, kaarten zonder isolatie.
   - De ringkaart telt 5 stuks in het Engels én in het Nederlands. Het "3 PIECES" op de screenshot van de eigenaar was van vóór de publicatie van de twee ringen.
   - Geen scriptfouten; alleen geblokkeerde trackingverzoeken.
+
+- **Mist v2** (2026-12-11, preview op 390 en 800 px):
+  - geen band, geen vlekken en geen streep op de naad: het licht loopt van het water via wit in één curve naar het donker;
+  - de afgezwakte Aurelis-sluier is actief, de rook speelt en dooft naar boven uit;
+  - de kop staat 156 px (mobiel) en 206 px (800 px) onder de sectietop, op het donkere deel;
+  - kaarten op 390 px blijven 246 px;
+  - het haarlijntje van de iPhone-screenshot kon ik niet op een echte iPhone hermeten.
 
 Niet geverifieerd:
 

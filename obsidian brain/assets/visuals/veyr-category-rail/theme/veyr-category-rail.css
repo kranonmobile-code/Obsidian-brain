@@ -33,11 +33,20 @@
    mist (z1) · smoke loop (z2, screen) · heading, stone stages, card info (z3+).
    Cards therefore do not isolate; each stage isolates its own blend modes. */
 
-/* mist: the light bottom of the section above (default white) runs through
-   ice tones into the dark, with slow drifting fog over the grey zone */
+/* mist: the light bottom of the section above (default white) runs into the
+   dark as one even fall of perceived lightness (stops computed in OKLab on a
+   smoothstep curve), with a breath of ice blue only in the light part. No
+   shapes, no bands: it reads as light falling off, not as a separate strip.
+   The section tucks 2px under the section above and its own first pixels are
+   the mist colour, so no device-pixel seam can show a dark hairline. */
 .vcr--mist {
-  --vcr-mist-h: 230px;
-  padding-top: calc(var(--vcr-pt, 56px) + 120px);
+  --vcr-mist-h: 280px;
+  margin-top: -2px;
+  padding-top: calc(var(--vcr-pt, 56px) + 150px);
+  background:
+    linear-gradient(var(--vcr-mist-top, #fff), var(--vcr-mist-top, #fff)) top / 100% 8px no-repeat,
+    radial-gradient(70% 40% at 50% calc(var(--vcr-mist-h) * 0.9), rgba(120, 28, 12, 0.16), transparent 70%),
+    var(--vcr-bg);
 }
 
 .vcr-mist {
@@ -48,61 +57,42 @@
   right: 0;
   height: var(--vcr-mist-h);
   pointer-events: none;
-  overflow: hidden;
   background: linear-gradient(
     180deg,
     var(--vcr-mist-top, #fff) 0%,
-    rgb(237 243 247) 7%,
-    rgb(208 221 229) 16%,
-    rgb(163 180 191) 27%,
-    rgb(111 125 134) 39%,
-    rgb(67 75 82) 52%,
-    rgb(35 39 43) 65%,
-    rgb(17 18 20 / 0.9) 79%,
-    rgb(5 5 5 / 0) 100%
+    rgb(250 251 251) 7.1%,
+    rgb(237 239 240) 14.3%,
+    rgb(217 221 224) 21.4%,
+    rgb(192 199 203) 28.6%,
+    rgb(164 173 178) 35.7%,
+    rgb(136 145 151) 42.9%,
+    rgb(109 117 122) 50%,
+    rgb(84 90 94) 57.1%,
+    rgb(62 65 67) 64.3%,
+    rgb(43 43 43) 71.4%,
+    rgb(26 26 26) 78.6%,
+    rgb(14 14 14) 85.7%,
+    rgb(7 7 7) 92.9%,
+    rgb(5 5 5) 100%
   );
 }
 
-.vcr-mist::before,
-.vcr-mist::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  width: 200%;
-  background-repeat: repeat-x;
-  background-size: 50% 100%;
-  filter: blur(9px);
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 24%, #000 52%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 24%, #000 52%, transparent 100%);
-  will-change: transform;
-}
-
-/* one tile = one section width, so drifting by -50% loops without a seam */
-.vcr-mist::before {
-  top: 14%;
-  height: 66%;
-  background-image:
-    radial-gradient(17% 36% at 15% 48%, rgb(240 246 250 / 0.5), transparent 70%),
-    radial-gradient(14% 28% at 39% 66%, rgb(226 237 244 / 0.42), transparent 70%),
-    radial-gradient(18% 34% at 63% 42%, rgb(240 246 250 / 0.48), transparent 70%),
-    radial-gradient(13% 30% at 85% 70%, rgb(221 233 241 / 0.4), transparent 70%);
-  animation: vcr-mist-drift 48s linear infinite;
-}
-
-.vcr-mist::after {
-  top: 30%;
-  height: 60%;
-  opacity: 0.8;
-  background-image:
-    radial-gradient(15% 32% at 22% 58%, rgb(232 241 247 / 0.4), transparent 70%),
-    radial-gradient(17% 36% at 52% 40%, rgb(240 246 250 / 0.36), transparent 70%),
-    radial-gradient(14% 30% at 79% 62%, rgb(226 237 244 / 0.38), transparent 70%);
-  animation: vcr-mist-drift 74s linear infinite reverse;
-}
-
-@keyframes vcr-mist-drift {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-50%, 0, 0); }
+/* When the Aurelis 3D section sits directly above, its bottom veil runs
+   linearly into the next-section colour and stops dead, which the eye reads
+   as a bright line (a Mach band) against the mist. Ease its last stretch into
+   that colour instead, so light rises, peaks softly and falls as one curve.
+   Scoped with :has() to exactly this pairing; nothing changes elsewhere. */
+.shopify-section:has(+ .shopify-section .vcr--mist) .veyr-a3d__veil--bottom {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--a3d-next) 0%, transparent) 0%,
+    color-mix(in srgb, var(--a3d-next) 18%, transparent) 30%,
+    color-mix(in srgb, var(--a3d-next) 48%, transparent) 55%,
+    color-mix(in srgb, var(--a3d-next) 73%, transparent) 71%,
+    color-mix(in srgb, var(--a3d-next) 89%, transparent) 83%,
+    color-mix(in srgb, var(--a3d-next) 97%, transparent) 92%,
+    var(--a3d-next) 100%
+  );
 }
 
 /* smoke loop: white smoke on black, screen-blended at low opacity, so only
@@ -115,6 +105,13 @@
   pointer-events: none;
   mix-blend-mode: screen;
   opacity: var(--vcr-smoke-o, 0.25);
+}
+
+/* under the mist the smoke thins out as it rises, so it dissolves into the
+   light instead of texturing the grey */
+.vcr--mist .vcr-atmos {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, transparent calc(var(--vcr-mist-h) * 0.5), #000 calc(var(--vcr-mist-h) * 1.15));
+  mask-image: linear-gradient(180deg, transparent 0, transparent calc(var(--vcr-mist-h) * 0.5), #000 calc(var(--vcr-mist-h) * 1.15));
 }
 
 .vcr-atmos__smoke {
@@ -966,8 +963,8 @@
    the add-to-cart button never move when a piece has fewer options. */
 @media screen and (max-width: 767.98px) {
   .vcr--mist {
-    --vcr-mist-h: 150px;
-    padding-top: calc(var(--vcr-pt, 56px) + 64px);
+    --vcr-mist-h: 190px;
+    padding-top: calc(var(--vcr-pt, 56px) + 100px);
   }
   .vcr__head,
   .vcr__alias { scroll-margin-top: 84px; }
@@ -1146,7 +1143,5 @@
   /* one composed still: the back layer (light pool + smoke) stays, nothing moves */
   .vcr-stage__fx--front { display: none; }
   .vcr-stage__grain,
-  .vcr-jewel__shine::before,
-  .vcr-mist::before,
-  .vcr-mist::after { animation: none; }
+  .vcr-jewel__shine::before { animation: none; }
 }
