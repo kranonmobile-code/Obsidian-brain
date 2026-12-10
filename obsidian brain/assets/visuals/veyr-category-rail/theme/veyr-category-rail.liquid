@@ -33,14 +33,41 @@
 -%}
 
 <veyr-category-rail
-  class="vcr"
+  class="vcr{% if section.settings.mist %} vcr--mist{% endif %}"
   id="vcr-{{ sid }}"
   data-density="{{ density }}"
   data-smoke="{{ section.settings.show_smoke }}"
-  style="--vcr-pt: {{ section.settings.padding_top }}px; --vcr-pb: {{ section.settings.padding_bottom }}px;"
+  style="--vcr-pt: {{ section.settings.padding_top }}px; --vcr-pb: {{ section.settings.padding_bottom }}px; --vcr-mist-top: {{ section.settings.mist_color }}; --vcr-smoke-o: {{ section.settings.smoke_loop_opacity | divided_by: 100.0 }};"
 >
+  {%- comment -%}
+    Atmosphere, behind the content: a mist fade from the light bottom of the
+    section above into the dark, and a looping smoke video screen-blended over
+    the section and card backgrounds (never over text or the stone stages).
+  {%- endcomment -%}
+  {%- if section.settings.mist -%}
+    <div class="vcr-mist" aria-hidden="true"></div>
+  {%- endif -%}
+  {%- if section.settings.smoke_loop -%}
+    <div class="vcr-atmos" aria-hidden="true">
+      <video
+        class="vcr-atmos__smoke"
+        data-vcr-smoke
+        data-src="{{ 'veyr-rail-smoke-loop.mp4' | file_url }}"
+        poster="{{ 'veyr-rail-smoke-loop-poster.webp' | file_url }}"
+        muted
+        loop
+        playsinline
+        preload="none"
+        disablepictureinpicture
+        disableremoteplayback
+        tabindex="-1"
+      ></video>
+    </div>
+  {%- endif -%}
+
   <div class="vcr__inner">
-    <header class="vcr__head">
+    <header class="vcr__head" id="veyr-signature">
+      <span class="vcr__alias" id="veyr-bestsellers" aria-hidden="true"></span>
       {%- if section.settings.eyebrow != blank -%}
         <p class="vcr__eyebrow">{{ section.settings.eyebrow | escape }}</p>
       {%- endif -%}
@@ -414,6 +441,11 @@
       ],
       "default": "14-day-returns"
     },
+    { "type": "header", "content": "Atmosphere" },
+    { "type": "checkbox", "id": "mist", "label": "Mist transition from the section above", "default": true },
+    { "type": "color", "id": "mist_color", "label": "Mist top colour", "info": "Match the bottom colour of the section above.", "default": "#ffffff" },
+    { "type": "checkbox", "id": "smoke_loop", "label": "Background smoke loop", "info": "Plays only on screen; reduced motion shows a still frame.", "default": true },
+    { "type": "range", "id": "smoke_loop_opacity", "label": "Smoke loop opacity", "min": 5, "max": 60, "step": 5, "unit": "%", "default": 25 },
     { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 56 },
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 }
   ],

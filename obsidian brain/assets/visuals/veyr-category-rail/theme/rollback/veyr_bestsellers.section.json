@@ -1,0 +1,50 @@
+{
+  "veyr_bestsellers": {
+    "type": "veyr-bestsellers",
+    "blocks": {
+      "bs_slot_1": {
+        "type": "product",
+        "settings": {
+          "product": "curb-chain-1-8-mm",
+          "claim_key": "waterproof"
+        }
+      },
+      "bs_slot_2": {
+        "type": "product",
+        "settings": {
+          "product": "bold-curb-chain-5-mm",
+          "claim_key": "made-for-daily-wear"
+        }
+      },
+      "bs_slot_3": {
+        "type": "product",
+        "settings": {
+          "product": "polished-serpentine-bracelet-1-8-mm",
+          "claim_key": "tarnish-resistant"
+        }
+      },
+      "bs_slot_4": {
+        "type": "product",
+        "settings": {
+          "product": "diamond-link-bracelet-11-mm",
+          "claim_key": "stainless-steel"
+        }
+      }
+    },
+    "block_order": [
+      "bs_slot_1",
+      "bs_slot_2",
+      "bs_slot_3",
+      "bs_slot_4"
+    ],
+    "disabled": true,
+    "name": "VEYR Best Sellers",
+    "settings": {
+      "eyebrow": "The daily rotation",
+      "heading": "Most worn pieces",
+      "collection": "best-sellers-1",
+      "products_to_show": 4
+    }
+  },
+  "position_after": "veyr_category_rail"
+}

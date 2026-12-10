@@ -2,7 +2,7 @@
 project_id: serhat-second-brain
 type: visual-asset-pack
 status: in-draft
-updated: 2026-12-10
+updated: 2026-12-11
 fact_carrier: false
 ---
 
@@ -10,7 +10,7 @@ fact_carrier: false
 
 ## Resultaat
 
-Dit pakket vervangt op de homepage de sectie "Most worn pieces" door het concept uit `bron/01-concept-mockup.jpg`: "Shop by category / Find your signature." met drie kaarten (01 bracelets, 02 chains, 03 rings).
+Dit pakket vervangt op de homepage de sectie "Most worn pieces" (sinds 2026-12-11 uit de template verwijderd) door het concept uit `bron/01-concept-mockup.jpg`: "Shop by category / Find your signature." met drie kaarten (01 bracelets, 02 chains, 03 rings).
 
 Elke kaart is opgebouwd als **2.5D gelaagde compositie**, geen 3D-scène:
 
@@ -38,6 +38,15 @@ Elke kaart is opgebouwd als **2.5D gelaagde compositie**, geen 3D-scène:
    - Een fijne, bewegende filmkorrel (`overlay`) ligt over de hele compositie. Daardoor lezen steen, cutout en rook als één foto.
 
    De lus draait op `requestAnimationFrame` en pauzeert buiten beeld (IntersectionObserver) en in een verborgen tab. Een framebewaker schroeft het aantal deeltjes terug als een toestel 40 fps niet haalt. Bij `prefers-reduced-motion` is er één stilstaand beeld (lichtplas en rook), zonder lus, korrel of glans.
+
+**Atmosfeer (2026-12-11).** Twee lagen achter de inhoud:
+
+- **Mistovergang.** Bovenaan de sectie loopt een verloop van wit via ijsblauw en grijs naar het donker (150 px op mobiel, 230 px vanaf 768 px), met twee lagen langzaam drijvende, vage mist eroverheen. De lichte onderkant van de Aurelis-sectie loopt zo zonder naad over in het donker. De bovenkleur is instelbaar (`mist_color`, standaard wit) en de mist kan uit (`mist`). De bovenpadding stijgt met de mist mee (+64 px mobiel, +120 px desktop), zodat de kop onder de mist blijft.
+- **Rookloop.** Een naadloze lus van 10 s witte rook op zwart (`web/veyr-rail-smoke-loop.mp4`, 432×768, 294 kB, plus een poster van 8 kB). Ze ligt over de sectie- en kaartachtergronden in `mix-blend-mode: screen` met `opacity: 0.25` (`smoke_loop_opacity`) en `pointer-events: none`. De lus is procedureel gegenereerd met `tools/smoke-loop.py`, omdat er geen rook-GIF bestond. Een MP4 is 10 à 20× lichter dan dezelfde GIF en heeft geen kleurbanding.
+- **Lagen.** Van achter naar voor: sectie- en kaartachtergrond, mist (z1), rook (z2), en dan kop, steen-scènes en infovlak (z3 en hoger). De steen-scènes isoleren hun eigen blend modes. Over tekst en sieraden ligt dus geen rook.
+- **Laden.** De video wordt pas opgehaald als de sectie binnen 200 px van beeld komt. Hij speelt alleen zichtbaar en in een zichtbare tab. Bij `prefers-reduced-motion` blijft alleen de poster staan en staat de mistdrift stil.
+
+**Navigatie.** "Most worn" in het menu is vervangen: "Find your signature" in het uitklapmenu en "Signature" in de desktopnav. Beide wijzen naar `{{ routes.root_url }}#veyr-signature`, dus taalbewust (`/nl#veyr-signature` op `/nl`). Op de homepage scrolt een klik zacht naar de sectiekop en sluit het menu. `#veyr-bestsellers` blijft als alias op dezelfde plek bestaan, zodat oude links ook hier landen.
 
 **Mobiel (< 768 px)** is elke categorie één compacte horizontale rij van ongeveer 245 px hoog. De rij loopt van schermrand tot schermrand (geen zijmarge, `border-radius: 0`), met 10 px tussen de kaarten:
 
@@ -68,8 +77,9 @@ Onder elke kaart staat een zijwaarts scrollbare rail. Het stuk in het midden wor
 | `bron/` | De 11 aangeleverde bronbeelden, ongewijzigd |
 | `web/` | Verwerkte WebP's, zo ook geüpload naar Shopify Files |
 | `qa/` | Contactsheets voor de controle van uitsnede, steen en kristalmasker |
-| `tools/` | `cutout.py` (luma-key op studiozwart), `rocks.py` (stenen centreren en kristalvoorgrond uitsnijden) en `template-patch.py` (de exacte homepage-patch) |
-| `theme/` | De vier theme-bestanden, byte-identiek aan de draft |
+| `tools/` | `cutout.py` (luma-key op studiozwart), `rocks.py` (stenen centreren en kristalvoorgrond uitsnijden), `template-patch.py` (de eerste homepage-patch) en `smoke-loop.py` (de naadloze rookloop) |
+| `theme/` | De vier sectiebestanden, de aangepaste header en de volledige homepage-template, alle zes byte-identiek aan de draft |
+| `theme/rollback/` | Het verwijderde `veyr_bestsellers`-blok en de header van vóór de linkwissel |
 
 ### Uitgeknipte sieraden
 
@@ -101,21 +111,25 @@ De stenen zijn maar 720 px hoog. Op desktop staan ze op ongeveer 530 px hoogte, 
 
 ## Theme-bestanden op de draft
 
-Ze zijn op 2026-12-10 geschreven via staged upload + `themeFilesUpsert` (URL-body). Daarna is de md5 teruggelezen en die is gelijk aan de lokale bytes. Dit is de stand na FX v2:
+Ze zijn geschreven via staged upload + `themeFilesUpsert` (URL-body). Vóór elke schrijfactie is de md5 op de draft gecontroleerd; daarna is hij teruggelezen en gelijk aan de lokale bytes. Dit is de stand na atmosfeer en linkwissel (2026-12-10, kort voor middernacht):
 
 | Draft-bestand | Bron hier | md5 |
 |---|---|---|
-| `sections/veyr-category-rail.liquid` | `theme/veyr-category-rail.liquid` | `c5cc494abc654fa1e52d4cccf4f42401` |
+| `sections/veyr-category-rail.liquid` | `theme/veyr-category-rail.liquid` | `dc268952617c8d0397c65e59a1c31b9f` |
 | `snippets/veyr-category-rail-item.liquid` | `theme/veyr-category-rail-item.liquid` | `fc2bea4c68268de53c59461f040b2d64` |
-| `assets/veyr-category-rail.css` | `theme/veyr-category-rail.css` | `000f547fa4b305f7b49ede3401bce70d` |
-| `assets/veyr-category-rail.js` | `theme/veyr-category-rail.js` | `1dd32686a5b356740602114cbb6c88aa` |
-| `templates/index.json` | patch via `tools/template-patch.py` | voor `feebb6a2c151fb3fff857c8df252666b` → na `33e33dc673dd97dde2c5c6fdeac9ec2f` |
+| `assets/veyr-category-rail.css` | `theme/veyr-category-rail.css` | `9f74b8ed2d1aaa3f4a0d647abb1b03cc` |
+| `assets/veyr-category-rail.js` | `theme/veyr-category-rail.js` | `02eb8929b1b7bcad0f689cec301d23b1` |
+| `sections/veyr-header_5.liquid` | `theme/veyr-header_5.liquid` | voor `c52a027025d7e1ebdd30f5b0341946d1` → na `1a40f414f3fbbdf17222d6d38bcd9210` |
+| `templates/index.json` | `theme/index.json` | voor `33e33dc673dd97dde2c5c6fdeac9ec2f` → na `420651ac3c705b15d9fad7547a281452` |
 
-**De template-patch is chirurgisch:**
+Shopify Files: `veyr-rail-smoke-loop.mp4` en `veyr-rail-smoke-loop-poster.webp`, allebei `READY`. De sectie haalt ze op met `file_url`.
 
-- Sectie `veyr_category_rail` is toegevoegd op de plek van `veyr_bestsellers`.
-- `veyr_bestsellers` ("Most worn pieces") en `veyr_categories` (de bento met dezelfde kop) staan op `disabled: true`. Ze zijn niet verwijderd.
-- De andere zeven secties zijn inhoudelijk identiek, inclusief de volgorde. Dat is gecontroleerd met een JSON-diff.
+**Homepage-template.**
+
+- De eerste patch (`tools/template-patch.py`, `feebb6a2…` → `33e33dc6…`) zette `veyr_category_rail` op de plek van `veyr_bestsellers` en zette `veyr_bestsellers` en `veyr_categories` op `disabled: true`.
+- Sinds 2026-12-11 is `veyr_bestsellers` ("Most worn pieces") uit `sections` én `order` verwijderd, op vraag van de eigenaar. Het blok staat ongewijzigd in `theme/rollback/veyr_bestsellers.section.json`. Het sectiebestand `sections/veyr-bestsellers.liquid` blijft in het thema staan; zonder vermelding in de template laadt het niets.
+- `veyr_categories` staat nog altijd op `disabled: true`.
+- De andere secties zijn inhoudelijk identiek, inclusief de volgorde.
 
 ## Claims
 
@@ -181,19 +195,31 @@ Er is geen vrij tekstveld. In de conceptmockup staat "LIFETIME WARRANTY"; die cl
   - Het stilstaande pad (`still()`) tekent de lichtplas en de rook op het achterste canvas.
   - Geen scriptfouten. De enige consolefouten zijn geblokkeerde trackingverzoeken (`ERR_BLOCKED_BY_CLIENT`), niet van de sectie.
 
+- **Atmosfeer en link** (2026-12-11, preview op 390, 800 en 1280 px):
+  - `veyr_bestsellers` staat niet meer in de DOM. Geen link met "Most worn" meer.
+  - Beide menulinks wijzen naar `/#veyr-signature`, op `/nl` naar `/nl#veyr-signature`. Vanaf de top van de pagina: het menu sluit, de URL krijgt de hash en de kop landt 84 px onder de bovenrand met de eerste twee kaarten in beeld.
+  - Naad op 390 px: Aurelis eindigt en de rail begint op dezelfde pixel (330). Het verloop wit → ijsblauw → donker is zichtbaar naadloos. Op 800 px (desktoplayout, 1:1-pixels) ook.
+  - Op 1280 px toont het browserpaneel een grijs haarlijntje op de naad. Het blijft ook als de rail volledig wit is en de mist uit staat. Het is dus een artefact van het paneel, dat 1280 px terugschaalt naar 800, en niet van de pagina-inhoud.
+  - De rookvideo speelt in beeld (294 kB opgehaald), pauzeert buiten beeld en hervat terug in beeld. De laag heeft `opacity: 0.25`.
+  - Kaarthoogtes: 246 px op 390 px, 545 px op 1280 px, zoals voorheen. Scène z3 met isolatie, kop z3, kaarten zonder isolatie.
+  - De ringkaart telt 5 stuks in het Engels én in het Nederlands. Het "3 PIECES" op de screenshot van de eigenaar was van vóór de publicatie van de twee ringen.
+  - Geen scriptfouten; alleen geblokkeerde trackingverzoeken.
+
 Niet geverifieerd:
 
 - de kale bezoekersweergave op MAIN, want er is niets gepubliceerd;
+- de naad op een echt scherm met een fractionele schaal (Windows 125 % of 150 %);
+- autoplay van de rook in de energiebesparende modus van iOS. Dan blijft de poster staan, wat ook een geldige toestand is;
 - de cart drawer-animatie na het toevoegen;
 - echte touch-swipe op een fysiek toestel;
 - de FX-prestaties op een fysiek, trager toestel. Gemeten is alleen in de desktop-browser met mobiele viewport;
-- `prefers-reduced-motion` als echte systeeminstelling. Het pad is alleen rechtstreeks aangeroepen, niet via een geëmuleerde mediaquery.
+- `prefers-reduced-motion` als echte systeeminstelling. Het pad is alleen rechtstreeks aangeroepen, niet via een geëmuleerde mediaquery. Voor de rook en de mist is het pad alleen in de code nagelezen.
 
 ## Rollback
 
-Zet in `templates/index.json` van de draft:
-
-1. `veyr_bestsellers.disabled` en `veyr_categories.disabled` terug op `false`, of haal die sleutel weg;
-2. `veyr_category_rail` uit `order`.
-
-De vier sectiebestanden kunnen blijven staan: zonder vermelding in de template laden ze niets.
+- **Alleen mist of rook uit:** zet `mist` of `smoke_loop` uit in de sectie-instellingen. Dat vraagt geen codewijziging.
+- **"Most worn" terug:**
+  1. Zet het blok uit `theme/rollback/veyr_bestsellers.section.json` terug in `sections` van `templates/index.json`.
+  2. Zet `veyr_bestsellers` in `order` direct na `veyr_category_rail`.
+  3. Upload `theme/rollback/veyr-header_5.before-signature-link.liquid` als `sections/veyr-header_5.liquid` (md5 `c52a0270…`).
+- **Hele rail eruit:** zet ook `veyr_categories.disabled` terug op `false` en haal `veyr_category_rail` uit `order`. De sectiebestanden kunnen blijven staan: zonder vermelding in de template laden ze niets.

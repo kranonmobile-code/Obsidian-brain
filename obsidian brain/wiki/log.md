@@ -582,3 +582,41 @@ Alle drie teruggelezen en gelijk aan de bytes lokaal.
 Niet gemeten: een fysiek, trager toestel en echte `prefers-reduced-motion`.
 
 Status: `in-draft`. Er is niets aan het thema gepubliceerd. Details: `assets/visuals/veyr-category-rail/README.md`.
+
+## [2026-12-11] build | "Most worn" verwijderd; Category Rail krijgt mistovergang en rookloop
+
+**Opdracht:** de oude sectie "Most worn" verwijderen en de link naar de nieuwe sectie laten wijzen. Op mobiel de overgang van Aurelis naar "Find your signature." vloeiend maken met een witte/ijsblauwe mist, en een rookloop als subtiele achtergrondlaag (`opacity: 0.25`, `screen`, `pointer-events: none`) zonder leesbaarheid of sieraden te storen.
+
+**"Most worn".**
+
+- `veyr_bestsellers` is uit `sections` en `order` van de draft-homepage verwijderd. Het blok is bewaard in het assetpakket onder `theme/rollback/`.
+- In de header is "Most worn" vervangen door "Find your signature" (uitklapmenu) en "Signature" (desktop). Beide wijzen taalbewust naar `#veyr-signature`.
+- `#veyr-bestsellers` blijft als alias op de nieuwe sectie, zodat oude links daar landen.
+
+**Mist.** Een verloop wit → ijsblauw → grijs → donker bovenaan de sectie (150 px mobiel, 230 px desktop), met twee lagen langzaam drijvende mist. De kleur bovenaan is instelbaar.
+
+**Rook.** Er bestond geen rook-GIF. Er is een naadloze lus van 10 s procedureel gegenereerd (`tools/smoke-loop.py`), als MP4 van 294 kB plus poster, en geüpload naar Shopify Files. Die ligt tussen achtergronden en inhoud: nooit over tekst of steen-scènes. De video laadt pas vlak voor beeld en speelt alleen zichtbaar. Bij `prefers-reduced-motion` blijft alleen de poster staan.
+
+**Draft-md5's.**
+
+| Bestand | md5 |
+|---|---|
+| section | `dc268952…` |
+| CSS | `9f74b8ed…` |
+| JS | `02eb8929…` |
+| header | `1a40f414…` |
+| `templates/index.json` | `420651ac…` |
+
+Alle vijf teruggelezen en gelijk aan de bytes lokaal.
+
+**Hermeten.**
+
+- Naad naadloos op 390 en 800 px (1:1-pixels). Op 1280 px toont het paneel een haarlijntje dat ook blijft met een volledig witte rail, dus een schaalartefact van het paneel.
+- De link scrolt naar de kop en sluit het menu.
+- Kaarthoogtes zijn ongewijzigd: 246 px en 545 px.
+- De ringkaart telt 5 stuks in het Engels en het Nederlands.
+- Geen scriptfouten.
+
+Niet gemeten: een fractioneel schermschaal-toestel, iOS-energiebesparing en echte `prefers-reduced-motion`.
+
+Status: `in-draft`. Er is niets aan het thema gepubliceerd. Details: `assets/visuals/veyr-category-rail/README.md`.

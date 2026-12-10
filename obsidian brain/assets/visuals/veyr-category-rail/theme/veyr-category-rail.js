@@ -1375,7 +1375,48 @@
     }
   }
 
-  class VeyrCategoryRail extends HTMLElement {}
+  // The section shell: the background smoke loop. The video is fetched only
+  // when the section comes near the viewport, plays only while it is on
+  // screen and the tab is visible, and stays on its poster frame (a still) for
+  // prefers-reduced-motion or when the browser refuses autoplay (low-power mode).
+  class VeyrCategoryRail extends HTMLElement {
+    connectedCallback() {
+      const v = this.querySelector('[data-vcr-smoke]');
+      if (!v || this.smokeIO) return;
+      this.smoke = v;
+      v.muted = true;
+      this.sac = new AbortController();
+      const sig = { signal: this.sac.signal };
+      this.smokeIO = new IntersectionObserver(
+        (entries) => {
+          this.near = entries.some((en) => en.isIntersecting);
+          this.syncSmoke();
+        },
+        { rootMargin: '200px 0px' }
+      );
+      this.smokeIO.observe(this);
+      document.addEventListener('visibilitychange', () => this.syncSmoke(), sig);
+      reduceQ.addEventListener?.('change', () => this.syncSmoke(), sig);
+    }
+
+    syncSmoke() {
+      const v = this.smoke;
+      if (!v) return;
+      if (this.near && !document.hidden && !reduceQ.matches) {
+        if (!v.getAttribute('src')) v.setAttribute('src', v.dataset.src);
+        const p = v.play();
+        if (p && p.catch) p.catch(() => {});
+      } else if (!v.paused) {
+        v.pause();
+      }
+    }
+
+    disconnectedCallback() {
+      this.smokeIO?.disconnect();
+      this.smokeIO = null;
+      this.sac?.abort();
+    }
+  }
 
   customElements.define('veyr-rail-card', VeyrRailCard);
   if (!customElements.get('veyr-category-rail')) customElements.define('veyr-category-rail', VeyrCategoryRail);
