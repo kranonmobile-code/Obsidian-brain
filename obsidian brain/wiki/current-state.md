@@ -7,8 +7,8 @@ knowledge_id: core-current-state
 type: current-state
 status: current
 confidence: confirmed
-updated: 2026-08-24
-verified_at: 2026-08-27T01:24:02+02:00
+updated: 2026-12-10
+verified_at: 2026-12-10T22:44:35+01:00
 verified_scopes:
   git_remote: 2026-08-24T08:40:47+02:00
   target_theme: 2026-08-24
@@ -134,6 +134,18 @@ Deze meting dekt storefront, policies, kortingen en kanaalpublicatie op 24-08. Z
 **AURELIS Tennis Bracelet — 4 MM:** 12 varianten, SKU overal `null`, `taxable: true`; koppeling tussen het BACL-rapport en deze SKU bleef onbevestigd. Risico geaccepteerd betekent niet opgelost.
 
 **Deelmeting 2026-08-23 (kanaalpublicatie):** 9 van 28 actieve producten hebben `publishedAt: null` op het Online Store-kanaal en zijn dus storefront-onzichtbaar met dode PDP's: Round Box Chain 2.5, Paperclip Chain 2, Bar Pendant Chain 58, Curb Bracelet 10, Franco Bracelet 8, Rope Bracelet 6, Gunmetal Box Bracelet 7, Paperclip Bracelet 2 en Hammered Cuff 6. De overige catalogusregels hierboven blijven de 18-08-snapshot.
+
+**Deelmeting 2026-12-10 (kanaalpublicatie, alleen twee ringen):** Serhat heeft opdracht gegeven om **Two-Tone Knot Ring** en **Engraved Scroll Ring** op het Online Store-kanaal te zetten. Dat is via `publishablePublish` gebeurd.
+
+| Wat | Bron | Uitkomst |
+|---|---|---|
+| Kanaalpublicatie | Admin, `publishedOnPublication` | `true` voor beide |
+| Productpagina | Storefront, `/products/<handle>.js` | `200`, beschikbaar, €24,99 |
+| Collectie *rings* | Storefront | **5** producten |
+
+Vóór publicatie stonden beide ringen alleen op de kanalen Meta en Copilot. De productteksten bevatten geen waterproof- of hypoallergeen-claim.
+
+De rest van de catalogus en de 9 hierboven genoemde onzichtbare producten zijn **niet** hermeten.
 
 ## Routes
 

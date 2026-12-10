@@ -28,10 +28,12 @@ Elke kaart is opgebouwd als **2.5D gelaagde compositie**, geen 3D-scène:
 
    Het canvas draait op `requestAnimationFrame` en pauzeert buiten beeld (IntersectionObserver) en in een verborgen tab. Bij `prefers-reduced-motion` staat het uit.
 
-**Mobiel (< 768 px)** is elke categorie één compacte horizontale rij van ongeveer 245 px hoog, met 10 px tussen de kaarten:
+**Mobiel (< 768 px)** is elke categorie één compacte horizontale rij van ongeveer 245 px hoog. De rij loopt van schermrand tot schermrand (geen zijmarge, `border-radius: 0`), met 10 px tussen de kaarten:
 
-- **Links (43 %)**: de steen-scène met het sieraad, de effecten en de stuktelling. Die telling is ook de link naar de collectie.
-- **Rechts (57 %)**, van boven naar onder:
+- **Links (46 %)**: de steen-scène met het sieraad, de effecten en de stuktelling. Die telling is ook de link naar de collectie.
+  - Het sieraad staat op 1,2× (`--vcr-zoom`).
+  - De zoom vergroot het sieraadvlak rond zijn ankerpunt op de steen, en dus niet via `transform`. Zo blijft het sieraad op de steen staan en botst de zoom niet met de wissel-animatie.
+- **Rechts (54 %)**, van boven naar onder:
   - titel;
   - actief stuk en prijs;
   - opties als kleine pills die zijwaarts scrollen, met de labels in één kolom;
@@ -39,6 +41,8 @@ Elke kaart is opgebouwd als **2.5D gelaagde compositie**, geen 3D-scène:
   - "Add to cart" en "View full details".
 
 Op mobiel vervallen de "Explore"-link, de voortgangsbalk en de pijlen op de steen. Het aantal deeltjes schaalt mee met de oppervlakte van de scène: ongeveer 12 vonken en 3 rookwolken.
+
+**Vaste kaarthoogte.** Het optievlak houdt altijd ruimte vrij voor twee rijen, ook als het leeg is (52 px op mobiel, 120 px vanaf 768 px). Een stuk met één of geen opties laat de kaart dus niet krimpen, en de rail en "Add to cart" blijven op exact dezelfde plek staan. Een uitverkochte variant toont op mobiel "Sold out" in de knop zelf, in plaats van een extra regel eronder.
 
 Vanaf 768 px blijft de gestapelde tablet- en desktopopbouw.
 
@@ -65,12 +69,14 @@ Onder elke kaart staat een zijwaarts scrollbare rail. Het stuk in het midden wor
 | `08-snake-bracelet-duo` | `veyr-rail-polished-serpentine-bracelet-1-8-mm.webp` | `polished-serpentine-bracelet-1-8-mm` | float | ja |
 | `03-curb-chain-duo` | `veyr-rail-curb-chain-1-8-mm.webp` | `curb-chain-1-8-mm` | hang | ja |
 | `02-box-chain-duo` | `veyr-rail-cubed-serpentine-chain-1-5-mm.webp` | `cubed-serpentine-chain-1-5-mm` | hang | ja |
-| `09-ring-celtic-inlay` | `veyr-rail-two-tone-knot-ring.webp` | `two-tone-knot-ring` | float, 82 % | **nee**: product niet op het Online Store-kanaal |
-| `10-ring-gold-engraved` | `veyr-rail-engraved-scroll-ring.webp` | `engraved-scroll-ring` | float, 82 % | **nee**: product niet op het Online Store-kanaal |
+| `09-ring-celtic-inlay` | `veyr-rail-two-tone-knot-ring.webp` | `two-tone-knot-ring` | float, 82 % | ja, sinds 2026-12-10 op het Online Store-kanaal |
+| `10-ring-gold-engraved` | `veyr-rail-engraved-scroll-ring.webp` | `engraved-scroll-ring` | float, 82 % | ja, sinds 2026-12-10 op het Online Store-kanaal |
 
 De twee kettingen zijn in de bron bovenaan afgesneden. Daarom staan ze op `hang`: ze hangen van de bovenrand van de kaart op de steen.
 
-Een product zonder cutout valt terug op zijn eigen productfoto in een zachte, ronde vignet. Op de storefront zie je dat bij alle ringen: de foto heeft een lichte achtergrond en wordt daardoor een grijze schijf. Dat verdwijnt zodra de twee uitgeknipte ringen op het kanaal staan, of zodra er cutouts komen voor de ringen die er wel op staan.
+Een product zonder cutout valt terug op zijn eigen productfoto in een zachte, ronde vignet. Een lichte productfoto wordt daardoor een grijze schijf.
+
+Sinds de twee uitgeknipte ringen op het kanaal staan (2026-12-10), opent de ringkaart met de Two-Tone Knot Ring en telt ze 5 stuks. De drie andere ringen (Claddagh, Open Band 4 mm, Bold Open Band 8 mm) tonen nog de foto-terugval tot er cutouts voor zijn.
 
 ### Stenen
 
@@ -90,7 +96,7 @@ Ze zijn op 2026-12-10 geschreven via staged upload + `themeFilesUpsert` (URL-bod
 |---|---|---|
 | `sections/veyr-category-rail.liquid` | `theme/veyr-category-rail.liquid` | `9890ca246682395d7f56b2f658e22fd1` |
 | `snippets/veyr-category-rail-item.liquid` | `theme/veyr-category-rail-item.liquid` | `fc2bea4c68268de53c59461f040b2d64` |
-| `assets/veyr-category-rail.css` | `theme/veyr-category-rail.css` | `8c7c7dcdbc610e5e2ace085e82a57226` |
+| `assets/veyr-category-rail.css` | `theme/veyr-category-rail.css` | `93d6c9292be3e7256c76bde4ac19fb0e` |
 | `assets/veyr-category-rail.js` | `theme/veyr-category-rail.js` | `574b59b5ce27a8ab161f4a4d62a2d763` |
 | `templates/index.json` | patch via `tools/template-patch.py` | voor `feebb6a2c151fb3fff857c8df252666b` → na `33e33dc673dd97dde2c5c6fdeac9ec2f` |
 
@@ -137,6 +143,23 @@ Er is geen vrij tekstveld. In de conceptmockup staat "LIFETIME WARRANTY"; die cl
   - Optielabels zijn volledig zichtbaar.
   - Een wissel in de rij-layout werkt.
   - Desktop op 1280 px is ongewijzigd: 44 vonken, Explore-link en voortgangsbalk zijn aanwezig.
+- **Edge-to-edge, 46 % en vaste hoogte** (zelfde dag, hermeten na publicatie van de twee ringen):
+
+  | Breedte | Kaart | Hoogte | Scène |
+  |---|---|---|---|
+  | 360 px | 0–360 px | 243 px | 166 px |
+  | 390 px | 0–390 px | 246 px | 179 px |
+  | 767 px | 0–767 px | 249 px | 353 px |
+
+  - Alle 23 stuks doorgewisseld (0, 1 of 2 opties). Op 390 px gaf elke kaart één en dezelfde maatvoering:
+
+    | Kaarthoogte | Rail | Knop | Detail-link |
+    |---|---|---|---|
+    | 246 px | +143 px | +187 px | +221 px |
+
+  - Op 1280 px blijft elke kaart 545 px, ook bij een ring zonder opties. Daarvóór sprong de kaart tussen 545, 481 en 462 px.
+  - Een gesimuleerde uitverkochte variant toont "Sold out" zonder hoogteverschil.
+  - Geen consolefouten.
 
 Niet geverifieerd:
 

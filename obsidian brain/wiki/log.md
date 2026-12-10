@@ -526,3 +526,19 @@ Op Serhats opdracht is onder 768 px elke categoriekaart een horizontale rij van 
 | 767 px | 249 px |
 
 Er is geen overflow. Desktop op 1280 px is ongewijzigd. Status: `in-draft`. Er is niets gepubliceerd.
+
+## [2026-12-10] publish + build | Twee ringen op Online Store; Category Rail edge-to-edge met vaste hoogte
+
+**Ringen.** Op Serhats opdracht staan Two-Tone Knot Ring en Engraved Scroll Ring nu op het Online Store-kanaal.
+
+- Vooraf gecontroleerd: de productteksten bevatten geen waterproof- of hypoallergeen-claim; prijs €24,99, geen doorstreepprijs.
+- Nagemeten: Admin geeft `publishedOnPublication: true`. Op de storefront geven beide PDP's `200` en telt de collectie *rings* 5 producten.
+- De ringkaart in de rail telt daardoor 5 stuks en opent met de Two-Tone Knot Ring als cutout. Dit is een **live** catalogusmutatie, vastgelegd in [[current-state]].
+
+**Rail op mobiel.**
+
+- De kaarten lopen van schermrand tot schermrand met radius 0. De scène neemt 46 % van de breedte in en het sieraad staat op 1,2×.
+- Het optievlak houdt altijd twee rijen vrij, waardoor de kaarthoogte vast is. Gemeten op 390 px over alle 23 stuks: 246 px, met rail en knop altijd op dezelfde plek.
+- Hetzelfde verspringen bestond ook op desktop (545, 481 of 462 px). Ook daar is het opgelost: de kaart blijft nu 545 px.
+
+Status van het theme: `in-draft` op de 03-12-draft. Er is niets aan het thema gepubliceerd.

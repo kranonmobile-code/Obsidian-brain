@@ -224,9 +224,11 @@
   --dir: 1;
   position: absolute;
   margin: 0;
-  left: calc(50% - var(--jw) * var(--s) / 2);
-  width: calc(var(--jw) * var(--s));
-  height: calc(var(--jh) * var(--s));
+  /* --vcr-zoom enlarges the jewel box around its stone anchor (bottom stays put),
+     so it never fights the swap transforms; 1 unless a breakpoint sets it */
+  left: calc(50% - var(--jw) * var(--s) * var(--vcr-zoom, 1) / 2);
+  width: calc(var(--jw) * var(--s) * var(--vcr-zoom, 1));
+  height: calc(var(--jh) * var(--s) * var(--vcr-zoom, 1));
   bottom: calc(100% - var(--ground) + var(--lift));
   opacity: 0;
   visibility: hidden;
@@ -756,25 +758,31 @@
 
 /* ---------- breakpoints ---------- */
 
-/* phones (< 768px): every category is one compact horizontal row —
-   stone scene left (43%), title · piece/price · options · rail · actions right (57%) */
+/* phones (< 768px): every category is one compact, edge-to-edge horizontal row —
+   stone scene left (46%), title · piece/price · options · rail · actions right (54%).
+   The option block reserves two rows, so all rows share one height and the rail and
+   the add-to-cart button never move when a piece has fewer options. */
 @media screen and (max-width: 767.98px) {
-  .vcr__inner { width: min(1280px, 100% - 20px); }
-  .vcr__head { margin-bottom: 14px; }
+  .vcr__inner { width: 100%; }
+  .vcr__head { margin-bottom: 14px; padding-inline: 14px; }
   .vcr__eyebrow { margin-bottom: 6px; font-size: clamp(9px, 2.6vw, 11px); letter-spacing: 0.22em; }
   .vcr__heading { font-size: clamp(26px, 7.4vw, 34px); }
   .vcr__sub { margin-top: 6px; font-size: clamp(9px, 2.5vw, 10.5px); letter-spacing: 0.18em; }
   .vcr__cards { gap: 10px; }
 
   .vcr-card {
-    grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
+    grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
     min-height: 220px;
-    border-radius: 16px;
+    border-radius: 0;
+    border-inline: 0;
+    box-shadow: none;
   }
 
+  /* jewel box stays at 78% so the 1.2 zoom lands at ~94% of the scene, never clipped */
   .vcr-stage {
     --jw: 78%;
     --jh: 48%;
+    --vcr-zoom: 1.2;
     aspect-ratio: auto;
     height: auto;
     min-height: 220px;
@@ -799,8 +807,8 @@
   .vcr-stage__arrow { display: none; }
 
   .vcr-info {
-    justify-content: center;
-    padding: 8px 10px 8px 6px;
+    justify-content: space-between;
+    padding: 8px 12px 8px 6px;
   }
   .vcr-info__top { gap: 6px; margin-bottom: 3px; }
   .vcr-info__index { font-size: 9px; letter-spacing: 0.14em; }
@@ -818,10 +826,15 @@
   .vcr-product__price { font-size: clamp(10.5px, 2.9vw, 12px); }
 
   /* labels share one column sized to the longest name, pills scroll sideways */
-  .vcr-options {
+  .vcr-options,
+  .vcr-options:empty {
+    display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
+    grid-auto-rows: 24px;
     align-items: center;
+    align-content: start;
     gap: 4px 6px;
+    min-height: 52px; /* two option rows (colour + size), reserved even when empty */
   }
   .vcr-opt { display: contents; }
   .vcr-opt__label { font-size: 7.5px; letter-spacing: 0.1em; }
@@ -866,14 +879,20 @@
     letter-spacing: 0.12em;
     text-underline-offset: 3px;
   }
-  .vcr-soldout { margin-top: 4px; font-size: 9px; }
+  /* sold out is shown on the (disabled) button itself, so nothing below it can shift */
+  .vcr-soldout { display: none; }
+  .vcr .vcr-btn--cart:disabled .add-to-cart-text__content { display: none; }
+  .vcr .vcr-btn--cart:disabled .add-to-cart-text::after { content: "Sold out"; font-size: inherit; font-weight: inherit; letter-spacing: inherit; margin: 0; }
 
-  .vcr-badges { gap: 8px 16px; margin-top: 16px; padding-top: 12px; }
+  .vcr-badges { gap: 8px 16px; margin-top: 16px; padding: 12px 14px 0; }
   .vcr-badge { gap: 6px; font-size: 9px; letter-spacing: 0.12em; }
   .vcr-badge svg { width: 14px; height: 14px; }
 }
 
 @media screen and (min-width: 768px) {
+  /* reserve two option rows here too, so a piece with fewer options never resizes the card */
+  .vcr-options,
+  .vcr-options:empty { display: grid; min-height: 120px; align-content: start; }
   .vcr__inner { width: min(1280px, 100% - 48px); }
   .vcr__head { margin-bottom: 34px; }
   .vcr__cards { gap: 22px; }
