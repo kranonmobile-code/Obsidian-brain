@@ -1,0 +1,128 @@
+---
+project_id: serhat-second-brain
+type: visual-asset-pack
+status: in-draft
+updated: 2026-12-10
+fact_carrier: false
+---
+
+# VEYR Category Rail: stenen, uitgeknipte sieraden, sectiecode
+
+## Resultaat
+
+Dit pakket vervangt op de homepage de sectie "Most worn pieces" door het concept uit `bron/01-concept-mockup.jpg`: "Shop by category / Find your signature." met drie kaarten (01 bracelets, 02 chains, 03 rings).
+
+Elke kaart is opgebouwd als **2.5D gelaagde compositie**, geen 3D-scène:
+
+1. Een vaste steen als basis per categorie.
+2. Een transparante sieraadlaag. Die wisselt met een crossfade en een kleine slide/zoom bij elke keuze, of het nu via scrollen, swipen, een klik of de pijlen gaat.
+3. Rond het sieraad zitten nog lagen:
+   - een contactschaduw;
+   - een warme gloed op de steen (`screen`);
+   - een warm onderlicht, geknipt op de alpha van het sieraad zelf (`soft-light`);
+   - bij de ringen een voorgrondlaag met kristallen vóór het sieraad.
+4. Een apart canvas per kaart voor de effecten:
+   - vonken: 26, 44 of 60 per niveau, op mobiel ongeveer de helft;
+   - zachte rook;
+   - een flakkerend, ademend warm licht.
+
+   Het canvas draait op `requestAnimationFrame` en pauzeert buiten beeld (IntersectionObserver) en in een verborgen tab. Bij `prefers-reduced-motion` staat het uit.
+
+Onder elke kaart staat een zijwaarts scrollbare rail. Het stuk in het midden wordt automatisch het actieve sieraad, met naam, prijs, opties en het add-to-cart-formulier van de theme (`product-form-component` en de snippet `add-to-cart-button`).
+
+**Status:** `in-draft`. Het staat alleen op het onbepubliceerde thema *VEYR AURELIS 3D draft 03-12* (`211644678478`). Er is niets gepubliceerd en er is geen live-verificatie op het MAIN-thema.
+
+## Bestanden
+
+| Map | Inhoud |
+|---|---|
+| `bron/` | De 11 aangeleverde bronbeelden, ongewijzigd |
+| `web/` | Verwerkte WebP's, zo ook geüpload naar Shopify Files |
+| `qa/` | Contactsheets voor de controle van uitsnede, steen en kristalmasker |
+| `tools/` | `cutout.py` (luma-key op studiozwart), `rocks.py` (stenen centreren en kristalvoorgrond uitsnijden) en `template-patch.py` (de exacte homepage-patch) |
+| `theme/` | De vier theme-bestanden, byte-identiek aan de draft |
+
+### Uitgeknipte sieraden
+
+| Bron | Web / Shopify File | Product (handle) | Plaatsing | Zichtbaar op storefront |
+|---|---|---|---|---|
+| `11-iced-cuban-duo` | `veyr-rail-pave-cuban-bracelet.webp` | `pave-cuban-bracelet` | float | ja |
+| `07-tennis-slider-duo` | `veyr-rail-adjustable-tennis-bracelet.webp` | `adjustable-tennis-bracelet` | float | ja |
+| `08-snake-bracelet-duo` | `veyr-rail-polished-serpentine-bracelet-1-8-mm.webp` | `polished-serpentine-bracelet-1-8-mm` | float | ja |
+| `03-curb-chain-duo` | `veyr-rail-curb-chain-1-8-mm.webp` | `curb-chain-1-8-mm` | hang | ja |
+| `02-box-chain-duo` | `veyr-rail-cubed-serpentine-chain-1-5-mm.webp` | `cubed-serpentine-chain-1-5-mm` | hang | ja |
+| `09-ring-celtic-inlay` | `veyr-rail-two-tone-knot-ring.webp` | `two-tone-knot-ring` | float, 82 % | **nee**: product niet op het Online Store-kanaal |
+| `10-ring-gold-engraved` | `veyr-rail-engraved-scroll-ring.webp` | `engraved-scroll-ring` | float, 82 % | **nee**: product niet op het Online Store-kanaal |
+
+De twee kettingen zijn in de bron bovenaan afgesneden. Daarom staan ze op `hang`: ze hangen van de bovenrand van de kaart op de steen.
+
+Een product zonder cutout valt terug op zijn eigen productfoto in een zachte, ronde vignet. Op de storefront zie je dat bij alle ringen: de foto heeft een lichte achtergrond en wordt daardoor een grijze schijf. Dat verdwijnt zodra de twee uitgeknipte ringen op het kanaal staan, of zodra er cutouts komen voor de ringen die er wel op staan.
+
+### Stenen
+
+| Bron | Web / Shopify File | Kaart | `ground` |
+|---|---|---|---|
+| `05-rots-sokkel-a` | `veyr-rail-rots-armbanden.webp` (1280×720) | Bracelets | 63 % |
+| `06-rots-sokkel-b` | `veyr-rail-rots-kettingen.webp` (1280×720) | Chains | 64 % |
+| `04-rots-kristallen` | `veyr-rail-rots-ringen.webp` + `veyr-rail-rots-ringen-voorgrond.webp` (alpha) | Rings | 61 % |
+
+De stenen zijn maar 720 px hoog. Op desktop staan ze op ongeveer 530 px hoogte, dus scherp genoeg. Een upscale is optioneel en betaald.
+
+## Theme-bestanden op de draft
+
+Ze zijn op 2026-12-10 geschreven via staged upload + `themeFilesUpsert` (URL-body). Daarna is de md5 teruggelezen en die is gelijk aan de lokale bytes:
+
+| Draft-bestand | Bron hier | md5 |
+|---|---|---|
+| `sections/veyr-category-rail.liquid` | `theme/veyr-category-rail.liquid` | `e9620b0ba6164e99c137f28503d9df20` |
+| `snippets/veyr-category-rail-item.liquid` | `theme/veyr-category-rail-item.liquid` | `fc2bea4c68268de53c59461f040b2d64` |
+| `assets/veyr-category-rail.css` | `theme/veyr-category-rail.css` | `f6261e70b76e7a8289debaec77524884` |
+| `assets/veyr-category-rail.js` | `theme/veyr-category-rail.js` | `1900354615bfacc3fcc3dd6df25db9aa` |
+| `templates/index.json` | patch via `tools/template-patch.py` | voor `feebb6a2c151fb3fff857c8df252666b` → na `33e33dc673dd97dde2c5c6fdeac9ec2f` |
+
+**De template-patch is chirurgisch:**
+
+- Sectie `veyr_category_rail` is toegevoegd op de plek van `veyr_bestsellers`.
+- `veyr_bestsellers` ("Most worn pieces") en `veyr_categories` (de bento met dezelfde kop) staan op `disabled: true`. Ze zijn niet verwijderd.
+- De andere zeven secties zijn inhoudelijk identiek, inclusief de volgorde. Dat is gecontroleerd met een JSON-diff.
+
+## Claims
+
+De badgestrip kan alleen kiezen uit een vaste lijst:
+
+- de exacte claimstrings die de eigenaar heeft goedgekeurd: Waterproof, Stainless steel, 316L, Tarnish-resistant, Made for daily wear;
+- twee policyregels van de eigenaar: 14-day returns en Free EU shipping over €30.
+
+Er is geen vrij tekstveld. In de conceptmockup staat "LIFETIME WARRANTY"; die claim is vervangen door "14-day returns". Er komt geen "Most wanted"-tag, en de stuktellingen komen uit echte collectiedata.
+
+## Geverifieerd (2026-12-10, preview van de draft)
+
+- Server-render zonder Liquid-fouten. De drie data-blobs zijn geldige JSON: 12 armbanden (3 met cutout), 6 kettingen (2 met cutout), 3 ringen (0 met cutout).
+- Desktop op 1280 px:
+  - de layout wisselt per kaart van kant;
+  - een klik op een pijl wisselt het sieraad met de animatie;
+  - naam, prijs, opties, variant-ID, `product-id` en het mediabeeld volgen mee.
+- Add-to-cart zette exact de gekozen variant in de winkelwagen. Die testregel is daarna weer verwijderd; de bestaande inhoud van de winkelwagen bleef ongemoeid.
+- Mobiel op 390 px:
+  - geen horizontale overflow;
+  - de canvas-DPR is 1,5;
+  - het aantal vonken zakt naar de helft;
+  - een horizontale scroll in de rail maakt het middelste stuk actief;
+  - er blijft maar één sieraadfiguur in de DOM.
+- De FX-lus pauzeert in een verborgen tab en voor een kaart buiten beeld.
+- Er zijn geen consolefouten van de sectie zelf.
+
+Niet geverifieerd:
+
+- de kale bezoekersweergave op MAIN, want er is niets gepubliceerd;
+- de cart drawer-animatie na het toevoegen;
+- echte touch-swipe op een fysiek toestel.
+
+## Rollback
+
+Zet in `templates/index.json` van de draft:
+
+1. `veyr_bestsellers.disabled` en `veyr_categories.disabled` terug op `false`, of haal die sleutel weg;
+2. `veyr_category_rail` uit `order`.
+
+De vier sectiebestanden kunnen blijven staan: zonder vermelding in de template laden ze niets.

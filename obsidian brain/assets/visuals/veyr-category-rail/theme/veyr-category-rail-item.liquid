@@ -1,0 +1,25 @@
+{%- doc -%}
+  One product of the VEYR Category Rail as a JSON object (no surrounding
+  comma). Read by assets/veyr-category-rail.js.
+
+  @param {object} p - The product.
+  @param {object} blocks - section.blocks, to find this product's cutout block.
+  @param {string} cut_handles - "|handle|handle|" list of products with a cutout.
+{%- enddoc -%}
+{%- liquid
+  assign key = '|' | append: p.handle | append: '|'
+  assign cut = nil
+  if cut_handles contains key
+    for blk in blocks
+      if blk.type == 'cutout' and blk.settings.product.handle == p.handle and blk.settings.image != blank
+        assign cut = blk
+        break
+      endif
+    endfor
+  endif
+-%}
+{"id":{{ p.id }},"handle":{{ p.handle | json }},"title":{{ p.title | json }},"url":{{ p.url | json }},"single":{{ p.has_only_default_variant }},
+"photo":{%- if p.featured_media != blank -%}{"s":{{ p.featured_media | image_url: width: 450 | json }},"m":{{ p.featured_media | image_url: width: 700 | json }},"l":{{ p.featured_media | image_url: width: 900 | json }},"t":{{ p.featured_media | image_url: width: 200, height: 200, crop: 'center' | json }}}{%- else -%}null{%- endif -%},
+"cut":{%- if cut != nil -%}{"s":{{ cut.settings.image | image_url: width: 600 | json }},"m":{{ cut.settings.image | image_url: width: 900 | json }},"l":{{ cut.settings.image | image_url: width: 1300 | json }},"t":{{ cut.settings.image | image_url: width: 220 | json }},"mode":{{ cut.settings.mode | json }},"scale":{{ cut.settings.scale }},"lift":{{ cut.settings.lift }}}{%- else -%}null{%- endif -%},
+"options":{{ p.options | json }},"v0":{{ p.selected_or_first_available_variant.id | default: 0 }},
+"variants":[{%- for v in p.variants -%}{"id":{{ v.id }},"a":{{ v.available }},"p":{{ v.price | money | strip_html | json }},"o":{{ v.options | json }}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]}

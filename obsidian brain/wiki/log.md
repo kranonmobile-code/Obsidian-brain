@@ -476,3 +476,35 @@ Na een terechte terechtwijzing van Serhat: ik had op 25-08 rechtstreeks naar `ma
 ## [2026-08-26] verify | Shopify Admin hermeten; plan staat na 17 dagen nog op Advanced
 
 Het T2-alarm voor `shopify_admin` stond op ruim een week oud en het contract schrijft dan hermeting van het levende systeem voor. Eén read-only Admin-query op 26-08 23:24Z: plan **Advanced** (`shopifyPlus: false`), EUR, Europe/Brussels, **28** actieve producten, **1** draft, **0** gearchiveerd, **1** order, **2** klanten. Elke waarde is identiek aan de snapshot van 18-08 — niet gedrift, alleen vers gestempeld. **Wel een bevinding:** [[decisions]] legt op 09-08 vast dat het plan naar het goedkopere niveau moest; vier metingen later (12-08, 13-08, 18-08, 26-08) staat er nog steeds Advanced, op een maandbudget van circa €1.000. Alleen Serhat kan dat in Shopify Billing omzetten. `installed_apps` kon **niet** worden hermeten: `appInstallations` gaf `access denied` op de huidige MCP-token. Die scope blijft daarom bewust stale en het alarm blijft terecht rood — een toegangsgrens is geen meting. Van de zes notities over hun reviewdatum zijn er twee verzet ([[veyr-trust-remediation]] en [[veyr-policies-14d]], beide op 24-08 inhoudelijk gereviseerd met een gedateerd weerleggingsblok); [[hot]], [[open-questions]] en [[veyr-seedance]] blijven rood omdat ik ze niet heb beoordeeld. Niets aan de winkel gewijzigd; uitsluitend gelezen.
+
+## [2026-12-10] build | "Most worn" vervangen door de Category Rail op de draft
+
+Serhat vroeg om de sectie "Most worn pieces" op de meest recente draft te vervangen door zijn conceptbeeld. Dat concept is "Shop by category / Find your signature." met drie categoriekaarten waarin een sieraad boven een gloeiende steen zweeft, plus een zijwaarts scrollbare rail. Hij koos uitdrukkelijk voor 2.5D-lagen in plaats van 3D.
+
+**Gebouwd in vier lagen per kaart:**
+
+1. Een vaste steen.
+2. Een transparante sieraadlaag die met een crossfade en een slide/zoom wisselt.
+3. Contactschaduw, warme gloed en een onderlicht dat op de alpha van het sieraad geknipt is. Bij de ringen komt daar een kristal-voorgrondlaag bij.
+4. Een canvas met vonken, rook en flakkerend licht. Dat pauzeert buiten beeld, draait op mobiel met ongeveer de helft van de deeltjes en staat uit bij reduced motion.
+
+**Assets.** Zeven aangeleverde productfoto's zijn met een luma-key uitgeknipt en aan hun product gekoppeld. Drie stenen zijn voorbereid. Alle elf staan in Shopify Files.
+
+**Theme-wijzigingen.** Er staan vier nieuwe bestanden op thema `211644678478`. De homepagetemplate is chirurgisch gepatcht: de rail staat op de plek van "Most worn pieces", en zowel die sectie als de bento met dezelfde kop staan op `disabled`, niet verwijderd. Elk bestand is via md5 teruggelezen.
+
+**Geverifieerd in de draft-preview op 1280 en 390 px:**
+
+- het wisselen van sieraad;
+- de variantsync;
+- add-to-cart met de juiste variant (de testregel is daarna weer verwijderd);
+- de rail-scroll;
+- de FX-pauze.
+
+**Trust-poort.** "LIFETIME WARRANTY" uit de mockup is vervangen door "14-day returns". De badges kiezen alleen uit de goedgekeurde strings.
+
+**Open punten:**
+
+- De twee uitgeknipte ringen (`two-tone-knot-ring`, `engraved-scroll-ring`) staan niet op het Online Store-kanaal. De ringkaart toont daarom alleen fotofallbacks.
+- De headerlink "Most worn" wijst nog naar `#veyr-bestsellers`.
+
+Mapping, checksums en rollback staan in `assets/visuals/veyr-category-rail/README.md`. Status: `in-draft`. Er is niets gepubliceerd.
