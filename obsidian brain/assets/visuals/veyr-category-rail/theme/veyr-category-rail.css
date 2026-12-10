@@ -103,6 +103,7 @@
   --jh: 52%;
   --px: 0;
   --py: 0;
+  --hang-drop: 3%;
   position: relative;
   aspect-ratio: 5 / 4;
   overflow: hidden;
@@ -162,15 +163,18 @@
   50% { opacity: 1; transform: scale(1.04); }
 }
 
+/* width follows the active piece (JS sets --cw), so a ring and a chain each
+   get a shadow that matches their footprint */
 .vcr-stage__contact {
   position: absolute;
   z-index: 3;
   left: 50%;
   top: calc(var(--ground) - 4%);
-  width: 46%;
+  width: var(--cw, 46%);
   height: 10%;
   transform: translateX(-50%);
   pointer-events: none;
+  transition: width 0.6s var(--vcr-ease);
 }
 
 .vcr-stage__shadow,
@@ -208,6 +212,15 @@
   100% { opacity: 0.85; filter: none; }
 }
 
+/* With the FX running, JS owns the hover clock (jewel + shadow in one phase)
+   and the canvas carries the flickering firelight; the CSS keyframes above
+   remain the fallback when no FX runs. */
+.vcr-stage[data-fx-live] .vcr-stage__pulse { animation: none; opacity: 0.5; }
+.vcr-stage[data-fx-live] .vcr-stage__shadow,
+.vcr-stage[data-fx-live] .vcr-stage__glow { animation: none; }
+.vcr-stage[data-fx-live].is-landing .vcr-stage__glow { animation: vcr-land 0.9s var(--vcr-ease); }
+.vcr-stage[data-fx-live] .vcr-jewel__float { animation: none; will-change: translate, rotate; }
+
 /* ---------- jewel layer ---------- */
 .vcr-stage__jewels {
   position: absolute;
@@ -239,9 +252,12 @@
     visibility 0s linear 0.36s;
 }
 
+/* chains hang from the top edge onto the stone; --hang-drop stretches that
+   span at both ends, so the (height-bound) chain grows and drapes lower */
 .vcr-jewel--hang {
   --jw: 84%;
-  top: -1%;
+  top: calc(-1% - var(--hang-drop, 0%));
+  bottom: calc(100% - var(--ground) + var(--lift) - var(--hang-drop, 0%));
   height: auto;
 }
 
@@ -310,6 +326,49 @@
   mask-position: 50% 100%;
   mix-blend-mode: soft-light;
   pointer-events: none;
+  opacity: 0.78;
+  transition: opacity 0.7s ease-out;
+}
+
+/* a spark pop or a landing flares the fire: the under-light answers */
+.vcr-stage.is-flare .vcr-jewel__tint { opacity: 1; transition-duration: 0.12s; }
+
+/* a sheen that travels across the metal now and then, clipped to the piece's
+   own alpha so it can never spill onto the scene; overlay keeps the finish */
+.vcr-jewel__shine {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask-image: var(--mask);
+  mask-image: var(--mask);
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 50% 100%;
+  mask-position: 50% 100%;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+.vcr-jewel__shine::before {
+  content: "";
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: 0;
+  width: 42%;
+  background: linear-gradient(100deg, rgba(255, 250, 240, 0) 18%, rgba(255, 250, 240, 0.62) 50%, rgba(255, 250, 240, 0) 82%);
+  transform: translateX(-140%) skewX(-14deg);
+  animation: vcr-shine 8.5s cubic-bezier(0.45, 0.05, 0.3, 1) 0.8s infinite;
+}
+
+.vcr-card:nth-child(2) .vcr-jewel__shine::before { animation-delay: 3.6s; }
+.vcr-card:nth-child(3) .vcr-jewel__shine::before { animation-delay: 6.1s; }
+
+@keyframes vcr-shine {
+  0% { transform: translateX(-140%) skewX(-14deg); }
+  15%, 100% { transform: translateX(360%) skewX(-14deg); }
 }
 
 /* photo fallback (no cutout yet): soft vignette plate */
@@ -334,6 +393,9 @@
 }
 
 /* ---------- fx + vignette + UI on stage ---------- */
+/* two light layers: behind the jewel (light pool, lit smoke, distant embers,
+   rendered at reduced resolution) and in front of it (near embers, sparks,
+   bokeh, glints). Screen adds them to the photo the way light would. */
 .vcr-stage__fx {
   position: absolute;
   inset: 0;
@@ -341,6 +403,35 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.vcr-stage__fx--back { z-index: 3; }
+
+/* fine film grain over the whole composite: cut-out, stone and smoke share
+   one texture, which is what makes separate layers read as one photograph */
+.vcr-stage__grain {
+  position: absolute;
+  inset: -20%;
+  z-index: 7;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  opacity: 0.075;
+  mix-blend-mode: overlay;
+  animation: vcr-grain 0.9s steps(1) infinite;
+}
+
+@keyframes vcr-grain {
+  0% { transform: translate3d(0, 0, 0); }
+  12.5% { transform: translate3d(-6%, 3%, 0); }
+  25% { transform: translate3d(4%, -5%, 0); }
+  37.5% { transform: translate3d(-2%, 6%, 0); }
+  50% { transform: translate3d(6%, 2%, 0); }
+  62.5% { transform: translate3d(-5%, -4%, 0); }
+  75% { transform: translate3d(3%, 5%, 0); }
+  87.5% { transform: translate3d(-6%, -2%, 0); }
+  100% { transform: translate3d(0, 0, 0); }
 }
 
 .vcr-stage__vignette {
@@ -783,6 +874,7 @@
     --jw: 78%;
     --jh: 48%;
     --vcr-zoom: 1.2;
+    --hang-drop: 6%;
     aspect-ratio: auto;
     height: auto;
     min-height: 220px;
@@ -790,7 +882,8 @@
 
   .vcr-jewel--hang { --jw: 112%; }
   .vcr-jewel--photo { --jw: 72%; --jh: 40%; }
-  .vcr-stage__contact { width: 72%; }
+  .vcr-stage__contact { width: var(--cw, 72%); }
+  .vcr-stage__grain { opacity: 0.06; }
   .vcr-stage__vignette {
     background:
       radial-gradient(130% 100% at 45% 45%, transparent 55%, rgba(0, 0, 0, 0.5) 100%),
@@ -933,5 +1026,8 @@
   .vcr-stage__bg,
   .vcr-stage__fg,
   .vcr-stage__jewels { transform: none !important; }
-  .vcr-stage__fx { display: none; }
+  /* one composed still: the back layer (light pool + smoke) stays, nothing moves */
+  .vcr-stage__fx--front { display: none; }
+  .vcr-stage__grain,
+  .vcr-jewel__shine::before { animation: none; }
 }

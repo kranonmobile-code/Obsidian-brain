@@ -141,6 +141,7 @@
             {%- endif -%}
             <div class="vcr-stage__ambient" aria-hidden="true"></div>
             <div class="vcr-stage__pulse" aria-hidden="true"></div>
+            <canvas class="vcr-stage__fx vcr-stage__fx--back" data-fx-back aria-hidden="true"></canvas>
             <div class="vcr-stage__contact" data-contact aria-hidden="true">
               <span class="vcr-stage__shadow"></span>
               <span class="vcr-stage__glow"></span>
@@ -168,6 +169,11 @@
                       }}
                       <span
                         class="vcr-jewel__tint"
+                        aria-hidden="true"
+                        style="--mask: url('{{ img | image_url: width: 900 }}');"
+                      ></span>
+                      <span
+                        class="vcr-jewel__shine"
                         aria-hidden="true"
                         style="--mask: url('{{ img | image_url: width: 900 }}');"
                       ></span>
@@ -205,7 +211,8 @@
               }}
             {%- endif -%}
 
-            <canvas class="vcr-stage__fx" data-fx aria-hidden="true"></canvas>
+            <canvas class="vcr-stage__fx vcr-stage__fx--front" data-fx aria-hidden="true"></canvas>
+            <div class="vcr-stage__grain" aria-hidden="true"></div>
             <div class="vcr-stage__vignette" aria-hidden="true"></div>
 
             <a

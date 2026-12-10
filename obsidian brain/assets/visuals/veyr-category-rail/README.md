@@ -17,16 +17,27 @@ Elke kaart is opgebouwd als **2.5D gelaagde compositie**, geen 3D-scène:
 1. Een vaste steen als basis per categorie.
 2. Een transparante sieraadlaag. Die wisselt met een crossfade en een kleine slide/zoom bij elke keuze, of het nu via scrollen, swipen, een klik of de pijlen gaat.
 3. Rond het sieraad zitten nog lagen:
-   - een contactschaduw;
+   - een contactschaduw. Haar breedte volgt het actieve stuk (`--cw`), en ze krimpt en verbleekt in dezelfde klok als het zweven: hoe hoger het stuk, hoe zachter de schaduw;
    - een warme gloed op de steen (`screen`);
-   - een warm onderlicht, geknipt op de alpha van het sieraad zelf (`soft-light`);
+   - een warm onderlicht, geknipt op de alpha van het sieraad zelf (`soft-light`). Het licht kort op bij elke vonkenknal of landing (`is-flare`);
+   - een glansband die af en toe over het metaal schuift, ook geknipt op de alpha (`overlay`), per kaart op een ander moment;
    - bij de ringen een voorgrondlaag met kristallen vóór het sieraad.
-4. Een apart canvas per kaart voor de effecten:
-   - vonken: 26, 44 of 60 per niveau, op mobiel ongeveer de helft;
-   - zachte rook;
-   - een flakkerend, ademend warm licht.
+4. **Twee canvassen per kaart (FX v2)**, allebei `screen`, zodat ze als licht bij de foto optellen:
+   - **achter het sieraad**, op 0,6× resolutie:
+     - een lichtplas op het bovenvlak van de steen, in perspectief platgedrukt, met een bijna witte kern;
+     - een zwakke lichtkolom;
+     - procedurele rook: fbm-ruis in een zachte vorm, grijs bovenaan en warm aangelicht waar ze uit het vuur komt;
+     - verre, zachtere vonken;
+   - **vóór het sieraad**, op volle resolutie:
+     - nabije vonken met een kleur naar temperatuur (diep rood → oranje → bijna wit) en bewegingsonscherpte langs hun snelheid;
+     - vonkenknallen om de 2,6 à 7,5 s;
+     - lage rookslierten langs de steen;
+     - onscherpe bokeh aan de zijkanten;
+     - sterglinsteringen die alleen landen op de helderste pixels van het uitgeknipte sieraad zelf. Die punten worden één keer per beeld uit de cutout gelezen.
+   - De vuurintensiteit komt uit gelaagde ruis, niet uit een sinus, dus geen zichtbaar ritme.
+   - Een fijne, bewegende filmkorrel (`overlay`) ligt over de hele compositie. Daardoor lezen steen, cutout en rook als één foto.
 
-   Het canvas draait op `requestAnimationFrame` en pauzeert buiten beeld (IntersectionObserver) en in een verborgen tab. Bij `prefers-reduced-motion` staat het uit.
+   De lus draait op `requestAnimationFrame` en pauzeert buiten beeld (IntersectionObserver) en in een verborgen tab. Een framebewaker schroeft het aantal deeltjes terug als een toestel 40 fps niet haalt. Bij `prefers-reduced-motion` is er één stilstaand beeld (lichtplas en rook), zonder lus, korrel of glans.
 
 **Mobiel (< 768 px)** is elke categorie één compacte horizontale rij van ongeveer 245 px hoog. De rij loopt van schermrand tot schermrand (geen zijmarge, `border-radius: 0`), met 10 px tussen de kaarten:
 
@@ -40,7 +51,7 @@ Elke kaart is opgebouwd als **2.5D gelaagde compositie**, geen 3D-scène:
   - de thumbnail-rail;
   - "Add to cart" en "View full details".
 
-Op mobiel vervallen de "Explore"-link, de voortgangsbalk en de pijlen op de steen. Het aantal deeltjes schaalt mee met de oppervlakte van de scène: ongeveer 12 vonken en 3 rookwolken.
+Op mobiel vervallen de "Explore"-link, de voortgangsbalk en de pijlen op de steen. Het aantal deeltjes schaalt mee met de oppervlakte van de scène: ongeveer 12 vonken, 5 rookwolken en 3 bokehbollen.
 
 **Vaste kaarthoogte.** Het optievlak houdt altijd ruimte vrij voor twee rijen, ook als het leeg is (52 px op mobiel, 120 px vanaf 768 px). Een stuk met één of geen opties laat de kaart dus niet krimpen, en de rail en "Add to cart" blijven op exact dezelfde plek staan. Een uitverkochte variant toont op mobiel "Sold out" in de knop zelf, in plaats van een extra regel eronder.
 
@@ -72,7 +83,7 @@ Onder elke kaart staat een zijwaarts scrollbare rail. Het stuk in het midden wor
 | `09-ring-celtic-inlay` | `veyr-rail-two-tone-knot-ring.webp` | `two-tone-knot-ring` | float, 82 % | ja, sinds 2026-12-10 op het Online Store-kanaal |
 | `10-ring-gold-engraved` | `veyr-rail-engraved-scroll-ring.webp` | `engraved-scroll-ring` | float, 82 % | ja, sinds 2026-12-10 op het Online Store-kanaal |
 
-De twee kettingen zijn in de bron bovenaan afgesneden. Daarom staan ze op `hang`: ze hangen van de bovenrand van de kaart op de steen.
+De twee kettingen zijn in de bron bovenaan afgesneden. Daarom staan ze op `hang`: ze hangen van de bovenrand van de kaart op de steen. `--hang-drop` (3 % desktop, 6 % mobiel) rekt dat vlak aan beide kanten op, zodat de ketting groter is en het hangertje net boven de steen hangt.
 
 Een product zonder cutout valt terug op zijn eigen productfoto in een zachte, ronde vignet. Een lichte productfoto wordt daardoor een grijze schijf.
 
@@ -90,14 +101,14 @@ De stenen zijn maar 720 px hoog. Op desktop staan ze op ongeveer 530 px hoogte, 
 
 ## Theme-bestanden op de draft
 
-Ze zijn op 2026-12-10 geschreven via staged upload + `themeFilesUpsert` (URL-body). Daarna is de md5 teruggelezen en die is gelijk aan de lokale bytes. Dit is de stand na de mobiele rij-layout:
+Ze zijn op 2026-12-10 geschreven via staged upload + `themeFilesUpsert` (URL-body). Daarna is de md5 teruggelezen en die is gelijk aan de lokale bytes. Dit is de stand na FX v2:
 
 | Draft-bestand | Bron hier | md5 |
 |---|---|---|
-| `sections/veyr-category-rail.liquid` | `theme/veyr-category-rail.liquid` | `9890ca246682395d7f56b2f658e22fd1` |
+| `sections/veyr-category-rail.liquid` | `theme/veyr-category-rail.liquid` | `c5cc494abc654fa1e52d4cccf4f42401` |
 | `snippets/veyr-category-rail-item.liquid` | `theme/veyr-category-rail-item.liquid` | `fc2bea4c68268de53c59461f040b2d64` |
-| `assets/veyr-category-rail.css` | `theme/veyr-category-rail.css` | `93d6c9292be3e7256c76bde4ac19fb0e` |
-| `assets/veyr-category-rail.js` | `theme/veyr-category-rail.js` | `574b59b5ce27a8ab161f4a4d62a2d763` |
+| `assets/veyr-category-rail.css` | `theme/veyr-category-rail.css` | `000f547fa4b305f7b49ede3401bce70d` |
+| `assets/veyr-category-rail.js` | `theme/veyr-category-rail.js` | `1dd32686a5b356740602114cbb6c88aa` |
 | `templates/index.json` | patch via `tools/template-patch.py` | voor `feebb6a2c151fb3fff857c8df252666b` → na `33e33dc673dd97dde2c5c6fdeac9ec2f` |
 
 **De template-patch is chirurgisch:**
@@ -160,12 +171,23 @@ Er is geen vrij tekstveld. In de conceptmockup staat "LIFETIME WARRANTY"; die cl
   - Op 1280 px blijft elke kaart 545 px, ook bij een ring zonder opties. Daarvóór sprong de kaart tussen 545, 481 en 462 px.
   - Een gesimuleerde uitverkochte variant toont "Sold out" zonder hoogteverschil.
   - Geen consolefouten.
+- **FX v2 en grotere kettingen** (zelfde dag, preview op 390, 800 en 1280 px):
+  - Beide canvassen draaien. Op desktop: 44 vonken, 12 rookwolken en 3 bokehbollen per kaart. Op 390 px: 12 vonken, 5 rookwolken en 3 bokehbollen.
+  - Glinsterpunten zijn gevonden voor alle drie de actieve cutouts. Zichtbaar gecontroleerd: een glinstering ligt op de zilveren karabijnsluiting van de ketting.
+  - De kaart buiten beeld staat gepauzeerd.
+  - Frametijd 13 à 15 ms op 390 px, met alle drie de kaarten tegelijk actief. De bewaker hoefde niet terug te schalen.
+  - Kettingvlak op 800 px: van −18 tot 305 px in een scène van 463 px. Op 390 px: van −17 tot 169 px in 244 px.
+  - Alle 23 stuks doorgewisseld op 390 px: elke kaart blijft 246 px. Bij elke wissel worden schaduwbreedte en glinsterbron opnieuw gekoppeld.
+  - Het stilstaande pad (`still()`) tekent de lichtplas en de rook op het achterste canvas.
+  - Geen scriptfouten. De enige consolefouten zijn geblokkeerde trackingverzoeken (`ERR_BLOCKED_BY_CLIENT`), niet van de sectie.
 
 Niet geverifieerd:
 
 - de kale bezoekersweergave op MAIN, want er is niets gepubliceerd;
 - de cart drawer-animatie na het toevoegen;
-- echte touch-swipe op een fysiek toestel.
+- echte touch-swipe op een fysiek toestel;
+- de FX-prestaties op een fysiek, trager toestel. Gemeten is alleen in de desktop-browser met mobiele viewport;
+- `prefers-reduced-motion` als echte systeeminstelling. Het pad is alleen rechtstreeks aangeroepen, niet via een geëmuleerde mediaquery.
 
 ## Rollback
 

@@ -542,3 +542,43 @@ Er is geen overflow. Desktop op 1280 px is ongewijzigd. Status: `in-draft`. Er i
 - Hetzelfde verspringen bestond ook op desktop (545, 481 of 462 px). Ook daar is het opgelost: de kaart blijft nu 545 px.
 
 Status van het theme: `in-draft` op de 03-12-draft. Er is niets aan het thema gepubliceerd.
+
+## [2026-12-10] build | Category Rail FX v2: realistischer licht, rook en vonken; grotere kettingen
+
+**Opdracht:** de kettingen iets groter, en de effecten realistischer en "10× cooler", met betere rook, gloed, deeltjes en licht.
+
+**Kettingen.** Een nieuwe variabele `--hang-drop` (3 % desktop, 6 % mobiel) rekt het hangvlak aan beide kanten op. Daardoor is de ketting groter en hangt het hangertje net boven de steen.
+
+**FX v2.** Er zijn nu twee canvassen per kaart in `screen`:
+
+- achter het sieraad: een lichtplas op de steen, procedurele rook die warm aangelicht wordt vanuit het vuur, en verre vonken;
+- ervoor: vonken met een temperatuurkleur en bewegingsonscherpte, vonkenknallen, rookslierten, bokeh, en glinsteringen die alleen landen op de helderste pixels van de cutout zelf.
+
+**Blending.**
+
+- De contactschaduw beweegt in dezelfde klok als het zweven, en haar breedte past zich aan het stuk aan.
+- Het onderlicht flitst mee met het vuur.
+- Een glansband schuift over het metaal, geknipt op de alpha van het stuk.
+- Over de hele scène ligt filmkorrel.
+
+**Productgetrouwheid.** Construct en afwerking van het sieraad zijn niet aangetast: alleen licht wordt opgeteld, en dat is geknipt op de eigen alpha.
+
+**Draft-md5's.**
+
+| Bestand | md5 |
+|---|---|
+| section | `c5cc494a…` |
+| CSS | `000f547f…` |
+| JS | `1dd32686…` |
+
+Alle drie teruggelezen en gelijk aan de bytes lokaal.
+
+**Hermeten.**
+
+- Op 390 px blijft de kaart 246 px over alle 23 stuks.
+- De frametijd is 13 à 15 ms.
+- Er zijn geen scriptfouten.
+
+Niet gemeten: een fysiek, trager toestel en echte `prefers-reduced-motion`.
+
+Status: `in-draft`. Er is niets aan het thema gepubliceerd. Details: `assets/visuals/veyr-category-rail/README.md`.
