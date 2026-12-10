@@ -646,3 +646,27 @@ Status: `in-draft`. Er is niets aan het thema gepubliceerd. Details: `assets/vis
 **Hermeten** op 390 en 800 px: één doorlopende lichtcurve, en de kaarten blijven 246 px. De naad op een echte iPhone is niet hermeten.
 
 Status: `in-draft`.
+
+## [2026-12-11] build | Ambassador-sectie v2 naar Serhats mockup
+
+**Opdracht:** maak de ambassador-sectie mooier, in de stijl van de aangeleverde mockup. Daarvoor kwamen een plaat, twee badges, steen, kettingen en een staande achtergrond mee.
+
+**Gebouwd.**
+
+- Een gouden octagonale naamplaat met kettingen erachter, op een stenen ondergrond met splinters.
+- Twee glazen badges en een koperen knop "Join ambassadors".
+- Alle tekst is live HTML en CSS, en bewerkbaar in de editor.
+- De kettingen zijn een alpha-uitsnede.
+
+**Draft.**
+
+- Sectie: md5 `d5a2ccc7…`, teruggelezen en gelijk aan de lokale bytes.
+- Drie WebP's staan `READY` in Files.
+- In `index.json` is alleen de knoptekst gewijzigd.
+- De rollback v1 is bewaard (`b0cb9148…`).
+
+**Hermeten** op 390 en 800 px: geen overloop, de plaat staat op één regel en de rand van de kettingen loopt zacht uit.
+
+**Open:** de kettingen zijn een AI-render die op de Pavé Cuban, Curb en Rope uit de catalogus lijkt. Ze staan er als sfeer, maar een strikte productgetrouwheid vraagt echte productfoto's. Zie `assets/visuals/veyr-ambassador-cta/README.md`.
+
+Status: `in-draft`.

@@ -127,7 +127,7 @@ Ze zijn geschreven via staged upload + `themeFilesUpsert` (URL-body). Vóór elk
 | `assets/veyr-category-rail.css` | `theme/veyr-category-rail.css` | `a943ef09224a92d778847a80832297c5` (mist v2, 2026-12-11) |
 | `assets/veyr-category-rail.js` | `theme/veyr-category-rail.js` | `02eb8929b1b7bcad0f689cec301d23b1` |
 | `sections/veyr-header_5.liquid` | `theme/veyr-header_5.liquid` | voor `c52a027025d7e1ebdd30f5b0341946d1` → na `1a40f414f3fbbdf17222d6d38bcd9210` |
-| `templates/index.json` | `theme/index.json` | voor `33e33dc673dd97dde2c5c6fdeac9ec2f` → na `420651ac3c705b15d9fad7547a281452` |
+| `templates/index.json` | `theme/index.json` | voor `33e33dc673dd97dde2c5c6fdeac9ec2f` → na `4912f7cc22cb255e8608b057728220cc` |
 
 Shopify Files: `veyr-rail-smoke-loop.mp4` en `veyr-rail-smoke-loop-poster.webp`, allebei `READY`. De sectie haalt ze op met `file_url`.
 
