@@ -204,7 +204,9 @@
 
 /* ---------- stage ---------- */
 .vcr-stage {
-  --ground: 63%;
+  /* the block setting is the ground line; a breakpoint may shift it, because a
+     taller scene crops the stone photo lower */
+  --ground: calc(var(--ground-base, 63%) + var(--vcr-ground-shift, 0%));
   --jw: 62%;
   --jh: 52%;
   --px: 0;
@@ -294,8 +296,20 @@
 }
 
 .vcr-stage__shadow {
-  background: radial-gradient(50% 50% at 50% 50%, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0) 70%);
+  background:
+    radial-gradient(34% 30% at 50% 46%, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0) 100%),
+    radial-gradient(50% 50% at 50% 50%, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0) 72%);
   filter: blur(2px);
+}
+
+/* the ambient occlusion around it: a wide, faint darkening of the rock */
+.vcr-stage__contact::before {
+  content: "";
+  position: absolute;
+  inset: -70% -22%;
+  border-radius: 50%;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0) 70%);
+  filter: blur(4px);
 }
 
 .vcr-stage__glow {
@@ -350,7 +364,7 @@
   left: calc(50% - var(--jw) * var(--s) * var(--vcr-zoom, 1) / 2);
   width: calc(var(--jw) * var(--s) * var(--vcr-zoom, 1));
   height: calc(var(--jh) * var(--s) * var(--vcr-zoom, 1));
-  bottom: calc(100% - var(--ground) + var(--lift));
+  bottom: calc(100% - var(--ground) + var(--lift) * var(--vcr-liftk, 1));
   opacity: 0;
   visibility: hidden;
   transform: translate3d(calc(var(--dir) * 14%), -3%, 0) scale(0.9);
@@ -365,7 +379,7 @@
 .vcr-jewel--hang {
   --jw: 84%;
   top: calc(-1% - var(--hang-drop, 0%));
-  bottom: calc(100% - var(--ground) + var(--lift) - var(--hang-drop, 0%));
+  bottom: calc(100% - var(--ground) + var(--lift) * var(--vcr-liftk, 1) - var(--hang-drop, 0%));
   height: auto;
 }
 
@@ -962,9 +976,11 @@
    The option block reserves two rows, so all rows share one height and the rail and
    the add-to-cart button never move when a piece has fewer options. */
 @media screen and (max-width: 767.98px) {
+  /* the heading rides up into the lower, already dark part of the mist,
+     and that height goes to the stone scenes below */
   .vcr--mist {
-    --vcr-mist-h: 190px;
-    padding-top: calc(var(--vcr-pt, 56px) + 100px);
+    --vcr-mist-h: 160px;
+    padding-top: calc(var(--vcr-pt, 56px) + 44px);
   }
   .vcr__head,
   .vcr__alias { scroll-margin-top: 84px; }
@@ -976,27 +992,31 @@
   .vcr__cards { gap: 10px; }
 
   .vcr-card {
-    grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
-    min-height: 220px;
+    grid-template-columns: minmax(0, 50fr) minmax(0, 50fr);
+    min-height: 292px;
     border-radius: 0;
     border-inline: 0;
     box-shadow: none;
   }
 
-  /* jewel box stays at 78% so the 1.2 zoom lands at ~94% of the scene, never clipped */
+  /* bigger pieces, set down on the stone: the box reaches ~98% of the scene
+     width (never clipped), and the per-piece lift shrinks to a quarter so the
+     piece rests on the rock instead of hovering above it */
   .vcr-stage {
-    --jw: 78%;
-    --jh: 48%;
-    --vcr-zoom: 1.2;
+    --jw: 77%;
+    --jh: 52%;
+    --vcr-zoom: 1.27;
+    --vcr-liftk: 0.25;
+    --vcr-ground-shift: 7%;
     --hang-drop: 6%;
     aspect-ratio: auto;
     height: auto;
-    min-height: 220px;
+    min-height: 292px;
   }
 
   .vcr-jewel--hang { --jw: 112%; }
   .vcr-jewel--photo { --jw: 72%; --jh: 40%; }
-  .vcr-stage__contact { width: var(--cw, 72%); }
+  .vcr-stage__contact { width: var(--cw, 72%); top: calc(var(--ground) - 3.5%); height: 8%; }
   .vcr-stage__grain { opacity: 0.06; }
   .vcr-stage__vignette {
     background:

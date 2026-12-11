@@ -122,10 +122,10 @@ Ze zijn geschreven via staged upload + `themeFilesUpsert` (URL-body). Vóór elk
 
 | Draft-bestand | Bron hier | md5 |
 |---|---|---|
-| `sections/veyr-category-rail.liquid` | `theme/veyr-category-rail.liquid` | `dc268952617c8d0397c65e59a1c31b9f` |
+| `sections/veyr-category-rail.liquid` | `theme/veyr-category-rail.liquid` | `9fbaaf1d039499c31c481b845fb7d549` |
 | `snippets/veyr-category-rail-item.liquid` | `theme/veyr-category-rail-item.liquid` | `fc2bea4c68268de53c59461f040b2d64` |
-| `assets/veyr-category-rail.css` | `theme/veyr-category-rail.css` | `a943ef09224a92d778847a80832297c5` (mist v2, 2026-12-11) |
-| `assets/veyr-category-rail.js` | `theme/veyr-category-rail.js` | `02eb8929b1b7bcad0f689cec301d23b1` |
+| `assets/veyr-category-rail.css` | `theme/veyr-category-rail.css` | `a36b26df51ddd43eae8e3ebdf9550bf0` (grotere scène mobiel, 2026-12-11) |
+| `assets/veyr-category-rail.js` | `theme/veyr-category-rail.js` | `b1fe30dc41e7679ad28f9cae585c328f` |
 | `sections/veyr-header_5.liquid` | `theme/veyr-header_5.liquid` | voor `c52a027025d7e1ebdd30f5b0341946d1` → na `1a40f414f3fbbdf17222d6d38bcd9210` |
 | `templates/index.json` | `theme/index.json` | voor `33e33dc673dd97dde2c5c6fdeac9ec2f` → na `4912f7cc22cb255e8608b057728220cc` |
 
@@ -218,6 +218,14 @@ Er is geen vrij tekstveld. In de conceptmockup staat "LIFETIME WARRANTY"; die cl
   - de kop staat 156 px (mobiel) en 206 px (800 px) onder de sectietop, op het donkere deel;
   - kaarten op 390 px blijven 246 px;
   - het haarlijntje van de iPhone-screenshot kon ik niet op een echte iPhone hermeten.
+
+- **Grotere scène op mobiel** (2026-12-11, op Serhats geannoteerde iPhone-screenshot, gecontroleerd in de preview op 390 px):
+  - de kop schuift de mist in (mist 160 px, bovenpadding +44 px); die ruimte gaat naar de rijen, die 292 px hoog zijn (was 220);
+  - scène en info zijn 50/50 verdeeld (scène 195 px breed); de juwelen zijn ongeveer 20 % groter (`--jw` 77 %, zoom 1,27, nooit afgesneden);
+  - de juwelen staan op de steen: de lift per stuk wordt op mobiel ×0,25 (`--vcr-liftk`), en de grondlijn schuift 7 % omlaag (`--vcr-ground-shift`), omdat het hogere vak de steenfoto lager bijsnijdt. Daarvoor zet de sectie nu `--ground-base` en rekent CSS `--ground` uit; JS leest beide;
+  - de contactschaduw heeft een donkere kern onder het stuk plus een brede, zachte verdonkering van de rots;
+  - meer schitteringen: maximaal vier sterretjes tegelijk, met elke 0,3–0,85 s (mobiel) of 0,25–0,7 s (desktop) een nieuwe, op de echte highlightpunten van het juweel;
+  - geen consolefouten. Desktop deelt alleen de nieuwe schaduw en de schitterfrequentie.
 
 Niet geverifieerd:
 

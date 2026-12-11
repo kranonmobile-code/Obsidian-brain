@@ -350,7 +350,8 @@
         this.back.width = Math.max(1, Math.round(r.width * this.bs));
         this.back.height = Math.max(1, Math.round(r.height * this.bs));
       }
-      const g = parseFloat(getComputedStyle(this.stage).getPropertyValue('--ground')) || 63;
+      const cs = getComputedStyle(this.stage);
+      const g = (parseFloat(cs.getPropertyValue('--ground-base')) || 63) + (parseFloat(cs.getPropertyValue('--vcr-ground-shift')) || 0);
       this.groundY = (this.h * g) / 100;
       this.unit = Math.sqrt(this.w * this.h) / 600;
       this.sizeK = Math.min(1, Math.max(0.72, Math.sqrt(this.areaK()) * 1.15));
@@ -642,8 +643,9 @@
       if (this.glintSrc && t >= this.glintAt) {
         this.nextGlint -= dt;
         if (this.nextGlint <= 0) {
-          if (this.glints.length < 2) this.spawnGlint();
-          this.nextGlint = mobileQ.matches ? rand(1.3, 2.8) : rand(0.7, 2);
+          // frequent twinkles: up to four stars at once, a new one every ~half second
+          if (this.glints.length < 4) this.spawnGlint();
+          this.nextGlint = mobileQ.matches ? rand(0.3, 0.85) : rand(0.25, 0.7);
         }
       }
     }
@@ -669,11 +671,11 @@
       this.glints.push({
         x: ox + p[0] * dw,
         y: oy + p[1] * dh,
-        size: Math.max(9, m * rand(0.045, 0.075) * (0.65 + 0.35 * p[2])),
+        size: Math.max(8, m * rand(0.035, 0.075) * (0.65 + 0.35 * p[2])),
         rot: rand(-0.35, 0.35),
         spin: rand(-0.6, 0.6),
         age: 0,
-        life: rand(0.5, 0.85),
+        life: rand(0.45, 0.8),
       });
     }
 

@@ -670,3 +670,22 @@ Status: `in-draft`.
 **Open:** de kettingen zijn een AI-render die op de Pavé Cuban, Curb en Rope uit de catalogus lijkt. Ze staan er als sfeer, maar een strikte productgetrouwheid vraagt echte productfoto's. Zie `assets/visuals/veyr-ambassador-cta/README.md`.
 
 Status: `in-draft`.
+
+## [2026-12-11] build | Category Rail mobiel: grotere scène, juwelen op de steen, schaduw en schitteringen
+
+**Opdracht:** op Serhats geannoteerde iPhone-screenshot: de kop omhoog, de scène groter, de juwelen groter en lager op de steen, een passende schaduw en vaak blinkende sterretjes.
+
+**Uitvoering.**
+
+- De kop schuift de mist in.
+- De rijen zijn 292 px hoog (was 220), met scène en info 50/50.
+- De juwelen zijn ongeveer 20 % groter.
+- Lift ×0,25 en de grondlijn 7 % lager via `--ground-base` en `--vcr-ground-shift`.
+- Een contactschaduw met kern en occlusie.
+- Schitteringen: tot vier tegelijk, ongeveer elke halve seconde een nieuwe.
+
+**Draft:** CSS `a36b26df…`, JS `b1fe30dc…` en sectie `9fbaaf1d…`, alle drie teruggelezen en gelijk aan de lokale bytes.
+
+**Hermeten** op 390 px: alle drie de scènes staan op de steen en er zijn geen consolefouten. Een echte iPhone is niet hermeten.
+
+Status: `in-draft`.
