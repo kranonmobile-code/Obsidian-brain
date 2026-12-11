@@ -23,6 +23,7 @@ import {
 import { leesGlb } from './glb.js';
 import { ringFrames } from './ring.js';
 import { buildStudio, disposeStudio } from './studio.js';
+import { METAAL, metaalStudio, polijst, zetMetaal } from './metaal.js';
 import { bakeClouds, buildSky, disposeSkyBake, SUN_DIR, SKY_SUN_EL } from './sky.js';
 import { createStoneMaterial, stonePlanes } from './stone.js';
 import { createSparkles } from './sparkle.js';
@@ -40,10 +41,12 @@ const ID = new Quaternion();
 // Lineaire metaalkleur en steenabsorptie per mm, per colorway-POSITIE (1-10).
 // (v11) 8-10: goud met zwarte, rode en groene stenen (Serhat 05-12: "groen,
 // rood en zwart is er ook in het goud"). Zelfde steen als 2/3/5, goud metaal.
-// Steen: Cycles-kalibratie op de productfoto's (28-09). Metaal (04-12):
-// helderder en gepolijst, zodat het in de zon straalt in plaats van grijs staat.
-const SILVER = [0.955, 0.955, 0.965];
-const GOLD = [1.0, 0.78, 0.36];
+// Steen: Cycles-kalibratie op de productfoto's (28-09). Metaal (v17, 11-12):
+// de look-dev uit blender/metaal_lookdev.py, zie metaal.js. Was (04-12)
+// zilver 0,955/0,955/0,965 en goud 1/0,78/0,36: dat goud stond in de koele
+// studio olijf en het zilver grijsblauw.
+const SILVER = METAAL.zilver.kleur;
+const GOLD = METAAL.goud.kleur;
 export const COLOURWAYS = {
   1: { metal: GOLD, absorb: [0, 0, 0] },
   2: { metal: SILVER, absorb: [8, 8, 8], black: true },
@@ -292,6 +295,19 @@ export class AurelisScene {
     const s5 = buildStudio({ ...c.studio, bands: 0, warmAmt: 0 });
     this.envRT5 = pmrem.fromScene(s5.scene, 0, 0.1, 100, { size: 256 });
     disposeStudio(s5);
+    // (v17) het metaal krijgt een eigen, neutrale studio (metaal.js); stenen,
+    // water en lucht houden de bestaande. De sluiting houdt haar bandloze
+    // variant, zoals in v6.
+    this.metalEnv = {};
+    this.metalEnv5 = {};
+    for (const soort of ['goud', 'zilver']) {
+      const sm = metaalStudio(c.studio, soort);
+      this.metalEnv[soort] = pmrem.fromScene(sm.scene, 0, 0.1, 100, { size: 256 });
+      disposeStudio(sm);
+      const sm5 = metaalStudio(c.studio, soort, { banden: false });
+      this.metalEnv5[soort] = pmrem.fromScene(sm5.scene, 0, 0.1, 100, { size: 256 });
+      disposeStudio(sm5);
+    }
     pmrem.dispose();
     scene.environment = this.envRT.texture;
     this.cubeRT = new WebGLCubeRenderTarget(c.tier === 'A' ? 256 : 128, {
@@ -326,9 +342,9 @@ export class AurelisScene {
     this.planes = stonePlanes(gStone);
     await pauze();
 
-    this.metal = new MeshPhysicalMaterial({
-      name: 'VEYR_Metal', metalness: 1, roughness: 0.05, envMapIntensity: 1.0,
-    });
+    this.metal = polijst(new MeshPhysicalMaterial({
+      name: 'VEYR_Metal', metalness: 1, roughness: 0.05, envMapIntensity: 1.0, envMap: this.metalEnv.zilver.texture,
+    }), METAAL.zilver);
     this.stoneMat = createStoneMaterial({ planes: this.planes, envTex: this.cubeRT.texture, cup: GEOM.cup });
     const su = this.stoneMat.uniforms;
     su.uBounces.value = Math.min(QUALITY[this.qLevel].bounces, c.tier === 'A' ? 3 : 2);
@@ -346,13 +362,13 @@ export class AurelisScene {
     this.stones = new InstancedMesh(gStone, this.stoneMat, maxN);
     this.settings = new InstancedMesh(gSetting, this.metal, maxN);
     this.sparkles = createSparkles(maxN, { sunDir: SUN_DIR, tableZ: GEOM.tableZ });
-    this.claspMat = new MeshPhysicalMaterial({
-      name: 'VEYR_MetalClasp', metalness: 1, roughness: 0.05, envMapIntensity: 1.0, envMap: this.envRT5.texture,
-    });
+    this.claspMat = polijst(new MeshPhysicalMaterial({
+      name: 'VEYR_MetalClasp', metalness: 1, roughness: 0.05, envMapIntensity: 1.0, envMap: this.metalEnv5.zilver.texture,
+    }), METAAL.zilver);
     this.clasp = new Mesh(gClasp, this.claspMat);
     // de klep is geborsteld (productfoto binnenkant), de rest gepolijst
     this.latchMat = new MeshPhysicalMaterial({
-      name: 'VEYR_MetalBrushed', metalness: 1, roughness: 0.26, envMapIntensity: 1.0, envMap: this.envRT5.texture,
+      name: 'VEYR_MetalBrushed', metalness: 1, roughness: 0.26, envMapIntensity: 1.0, envMap: this.metalEnv5.zilver.texture,
     });
     this.latch = new Mesh(gLatch, this.latchMat);
     for (const m of [this.clasp, this.latch]) m.matrixAutoUpdate = false;
@@ -522,6 +538,11 @@ export class AurelisScene {
     this.metal.color.setRGB(...cw.metal);
     if (this.claspMat) this.claspMat.color.setRGB(...cw.metal);
     if (this.latchMat) this.latchMat.color.setRGB(...cw.metal);
+    const soort = cw.metal === GOLD ? 'goud' : 'zilver';
+    const tex = (rt) => ({ goud: rt.goud.texture, zilver: rt.zilver.texture });
+    zetMetaal(this.metal, soort, tex(this.metalEnv));
+    if (this.claspMat) zetMetaal(this.claspMat, soort, tex(this.metalEnv5), true);
+    if (this.latchMat) zetMetaal(this.latchMat, soort, tex(this.metalEnv5), true);
     // tint van rotsen en lucht: vloeiend naar de nieuwe kleur (in tick)
     const tc = new Color(ROCK_TINT[pos] || ROCK_TINT[6]);
     this.tintTarget = new Vector3(tc.r, tc.g, tc.b);
@@ -1312,6 +1333,7 @@ export class AurelisScene {
     this.glintSprite.material.dispose();
     this.envRT.dispose();
     this.envRT5.dispose();
+    for (const rt of [...Object.values(this.metalEnv), ...Object.values(this.metalEnv5)]) rt.dispose();
     this.claspMat.dispose();
     this.cubeRT.dispose();
     disposeStudio(this.studio);
