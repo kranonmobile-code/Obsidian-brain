@@ -1,0 +1,689 @@
+
+
+{% assign veyr_logo = "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-logo-emblem-transparent.png?v=1785714462" %}
+{% liquid
+  assign veyr_col_chains = collections['chains']
+  assign veyr_col_bracelets = collections['bracelets']
+  assign veyr_col_rings = collections['rings']
+  assign veyr_col_all = collections['all']
+  assign veyr_bracelets_url = '/collections/bracelets'
+  assign veyr_all_url = '/collections/all'
+  if veyr_col_bracelets != blank and veyr_col_bracelets.url != blank
+    assign veyr_bracelets_url = veyr_col_bracelets.url
+  endif
+  if veyr_col_all != blank and veyr_col_all.url != blank
+    assign veyr_all_url = veyr_col_all.url
+  endif
+%}
+
+<section class="veyr-header-wrap">
+
+  {% comment %} TOPBAR - 3D curved cylinder marquee {% endcomment %}
+  <div class="veyr-topbar" id="veyrTopbar-{{ section.id }}">
+    <div class="veyr-topbar__fade veyr-topbar__fade--left"></div>
+    <div class="veyr-topbar__fade veyr-topbar__fade--right"></div>
+    <div class="veyr-topbar__center-glow"></div>
+
+    <div class="veyr-topbar__track" id="veyrTopbarTrack-{{ section.id }}">
+      <div class="veyr-topbar__group">
+        <span class="veyr-topbar__item">Shipping across Europe</span>
+        <span class="veyr-topbar__dot">✦</span>
+        <span class="veyr-topbar__item">Free shipping on orders over €30</span>
+        <span class="veyr-topbar__dot">✦</span>
+        <span class="veyr-topbar__item">Made for daily wear</span>
+        <span class="veyr-topbar__dot">✦</span>
+        <span class="veyr-topbar__item">316L stainless steel</span>
+        <span class="veyr-topbar__dot">✦</span>
+      </div>
+      <div class="veyr-topbar__group" aria-hidden="true">
+        <span class="veyr-topbar__item">Shipping across Europe</span>
+        <span class="veyr-topbar__dot">✦</span>
+        <span class="veyr-topbar__item">Free shipping on orders over €30</span>
+        <span class="veyr-topbar__dot">✦</span>
+        <span class="veyr-topbar__item">Made for daily wear</span>
+        <span class="veyr-topbar__dot">✦</span>
+        <span class="veyr-topbar__item">316L stainless steel</span>
+        <span class="veyr-topbar__dot">✦</span>
+      </div>
+    </div>
+  </div>
+
+  {% comment %} NAV {% endcomment %}
+  <header class="veyr-nav">
+    <div class="veyr-nav__glow"></div>
+
+    <div class="veyr-nav__inner">
+
+      {% comment %} Hamburger {% endcomment %}
+      <details class="veyr-nav__menu">
+        <summary class="veyr-nav__icon-btn" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 7H20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M4 12H16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M4 17H20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </summary>
+
+        <div class="veyr-nav__panel">
+          <div class="veyr-nav__panel-inner">
+            <div class="veyr-nav__panel-top">
+              <p class="veyr-nav__eyebrow">Navigate VEYR</p>
+              <p class="veyr-nav__small">Silver-tone 316L stainless steel. Made for daily wear.</p>
+            </div>
+            <nav class="veyr-nav__links">
+              {%- if veyr_col_bracelets != blank and veyr_col_bracelets.products_count > 0 -%}
+                <a href="{{ veyr_bracelets_url }}">Bracelets</a>
+              {%- endif -%}
+              {%- if veyr_col_chains != blank and veyr_col_chains.products_count > 0 -%}
+                <a href="{{ veyr_col_chains.url }}">Chains</a>
+              {%- endif -%}
+              {%- if veyr_col_rings != blank and veyr_col_rings.products_count > 0 -%}
+                <a href="{{ veyr_col_rings.url }}">Rings</a>
+              {%- endif -%}
+              <a href="{{ veyr_all_url }}">All jewelry</a>
+              <a href="/#veyr-bestsellers">Most worn</a>
+              <a href="{{ routes.search_url }}">Search</a>
+              <a href="/pages/contact">Contact</a>
+            </nav>
+            <div class="veyr-nav__panel-meta">
+              <span>Waterproof</span>
+              <span class="veyr-nav__meta-dot"></span>
+              <span>316L stainless steel</span>
+              <span class="veyr-nav__meta-dot"></span>
+              <span>Made for daily wear</span>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      {% comment %} Logo {% endcomment %}
+      <a href="{{ routes.root_url }}" class="veyr-nav__logo" aria-label="{{ shop.name }}">
+        <img src="{{ veyr_logo }}" alt="{{ shop.name }}" class="veyr-nav__logo-img" width="140" height="100">
+      </a>
+
+      <nav class="veyr-nav__desktop-links" aria-label="Primary navigation">
+        {%- if veyr_col_bracelets != blank and veyr_col_bracelets.products_count > 0 -%}
+          <a href="{{ veyr_bracelets_url }}">Bracelets</a>
+        {%- endif -%}
+        {%- if veyr_col_chains != blank and veyr_col_chains.products_count > 0 -%}
+          <a href="{{ veyr_col_chains.url }}">Chains</a>
+        {%- endif -%}
+        {%- if veyr_col_rings != blank and veyr_col_rings.products_count > 0 -%}
+          <a href="{{ veyr_col_rings.url }}">Rings</a>
+        {%- endif -%}
+        <a href="/#veyr-bestsellers">Most worn</a>
+      </nav>
+
+      <div class="veyr-nav__actions">
+        <a href="{{ routes.search_url }}" class="veyr-nav__icon-btn veyr-nav__search" aria-label="Search">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M16 16L20 20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </a>
+
+        {% comment %} Cart {% endcomment %}
+        <a href="{{ routes.cart_url }}" class="veyr-nav__icon-btn veyr-nav__cart" aria-label="Cart">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M8 7V6.5C8 4.567 9.567 3 11.5 3H12.5C14.433 3 16 4.567 16 6.5V7"
+              stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M6 7H18L17 20H7L6 7Z"
+              stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+          {% if cart.item_count > 0 %}
+            <span class="veyr-nav__cart-count">{{ cart.item_count }}</span>
+          {% endif %}
+        </a>
+      </div>
+
+    </div>
+
+    <div class="veyr-nav__bottom-fade"></div>
+  </header>
+
+</section>
+
+<style>
+  /* ════════════════════════════
+     WRAPPER
+  ════════════════════════════ */
+  .veyr-header-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+
+  /* ════════════════════════════
+     TOPBAR - 3D cylinder base
+  ════════════════════════════ */
+  .veyr-topbar {
+    position: relative;
+    overflow: hidden;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    /* perspective on topbar - items get rotateY from JS */
+    perspective: 1100px;
+    perspective-origin: 50% 50%;
+    background:
+      linear-gradient(
+        90deg,
+        #050505 0%,
+        #1a0907 18%,
+        #3e1009 50%,
+        #1a0907 82%,
+        #050505 100%
+      );
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    box-shadow:
+      inset 0 -1px 0 rgba(255,255,255,0.03),
+      0 0 28px rgba(255,90,65,0.12);
+  }
+
+  /* central "closest point" highlight - reinforces cylinder illusion */
+  .veyr-topbar__center-glow {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 280px;
+    pointer-events: none;
+    z-index: 3;
+    background: radial-gradient(
+      ellipse at center,
+      rgba(255,110,80,0.10) 0%,
+      transparent 70%
+    );
+  }
+
+  /* edge fades */
+  .veyr-topbar__fade {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 80px;
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  .veyr-topbar__fade--left {
+    left: 0;
+    background: linear-gradient(90deg, #050505 0%, transparent 100%);
+  }
+
+  .veyr-topbar__fade--right {
+    right: 0;
+    background: linear-gradient(270deg, #050505 0%, transparent 100%);
+  }
+
+  /* scrolling track */
+  .veyr-topbar__track {
+    display: flex;
+    width: max-content;
+    height: 100%;
+    align-items: center;
+    animation: veyrMarquee 30s linear infinite;
+    will-change: transform;
+  }
+
+  .veyr-topbar__group {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .veyr-topbar__item {
+    padding: 0 20px;
+    color: rgba(255, 245, 242, 0.96);
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    line-height: 1;
+    will-change: transform, opacity;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .veyr-topbar__dot {
+    color: #ff7055;
+    font-size: 13px;
+    line-height: 1;
+    opacity: 0.90;
+    will-change: transform, opacity;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* ════════════════════════════
+     NAV
+  ════════════════════════════ */
+  .veyr-nav {
+    position: relative;
+    overflow: visible;
+    background:
+      linear-gradient(
+        90deg,
+        rgba(5,5,5,0.98) 0%,
+        rgba(16,8,7,0.98) 20%,
+        rgba(39,13,10,0.95) 50%,
+        rgba(16,8,7,0.98) 80%,
+        rgba(5,5,5,0.98) 100%
+      );
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    box-shadow:
+      inset 0 -1px 0 rgba(255,255,255,0.02),
+      0 10px 34px rgba(0,0,0,0.22),
+      0 0 28px rgba(255,95,71,0.06);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .veyr-nav__glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        circle at 50% 0%,
+        rgba(255,112,84,0.12) 0%,
+        rgba(255,112,84,0.04) 26%,
+        transparent 52%
+      ),
+      linear-gradient(180deg, rgba(255,255,255,0.015) 0%, transparent 100%);
+  }
+
+  .veyr-nav__inner {
+    position: relative;
+    z-index: 2;
+    max-width: 1400px;
+    margin: 0 auto;
+    min-height: 82px;
+    display: grid;
+    grid-template-columns: 104px 1fr 104px;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 20px;
+  }
+
+  .veyr-nav__logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    justify-self: center;
+    text-decoration: none;
+  }
+
+  .veyr-nav__logo-img {
+    display: block;
+    width: auto;
+    height: 60px;
+    object-fit: contain;
+    filter:
+      drop-shadow(0 0 8px rgba(255,255,255,0.06))
+      drop-shadow(0 0 18px rgba(255,95,71,0.10));
+    transition: filter 0.25s ease, transform 0.25s ease;
+  }
+
+  .veyr-nav__logo:hover .veyr-nav__logo-img {
+    filter:
+      drop-shadow(0 0 10px rgba(255,255,255,0.10))
+      drop-shadow(0 0 22px rgba(255,95,71,0.18));
+    transform: translateY(-1px);
+  }
+
+  .veyr-nav__desktop-links {
+    position: absolute;
+    top: 50%;
+    right: 128px;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    z-index: 3;
+  }
+
+  .veyr-nav__desktop-links a {
+    color: rgba(255,255,255,0.72);
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    line-height: 1;
+    text-transform: uppercase;
+    transition: color 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .veyr-nav__desktop-links a:hover { color: #fff; }
+
+  .veyr-nav__icon-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #f5f5f5;
+    text-decoration: none;
+    background: linear-gradient(180deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.01) 100%);
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.03),
+      0 4px 14px rgba(0,0,0,0.18);
+    cursor: pointer;
+    transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .veyr-nav__icon-btn:hover {
+    transform: translateY(-1px);
+    border-color: rgba(255,120,100,0.24);
+    background: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,120,100,0.04) 100%);
+  }
+
+  .veyr-nav__icon-btn svg { width: 21px; height: 21px; }
+
+  .veyr-nav__actions {
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .veyr-nav__cart { position: relative; }
+
+  .veyr-nav__cart-count {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, #ff9f89 0%, #ff694f 55%, #cb301f 100%);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1;
+    box-shadow: 0 0 14px rgba(255,95,71,0.22);
+    border: 1px solid rgba(255,255,255,0.14);
+  }
+
+  /* dropdown */
+  .veyr-nav__menu { position: relative; }
+  .veyr-nav__menu summary { list-style: none; }
+  .veyr-nav__menu summary::-webkit-details-marker { display: none; }
+
+  .veyr-nav__panel {
+    position: absolute;
+    top: calc(100% + 14px);
+    left: 0;
+    width: min(380px, calc(100vw - 24px));
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+    transition: opacity 0.22s ease, transform 0.22s ease;
+    z-index: 60;
+  }
+
+  .veyr-nav__menu[open] .veyr-nav__panel {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  .veyr-nav__panel-inner {
+    border-radius: 22px;
+    padding: 20px;
+    background:
+      linear-gradient(
+        175deg,
+        rgba(14,7,5,0.99) 0%,
+        rgba(28,12,9,0.99) 45%,
+        rgba(10,8,8,0.99) 100%
+      );
+    border: 1px solid rgba(255,255,255,0.07);
+    box-shadow:
+      0 24px 52px rgba(0,0,0,0.42),
+      0 0 22px rgba(255,95,71,0.07),
+      inset 0 1px 0 rgba(255,255,255,0.03);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  .veyr-nav__panel-top { margin-bottom: 18px; }
+
+  .veyr-nav__eyebrow {
+    margin: 0 0 8px;
+    color: #ffd6cf;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  .veyr-nav__small {
+    margin: 0;
+    color: rgba(255,255,255,0.60);
+    font-size: 13px;
+    line-height: 1.62;
+    max-width: 28ch;
+  }
+
+  .veyr-nav__links { display: grid; gap: 6px; margin-bottom: 18px; }
+
+  .veyr-nav__links a {
+    display: block;
+    padding: 12px 16px;
+    border-radius: 14px;
+    color: #f0ece9;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.05);
+    transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+  }
+
+  .veyr-nav__links a:hover {
+    transform: translateX(3px);
+    border-color: rgba(255,120,100,0.22);
+    background: rgba(255,120,100,0.05);
+    color: #fff4f1;
+  }
+
+  .veyr-nav__panel-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255,255,255,0.46);
+    font-size: 10px;
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+
+  .veyr-nav__meta-dot {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: rgba(255,120,100,0.70);
+    flex: 0 0 auto;
+  }
+
+  .veyr-nav__bottom-fade {
+    position: absolute;
+    left: 0; right: 0; bottom: -1px;
+    height: 24px;
+    pointer-events: none;
+    background: linear-gradient(180deg, transparent 0%, rgba(5,5,5,0.50) 100%);
+  }
+
+  /* ════════════════════════════
+     ANIMATION
+  ════════════════════════════ */
+  @keyframes veyrMarquee {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* ════════════════════════════
+     DESKTOP
+  ════════════════════════════ */
+  @media screen and (min-width: 990px) {
+    .veyr-topbar { height: 48px; }
+    .veyr-topbar__item { font-size: 13px; padding: 0 22px; }
+    .veyr-nav__inner { min-height: 88px; padding: 10px 28px; }
+    .veyr-nav__logo-img { height: 66px; }
+  }
+
+  @media screen and (max-width: 1180px) {
+    .veyr-nav__desktop-links { display: none; }
+  }
+
+  /* ════════════════════════════
+     MOBILE
+  ════════════════════════════ */
+  @media screen and (max-width: 749px) {
+    .veyr-topbar { height: 38px; perspective: 700px; }
+    .veyr-topbar__item { padding: 0 12px; font-size: 11px; letter-spacing: 0.11em; }
+    .veyr-topbar__dot { font-size: 11px; }
+    .veyr-topbar__track { animation-duration: 22s; }
+    .veyr-topbar__fade { width: 44px; }
+
+    .veyr-nav__inner {
+      min-height: 72px;
+      grid-template-columns: 88px 1fr 88px;
+      gap: 10px;
+      padding: 6px 14px;
+    }
+    .veyr-nav__logo-img { height: 52px; }
+    .veyr-nav__icon-btn { width: 40px; height: 40px; }
+    .veyr-nav__icon-btn svg { width: 20px; height: 20px; }
+    .veyr-nav__actions { gap: 6px; }
+    .veyr-nav__panel { width: calc(100vw - 28px); left: -2px; }
+    .veyr-nav__panel-inner { padding: 16px; border-radius: 18px; }
+    .veyr-nav__links a { padding: 11px 14px; border-radius: 12px; }
+    .veyr-nav__bottom-fade { height: 20px; }
+  }
+</style>
+
+<script>
+(function () {
+  var SECTION_ID = '{{ section.id }}';
+  var track = document.getElementById('veyrTopbarTrack-' + SECTION_ID);
+  if (!track) return;
+
+  var items = track.querySelectorAll('.veyr-topbar__item, .veyr-topbar__dot');
+  var raf;
+
+  function ease(x) {
+    // Smooth falloff - cubic
+    return x * x * x;
+  }
+
+  function update() {
+    var vpW  = window.innerWidth;
+    var half = vpW * 0.5;
+
+    for (var i = 0; i < items.length; i++) {
+      var el = items[i];
+      var r  = el.getBoundingClientRect();
+      var cx = r.left + r.width * 0.5;
+
+      // Normalise: 0 = center, ±1 = screen edge
+      var t = (cx - half) / half;
+      if (t > 1)  t =  1;
+      if (t < -1) t = -1;
+
+      // Rotation: ±44 deg at screen edges, eased so center feel snappy
+      var rotY    = t * 44;
+
+      // Opacity: full at center, near-zero at edges (eased)
+      var opacity = Math.max(0.04, 1 - ease(Math.abs(t)) * 0.94);
+
+      el.style.transform = 'rotateY(' + rotY + 'deg)';
+      el.style.opacity   = opacity;
+    }
+
+    raf = requestAnimationFrame(update);
+  }
+
+  update();
+
+  // Pause when tab is hidden (performance)
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      cancelAnimationFrame(raf);
+    } else {
+      update();
+    }
+  });
+})();
+
+(function () {
+  var anchors = ['#veyr-bestsellers'];
+
+  function scrollToHash(hash) {
+    if (anchors.indexOf(hash) === -1) return;
+    var target = document.querySelector(hash);
+    if (!target) return;
+    target.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+
+  function scheduleHashScroll(hash) {
+    [0, 120, 360, 900, 1600].forEach(function (delay) {
+      window.setTimeout(function () {
+        scrollToHash(hash);
+      }, delay);
+    });
+  }
+
+  document.addEventListener('click', function (event) {
+    var link = event.target.closest('a[href="/#veyr-bestsellers"]');
+    if (!link) return;
+    if (window.location.pathname !== '/') return;
+
+    event.preventDefault();
+    var hash = link.getAttribute('href').replace('/', '');
+    window.history.pushState(null, '', hash);
+    scheduleHashScroll(hash);
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () {
+      scheduleHashScroll(window.location.hash);
+    });
+  } else {
+    scheduleHashScroll(window.location.hash);
+  }
+
+  window.addEventListener('load', function () {
+    scheduleHashScroll(window.location.hash);
+  });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Veyr Header",
+  "tag": "section",
+  "class": "veyr-header-section",
+  "presets": [
+    {
+      "name": "Veyr Header"
+    }
+  ]
+}
+{% endschema %}

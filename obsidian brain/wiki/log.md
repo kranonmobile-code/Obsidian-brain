@@ -476,3 +476,232 @@ Na een terechte terechtwijzing van Serhat: ik had op 25-08 rechtstreeks naar `ma
 ## [2026-08-26] verify | Shopify Admin hermeten; plan staat na 17 dagen nog op Advanced
 
 Het T2-alarm voor `shopify_admin` stond op ruim een week oud en het contract schrijft dan hermeting van het levende systeem voor. Eén read-only Admin-query op 26-08 23:24Z: plan **Advanced** (`shopifyPlus: false`), EUR, Europe/Brussels, **28** actieve producten, **1** draft, **0** gearchiveerd, **1** order, **2** klanten. Elke waarde is identiek aan de snapshot van 18-08 — niet gedrift, alleen vers gestempeld. **Wel een bevinding:** [[decisions]] legt op 09-08 vast dat het plan naar het goedkopere niveau moest; vier metingen later (12-08, 13-08, 18-08, 26-08) staat er nog steeds Advanced, op een maandbudget van circa €1.000. Alleen Serhat kan dat in Shopify Billing omzetten. `installed_apps` kon **niet** worden hermeten: `appInstallations` gaf `access denied` op de huidige MCP-token. Die scope blijft daarom bewust stale en het alarm blijft terecht rood — een toegangsgrens is geen meting. Van de zes notities over hun reviewdatum zijn er twee verzet ([[veyr-trust-remediation]] en [[veyr-policies-14d]], beide op 24-08 inhoudelijk gereviseerd met een gedateerd weerleggingsblok); [[hot]], [[open-questions]] en [[veyr-seedance]] blijven rood omdat ik ze niet heb beoordeeld. Niets aan de winkel gewijzigd; uitsluitend gelezen.
+
+## [2026-12-10] build | "Most worn" vervangen door de Category Rail op de draft
+
+Serhat vroeg om de sectie "Most worn pieces" op de meest recente draft te vervangen door zijn conceptbeeld. Dat concept is "Shop by category / Find your signature." met drie categoriekaarten waarin een sieraad boven een gloeiende steen zweeft, plus een zijwaarts scrollbare rail. Hij koos uitdrukkelijk voor 2.5D-lagen in plaats van 3D.
+
+**Gebouwd in vier lagen per kaart:**
+
+1. Een vaste steen.
+2. Een transparante sieraadlaag die met een crossfade en een slide/zoom wisselt.
+3. Contactschaduw, warme gloed en een onderlicht dat op de alpha van het sieraad geknipt is. Bij de ringen komt daar een kristal-voorgrondlaag bij.
+4. Een canvas met vonken, rook en flakkerend licht. Dat pauzeert buiten beeld, draait op mobiel met ongeveer de helft van de deeltjes en staat uit bij reduced motion.
+
+**Assets.** Zeven aangeleverde productfoto's zijn met een luma-key uitgeknipt en aan hun product gekoppeld. Drie stenen zijn voorbereid. Alle elf staan in Shopify Files.
+
+**Theme-wijzigingen.** Er staan vier nieuwe bestanden op thema `211644678478`. De homepagetemplate is chirurgisch gepatcht: de rail staat op de plek van "Most worn pieces", en zowel die sectie als de bento met dezelfde kop staan op `disabled`, niet verwijderd. Elk bestand is via md5 teruggelezen.
+
+**Geverifieerd in de draft-preview op 1280 en 390 px:**
+
+- het wisselen van sieraad;
+- de variantsync;
+- add-to-cart met de juiste variant (de testregel is daarna weer verwijderd);
+- de rail-scroll;
+- de FX-pauze.
+
+**Trust-poort.** "LIFETIME WARRANTY" uit de mockup is vervangen door "14-day returns". De badges kiezen alleen uit de goedgekeurde strings.
+
+**Open punten:**
+
+- De twee uitgeknipte ringen (`two-tone-knot-ring`, `engraved-scroll-ring`) staan niet op het Online Store-kanaal. De ringkaart toont daarom alleen fotofallbacks.
+- De headerlink "Most worn" wijst nog naar `#veyr-bestsellers`.
+
+Mapping, checksums en rollback staan in `assets/visuals/veyr-category-rail/README.md`. Status: `in-draft`. Er is niets gepubliceerd.
+
+## [2026-12-10] build | Category Rail op mobiel als compacte rijen
+
+Op Serhats opdracht is onder 768 px elke categoriekaart een horizontale rij van ongeveer 245 px, met 10 px ertussen. Links (43 %) staat de steen-scène; de stuktelling daarin is nu ook de collectielink. Rechts (57 %) staan titel, stuk en prijs, zijwaarts scrollende optie-pills, de thumbnail-rail en de knoppen.
+
+**Wat op mobiel verdwijnt:** de Explore-link, de voortgangsbalk en de pijlen op de steen.
+
+**Effecten:** het aantal deeltjes schaalt nu met de oppervlakte van de scène, wat ongeveer 12 vonken oplevert in de kleine scène.
+
+**Hermeten op de draft:**
+
+| Breedte | Kaarthoogte |
+|---|---|
+| 360 px | 243 px |
+| 390 px | 246 px |
+| 767 px | 249 px |
+
+Er is geen overflow. Desktop op 1280 px is ongewijzigd. Status: `in-draft`. Er is niets gepubliceerd.
+
+## [2026-12-10] publish + build | Twee ringen op Online Store; Category Rail edge-to-edge met vaste hoogte
+
+**Ringen.** Op Serhats opdracht staan Two-Tone Knot Ring en Engraved Scroll Ring nu op het Online Store-kanaal.
+
+- Vooraf gecontroleerd: de productteksten bevatten geen waterproof- of hypoallergeen-claim; prijs €24,99, geen doorstreepprijs.
+- Nagemeten: Admin geeft `publishedOnPublication: true`. Op de storefront geven beide PDP's `200` en telt de collectie *rings* 5 producten.
+- De ringkaart in de rail telt daardoor 5 stuks en opent met de Two-Tone Knot Ring als cutout. Dit is een **live** catalogusmutatie, vastgelegd in [[current-state]].
+
+**Rail op mobiel.**
+
+- De kaarten lopen van schermrand tot schermrand met radius 0. De scène neemt 46 % van de breedte in en het sieraad staat op 1,2×.
+- Het optievlak houdt altijd twee rijen vrij, waardoor de kaarthoogte vast is. Gemeten op 390 px over alle 23 stuks: 246 px, met rail en knop altijd op dezelfde plek.
+- Hetzelfde verspringen bestond ook op desktop (545, 481 of 462 px). Ook daar is het opgelost: de kaart blijft nu 545 px.
+
+Status van het theme: `in-draft` op de 03-12-draft. Er is niets aan het thema gepubliceerd.
+
+## [2026-12-10] build | Category Rail FX v2: realistischer licht, rook en vonken; grotere kettingen
+
+**Opdracht:** de kettingen iets groter, en de effecten realistischer en "10× cooler", met betere rook, gloed, deeltjes en licht.
+
+**Kettingen.** Een nieuwe variabele `--hang-drop` (3 % desktop, 6 % mobiel) rekt het hangvlak aan beide kanten op. Daardoor is de ketting groter en hangt het hangertje net boven de steen.
+
+**FX v2.** Er zijn nu twee canvassen per kaart in `screen`:
+
+- achter het sieraad: een lichtplas op de steen, procedurele rook die warm aangelicht wordt vanuit het vuur, en verre vonken;
+- ervoor: vonken met een temperatuurkleur en bewegingsonscherpte, vonkenknallen, rookslierten, bokeh, en glinsteringen die alleen landen op de helderste pixels van de cutout zelf.
+
+**Blending.**
+
+- De contactschaduw beweegt in dezelfde klok als het zweven, en haar breedte past zich aan het stuk aan.
+- Het onderlicht flitst mee met het vuur.
+- Een glansband schuift over het metaal, geknipt op de alpha van het stuk.
+- Over de hele scène ligt filmkorrel.
+
+**Productgetrouwheid.** Construct en afwerking van het sieraad zijn niet aangetast: alleen licht wordt opgeteld, en dat is geknipt op de eigen alpha.
+
+**Draft-md5's.**
+
+| Bestand | md5 |
+|---|---|
+| section | `c5cc494a…` |
+| CSS | `000f547f…` |
+| JS | `1dd32686…` |
+
+Alle drie teruggelezen en gelijk aan de bytes lokaal.
+
+**Hermeten.**
+
+- Op 390 px blijft de kaart 246 px over alle 23 stuks.
+- De frametijd is 13 à 15 ms.
+- Er zijn geen scriptfouten.
+
+Niet gemeten: een fysiek, trager toestel en echte `prefers-reduced-motion`.
+
+Status: `in-draft`. Er is niets aan het thema gepubliceerd. Details: `assets/visuals/veyr-category-rail/README.md`.
+
+## [2026-12-11] build | "Most worn" verwijderd; Category Rail krijgt mistovergang en rookloop
+
+**Opdracht:** de oude sectie "Most worn" verwijderen en de link naar de nieuwe sectie laten wijzen. Op mobiel de overgang van Aurelis naar "Find your signature." vloeiend maken met een witte/ijsblauwe mist, en een rookloop als subtiele achtergrondlaag (`opacity: 0.25`, `screen`, `pointer-events: none`) zonder leesbaarheid of sieraden te storen.
+
+**"Most worn".**
+
+- `veyr_bestsellers` is uit `sections` en `order` van de draft-homepage verwijderd. Het blok is bewaard in het assetpakket onder `theme/rollback/`.
+- In de header is "Most worn" vervangen door "Find your signature" (uitklapmenu) en "Signature" (desktop). Beide wijzen taalbewust naar `#veyr-signature`.
+- `#veyr-bestsellers` blijft als alias op de nieuwe sectie, zodat oude links daar landen.
+
+**Mist.** Een verloop wit → ijsblauw → grijs → donker bovenaan de sectie (150 px mobiel, 230 px desktop), met twee lagen langzaam drijvende mist. De kleur bovenaan is instelbaar.
+
+**Rook.** Er bestond geen rook-GIF. Er is een naadloze lus van 10 s procedureel gegenereerd (`tools/smoke-loop.py`), als MP4 van 294 kB plus poster, en geüpload naar Shopify Files. Die ligt tussen achtergronden en inhoud: nooit over tekst of steen-scènes. De video laadt pas vlak voor beeld en speelt alleen zichtbaar. Bij `prefers-reduced-motion` blijft alleen de poster staan.
+
+**Draft-md5's.**
+
+| Bestand | md5 |
+|---|---|
+| section | `dc268952…` |
+| CSS | `9f74b8ed…` |
+| JS | `02eb8929…` |
+| header | `1a40f414…` |
+| `templates/index.json` | `420651ac…` |
+
+Alle vijf teruggelezen en gelijk aan de bytes lokaal.
+
+**Hermeten.**
+
+- Naad naadloos op 390 en 800 px (1:1-pixels). Op 1280 px toont het paneel een haarlijntje dat ook blijft met een volledig witte rail, dus een schaalartefact van het paneel.
+- De link scrolt naar de kop en sluit het menu.
+- Kaarthoogtes zijn ongewijzigd: 246 px en 545 px.
+- De ringkaart telt 5 stuks in het Engels en het Nederlands.
+- Geen scriptfouten.
+
+Niet gemeten: een fractioneel schermschaal-toestel, iOS-energiebesparing en echte `prefers-reduced-motion`.
+
+Status: `in-draft`. Er is niets aan het thema gepubliceerd. Details: `assets/visuals/veyr-category-rail/README.md`.
+
+## [2026-12-11] build | Category Rail: overgang vanuit Aurelis als één geheel (mist v2)
+
+**Opdracht:** de overgang tussen Aurelis en "Find your signature." viel nog op (iPhone-screenshots); maak er één clean geheel van.
+
+**Oorzaken.**
+
+- Een steile rand bovenaan het verloop.
+- Een grijze band in het midden, door sRGB-stops.
+- Vlekkerige drijvende mist en rook over het grijs.
+- Een warm-koudwissel net onder de mist.
+- Een haarlijntje op de naad.
+- Vooral: de sluier onderaan Aurelis liep lineair naar wit en stopte abrupt. Die knik leest als een lichte streep (Mach-band).
+
+**Oplossing.**
+
+- Eén verloop wit → `#050505` met een gelijkmatige daling in OKLab-helderheid (smoothstep), zonder vlekken.
+- Het laatste stuk van de Aurelis-sluier loopt nu zacht uit via een rail-CSS-regel met `:has()`, alleen in deze combinatie. Het Aurelis-bestand is ongewijzigd.
+- 2 px overlap met mistkleur onder de naad.
+- De rook dooft naar boven uit en de warme gloed staat pas onder de mist.
+
+**Draft:** CSS-md5 `a943ef09…`, teruggelezen en gelijk aan de bytes lokaal.
+
+**Hermeten** op 390 en 800 px: één doorlopende lichtcurve, en de kaarten blijven 246 px. De naad op een echte iPhone is niet hermeten.
+
+Status: `in-draft`.
+
+## [2026-12-11] build | Ambassador-sectie v2 naar Serhats mockup
+
+**Opdracht:** maak de ambassador-sectie mooier, in de stijl van de aangeleverde mockup. Daarvoor kwamen een plaat, twee badges, steen, kettingen en een staande achtergrond mee.
+
+**Gebouwd.**
+
+- Een gouden octagonale naamplaat met kettingen erachter, op een stenen ondergrond met splinters.
+- Twee glazen badges en een koperen knop "Join ambassadors".
+- Alle tekst is live HTML en CSS, en bewerkbaar in de editor.
+- De kettingen zijn een alpha-uitsnede.
+
+**Draft.**
+
+- Sectie: md5 `d5a2ccc7…`, teruggelezen en gelijk aan de lokale bytes.
+- Drie WebP's staan `READY` in Files.
+- In `index.json` is alleen de knoptekst gewijzigd.
+- De rollback v1 is bewaard (`b0cb9148…`).
+
+**Hermeten** op 390 en 800 px: geen overloop, de plaat staat op één regel en de rand van de kettingen loopt zacht uit.
+
+**Open:** de kettingen zijn een AI-render die op de Pavé Cuban, Curb en Rope uit de catalogus lijkt. Ze staan er als sfeer, maar een strikte productgetrouwheid vraagt echte productfoto's. Zie `assets/visuals/veyr-ambassador-cta/README.md`.
+
+Status: `in-draft`.
+
+## [2026-12-11] build | Category Rail mobiel: grotere scène, juwelen op de steen, schaduw en schitteringen
+
+**Opdracht:** op Serhats geannoteerde iPhone-screenshot: de kop omhoog, de scène groter, de juwelen groter en lager op de steen, een passende schaduw en vaak blinkende sterretjes.
+
+**Uitvoering.**
+
+- De kop schuift de mist in.
+- De rijen zijn 292 px hoog (was 220), met scène en info 50/50.
+- De juwelen zijn ongeveer 20 % groter.
+- Lift ×0,25 en de grondlijn 7 % lager via `--ground-base` en `--vcr-ground-shift`.
+- Een contactschaduw met kern en occlusie.
+- Schitteringen: tot vier tegelijk, ongeveer elke halve seconde een nieuwe.
+
+**Draft:** CSS `a36b26df…`, JS `b1fe30dc…` en sectie `9fbaaf1d…`, alle drie teruggelezen en gelijk aan de lokale bytes.
+
+**Hermeten** op 390 px: alle drie de scènes staan op de steen en er zijn geen consolefouten. Een echte iPhone is niet hermeten.
+
+Status: `in-draft`.
+
+## 2026-12-11 — VEYR category rail: scène 3/4 breed op mobiel
+
+Serhat zag na de 50/50-versie geen verschil en vroeg de scène tot 3/4 van de breedte. Het mobiele kaartraster is nu `55fr 20fr 25fr`: scène 75 %, infopaneel overlapt de rechterrand met een donkere overloop. Zoom 1,1.
+
+**Draft:** CSS `fb9d8f01…` teruggelezen en gelijk aan de lokale bytes. **Hermeten** op 375 px: scène 281 px, geen overloop, geen consolefouten. Echte iPhone niet hermeten.
+
+Status: `in-draft`.
+
+## 2026-12-11 — VEYR category rail: scène naar links, paneel in beeld, meer glans
+
+Op Serhats iPhone-screenshot liepen prijs en maatknoppen rechts uit beeld. Scène 24 px naar links met behoud van maat; infopaneel vanaf 50 %; knoppenrijen die niet passen worden een keuzelijst. Glansstreep elke 3,4 s, sterretjes tot zeven tegelijk.
+
+**Draft:** CSS `4949c7b6…` en JS `c5c5efde…` teruggelezen en gelijk aan de lokale bytes. **Hermeten** op 360/390/393 px voor alle 23 producten en op 1024 px desktop; geen consolefouten. Echte iPhone (Safari) niet hermeten.
+
+Status: `in-draft`.

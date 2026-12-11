@@ -1,0 +1,500 @@
+{%- comment -%}
+  VEYR Category Rail — one card per category: a fixed stone base, a jewel layer
+  that swaps on sideways scroll/swipe/click (2.5D layered compositing), a
+  contact shadow + warm glow on the stone, an optional foreground depth layer
+  (crystals) and a separate canvas for embers, smoke and the warm light pulse.
+
+  Data:
+  - `category` blocks: collection (+ optional extra products), stone base,
+    optional foreground, copy.
+  - `cutout` blocks: product + transparent jewel image. A product without a
+    cutout falls back to its featured photo in a soft vignette.
+  Claims: the badge strip only offers a fixed enum of exact owner-authorised
+  strings and owner policy lines; there is no free-text claim field.
+  Behaviour: assets/veyr-category-rail.js · styles: assets/veyr-category-rail.css
+{%- endcomment -%}
+
+{{ 'veyr-category-rail.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'veyr-category-rail.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign sid = section.id
+  assign density = section.settings.ember_density
+
+  comment
+    Collect every cutout block once: "|handle|" list for fast lookups.
+  endcomment
+  assign cut_handles = '|'
+  for blk in section.blocks
+    if blk.type == 'cutout' and blk.settings.product != blank and blk.settings.image != blank
+      assign cut_handles = cut_handles | append: blk.settings.product.handle | append: '|'
+    endif
+  endfor
+-%}
+
+<veyr-category-rail
+  class="vcr{% if section.settings.mist %} vcr--mist{% endif %}"
+  id="vcr-{{ sid }}"
+  data-density="{{ density }}"
+  data-smoke="{{ section.settings.show_smoke }}"
+  style="--vcr-pt: {{ section.settings.padding_top }}px; --vcr-pb: {{ section.settings.padding_bottom }}px; --vcr-mist-top: {{ section.settings.mist_color }}; --vcr-smoke-o: {{ section.settings.smoke_loop_opacity | divided_by: 100.0 }};"
+>
+  {%- comment -%}
+    Atmosphere, behind the content: a mist fade from the light bottom of the
+    section above into the dark, and a looping smoke video screen-blended over
+    the section and card backgrounds (never over text or the stone stages).
+  {%- endcomment -%}
+  {%- if section.settings.mist -%}
+    <div class="vcr-mist" aria-hidden="true"></div>
+  {%- endif -%}
+  {%- if section.settings.smoke_loop -%}
+    <div class="vcr-atmos" aria-hidden="true">
+      <video
+        class="vcr-atmos__smoke"
+        data-vcr-smoke
+        data-src="{{ 'veyr-rail-smoke-loop.mp4' | file_url }}"
+        poster="{{ 'veyr-rail-smoke-loop-poster.webp' | file_url }}"
+        muted
+        loop
+        playsinline
+        preload="none"
+        disablepictureinpicture
+        disableremoteplayback
+        tabindex="-1"
+      ></video>
+    </div>
+  {%- endif -%}
+
+  <div class="vcr__inner">
+    <header class="vcr__head" id="veyr-signature">
+      <span class="vcr__alias" id="veyr-bestsellers" aria-hidden="true"></span>
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="vcr__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h2 class="vcr__heading">{{ section.settings.heading | escape }}</h2>
+      {%- endif -%}
+      {%- if section.settings.subheading != blank -%}
+        <p class="vcr__sub">{{ section.settings.subheading | escape }}</p>
+      {%- endif -%}
+    </header>
+
+    <div class="vcr__cards">
+      {%- assign card_n = 0 -%}
+      {%- for block in section.blocks -%}
+        {%- if block.type != 'category' -%}{%- continue -%}{%- endif -%}
+        {%- liquid
+          assign card_n = card_n | plus: 1
+          assign coll = block.settings.collection
+          assign max = block.settings.max_products
+          assign seen = '|'
+          assign sep = ''
+          assign n = 0
+          assign initial = nil
+          assign initial_cut = nil
+        -%}
+
+        {%- comment -%} 1 · product data, collection order + extras, deduped {%- endcomment -%}
+        {%- capture items_json -%}
+          {%- for p in coll.products limit: max -%}
+            {%- assign key = '|' | append: p.handle | append: '|' -%}
+            {%- if seen contains key -%}{%- continue -%}{%- endif -%}
+            {%- assign seen = seen | append: p.handle | append: '|' -%}
+            {%- assign n = n | plus: 1 -%}
+            {{- sep -}}{%- render 'veyr-category-rail-item', p: p, blocks: section.blocks, cut_handles: cut_handles -%}
+            {%- assign sep = ',' -%}
+            {%- if initial == nil -%}{%- assign initial = p -%}{%- endif -%}
+            {%- if initial_cut == nil and cut_handles contains key -%}{%- assign initial_cut = p -%}{%- endif -%}
+          {%- endfor -%}
+          {%- for p in block.settings.extra_products -%}
+            {%- assign key = '|' | append: p.handle | append: '|' -%}
+            {%- if seen contains key -%}{%- continue -%}{%- endif -%}
+            {%- assign seen = seen | append: p.handle | append: '|' -%}
+            {%- assign n = n | plus: 1 -%}
+            {{- sep -}}{%- render 'veyr-category-rail-item', p: p, blocks: section.blocks, cut_handles: cut_handles -%}
+            {%- assign sep = ',' -%}
+            {%- if initial == nil -%}{%- assign initial = p -%}{%- endif -%}
+            {%- if initial_cut == nil and cut_handles contains key -%}{%- assign initial_cut = p -%}{%- endif -%}
+          {%- endfor -%}
+        {%- endcapture -%}
+
+        {%- liquid
+          if initial_cut != nil
+            assign initial = initial_cut
+          endif
+          assign initial_key = '|' | append: initial.handle | append: '|'
+          assign initial_blk = nil
+          if cut_handles contains initial_key
+            for blk in section.blocks
+              if blk.type == 'cutout' and blk.settings.product.handle == initial.handle and blk.settings.image != blank
+                assign initial_blk = blk
+                break
+              endif
+            endfor
+          endif
+          assign initial_variant = initial.selected_or_first_available_variant
+          assign title = block.settings.title | default: coll.title
+          assign link = coll.url | default: routes.all_products_collection_url
+          assign index_label = card_n | prepend: '0'
+          if card_n > 9
+            assign index_label = card_n
+          endif
+        -%}
+
+        <veyr-rail-card
+          class="vcr-card"
+          id="vcr-{{ sid }}-{{ block.id }}"
+          data-card-index="{{ card_n }}"
+          {{ block.shopify_attributes }}
+        >
+          <div
+            class="vcr-stage{% if block.settings.foreground != blank %} vcr-stage--has-fg{% endif %}"
+            data-stage
+            style="--ground-base: {{ block.settings.ground }}%;"
+          >
+            {%- if block.settings.stone != blank -%}
+              {{
+                block.settings.stone
+                | image_url: width: 1280
+                | image_tag:
+                  class: 'vcr-stage__bg',
+                  widths: '640, 960, 1280',
+                  sizes: '(min-width: 990px) 56vw, (min-width: 768px) 100vw, 45vw',
+                  loading: 'lazy',
+                  alt: ''
+              }}
+            {%- else -%}
+              <div class="vcr-stage__bg vcr-stage__bg--plain" aria-hidden="true"></div>
+            {%- endif -%}
+            <div class="vcr-stage__ambient" aria-hidden="true"></div>
+            <div class="vcr-stage__pulse" aria-hidden="true"></div>
+            <canvas class="vcr-stage__fx vcr-stage__fx--back" data-fx-back aria-hidden="true"></canvas>
+            <div class="vcr-stage__contact" data-contact aria-hidden="true">
+              <span class="vcr-stage__shadow"></span>
+              <span class="vcr-stage__glow"></span>
+            </div>
+
+            <div class="vcr-stage__jewels" data-jewels>
+              {%- if initial != nil -%}
+                {%- if initial_blk != nil -%}
+                  {%- assign img = initial_blk.settings.image -%}
+                  <figure
+                    class="vcr-jewel vcr-jewel--{{ initial_blk.settings.mode }} is-active"
+                    data-jewel="{{ initial.handle }}"
+                    style="--s: {{ initial_blk.settings.scale | divided_by: 100.0 }}; --lift: {{ initial_blk.settings.lift }}%;"
+                  >
+                    <span class="vcr-jewel__float">
+                      {{
+                        img
+                        | image_url: width: 1300
+                        | image_tag:
+                          class: 'vcr-jewel__img',
+                          widths: '600, 900, 1300',
+                          sizes: '(min-width: 990px) 34vw, (min-width: 768px) 70vw, 48vw',
+                          loading: 'lazy',
+                          alt: initial.title
+                      }}
+                      <span
+                        class="vcr-jewel__tint"
+                        aria-hidden="true"
+                        style="--mask: url('{{ img | image_url: width: 900 }}');"
+                      ></span>
+                      <span
+                        class="vcr-jewel__shine"
+                        aria-hidden="true"
+                        style="--mask: url('{{ img | image_url: width: 900 }}');"
+                      ></span>
+                    </span>
+                  </figure>
+                {%- elsif initial.featured_media != blank -%}
+                  <figure class="vcr-jewel vcr-jewel--photo is-active" data-jewel="{{ initial.handle }}">
+                    <span class="vcr-jewel__float">
+                      {{
+                        initial.featured_media
+                        | image_url: width: 900
+                        | image_tag:
+                          class: 'vcr-jewel__img',
+                          widths: '450, 700, 900',
+                          sizes: '(min-width: 990px) 30vw, (min-width: 768px) 62vw, 34vw',
+                          loading: 'lazy',
+                          alt: initial.title
+                      }}
+                    </span>
+                  </figure>
+                {%- endif -%}
+              {%- endif -%}
+            </div>
+
+            {%- if block.settings.foreground != blank -%}
+              {{
+                block.settings.foreground
+                | image_url: width: 1280
+                | image_tag:
+                  class: 'vcr-stage__fg',
+                  widths: '640, 960, 1280',
+                  sizes: '(min-width: 990px) 56vw, (min-width: 768px) 100vw, 45vw',
+                  loading: 'lazy',
+                  alt: ''
+              }}
+            {%- endif -%}
+
+            <canvas class="vcr-stage__fx vcr-stage__fx--front" data-fx aria-hidden="true"></canvas>
+            <div class="vcr-stage__grain" aria-hidden="true"></div>
+            <div class="vcr-stage__vignette" aria-hidden="true"></div>
+
+            <a
+              class="vcr-stage__count"
+              href="{{ link }}"
+              aria-label="{{ block.settings.link_label | default: 'Explore' | escape }} — {{ n }} {% if n == 1 %}piece{% else %}pieces{% endif %}"
+            >
+              {{- n }} {% if n == 1 %}piece{% else %}pieces{% endif %}<span aria-hidden="true">&rarr;</span>
+            </a>
+
+            <button type="button" class="vcr-stage__arrow vcr-stage__arrow--prev" data-prev aria-label="Previous piece">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button type="button" class="vcr-stage__arrow vcr-stage__arrow--next" data-next aria-label="Next piece">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+
+          <div class="vcr-info">
+            <div class="vcr-info__top">
+              <span class="vcr-info__index">{{ index_label }} /</span>
+              {%- if block.settings.tag != blank -%}
+                <span class="vcr-info__tag">{{ block.settings.tag | escape }}</span>
+              {%- endif -%}
+            </div>
+            <h3 class="vcr-info__title">{{ title | escape }}</h3>
+            <a class="vcr-info__explore" href="{{ link }}">
+              {{- block.settings.link_label | default: 'Explore' | escape -}}
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+
+            {%- if initial != nil -%}
+              <div class="vcr-product" data-product aria-live="polite">
+                <a class="vcr-product__name" href="{{ initial.url }}" data-name>{{ initial.title | escape }}</a>
+                <span class="vcr-product__price" data-price>{{ initial_variant.price | money | strip_html }}</span>
+              </div>
+              <div class="vcr-options" data-options></div>
+
+              <product-form-component
+                class="vcr-form"
+                data-section-id="{{ sid }}"
+                data-product-id="{{ initial.id }}"
+                on:submit="/handleSubmit"
+              >
+                <div class="visually-hidden" aria-live="assertive" role="status" aria-atomic="true" ref="liveRegion"></div>
+                {%- assign form_id = 'vcr-form-' | append: sid | append: '-' | append: block.id -%}
+                {%- form 'product', initial, id: form_id, novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
+                  <input
+                    type="hidden"
+                    name="id"
+                    ref="variantId"
+                    value="{{ initial_variant.id }}"
+                    data-variant-input
+                  >
+                  <input type="hidden" name="quantity" value="1">
+                  <div class="vcr-actions">
+                    {%- render 'add-to-cart-button',
+                      can_add_to_cart: initial_variant.available,
+                      add_to_cart_text: 'Add to cart',
+                      product: initial,
+                      class: 'vcr-btn vcr-btn--cart'
+                    -%}
+                    <a class="vcr-btn vcr-btn--details" href="{{ initial.url }}" data-details>
+                      View full details <span aria-hidden="true">&rarr;</span>
+                    </a>
+                  </div>
+                  <p class="vcr-soldout" data-soldout{% if initial_variant.available %} hidden{% endif %}>Sold out in this option</p>
+                {%- endform -%}
+              </product-form-component>
+
+              <div class="vcr-rail">
+                <button type="button" class="vcr-rail__arrow" data-prev aria-label="Previous piece">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <div class="vcr-rail__track" data-track role="group" aria-label="{{ title | escape }} — choose a piece"></div>
+                <button type="button" class="vcr-rail__arrow" data-next aria-label="Next piece">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+              <div class="vcr-progress" aria-hidden="true"><span class="vcr-progress__bar" data-progress></span></div>
+            {%- else -%}
+              <p class="vcr-empty">Choose a collection for this card in the theme editor.</p>
+            {%- endif -%}
+          </div>
+
+          <script type="application/json" data-items>[{{ items_json }}]</script>
+        </veyr-rail-card>
+      {%- endfor -%}
+    </div>
+
+    {%- liquid
+      assign badge_keys = section.settings.badge_1 | append: ',' | append: section.settings.badge_2 | append: ',' | append: section.settings.badge_3 | split: ','
+      assign has_badge = false
+      for k in badge_keys
+        if k != 'none'
+          assign has_badge = true
+        endif
+      endfor
+    -%}
+    {%- if has_badge -%}
+      <ul class="vcr-badges" role="list">
+        {%- for k in badge_keys -%}
+          {%- case k -%}
+            {%- when 'waterproof' -%}
+              <li class="vcr-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c3.2 4 5.5 7.2 5.5 10a5.5 5.5 0 0 1-11 0c0-2.8 2.3-6 5.5-10z" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span>Waterproof</span></li>
+            {%- when 'stainless-steel' -%}
+              <li class="vcr-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l8 4-8 4-8-4 8-4zm-8 8l8 4 8-4M4 16l8 4 8-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span>Stainless steel</span></li>
+            {%- when '316l' -%}
+              <li class="vcr-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l8 4-8 4-8-4 8-4zm-8 8l8 4 8-4M4 16l8 4 8-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span>316L</span></li>
+            {%- when 'tarnish-resistant' -%}
+              <li class="vcr-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span>Tarnish-resistant</span></li>
+            {%- when 'made-for-daily-wear' -%}
+              <li class="vcr-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M12 8v4l2.6 1.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Made for daily wear</span></li>
+            {%- when '14-day-returns' -%}
+              <li class="vcr-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h10.5a4 4 0 0 1 0 8H9M5 9l3.5-3.5M5 9l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>14-day returns</span></li>
+            {%- when 'free-eu-shipping' -%}
+              <li class="vcr-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h10v8h-10zM13.5 10.5h4l3 3v2h-7z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="7" cy="17" r="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="17" cy="17" r="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span>Free EU shipping over €30</span></li>
+          {%- endcase -%}
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </div>
+</veyr-category-rail>
+
+{% schema %}
+{
+  "name": "VEYR Category Rail",
+  "tag": "section",
+  "class": "veyr-category-rail-section",
+  "max_blocks": 24,
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Shop by category" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Find your signature." },
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "Chains, bracelets & rings" },
+    {
+      "type": "select",
+      "id": "ember_density",
+      "label": "Embers",
+      "options": [
+        { "value": "off", "label": "Off" },
+        { "value": "low", "label": "Low" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "high", "label": "High" }
+      ],
+      "default": "medium",
+      "info": "Mobile automatically uses about half."
+    },
+    { "type": "checkbox", "id": "show_smoke", "label": "Smoke", "default": true },
+    {
+      "type": "header",
+      "content": "Badge strip",
+      "info": "Fixed list on purpose: only exact owner-authorised strings and owner policy lines. No free text."
+    },
+    {
+      "type": "select",
+      "id": "badge_1",
+      "label": "Badge 1",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "waterproof", "label": "Waterproof" },
+        { "value": "stainless-steel", "label": "Stainless steel" },
+        { "value": "316l", "label": "316L" },
+        { "value": "tarnish-resistant", "label": "Tarnish-resistant" },
+        { "value": "made-for-daily-wear", "label": "Made for daily wear" },
+        { "value": "14-day-returns", "label": "14-day returns" },
+        { "value": "free-eu-shipping", "label": "Free EU shipping over €30" }
+      ],
+      "default": "waterproof"
+    },
+    {
+      "type": "select",
+      "id": "badge_2",
+      "label": "Badge 2",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "waterproof", "label": "Waterproof" },
+        { "value": "stainless-steel", "label": "Stainless steel" },
+        { "value": "316l", "label": "316L" },
+        { "value": "tarnish-resistant", "label": "Tarnish-resistant" },
+        { "value": "made-for-daily-wear", "label": "Made for daily wear" },
+        { "value": "14-day-returns", "label": "14-day returns" },
+        { "value": "free-eu-shipping", "label": "Free EU shipping over €30" }
+      ],
+      "default": "stainless-steel"
+    },
+    {
+      "type": "select",
+      "id": "badge_3",
+      "label": "Badge 3",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "waterproof", "label": "Waterproof" },
+        { "value": "stainless-steel", "label": "Stainless steel" },
+        { "value": "316l", "label": "316L" },
+        { "value": "tarnish-resistant", "label": "Tarnish-resistant" },
+        { "value": "made-for-daily-wear", "label": "Made for daily wear" },
+        { "value": "14-day-returns", "label": "14-day returns" },
+        { "value": "free-eu-shipping", "label": "Free EU shipping over €30" }
+      ],
+      "default": "14-day-returns"
+    },
+    { "type": "header", "content": "Atmosphere" },
+    { "type": "checkbox", "id": "mist", "label": "Mist transition from the section above", "default": true },
+    { "type": "color", "id": "mist_color", "label": "Mist top colour", "info": "Match the bottom colour of the section above.", "default": "#ffffff" },
+    { "type": "checkbox", "id": "smoke_loop", "label": "Background smoke loop", "info": "Plays only on screen; reduced motion shows a still frame.", "default": true },
+    { "type": "range", "id": "smoke_loop_opacity", "label": "Smoke loop opacity", "min": 5, "max": 60, "step": 5, "unit": "%", "default": 25 },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 56 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Category card",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "product_list", "id": "extra_products", "label": "Extra products", "limit": 10, "info": "Added after the collection, for pieces that live outside it." },
+        { "type": "range", "id": "max_products", "label": "Max pieces from collection", "min": 4, "max": 50, "step": 1, "default": 30 },
+        { "type": "text", "id": "title", "label": "Title", "info": "Empty = collection title." },
+        { "type": "text", "id": "tag", "label": "Tag" },
+        { "type": "text", "id": "link_label", "label": "Link label", "default": "Explore" },
+        { "type": "image_picker", "id": "stone", "label": "Stone base" },
+        { "type": "image_picker", "id": "foreground", "label": "Foreground depth layer", "info": "Transparent layer drawn in front of the jewel, e.g. crystals. Same size as the stone base." },
+        { "type": "range", "id": "ground", "label": "Stone surface height", "min": 40, "max": 85, "step": 1, "unit": "%", "default": 63 }
+      ]
+    },
+    {
+      "type": "cutout",
+      "name": "Jewel cutout",
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product" },
+        { "type": "image_picker", "id": "image", "label": "Transparent jewel image", "info": "PNG or WebP with alpha. The piece itself must stay exact." },
+        {
+          "type": "select",
+          "id": "mode",
+          "label": "Placement",
+          "options": [
+            { "value": "float", "label": "Floats above the stone" },
+            { "value": "hang", "label": "Hangs down onto the stone" }
+          ],
+          "default": "float"
+        },
+        { "type": "range", "id": "scale", "label": "Scale", "min": 60, "max": 140, "step": 2, "unit": "%", "default": 100 },
+        { "type": "range", "id": "lift", "label": "Hover height", "min": -6, "max": 20, "step": 1, "unit": "%", "default": 5 }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "VEYR Category Rail",
+      "blocks": [
+        { "type": "category", "settings": { "title": "Bracelets", "tag": "Wrist stack", "link_label": "Explore bracelets" } },
+        { "type": "category", "settings": { "title": "Chains", "tag": "Daily essentials", "link_label": "Explore chains" } },
+        { "type": "category", "settings": { "title": "Rings", "tag": "New releases", "link_label": "The rings have landed" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
