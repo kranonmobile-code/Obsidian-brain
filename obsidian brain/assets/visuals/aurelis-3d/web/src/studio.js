@@ -39,6 +39,7 @@ const GRADIENT_FRAG = /* glsl */`
   uniform float uBands;
   uniform vec3 uWarm;
   uniform float uWarmAmt;
+  uniform vec3 uTint;
   void main() {
     float f = clamp(vDir.y * 0.5 + 0.5, 0.0, 1.0);
     // onder de horizon: zonbeschenen water, helder vlak onder de horizon en
@@ -60,6 +61,9 @@ const GRADIENT_FRAG = /* glsl */`
             + 0.55 * exp(-pow((f - 0.19) / 0.03, 2.0)) + 0.9 * exp(-pow((f - 0.63) / 0.028, 2.0))
             + 0.6 * exp(-pow((f - 0.80) / 0.035, 2.0));
     v *= mix(1.0, 0.32 + 1.25 * b, uBands);
+    // (v17) kleur van de ruimte zelf; de softboxkaarten blijven wit. Voor goud
+    // warm: de donkere spiegelingen worden amber in plaats van olijf.
+    v *= uTint;
     // (v6) de zonsondergang achter de lus kleurt de achterkant van de wereld warm:
     // het zilver blijft zilver, maar vangt aan de randen de gloed van de scène
     float achter = smoothstep(0.1, 0.9, -vDir.z) * (1.0 - smoothstep(0.47, 0.62, f)) * smoothstep(0.2, 0.46, f);
@@ -80,7 +84,7 @@ export function buildStudio(o = {}) {
   const cfg = {
     floor: [0.72, 0.78, 0.84], deep: [0.16, 0.2, 0.24], horizon: 0.02, sky: 0.12, zenith: 0.3,
     sun: 16, sunCore: 100, fill: 5, top: 4, rim: 6, front: 4, glowCard: 7,
-    bands: 0.75, warm: [1.4, 0.32, 0.12], warmAmt: 0.15, ...o,
+    bands: 0.75, warm: [1.4, 0.32, 0.12], warmAmt: 0.15, tint: [1, 1, 1], ...o,
   };
   const scene = new Scene();
   scene.background = new Color(0, 0, 0);
@@ -93,6 +97,7 @@ export function buildStudio(o = {}) {
         uHorizon: { value: cfg.horizon },
         uSky: { value: cfg.sky }, uZenith: { value: cfg.zenith },
         uBands: { value: cfg.bands }, uWarm: { value: new Vector3(...cfg.warm) }, uWarmAmt: { value: cfg.warmAmt },
+        uTint: { value: new Vector3(...cfg.tint) },
       },
     }),
   ));

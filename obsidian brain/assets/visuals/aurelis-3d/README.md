@@ -1,10 +1,46 @@
 # AURELIS DREMPEL — interactieve 3D-sectie
 
-Status: **`in-draft`** (v13, 2026-12-06 ~15:00Z; v12 00:57Z; v11 op 06-12 ~00:10Z; v3–v10 op 05-12) op het ongepubliceerde thema `211644678478` "VEYR AURELIS 3D draft 03-12" (kopie van MAIN `204946178382`, gemaakt 2026-12-03). Niet gepubliceerd, niet live-geverifieerd. Ravine staat in die draft nog in `templates/index.json`, maar op `disabled: true`, zodat terugschakelen één vinkje is.
+Status: **`in-draft`** (v17, 2026-12-11 ~21:53Z; v16 op 08-12; v13 2026-12-06 ~15:00Z; v3–v10 op 05-12) op het ongepubliceerde thema `211644678478` "VEYR AURELIS 3D draft 03-12" (kopie van MAIN `204946178382`, gemaakt 2026-12-03). Niet gepubliceerd, niet live-geverifieerd. Ravine staat in die draft nog in `templates/index.json`, maar op `disabled: true`, zodat terugschakelen één vinkje is.
 
 Eén AURELIS-lus zweeft boven haar echte spiegelbeeld in donker Tiffany-blauw water, voor een karmijnrode zonsondergang met de zon midden in de lus, tussen donkere kristalrotspartijen die in de kleur van de gekozen colorway gloeien. Kies je een kleur of maat, dan draait de lus eerst terug naar rust en duikt dan: de sluiting gaat als laatste onder, onder water wisselt de colorway, en de sluiting komt als eerste terug. De lus draait volledig rond op twee assen en kan dichterbij en verder weg. Ontwerp en motivering van v1: [ONTWERPBRIEF.md](ONTWERPBRIEF.md) (status `voorstel`; afwijkingen hieronder).
 
 ![v12 in de draft, mobiel 375 px, Gold / Emerald Green](beelden/v12-draft-mobiel-goud-groen.jpg)
+
+## v17 (11-12) — luxe gepolijst goud en zilver: look-dev in Cycles, vertaald naar three.js
+
+Serhats vraag (11-12, look-dev-prompt): het goud en het zilver/witgoud van de armband veel realistischer en luxer gepolijst. Gevraagd waren Principled BSDF met Metallic 1, ruwheid uit Noise → Map Range (~0,03–0,14), een subtiele bump (0,01–0,04), een randcontrole en licht zonder vlakke oranje of blauwe gloed en zonder donkere gaten. Eerst goud, dan zilver, met de webweergave als doel. De kleurnamen gaan over de render. Het product blijft 316L staal in gold-tone en silver-tone; dit is geen materiaalclaim.
+
+**Diagnose vooraf** (dev.html, 375 px):
+- het goud stond olijf/kaki: de studio had een koele cyaan vloer, en goud × cyaan = olijf;
+- het zilver stond grijsblauw met donkere vlakken;
+- beide waren vlak, want de ruwheid was overal 0,05, zodat elk vlak een egale spiegel was.
+
+| Wat | Uitvoering |
+|---|---|
+| Look-dev (`blender/metaal_lookdev.py`) | Principled BSDF, Metallic 1. F0: goud (1, 0,75, 0,32), zilver (0,925, 0,932, 0,945). Randtint (F82) via Specular Tint. Ruwheid: Noise op schaal 2200 (vlekken van ~0,45 mm) → Map Range naar 0,03–0,085 (goud) en 0,03–0,075 (zilver), per schakel verschoven via Object Info Random. Bump: fijne ruis op schaal 9000, sterkte 0,02, afstand 0,00002 m. Luxe studio: een bijna zwarte wereld met losse softboxen (boven, strips links en rechts, randlichten, voor, een vloerkaart voor-onder en een kleine warme zon). Cycles op de GPU met 128 samples, 15–25 s per beeld. `blender/lookdev_blad.py` maakt de vergelijkingsbladen. |
+| Iteraties | Proef 1: het goud was te roze (rode zon + oranje F0), dus F0 en zon zijn gedempt. Proef 3–4: de binnenwanden achteraan waren donker, dus de vloerkaart staat nu voor-onder. Ruwheid op schaal 1400 tot 0,12 las als vingerafdrukken, nu 2200 tot 0,085. Bump-afstand 0,00006 kreukte de spiegeling als folie, nu 0,00002. |
+| Web (`web/src/metaal.js`, nieuw) | Dezelfde F0-kleuren. Elk metaal krijgt een eigen studio: een donkere ruimte met heldere softboxen, en voor goud een amberkleurige ruimte met witte kaarten. Daardoor is elk vlak licht (geelwit) of diep (amber) in plaats van middelgrijs = olijf. Een vloerkaart staat onder ~58° naar voren-omlaag, want daarheen spiegelen de binnenwanden achteraan; zonder die kaart werden ze zwarte gaten. De shader berekent ruwheidsruis en microbump in objectruimte, per schakel verschoven, en valt terug naar het gemiddelde zodra een ruiscel kleiner is dan een pixel (geen geflikker op een telefoon). Sluiting en klepje draaien op 45–50 % omgevingssterkte, omdat dat ene vlakke vlak anders wit uitbrandde. Stenen, water en lucht houden de bestaande studio. `studio.js` kreeg een `tint`-parameter. |
+| Randen | De geometrie is ongewijzigd (GLB v5). Kantenrapport: zetting 306 van 6.218 randen scherper dan 31° (4,9 %), sluiting 168 van 936, klepje 0 van 660. Bewust niet aangepast: een nieuwe afronding betekent een nieuwe GLB en raakt de productgetrouwheid. De zettingwanden hebben al een kussennormaal. |
+| Kosten | Bundel v15 is 651.959 B (+4,7 kB t.o.v. v14). Op desktop kost een beeld ~1,4 ms (dev.html). |
+| Posters | 40 × v16 (q 0,8: mobiel 176–184 kB, desktop 242–250 kB), opnieuw pixelgelijk aan het eerste 3D-beeld. |
+
+**Uitrol 11-12** op draft `211644678478` (MAIN onaangeraakt, `updatedAt` 2026-09-30T08:13:55Z):
+- Files: bundel v15 (READY, 651.959 B, md5 `1ee4a721…`) en 40 posters `…-v16.webp` (READY).
+- `templates/index.json`: van `4912f7cc…` naar `91877f41…` (26.493 B, = `theme/index-3d-11-12-v17.json`). Alleen `bundle_filename` en de 40 posternamen zijn vervangen (41 regels). De rest is de draftversie van 10-12 23:44Z, inclusief de categorie-rail.
+- Draft-preview 375 px (ingebouwde browser): thema `211644678478` geserveerd, bundel v15 en poster v16 geladen, White / Silver en Champagne Gold gerenderd, geen consolefouten.
+- Niet getest: een echte iPhone en desktop in de draft zelf.
+
+**Terug naar v16:** zet in `templates/index.json` bundel v14 en de v15-posters terug; die staan nog in Files.
+
+Vóór en na op dev.html, 375 px: links het oude, rechts het nieuwe metaal, goud boven en zilver onder.
+
+![v17 voor/na](beelden/v17-web-voor-na.jpg)
+![v17 voor/na detail](beelden/v17-web-voor-na-detail.jpg)
+![v17 draft goud](beelden/v17-draft-mobiel-goud.jpg)
+![v17 draft zilver](beelden/v17-draft-mobiel-zilver.jpg)
+![v17 alle kleuren](beelden/v17-alle-kleuren.jpg)
+![v17 Cycles look-dev: oud links, nieuw rechts](beelden/v17-lookdev-cycles.jpg)
+![v17 posters](beelden/v17-posters-blad.jpg)
 
 ## v16 (08-12) — helder zandwater vóór de lus, rif aan de rotsvoet, felle breuklijnen, DEAL-kaartje
 
@@ -311,13 +347,15 @@ blender -b --factory-startup --python blender/veyr_aurelis_build.py -- model
 blender -b --factory-startup --python blender/sluiting_render.py -- blender renders
 blender -b --factory-startup --python blender/rocks_render.py -- rotsen 1100 96   # v4: links, rechts, ver; ROTS=links beperkt
 python blender/rotsen_pak.py rotsen model 900,720,400   # schrijft veyr-aurelis-rotsen-{basis,gloed,zon}.webp; in model/ met -v4 hernoemd
+blender -b --factory-startup --python blender/metaal_lookdev.py -- blender "<absoluut>/renders/lookdev" --metaal goud,zilver --variant oud,nieuw --shot closeup,vol --samples 128 --res 1200x800
+python blender/lookdev_blad.py blad.jpg 4 renders/lookdev/*.png   # vergelijkingsblad; uitvoermap absoluut opgeven, anders schrijft Blender naar C:\renders
 cd web && npm ci
 npx esbuild src/mount.js --bundle --format=esm --minify --legal-comments=eof --outfile=dist/veyr-aurelis-3d-bundle-v11.js
 npx esbuild src/dev.js --bundle --format=esm --outfile=dist/dev.js
 python devserver.py 8942        # dan http://localhost:8942/web/dev.html (?amb=1 zet levend water aan, ?rocks=0 zonder rotsen)
 ```
 
-`three` is vastgepind op 0.186.1 en `esbuild` op 0.28.2 (`package-lock.json`). Bundel v11 van 06-12 (v12): 641.912 B, md5 `ac270c23…`; bundel v10 van 05-12 (v11): 641.716 B, md5 `f0b18024…`; bundel v9 (v10, zonder GLTFLoader): 639.927 B, md5 `1785f7d0…` (v8: 702.287 B, `b32d5549…`; v7: 700.473 B, `0c8c32bd…`). `sectie-test.html` wijst naar de v6-bundel, GLB v5 en rotsatlas v2 (paden van de lokale werkmap; zet ze om naar `model/` als je vanuit deze map serveert) en heeft een vorige en een volgende sectie met eigen achtergrond om beide overgangen te testen. `dev.html?pillow=0` toont de zetting zonder kussennormaal. Posters: `dev.html?w=850&h=500&dpr=2` (mobiel, 1700 × 1000) en `?w=1300&h=500&dpr=2` (desktop, 2600 × 1000), daarna `A.setState(pos, maat)` en `save(...)` per colorway en maat.
+`three` is vastgepind op 0.186.1 en `esbuild` op 0.28.2 (`package-lock.json`). Bundel v15 van 11-12 (v17): 651.959 B, md5 `1ee4a721…`. Bundel v11 van 06-12 (v12): 641.912 B, md5 `ac270c23…`; bundel v10 van 05-12 (v11): 641.716 B, md5 `f0b18024…`; bundel v9 (v10, zonder GLTFLoader): 639.927 B, md5 `1785f7d0…` (v8: 702.287 B, `b32d5549…`; v7: 700.473 B, `0c8c32bd…`). `sectie-test.html` wijst naar de v6-bundel, GLB v5 en rotsatlas v2 (paden van de lokale werkmap; zet ze om naar `model/` als je vanuit deze map serveert) en heeft een vorige en een volgende sectie met eigen achtergrond om beide overgangen te testen. `dev.html?pillow=0` toont de zetting zonder kussennormaal. Posters: `dev.html?w=850&h=500&dpr=2` (mobiel, 1700 × 1000) en `?w=1300&h=500&dpr=2` (desktop, 2600 × 1000), daarna `A.setState(pos, maat)` en `save(...)` per colorway en maat.
 
 ## Uitrol v7 (05-12), nagemeten via de Admin API (vervangen)
 
