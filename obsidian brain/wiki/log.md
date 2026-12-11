@@ -697,3 +697,11 @@ Serhat zag na de 50/50-versie geen verschil en vroeg de scène tot 3/4 van de br
 **Draft:** CSS `fb9d8f01…` teruggelezen en gelijk aan de lokale bytes. **Hermeten** op 375 px: scène 281 px, geen overloop, geen consolefouten. Echte iPhone niet hermeten.
 
 Status: `in-draft`.
+
+## 2026-12-11 — VEYR category rail: scène naar links, paneel in beeld, meer glans
+
+Op Serhats iPhone-screenshot liepen prijs en maatknoppen rechts uit beeld. Scène 24 px naar links met behoud van maat; infopaneel vanaf 50 %; knoppenrijen die niet passen worden een keuzelijst. Glansstreep elke 3,4 s, sterretjes tot zeven tegelijk.
+
+**Draft:** CSS `4949c7b6…` en JS `c5c5efde…` teruggelezen en gelijk aan de lokale bytes. **Hermeten** op 360/390/393 px voor alle 23 producten en op 1024 px desktop; geen consolefouten. Echte iPhone (Safari) niet hermeten.
+
+Status: `in-draft`.

@@ -643,9 +643,9 @@
       if (this.glintSrc && t >= this.glintAt) {
         this.nextGlint -= dt;
         if (this.nextGlint <= 0) {
-          // frequent twinkles: up to four stars at once, a new one every ~half second
-          if (this.glints.length < 4) this.spawnGlint();
-          this.nextGlint = mobileQ.matches ? rand(0.3, 0.85) : rand(0.25, 0.7);
+          // constant twinkle: up to seven stars at once, a new one every ~0.15 s
+          if (this.glints.length < 7) this.spawnGlint();
+          this.nextGlint = rand(0.07, 0.24);
         }
       }
     }
@@ -666,9 +666,12 @@
       const dh = nh * sc;
       const ox = er.left - sr.left + (er.width - dw) / 2;
       const oy = er.top - sr.top + (er.height - dh);
-      const p = pts[(Math.random() * pts.length) | 0];
+      let pi = (Math.random() * pts.length) | 0;
+      for (let k = 0; k < 4 && this.glints.some((g) => g.pi === pi); k++) pi = (Math.random() * pts.length) | 0;
+      const p = pts[pi];
       const m = Math.min(this.w, this.h);
       this.glints.push({
+        pi,
         x: ox + p[0] * dw,
         y: oy + p[1] * dh,
         size: Math.max(8, m * rand(0.035, 0.075) * (0.65 + 0.35 * p[2])),
@@ -924,6 +927,13 @@
 
       this.renderThumbs();
       this.renderOptions(this.items[0]);
+      if (this.optionsEl && 'ResizeObserver' in window) {
+        this.optRO = new ResizeObserver(() => {
+          const w = this.optionsEl.clientWidth;
+          if (w && Math.abs(w - (this.optionsW || 0)) > 1) this.renderOptions(this.items[this.index]);
+        });
+        this.optRO.observe(this.optionsEl);
+      }
       this.updateRail(false);
       this.preload(1);
       this.preload(-1);
@@ -956,6 +966,7 @@
       this.ac?.abort();
       this.io?.disconnect();
       this.ro?.disconnect();
+      this.optRO?.disconnect();
       this.fx?.destroy();
       clearTimeout(this.scrollSwapT);
       clearTimeout(this.progT);
@@ -1234,23 +1245,45 @@
           });
           fs.append(wrap);
         } else {
-          const sel = document.createElement('select');
-          sel.className = 'vcr-select';
-          sel.setAttribute('aria-label', name);
-          values.forEach((val) => {
-            const o = document.createElement('option');
-            o.value = val;
-            o.textContent = val;
-            o.selected = v?.o[oi] === val;
-            sel.append(o);
-          });
-          sel.addEventListener('change', () => this.onOption(item, oi, sel.value));
-          fs.append(sel);
+          fs.append(this.makeSelect(item, oi, name, values, v));
+          fs.classList.add('vcr-opt--select');
         }
         frag.append(fs);
       });
       this.optionsEl.replaceChildren(frag);
+      this.fitOptions(item);
       this.markAvailability(item);
+    }
+
+    makeSelect(item, oi, name, values, v) {
+      const sel = document.createElement('select');
+      sel.className = 'vcr-select';
+      sel.setAttribute('aria-label', name);
+      values.forEach((val) => {
+        const o = document.createElement('option');
+        o.value = val;
+        o.textContent = val;
+        o.selected = v?.o[oi] === val;
+        sel.append(o);
+      });
+      sel.addEventListener('change', () => this.onOption(item, oi, sel.value));
+      return sel;
+    }
+
+    // a chip row that does not fit its panel on one line becomes a select, so
+    // every option stays fully in frame instead of running off the screen edge
+    fitOptions(item) {
+      if (!this.optionsEl) return;
+      const v = this.currentVariant(item);
+      this.optionsW = this.optionsEl.clientWidth;
+      this.optionsEl.querySelectorAll('.vcr-opt').forEach((fs, oi) => {
+        const wrap = fs.querySelector('.vcr-opt__chips');
+        if (!wrap || !wrap.clientWidth || wrap.scrollWidth <= wrap.clientWidth + 1) return;
+        const name = item.options[oi];
+        const values = [...new Set(item.variants.map((x) => x.o[oi]))];
+        wrap.replaceWith(this.makeSelect(item, oi, name, values, v));
+        fs.classList.add('vcr-opt--select');
+      });
     }
 
     onOption(item, oi, val) {

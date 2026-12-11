@@ -482,15 +482,15 @@
   width: 42%;
   background: linear-gradient(100deg, rgba(255, 250, 240, 0) 18%, rgba(255, 250, 240, 0.62) 50%, rgba(255, 250, 240, 0) 82%);
   transform: translateX(-140%) skewX(-14deg);
-  animation: vcr-shine 8.5s cubic-bezier(0.45, 0.05, 0.3, 1) 0.8s infinite;
+  animation: vcr-shine 3.4s cubic-bezier(0.45, 0.05, 0.3, 1) 0.8s infinite;
 }
 
-.vcr-card:nth-child(2) .vcr-jewel__shine::before { animation-delay: 3.6s; }
-.vcr-card:nth-child(3) .vcr-jewel__shine::before { animation-delay: 6.1s; }
+.vcr-card:nth-child(2) .vcr-jewel__shine::before { animation-delay: 1.9s; }
+.vcr-card:nth-child(3) .vcr-jewel__shine::before { animation-delay: 2.7s; }
 
 @keyframes vcr-shine {
   0% { transform: translateX(-140%) skewX(-14deg); }
-  15%, 100% { transform: translateX(360%) skewX(-14deg); }
+  38%, 100% { transform: translateX(360%) skewX(-14deg); }
 }
 
 /* photo fallback (no cutout yet): soft vignette plate */
@@ -995,7 +995,7 @@
      over its right edge on a dark fade, so the panel keeps enough room for
      its options while the scene reads as 3/4 of the row */
   .vcr-card {
-    grid-template-columns: minmax(0, 55fr) minmax(0, 20fr) minmax(0, 25fr);
+    grid-template-columns: minmax(0, 50fr) minmax(0, 25fr) minmax(0, 25fr);
     min-height: 292px;
     border-radius: 0;
     border-inline: 0;
@@ -1014,6 +1014,8 @@
     --hang-drop: 6%;
     grid-column: 1 / 3;
     grid-row: 1;
+    /* rock and piece sit a little further left; the scene keeps its size */
+    left: calc(-1 * var(--vcr-nudge, 24px));
     aspect-ratio: auto;
     height: auto;
     min-height: 292px;
@@ -1029,7 +1031,7 @@
       linear-gradient(to right, transparent 70%, rgba(11, 9, 8, 0.55) 86%, rgba(11, 9, 8, 0.96));
   }
   .vcr-stage__count {
-    left: 7px;
+    left: calc(7px + var(--vcr-nudge, 24px));
     bottom: 7px;
     gap: 4px;
     padding: 4px 7px;
@@ -1042,9 +1044,11 @@
     grid-column: 2 / 4;
     grid-row: 1;
     justify-content: space-between;
-    padding: 8px 12px 8px 20px;
-    background: linear-gradient(90deg, transparent, rgba(11, 9, 8, 0.6) 22%, rgba(11, 9, 8, 0.86) 48%);
+    padding: 8px 14px 8px 18px;
+    background: linear-gradient(90deg, transparent, rgba(11, 9, 8, 0.62) 18%, rgba(11, 9, 8, 0.88) 40%);
   }
+  /* nothing in the panel may be wider than the panel itself */
+  .vcr-info > * { min-width: 0; max-width: 100%; }
   .vcr-info__top { gap: 6px; margin-bottom: 3px; }
   .vcr-info__index { font-size: 9px; letter-spacing: 0.14em; }
   .vcr-info__tag { padding: 3px 7px; font-size: 7.5px; letter-spacing: 0.14em; }
@@ -1053,6 +1057,7 @@
 
   .vcr-product { gap: 8px; margin: 5px 0 5px; padding-top: 5px; }
   .vcr-product__name {
+    flex: 1 1 0;
     font-size: clamp(10.5px, 2.9vw, 12px);
     white-space: nowrap;
     overflow: hidden;
@@ -1060,27 +1065,36 @@
   }
   .vcr-product__price { font-size: clamp(10.5px, 2.9vw, 12px); }
 
-  /* labels share one column sized to the longest name, pills scroll sideways */
+  /* one option per row at full panel width; a row of pills that would not fit
+     is turned into a select by the script, so nothing runs off screen */
   .vcr-options,
   .vcr-options:empty {
     display: grid;
-    grid-template-columns: max-content minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     grid-auto-rows: 24px;
     align-items: center;
     align-content: start;
     gap: 4px 6px;
     min-height: 52px; /* two option rows (colour + size), reserved even when empty */
   }
-  .vcr-opt { display: contents; }
-  .vcr-opt__label { font-size: 7.5px; letter-spacing: 0.1em; }
+  .vcr-opt { display: flex; flex-direction: row; align-items: center; gap: 6px; min-width: 0; }
+  .vcr-opt__label { flex: 0 0 auto; font-size: 7.5px; letter-spacing: 0.1em; }
+  /* pills speak for themselves; a select keeps its label for context */
+  .vcr-opt:not(.vcr-opt--select) .vcr-opt__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .vcr-opt--select .vcr-select { flex: 1 1 auto; }
   .vcr-opt__chips {
     flex-wrap: nowrap;
     gap: 4px;
     min-width: 0;
     overflow-x: auto;
     scrollbar-width: none;
-    -webkit-mask-image: linear-gradient(90deg, #000 90%, transparent);
-    mask-image: linear-gradient(90deg, #000 90%, transparent);
   }
   .vcr-opt__chips::-webkit-scrollbar { display: none; }
   .vcr-opt__chips .vcr-chip { flex: 0 0 auto; }

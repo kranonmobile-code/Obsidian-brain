@@ -124,8 +124,8 @@ Ze zijn geschreven via staged upload + `themeFilesUpsert` (URL-body). Vóór elk
 |---|---|---|
 | `sections/veyr-category-rail.liquid` | `theme/veyr-category-rail.liquid` | `9fbaaf1d039499c31c481b845fb7d549` |
 | `snippets/veyr-category-rail-item.liquid` | `theme/veyr-category-rail-item.liquid` | `fc2bea4c68268de53c59461f040b2d64` |
-| `assets/veyr-category-rail.css` | `theme/veyr-category-rail.css` | `fb9d8f0133f7d3f7f16fba248f85c4c7` (scène 3/4 breed op mobiel, 2026-12-11) |
-| `assets/veyr-category-rail.js` | `theme/veyr-category-rail.js` | `b1fe30dc41e7679ad28f9cae585c328f` |
+| `assets/veyr-category-rail.css` | `theme/veyr-category-rail.css` | `4949c7b6bfb280e3306d1885bf1f88c3` (scène naar links, paneel in beeld, 2026-12-11) |
+| `assets/veyr-category-rail.js` | `theme/veyr-category-rail.js` | `c5c5efded6fe99bc1a3abedaa02d3c2f` |
 | `sections/veyr-header_5.liquid` | `theme/veyr-header_5.liquid` | voor `c52a027025d7e1ebdd30f5b0341946d1` → na `1a40f414f3fbbdf17222d6d38bcd9210` |
 | `templates/index.json` | `theme/index.json` | voor `33e33dc673dd97dde2c5c6fdeac9ec2f` → na `4912f7cc22cb255e8608b057728220cc` |
 
@@ -230,6 +230,11 @@ Er is geen vrij tekstveld. In de conceptmockup staat "LIFETIME WARRANTY"; die cl
   - het kaartraster is `55fr 20fr 25fr`; de scène beslaat de eerste twee kolommen (75 %, 281 van 375 px), het infopaneel de laatste twee en ligt met een donkere overloop over de rechterrand van de scène;
   - zoom terug naar 1,1 en hangende kettingen `--jw` 100 %, zodat het juweel in de bredere scène blijft en het tekstpaneel nauwelijks raakt;
   - gecontroleerd in de preview op 375 px: geen horizontale overloop, geen consolefouten. Desktop is ongewijzigd.
+- **Scène naar links, paneel volledig in beeld, meer glans** (2026-12-11, op Serhats iPhone-screenshot: prijs en maatknoppen liepen rechts van het scherm):
+  - de scène behoudt haar maat (75 % breed) maar schuift 24 px naar links (`--vcr-nudge`); het infopaneel begint nu op 50 % en is ~20 px breder;
+  - optielabels zijn op mobiel visueel verborgen bij knoppenrijen (de radiogroep houdt haar `aria-label`); een knoppenrij die niet op één lijn past, wordt door het script een keuzelijst (`fitOptions`), met label. Een `ResizeObserver` herhaalt die controle als de breedte verandert;
+  - de glansstreep loopt elke 3,4 s (was 8,5 s); sterretjes: tot zeven tegelijk, elke 0,07–0,24 s een nieuwe, niet twee op hetzelfde punt;
+  - gecontroleerd in de preview op 360, 390 en 393 px voor alle 23 producten: niets steekt rechts buiten het paneel, geen horizontale overloop, geen consolefouten. Op 1024 px is desktop ongewijzigd (knoppen met labels, scène niet verschoven).
 
 Niet geverifieerd:
 
