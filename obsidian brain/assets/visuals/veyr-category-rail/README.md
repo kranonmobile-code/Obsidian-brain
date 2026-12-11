@@ -124,7 +124,7 @@ Ze zijn geschreven via staged upload + `themeFilesUpsert` (URL-body). Vóór elk
 |---|---|---|
 | `sections/veyr-category-rail.liquid` | `theme/veyr-category-rail.liquid` | `9fbaaf1d039499c31c481b845fb7d549` |
 | `snippets/veyr-category-rail-item.liquid` | `theme/veyr-category-rail-item.liquid` | `fc2bea4c68268de53c59461f040b2d64` |
-| `assets/veyr-category-rail.css` | `theme/veyr-category-rail.css` | `a36b26df51ddd43eae8e3ebdf9550bf0` (grotere scène mobiel, 2026-12-11) |
+| `assets/veyr-category-rail.css` | `theme/veyr-category-rail.css` | `fb9d8f0133f7d3f7f16fba248f85c4c7` (scène 3/4 breed op mobiel, 2026-12-11) |
 | `assets/veyr-category-rail.js` | `theme/veyr-category-rail.js` | `b1fe30dc41e7679ad28f9cae585c328f` |
 | `sections/veyr-header_5.liquid` | `theme/veyr-header_5.liquid` | voor `c52a027025d7e1ebdd30f5b0341946d1` → na `1a40f414f3fbbdf17222d6d38bcd9210` |
 | `templates/index.json` | `theme/index.json` | voor `33e33dc673dd97dde2c5c6fdeac9ec2f` → na `4912f7cc22cb255e8608b057728220cc` |
@@ -226,6 +226,10 @@ Er is geen vrij tekstveld. In de conceptmockup staat "LIFETIME WARRANTY"; die cl
   - de contactschaduw heeft een donkere kern onder het stuk plus een brede, zachte verdonkering van de rots;
   - meer schitteringen: maximaal vier sterretjes tegelijk, met elke 0,3–0,85 s (mobiel) of 0,25–0,7 s (desktop) een nieuwe, op de echte highlightpunten van het juweel;
   - geen consolefouten. Desktop deelt alleen de nieuwe schaduw en de schitterfrequentie.
+- **Scène op 3/4 van de breedte (mobiel)** (2026-12-11, Serhat zag de 50/50-versie niet als verandering):
+  - het kaartraster is `55fr 20fr 25fr`; de scène beslaat de eerste twee kolommen (75 %, 281 van 375 px), het infopaneel de laatste twee en ligt met een donkere overloop over de rechterrand van de scène;
+  - zoom terug naar 1,1 en hangende kettingen `--jw` 100 %, zodat het juweel in de bredere scène blijft en het tekstpaneel nauwelijks raakt;
+  - gecontroleerd in de preview op 375 px: geen horizontale overloop, geen consolefouten. Desktop is ongewijzigd.
 
 Niet geverifieerd:
 

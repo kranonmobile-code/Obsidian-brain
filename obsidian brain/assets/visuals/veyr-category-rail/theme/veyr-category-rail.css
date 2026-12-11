@@ -991,8 +991,11 @@
   .vcr__sub { margin-top: 6px; font-size: clamp(9px, 2.5vw, 10.5px); letter-spacing: 0.18em; }
   .vcr__cards { gap: 10px; }
 
+  /* the stone scene spans three quarters of the width; the info panel lies
+     over its right edge on a dark fade, so the panel keeps enough room for
+     its options while the scene reads as 3/4 of the row */
   .vcr-card {
-    grid-template-columns: minmax(0, 50fr) minmax(0, 50fr);
+    grid-template-columns: minmax(0, 55fr) minmax(0, 20fr) minmax(0, 25fr);
     min-height: 292px;
     border-radius: 0;
     border-inline: 0;
@@ -1005,23 +1008,25 @@
   .vcr-stage {
     --jw: 77%;
     --jh: 52%;
-    --vcr-zoom: 1.27;
+    --vcr-zoom: 1.1;
     --vcr-liftk: 0.25;
     --vcr-ground-shift: 7%;
     --hang-drop: 6%;
+    grid-column: 1 / 3;
+    grid-row: 1;
     aspect-ratio: auto;
     height: auto;
     min-height: 292px;
   }
 
-  .vcr-jewel--hang { --jw: 112%; }
+  .vcr-jewel--hang { --jw: 100%; }
   .vcr-jewel--photo { --jw: 72%; --jh: 40%; }
   .vcr-stage__contact { width: var(--cw, 72%); top: calc(var(--ground) - 3.5%); height: 8%; }
   .vcr-stage__grain { opacity: 0.06; }
   .vcr-stage__vignette {
     background:
       radial-gradient(130% 100% at 45% 45%, transparent 55%, rgba(0, 0, 0, 0.5) 100%),
-      linear-gradient(to right, transparent 74%, rgba(11, 9, 8, 0.92));
+      linear-gradient(to right, transparent 70%, rgba(11, 9, 8, 0.55) 86%, rgba(11, 9, 8, 0.96));
   }
   .vcr-stage__count {
     left: 7px;
@@ -1034,8 +1039,11 @@
   .vcr-stage__arrow { display: none; }
 
   .vcr-info {
+    grid-column: 2 / 4;
+    grid-row: 1;
     justify-content: space-between;
-    padding: 8px 12px 8px 6px;
+    padding: 8px 12px 8px 20px;
+    background: linear-gradient(90deg, transparent, rgba(11, 9, 8, 0.6) 22%, rgba(11, 9, 8, 0.86) 48%);
   }
   .vcr-info__top { gap: 6px; margin-bottom: 3px; }
   .vcr-info__index { font-size: 9px; letter-spacing: 0.14em; }

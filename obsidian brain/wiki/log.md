@@ -689,3 +689,11 @@ Status: `in-draft`.
 **Hermeten** op 390 px: alle drie de scènes staan op de steen en er zijn geen consolefouten. Een echte iPhone is niet hermeten.
 
 Status: `in-draft`.
+
+## 2026-12-11 — VEYR category rail: scène 3/4 breed op mobiel
+
+Serhat zag na de 50/50-versie geen verschil en vroeg de scène tot 3/4 van de breedte. Het mobiele kaartraster is nu `55fr 20fr 25fr`: scène 75 %, infopaneel overlapt de rechterrand met een donkere overloop. Zoom 1,1.
+
+**Draft:** CSS `fb9d8f01…` teruggelezen en gelijk aan de lokale bytes. **Hermeten** op 375 px: scène 281 px, geen overloop, geen consolefouten. Echte iPhone niet hermeten.
+
+Status: `in-draft`.
