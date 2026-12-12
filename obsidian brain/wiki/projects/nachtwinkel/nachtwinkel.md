@@ -4,7 +4,7 @@ project_id: serhat-second-brain
 knowledge_id: nachtwinkel-hub
 type: project
 status: current
-project_phase: bestelapp-in-draft
+project_phase: bestelapp-gepubliceerd
 updated: 2026-12-12
 owner: Serhat
 fact_carrier: true
@@ -21,7 +21,11 @@ authority_for:
 
 Serhat heeft de opdracht uitgebreid naar eerste gebruik, dagelijks bestellen, uitzonderingssituaties en de beweging uit de tweede video. De twee officiële Appllama-skills zijn lokaal geïnstalleerd en de ontwerprichtlijnen toegepast op de bestaande webapp. De MCP-server is geconfigureerd. OAuth is nog niet afgerond en de online ontwerpbibliotheek is niet geraadpleegd. Bronbestanden en vastgezette versie staan in [[sources]].
 
-Het Vercel-project wees op 12 december nog naar dezelfde productieversie als op 8 december. **Status van de wijzigingen is in-draft.** De klantapp heeft een keuze voor afhalen of leveren, een adrescontrole, korte optionele uitleg, actiecarrousel, zoeken met typefouten, een herhaalmandje op basis van beschikbare producten, bestelstatus en gewijzigde navigatie. De admin, prijsberekening, betaaladapter en productieconfiguratie zijn ongewijzigd. De testdemo heeft zes situaties en werkt zonder live verbinding. De vorige beperking rond browserweergave is opgeheven door lokale tests in Chromium en WebKit. Een fysiek toestel, echte GPS en externe betalingen vallen buiten het testbewijs. Zie `nachtwinkel-updates/nav-motion/README.md`.
+**Gepubliceerd op uitdrukkelijk verzoek van Serhat.** De klantapp heeft een keuze voor afhalen of leveren, adrescontrole, optionele uitleg, actiecarrousel, zoeken met typefouten, een herhaalmandje, bestelstatus en geanimeerde navigatie. Admin, prijsberekening, betaaladapter en productieconfiguratie zijn ongewijzigd. De losse demo met zes situaties blijft apart.
+
+**Live-geverifieerd op 12 december 2026** op [de winkel](https://nachtwinkel-herentals.vercel.app/). Beide productieadressen wezen naar `dpl_6g8eWvFJmw2HYgsDzGWxck8S3f3W` in Vercel-project `nachtwinkel-herentals`. Alle 39 bestanden kwamen byte voor byte overeen met het geteste pakket. In Chromium en WebKit laadden 72 producten in live modus, alle vijf tabs, 18 resultaten voor ‘redbul’, toevoegen en het mandje met bestelknop. Ook het aanmeldformulier van [de admin](https://nachtwinkel-herentals.vercel.app/admin) is gecontroleerd. Geen aanmelding, bestelling of betaling uitgevoerd. Een fysiek toestel, echte GPS, ingelogde herhaalbestelling en externe betaalterugkeer vallen buiten deze meting.
+
+**Releasebasis** · de 36 bestanden van de vorige productieversie `dpl_Gu2sJztaUVnGBD1wNAchBJGcSQZ7` kwamen vóór publicatie overeen met de v4-basis. De nieuwe versie bouwt op Vercel vanuit een ingesloten `store.tar.gz` met SHA-256 `37a1c9277ecff569ba8e5134e37604f3200747514bb4e4981636abb713f303e1`. Build en productiechecksum gecontroleerd. Bij een volgende release deze versie als vertrekpunt nemen. Opnieuw bouwen vanuit alleen het oude Drive-pakket zou de wijzigingen overschrijven. Codepatch en testinstructies in `nachtwinkel-updates/nav-motion/README.md`.
 
 ## Eerdere navigatie-opdracht — 2026-12-08
 

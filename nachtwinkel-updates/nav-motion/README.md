@@ -1,6 +1,6 @@
 # Nachtwinkel Herentals · bestelervaring en navigatie
 
-Op 12 december 2026 staat deze versie **in-draft**. De wijzigingen zijn gebouwd op het pakket van het bestaande Vercel-project. Publicatie en een test op een echte iPhone staan apart.
+Op 12 december 2026 is de klantapp gepubliceerd. De wijzigingen zijn gebouwd op het oorspronkelijke pakket van het bestaande Vercel-project. De actuele releasebasis en livecontrole staan in de [projectnotitie](../../obsidian%20brain/wiki/projects/nachtwinkel/nachtwinkel.md).
 
 ## Basis en toepassing
 
@@ -43,4 +43,4 @@ Acht controles op de oorspronkelijke navigatie-elementen, cache en onderbroken a
 
 In twee lokale Chromium-metingen kostte een artikel toevoegen bij 73 demoproducten mediaan 22,3 en 35,1 ms voor de wijziging, tegenover 3,4 en 4,8 ms erna. Per run gaat het om elf gemeten herhalingen na drie opwarmrondes, van klik tot synchrone layout. Dat meet geen downloadtijd, tijd tot schermweergave of snelheid op een fysiek toestel.
 
-Voor publicatie blijven mobiele Safari met toetsenbord en schermranden, echte locatiepermissies, productfoto's, een testaccount en de terugkeer van de betaalprovider in een testomgeving relevante controles. De standalone HTML is uitsluitend een demo. Gebruik het gecontroleerde sitepakket voor integratie.
+Mobiele Safari met toetsenbord en schermranden, echte locatiepermissies, productfoto's, een testaccount en de terugkeer van de betaalprovider in een testomgeving blijven relevante controles. De standalone HTML is uitsluitend een demo. Gebruik het gecontroleerde sitepakket voor integratie.

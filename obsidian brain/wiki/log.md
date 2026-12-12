@@ -484,3 +484,7 @@ Op Serhats video-opdracht is de huidige appbron met Vercel en publiek geserveerd
 ## [2026-12-12] build | Nachtwinkel Herentals van navigatie naar bestelervaring
 
 De nieuwe referenties en Appllama-ontwerprichtlijnen zijn verwerkt in de klantapp. De uitgebreide patch in `nachtwinkel-updates/nav-motion/` en de standalone testdemo zijn lokaal gecontroleerd via DOM-tests, Chromium en WebKit. Winkelbeheer en productie bleven ongewijzigd. Resultaten, testgrenzen en vervolg staan bij [[nachtwinkel]].
+
+## [2026-12-12] publicatie | Nachtwinkel Herentals
+
+Na Serhats expliciete opdracht is de gecontroleerde klantapp op Vercel gepubliceerd. De productiebestanden zijn vergeleken met het testpakket en de publieke bestelroute is in twee browserengines tot het mandje gecontroleerd. Releasebewijs, terugvalversie en grenzen van de livecontrole staan bij [[nachtwinkel]].

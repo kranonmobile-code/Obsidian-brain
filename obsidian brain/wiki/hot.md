@@ -19,7 +19,7 @@ review_after: 2026-08-25
 
 ## Nachtwinkel — bestelapp
 
-- Beoordeel de demo van [[nachtwinkel]] als nieuwe en vaste klant. Controleer op een echte iPhone ook toetsenbord, locatie, bestelstatus en betaalterugkeer met een testomgeving. Beslis apart over publicatie.
+- Aanvullende controle voor [[nachtwinkel]] op een fysieke iPhone met schermtoetsenbord en locatie. Test de volledige terugkeer na betaling met een testaccount en testprovider.
 
 ## Volgende vijf uitkomsten
 
