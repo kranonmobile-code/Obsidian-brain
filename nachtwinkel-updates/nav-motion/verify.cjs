@@ -10,10 +10,11 @@ const navOnly = (html) => html.match(/<nav class="bottom-nav"[\s\S]*?<\/nav>/)[0
 const result = [];
 const note = (text) => { result.push(text); console.log('PASS ' + text); };
 assert.equal(navOnly(read('index.html')), navOnly(read('index.html', baseline)));
-for (const file of ['js/app.js', 'css/app.css', 'config.js', 'admin.html', 'js/admin.js', 'js/api.js', 'js/api-local.js', 'js/api-supabase.js']) {
+for (const file of ['css/app.css', 'config.js', 'admin.html', 'js/admin.js', 'js/api.js', 'js/api-local.js', 'js/api-supabase.js', 'js/core.js', 'js/legal.js', 'js/map.js']) {
   assert.equal(read(file), read(file, baseline), file + ' was changed');
 }
-note('Original five SVGs, labels, cart badge, router, backend config and admin are byte-identical.');
+note('Original five SVGs, labels, cart badge, backend config, API, core and admin are byte-identical.');
+assert.match(read('sw.js'), /'css\/shop.css'/);
 assert.match(read('sw.js'), /'css\/nav-motion.css', 'js\/nav-motion.js'/);
 assert.notEqual(read('sw.js').match(/const VERSION = (.*);/)[1], read('sw.js', baseline).match(/const VERSION = (.*);/)[1]);
 note('Service worker includes both new assets and a distinct content-based version.');

@@ -4,8 +4,8 @@ project_id: serhat-second-brain
 knowledge_id: nachtwinkel-hub
 type: project
 status: current
-project_phase: gerichte-ui-iteratie
-updated: 2026-12-08
+project_phase: bestelapp-in-draft
+updated: 2026-12-12
 owner: Serhat
 fact_carrier: true
 lookup: true
@@ -17,7 +17,13 @@ authority_for:
 
 # 🌙 Nachtwinkel Herentals — app
 
-## Actuele app en navigatie-opdracht — 2026-12-08
+## Bestelervaring — 2026-12-12
+
+Serhat heeft de opdracht uitgebreid naar eerste gebruik, dagelijks bestellen, uitzonderingssituaties en de beweging uit de tweede video. De twee officiële Appllama-skills zijn lokaal geïnstalleerd en de ontwerprichtlijnen toegepast op de bestaande webapp. De MCP-server is geconfigureerd. OAuth is nog niet afgerond en de online ontwerpbibliotheek is niet geraadpleegd. Bronbestanden en vastgezette versie staan in [[sources]].
+
+Het Vercel-project wees op 12 december nog naar dezelfde productieversie als op 8 december. **Status van de wijzigingen is in-draft.** De klantapp heeft een keuze voor afhalen of leveren, een adrescontrole, korte optionele uitleg, actiecarrousel, zoeken met typefouten, een herhaalmandje op basis van beschikbare producten, bestelstatus en gewijzigde navigatie. De admin, prijsberekening, betaaladapter en productieconfiguratie zijn ongewijzigd. De testdemo heeft zes situaties en werkt zonder live verbinding. De vorige beperking rond browserweergave is opgeheven door lokale tests in Chromium en WebKit. Een fysiek toestel, echte GPS en externe betalingen vallen buiten het testbewijs. Zie `nachtwinkel-updates/nav-motion/README.md`.
+
+## Eerdere navigatie-opdracht — 2026-12-08
 
 Serhat vraagt de onderste paginaselector vloeiend te animeren zoals zijn referentievideo, met behoud van de bestaande iconen, kleur en huisstijl. Deze gerichte UI-opdracht is actief; de augustusplanning hieronder is historisch en bewijst geen actuele app- of launchstatus. De oudere zwart/wit/rood-werkbaseline wijkt af van de gecontroleerde appcode: de huidige navigatie gebruikt zwart en `#c8ff00`. Voor deze opdracht is de bestaande appstijl behouden.
 

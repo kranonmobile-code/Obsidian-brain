@@ -480,3 +480,7 @@ Het T2-alarm voor `shopify_admin` stond op ruim een week oud en het contract sch
 ## [2026-12-08] build | Nachtwinkel: vloeiende onderste navigatie in draft
 
 Op Serhats video-opdracht is de huidige appbron met Vercel en publiek geserveerde bestanden vergeleken. Aparte patch gebouwd met bewegende inkeping, opkomende neonknop en oorspronkelijke SVG-iconen; standalone preview, toepasscript en acht geslaagde DOM-/animatiecontroles. Geen browserrendering of iPhone-Safari-QA bewezen: Windows-previewbediening leverde onbruikbare geometrie. Geen live deployment of winkeldata gewijzigd. Code en herhaalbare controle in `nachtwinkel-updates/nav-motion/`; actuele status en open preview/publicatiepoort → [[nachtwinkel]].
+
+## [2026-12-12] build | Nachtwinkel Herentals van navigatie naar bestelervaring
+
+De nieuwe referenties en Appllama-ontwerprichtlijnen zijn verwerkt in de klantapp. De uitgebreide patch in `nachtwinkel-updates/nav-motion/` en de standalone testdemo zijn lokaal gecontroleerd via DOM-tests, Chromium en WebKit. Winkelbeheer en productie bleven ongewijzigd. Resultaten, testgrenzen en vervolg staan bij [[nachtwinkel]].

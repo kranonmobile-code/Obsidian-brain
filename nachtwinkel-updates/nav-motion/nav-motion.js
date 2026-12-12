@@ -44,7 +44,7 @@
     const half = Math.min(43, width / buttons.length * .48);
     const center = clamp(x, half, Math.max(half, width - half));
     // Slightly flatten the basin during travel, like the reference, then let it settle.
-    const depth = 32 - Math.min(9, Math.abs(velocity) * .012);
+    const depth = 32 - Math.min(17, Math.abs(velocity) * .012);
     const top = 24, bottom = top + depth;
     const line = 'M 0 ' + top + ' H ' + (center - half) +
       ' C ' + (center - half * .56) + ' ' + top + ' ' + (center - half * .78) + ' ' + bottom + ' ' + center + ' ' + bottom +
@@ -78,10 +78,15 @@
     const step = dt / steps;
     const target = items[selected].center;
     for (let n = 0; n < steps; n++) {
-      velocity += ((target - x) * 340 - velocity * 34) * step;
+      velocity += ((target - x) * 455 - velocity * 40) * step;
       x += velocity * step;
       items.forEach(function (item, i) {
-        item.velocity += (((i === selected ? 1 : 0) - item.lift) * 290 - item.velocity * 27) * step;
+        // Let the old disc fold down first. On long jumps, wait for the notch
+        // to approach the new tab before lifting it. Retaps retain momentum.
+        const approach = clamp(1 - Math.abs(target - x) / (width / buttons.length || 1), 0, 1);
+        const rising = i === selected;
+        item.velocity += (( (rising ? approach : 0) - item.lift) * (rising ? 530 : 780)
+          - item.velocity * (rising ? 32 : 46)) * step;
         item.lift += item.velocity * step;
       });
     }
@@ -95,6 +100,7 @@
   function sync() {
     const next = current();
     if (next === selected) return;
+    nav.classList.toggle('nw-draw', selected >= 0 && !reduced.matches && !document.hidden && !document.getElementById('boot'));
     selected = next;
     buttons.forEach(function (button, i) {
       if (i === selected) button.setAttribute('aria-current', 'page');

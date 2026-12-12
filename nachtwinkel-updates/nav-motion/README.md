@@ -1,8 +1,6 @@
-# Nachtwinkel: navigatie met vloeiende inkeping
+# Nachtwinkel Herentals · bestelervaring en navigatie
 
-Status: **in-draft**, 2026-12-08. Niet gepubliceerd.
-
-Op Serhats opdracht krijgt de onderste paginaselector de beweging uit zijn referentievideo: de vorige knop zakt terug, de nieuwe knop komt omhoog en een gebogen inkeping volgt de selectie. De bestaande vijf SVG-iconen, labels en neongroene/zwart-huisstijl blijven behouden. Deals, Categorieën en Mandje krijgen eigen korte iconbewegingen.
+Op 12 december 2026 staat deze versie **in-draft**. De wijzigingen zijn gebouwd op het pakket van het bestaande Vercel-project. Publicatie en een test op een echte iPhone staan apart.
 
 ## Basis en toepassing
 
@@ -14,22 +12,35 @@ Pas toe op een uitgepakt sitepakket:
 python nachtwinkel-updates/nav-motion/apply.py /path/to/site
 ```
 
-De patch schrijft alleen twee nieuwe assets, voegt hun verwijzingen aan `index.html` toe en vernieuwt de serviceworkercache. `js/app.js`, bestaande SVG-geometrie, admin, backend en configuratie blijven byte-identiek. De classwijzigingen van de bestaande router sturen de animatie via een MutationObserver; een aflopende veeranimatie ondersteunt snelle onderbrekingen. Reduced motion schakelt direct naar de eindstand. De navigatiehoogte en ruimte voor mini-cart/checkout worden gezamenlijk verhoogd.
+Gebruik een nieuwe werkkopie voor iedere andere patchversie. Het script weigert onbekende klantcode. Het schrijft `index.html`, `js/app.js`, `sw.js`, `css/shop.css`, `css/nav-motion.css` en `js/nav-motion.js`. De applicatie blijft een webapp. De geïnstalleerde ontwerpvaardigheden van [Appllama](https://github.com/Appllama/appllama-skills/tree/7682d2c38224e35366029dfac57e22d64d17f9f8) sturen onder meer de tikdoelen, contextuele uitleg, foutafhandeling en navigatie. De online bibliotheek vereist nog aanmelding.
 
-## Preview en controle
+## Wat de klant ziet
+
+- De openingsstatus en afhaal- of leverkeuze staan bovenaan. De klant kan vooraf een adres controleren. Een afgewezen locatie heeft een afhaaloptie. De uitleg kan worden overgeslagen en volgt de gastinstelling.
+- Acties staan in een veegbare rij. De zoekfunctie ondersteunt samengevoegde woorden, kleine typefouten en herstel na het wissen van een zoekterm. Bij een hoeveelheidswijziging blijven de overige productkaarten staan.
+- Een lopende bestelling krijgt een statusknop. De laatste voltooide bestelling kan via een controlevenster het bestaande mandje aanvullen. Daarbij gelden de prijzen en beschikbaarheid uit de geladen catalogus. De winkel controleert de bestelling nog steeds via de bestaande API. Geen betaling of leeftijdsbevestiging wordt hergebruikt.
+- De navigatie volgt de vijf bestaande tabs met een veerbeweging, uitsparing en eigen iconen. Bij verminderde beweging gaat de selectie meteen naar de eindstand. De klant behoudt de positie per tab en keert na afronding terug naar de bestelstatus.
+- De winkelinstellingen, admin, prijsregels, betaaladapter en configuratie blijven intact. De blokkering van dubbele tikken geldt voor één open appvenster. Een netwerkfout nadat de server de bestelling heeft ontvangen vraagt nog controle van de orderhistoriek.
+
+## Zelfstandige demo en tests
+
+Voer deze opdrachten vanuit de map met de patch uit. De tests gebruiken Node met jsdom 26.1.0, Playwright 1.56.1, Chromium en WebKit. De Playwright-tests onderscheppen alle verzoeken, blokkeren externe domeinen en gebruiken de bestaande lokale demo-adapter.
 
 ```sh
-python nachtwinkel-updates/nav-motion/build_preview.py /path/to/site /path/to/preview.html
+python build_demo.py /path/to/site /path/to/demo.html
+python build_preview.py /path/to/site /path/to/nav.html
+node verify.cjs /path/to/site /path/to/original
+node mobile.cjs /path/to/site /path/to/test-output
+node engine.cjs /path/to/original /path/to/site /path/to/test-output
+node demo-test.cjs /path/to/demo.html /path/to/test-output
 ```
 
-De zelfstandige HTML-preview bevat de daadwerkelijke CSS/JS en originele iconen, zonder backendverbinding. Open het bestand en tik op de tabs, of kies `Speel voorbeeld`.
+Open de volledige demo en kies rechtsboven **Demo · kies situatie**. De zes situaties gebruiken tijdelijke fictieve gegevens. Een andere situatie kiezen begint opnieuw. Adres, GPS en betaling zijn simulaties. Voor een adres binnen de testzone werkt `Teststraat 1`. Met `Buiten 1` verschijnt de afhaaloptie. Externe productfoto's worden in de offline demo vervangen door de bestaande terugvaliconen. Het losse navigatievoorbeeld toont alleen de tabbeweging.
 
-Regressiecontrole vereist Node en `jsdom@26.1.0` (alleen testafhankelijkheid):
+## Testbewijs op 12 december 2026
 
-```sh
-node nachtwinkel-updates/nav-motion/verify.cjs /path/to/patched-site /path/to/original-site
-```
+Acht controles op de oorspronkelijke navigatie-elementen, cache en onderbroken animaties. Tien mobiele Chromium-scenario's met breedtes van 320 tot 480 px, navigatie, gastbestelling, ongeldige invoer, dubbel tikken, offline herstel, gesloten winkel, leverminimum, voorraadverschil en herhalen. WebKit op 390 px met nagebootste schermranden van 47 en 34 px, snel wisselen, typefout, teruggaan, mandje en verminderde beweging. De zelfstandige demo is als lokaal bestand getest met alle zes situaties en zonder HTTP-verkeer.
 
-Als jsdom elders is geïnstalleerd, kan `NW_JSDOM_PATH` naar die module wijzen. Acht controleblokken zijn geslaagd: oorspronkelijke iconen/router/config/admin; cachevernieuwing; DOM-layoutfixtures van 320/375/390/430/480 px, onderbroken animaties op 30 fps, resize/reduced-motion; en de echte appcode met lokale demo-backend voor directe URL, alle routes, Back-event, product toevoegen, badge en mini-cart.
+In twee lokale Chromium-metingen kostte een artikel toevoegen bij 73 demoproducten mediaan 22,3 en 35,1 ms voor de wijziging, tegenover 3,4 en 4,8 ms erna. Per run gaat het om elf gemeten herhalingen na drie opwarmrondes, van klik tot synchrone layout. Dat meet geen downloadtijd, tijd tot schermweergave of snelheid op een fysiek toestel.
 
-Dit is **DOM- en animatiestatuscontrole, geen bewijs van browserrendering of fysieke iPhone-Safari-QA**. De Windows-browserbesturing gaf onbruikbare screenshot-/venstergeometrie. Visuele beoordeling van de preview en een iPhone-test blijven open vóór publicatie. Geen live deployment of Google Drive-bestand is gewijzigd.
+Voor publicatie blijven mobiele Safari met toetsenbord en schermranden, echte locatiepermissies, productfoto's, een testaccount en de terugkeer van de betaalprovider in een testomgeving relevante controles. De standalone HTML is uitsluitend een demo. Gebruik het gecontroleerde sitepakket voor integratie.

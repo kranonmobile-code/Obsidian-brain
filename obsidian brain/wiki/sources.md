@@ -4,7 +4,7 @@ project_id: serhat-second-brain
 knowledge_id: core-sources
 type: source-register
 status: current
-updated: 2026-12-08
+updated: 2026-12-12
 fact_carrier: false
 lookup: true
 owner: Serhat
@@ -18,6 +18,7 @@ owner: Serhat
 | Bron | Wat | Verwerkt in |
 |---|---|---|
 | `sources/nachtwinkel/nav-reference-2026-12-08.mov` + `.json` | Door Serhat aangeleverde referentie voor de onderste paginaselector: vloeiende inkeping, opkomende knop en iconbeweging. Originele video ongewijzigd, SHA-256 in receipt. Alleen bewegingsreferentie; eigen iconen en actuele huisstijl behouden | [[nachtwinkel]] · `nachtwinkel-updates/nav-motion/` |
+| `sources/nachtwinkel/app-references-2026-12-12.json` | Originele bestanden `nav-reference-2026-12-12.mp4` en `appllama-reference-2026-12-12.jpg` met SHA-256 en de gebruikte [Appllama-versie](https://github.com/Appllama/appllama-skills/tree/7682d2c38224e35366029dfac57e22d64d17f9f8). Referenties voor de navigatie en ontwerpmethode | [[nachtwinkel]] |
 | [[github-sync-verification-2026-08-24]] | Gesaneerde immutable receipt van de eerste private-GitHubsync: remote rootinspectie, reconciliatiecommits, PR #1, CI-resultaten, bytegelijke remote tree, clean-clonepreflight en de GitHub-API-respons over branch protection. Geen credentialinhoud opgeslagen | [[current-state]] · [[hot]] · [[github-ai-samenwerking]] |
 | [[ai-brain-repository-audit-2026-08-24]] | Gedateerde receipt van Serhats GitHub/Brand Brain-opdracht, screenshots, Parker-audit, publieke starslijst en officiële Codex/Claude/OpenCode/Git-documentatie. Repositoryclaims blijven bronclaims; Parker is niet geïnstalleerd en er zijn geen Parker-code, prompts of templates overgenomen | [[github-ai-samenwerking]] · [[veyr-brand-brain-map]] · [[brein-architectuur]] |
 | [[karpathy-llm-wiki]] | Karpathy's LLM Wiki-gist — methodologie van dit brein | CLAUDE.md, [[werkwijze]], [[log]], deze pagina |
