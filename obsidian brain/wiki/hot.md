@@ -6,7 +6,7 @@ project_id: serhat-second-brain
 knowledge_id: core-hot
 type: active-plan
 status: current
-updated: 2026-08-24
+updated: 2026-12-12
 fact_carrier: false
 owner: Serhat
 review_after: 2026-08-25
@@ -16,6 +16,10 @@ review_after: 2026-08-25
 
 > [!danger] Plan, geen live bewijs
 > VEYR is primair. Feiten en scoped freshness: [[current-state]]; merkbesturing: [[veyr-merkkern]]; voorgeschiedenis: [[hot-2026-08-22-pre-merkkern-overhaul]] en [[log]].
+
+## Nachtwinkel — bestelapp
+
+- Aanvullende controle voor [[nachtwinkel]] op een fysieke iPhone met schermtoetsenbord en locatie. Test de volledige terugkeer na betaling met een testaccount en testprovider.
 
 ## Volgende vijf uitkomsten
 

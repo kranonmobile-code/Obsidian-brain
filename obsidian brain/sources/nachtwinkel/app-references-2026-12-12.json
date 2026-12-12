@@ -1,0 +1,18 @@
+{
+  "received": "2026-12-12",
+  "source": "owner-provided UI references",
+  "artifacts": [
+    {
+      "file": "nav-reference-2026-12-12.mp4",
+      "sha256": "f40017888aa669610f0abfe2d6003df5a99c83005dd4b0cc0f8b7cfbc088b6aa",
+      "size": 618031
+    },
+    {
+      "file": "appllama-reference-2026-12-12.jpg",
+      "sha256": "98867ee046282c9744383006f9f4bcd109bde11fbefc78048b6919db8db016c8",
+      "size": 133952
+    }
+  ],
+  "design_skill": "https://github.com/Appllama/appllama-skills/tree/7682d2c38224e35366029dfac57e22d64d17f9f8",
+  "status": "reference only"
+}

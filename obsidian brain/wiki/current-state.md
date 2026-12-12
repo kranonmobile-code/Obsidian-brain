@@ -7,7 +7,7 @@ knowledge_id: core-current-state
 type: current-state
 status: current
 confidence: confirmed
-updated: 2026-08-24
+updated: 2026-12-12
 verified_at: 2026-08-27T01:24:02+02:00
 verified_scopes:
   git_remote: 2026-08-24T08:40:47+02:00
@@ -30,6 +30,10 @@ authority_for:
 
 > [!danger] Feiten, geen plan
 > Lees dit vóór [[hot]]. `verified_at` is alleen de **nieuwste meting ergens** in deze notitie; vertrouw voor een taak op de relevante `verified_scope`. Detailbewijs, checksums en historische vergelijkingen: [[veyr-state-verificatie-2026-08-18-22]].
+
+## Nachtwinkel Herentals
+
+De afzonderlijke meting voor de productieversie, de geteste klantpaden en de grenzen van de controle staat bij [[nachtwinkel#Bestelervaring — 2026-12-12|Nachtwinkel Herentals]]. De Shopify-metingen hierboven zijn hierdoor niet vernieuwd.
 
 ## Door Serhat verklaard
 

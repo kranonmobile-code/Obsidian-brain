@@ -1,0 +1,11 @@
+{
+  "source_id": "nachtwinkel-nav-reference-2026-12-08",
+  "received": "2026-12-08",
+  "type": "owner-provided visual reference",
+  "file": "nav-reference-2026-12-08.mov",
+  "sha256": "8dd1571a3022689bb4ecca165247104c8b323ab776725a576b4b9b0f536bda23",
+  "duration_seconds": 12.883333,
+  "size_bytes": 2603449,
+  "instruction": "Smooth animatie voor de onderste paginaselector; bestaande iconen, kleur en huisstijl behouden.",
+  "status": "reference only; not an implementation or publication receipt"
+}
