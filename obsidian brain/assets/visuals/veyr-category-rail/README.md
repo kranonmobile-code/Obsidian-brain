@@ -2,7 +2,7 @@
 project_id: serhat-second-brain
 type: visual-asset-pack
 status: in-draft
-updated: 2026-12-11
+updated: 2026-12-12
 fact_carrier: false
 ---
 
@@ -81,10 +81,10 @@ Onder elke kaart staat een zijwaarts scrollbare rail. Het stuk in het midden wor
 
 | Map | Inhoud |
 |---|---|
-| `bron/` | De 11 aangeleverde bronbeelden, ongewijzigd |
+| `bron/` | De 17 aangeleverde bronbeelden, ongewijzigd (12–17: de 2D-duo's van 2026-12-12) |
 | `web/` | Verwerkte WebP's, zo ook geüpload naar Shopify Files |
-| `qa/` | Contactsheets voor de controle van uitsnede, steen en kristalmasker |
-| `tools/` | `cutout.py` (luma-key op studiozwart), `rocks.py` (stenen centreren en kristalvoorgrond uitsnijden), `template-patch.py` (de eerste homepage-patch) en `smoke-loop.py` (de naadloze rookloop) |
+| `qa/` | Contactsheets voor de controle van uitsnede, steen en kristalmasker; `2d-duo-*` voor de koppeling en uitsnede van 2026-12-12 |
+| `tools/` | `cutout.py` (luma-key op studiozwart), `rocks.py` (stenen centreren en kristalvoorgrond uitsnijden), `template-patch.py` (de eerste homepage-patch), `smoke-loop.py` (de naadloze rookloop) en `cutout-duo-2d.py` (luma-key voor de zes 2D-duo's) |
 | `theme/` | De vier sectiebestanden, de aangepaste header en de volledige homepage-template, alle zes byte-identiek aan de draft |
 | `theme/rollback/` | Het verwijderde `veyr_bestsellers`-blok en de header van vóór de linkwissel |
 
@@ -94,13 +94,30 @@ Onder elke kaart staat een zijwaarts scrollbare rail. Het stuk in het midden wor
 |---|---|---|---|---|
 | `11-iced-cuban-duo` | `veyr-rail-pave-cuban-bracelet.webp` | `pave-cuban-bracelet` | float | ja |
 | `07-tennis-slider-duo` | `veyr-rail-adjustable-tennis-bracelet.webp` | `adjustable-tennis-bracelet` | float | ja |
-| `08-snake-bracelet-duo` | `veyr-rail-polished-serpentine-bracelet-1-8-mm.webp` | `polished-serpentine-bracelet-1-8-mm` | float | ja |
+| `15-snake-bracelet-extender-duo` (sinds 2026-12-12; was `08-snake-bracelet-duo`) | `veyr-rail-polished-serpentine-bracelet-1-8-mm-2d.webp` | `polished-serpentine-bracelet-1-8-mm` | float | ja |
+| `16-box-bracelet-duo` | `veyr-rail-cubed-serpentine-bracelet-1-5-mm-2d.webp` | `cubed-serpentine-bracelet-1-5-mm` | float | ja |
+| `14-anchor-link-bracelet-duo` | `veyr-rail-anchor-link-bracelet-6-mm-2d.webp` | `anchor-link-bracelet-6-mm` | float | ja |
+| `17-edge-cuff-duo` | `veyr-rail-edge-cuff-3-mm-2d.webp` | `edge-cuff-3-mm` | float | ja |
 | `03-curb-chain-duo` | `veyr-rail-curb-chain-1-8-mm.webp` | `curb-chain-1-8-mm` | hang | ja |
 | `02-box-chain-duo` | `veyr-rail-cubed-serpentine-chain-1-5-mm.webp` | `cubed-serpentine-chain-1-5-mm` | hang | ja |
+| `13-snake-chain-duo` | `veyr-rail-polished-serpentine-chain-1-2-mm-2d.webp` | `polished-serpentine-chain-1-2-mm` | hang | ja |
+| `12-layered-chain-set-duo` | `veyr-rail-layered-chain-set-2-chains-2d.webp` | `layered-chain-set-2-chains` (extra product op de kettingkaart) | hang | ja |
 | `09-ring-celtic-inlay` | `veyr-rail-two-tone-knot-ring.webp` | `two-tone-knot-ring` | float, 82 % | ja, sinds 2026-12-10 op het Online Store-kanaal |
 | `10-ring-gold-engraved` | `veyr-rail-engraved-scroll-ring.webp` | `engraved-scroll-ring` | float, 82 % | ja, sinds 2026-12-10 op het Online Store-kanaal |
 
 De twee kettingen zijn in de bron bovenaan afgesneden. Daarom staan ze op `hang`: ze hangen van de bovenrand van de kaart op de steen. `--hang-drop` (3 % desktop, 6 % mobiel) rekt dat vlak aan beide kanten op, zodat de ketting groter is en het hangertje net boven de steen hangt.
+
+**2D-duo's (2026-12-12).** Op Serhats vraag zijn zes aangeleverde 2D-renders (goud en zilver naast elkaar op studiozwart, hetzelfde duoformaat als de eerste cutouts) aan hun artikel gekoppeld. Elk stuk kreeg daarmee dezelfde effecten als de bestaande cutouts: warm onderlicht en glansband op de alpha, en sterglinsteringen op de helderste pixels. De sectiecode is niet gewijzigd.
+
+- **Koppeling, op productfoto's gecontroleerd** (`qa/2d-duo-matching-productfotos.jpg`):
+  - de gelaagde set toont dezelfde combinaties als de productfoto's: goud curb + staafje, zilver anker + plaatje, telkens met een slangketting en een verticale bar;
+  - de slangketting met karabijn en cilinderhuls is de Polished Serpentine Chain;
+  - de langwerpige schakels zonder verlengketting zijn de Anchor Link Bracelet. De Paperclip Bracelet heeft fijnere schakels, een verlengketting en een staafje, en staat bovendien niet op het Online Store-kanaal;
+  - de box-armband is de Cubed Serpentine Bracelet en niet de Structured Serpentine Bracelet, waarvan de zilveren productfoto platte, langwerpige schakels toont (`qa/2d-duo-box-vs-structured.jpg`);
+  - de open, vlakke bangle is de Edge Cuff. De zwarte variant van de cuff staat niet op het beeld, net zoals bij de andere duo's alleen goud en zilver staan.
+- **Uitsnede.** Dezelfde luma-key als `cutout.py`, met een zachtere knik (`tools/cutout-duo-2d.py`), maximaal 1400 px zoals de bestaande cutouts. Over zwart teruggezet reproduceert elke cutout de bron tot op minder dan 0,5/255 gemiddelde afwijking. De vorm van het product blijft dus exact. Kettingen houden hun bovenrand en staan op `hang`; armbanden staan op `float`, schaal 100 en lift 5, zoals de bestaande.
+- **Polished Serpentine Bracelet:** de rail toont nu het nieuwe duo. Het oude bestand `veyr-rail-polished-serpentine-bracelet-1-8-mm.webp` blijft in Shopify Files staan, omdat de FAQ-sectie het nog als juweel gebruikt. Terugzetten is één instelling: het `image` van blok `cut_polished_serpentine`.
+- De bracelets-kaart telt nu 6 van de 12 stuks met cutout, de chains-kaart 4 van de 6.
 
 Een product zonder cutout valt terug op zijn eigen productfoto in een zachte, ronde vignet. Een lichte productfoto wordt daardoor een grijze schijf.
 
@@ -127,7 +144,10 @@ Ze zijn geschreven via staged upload + `themeFilesUpsert` (URL-body). Vóór elk
 | `assets/veyr-category-rail.css` | `theme/veyr-category-rail.css` | `4949c7b6bfb280e3306d1885bf1f88c3` (scène naar links, paneel in beeld, 2026-12-11) |
 | `assets/veyr-category-rail.js` | `theme/veyr-category-rail.js` | `c5c5efded6fe99bc1a3abedaa02d3c2f` |
 | `sections/veyr-header_5.liquid` | `theme/veyr-header_5.liquid` | voor `c52a027025d7e1ebdd30f5b0341946d1` → na `1a40f414f3fbbdf17222d6d38bcd9210` |
-| `templates/index.json` | `theme/index.json` | voor `33e33dc673dd97dde2c5c6fdeac9ec2f` → na `4912f7cc22cb255e8608b057728220cc` |
+| `templates/index.json` | `theme/index.json` | voor `33e33dc673dd97dde2c5c6fdeac9ec2f` → na `4912f7cc22cb255e8608b057728220cc`; op 2026-12-12 voor `a2cec0985007c8916cd9ebbff5617684` → na `99a5c218423eda81f1195da7e94b203d` (2D-duo's) |
+
+> [!warning] Drift gemeten op 2026-12-12
+> Om 15:01Z, vóór de 2D-duo's, heeft een andere sessie `templates/index.json`, `sections/veyr-category-rail.liquid` (nu `1867da1243513c5ae1a8ba8f9e4ded30`) en `assets/veyr-category-rail.css` (nu `53ec15bd70e92744db068f56993f5101`) op de draft gewijzigd. De `.liquid` en `.css` in `theme/` zijn daardoor **niet** meer byte-identiek aan de draft; die wijziging hoort niet bij dit pakket en is hier niet nagetrokken. `theme/index.json` is wél opnieuw gelijkgezet: het is de exacte stand die op 12-12 is gepusht. Ze bevat dus ook die andere wijzigingen van 15:01Z. `snippets/veyr-category-rail-item.liquid` (`fc2bea4c…`) en `assets/veyr-category-rail.js` (`c5c5efde…`) zijn ongewijzigd.
 
 Shopify Files: `veyr-rail-smoke-loop.mp4` en `veyr-rail-smoke-loop-poster.webp`, allebei `READY`. De sectie haalt ze op met `file_url`.
 
@@ -235,6 +255,14 @@ Er is geen vrij tekstveld. In de conceptmockup staat "LIFETIME WARRANTY"; die cl
   - optielabels zijn op mobiel visueel verborgen bij knoppenrijen (de radiogroep houdt haar `aria-label`); een knoppenrij die niet op één lijn past, wordt door het script een keuzelijst (`fitOptions`), met label. Een `ResizeObserver` herhaalt die controle als de breedte verandert;
   - de glansstreep loopt elke 3,4 s (was 8,5 s); sterretjes: tot zeven tegelijk, elke 0,07–0,24 s een nieuwe, niet twee op hetzelfde punt;
   - gecontroleerd in de preview op 360, 390 en 393 px voor alle 23 producten: niets steekt rechts buiten het paneel, geen horizontale overloop, geen consolefouten. Op 1024 px is desktop ongewijzigd (knoppen met labels, scène niet verschoven).
+
+- **2D-duo's** (2026-12-12, preview van de draft op 1440 px en 375 px):
+  - `templates/index.json` is met de Shopify CLI opgehaald; de md5 was gelijk aan die van de server. Het bestand is tekstueel gepatcht: alleen `veyr_category_rail` is gewijzigd, de andere secties en de volgorde zijn identiek. Daarna is alleen dat bestand gepusht (`--only`, `--nodelete`). De md5 op de server is teruggelezen en gelijk aan de lokale bytes. Het thema bleef `UNPUBLISHED`.
+  - De zes bestanden staan in Shopify Files als `READY`, met alt-tekst in de vorm "… in gold-tone and silver-tone".
+  - In de data-blobs van de gerenderde pagina hebben alle zes producten een `cut` op het juiste bestand en in de juiste plaatsing.
+  - Elk stuk is in de preview zichtbaar doorgewisseld: de armbanden zweven boven de steen, de kettingen hangen tot net boven de steen en de glinsteringen landen op het metaal.
+  - Geen consolefouten van de sectie.
+  - Niet gecontroleerd: een fysiek toestel, en de kale bezoekersweergave, want er is niets gepubliceerd.
 
 Niet geverifieerd:
 

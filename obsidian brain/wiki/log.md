@@ -705,3 +705,13 @@ Op Serhats iPhone-screenshot liepen prijs en maatknoppen rechts uit beeld. Scèn
 **Draft:** CSS `4949c7b6…` en JS `c5c5efde…` teruggelezen en gelijk aan de lokale bytes. **Hermeten** op 360/390/393 px voor alle 23 producten en op 1024 px desktop; geen consolefouten. Echte iPhone (Safari) niet hermeten.
 
 Status: `in-draft`.
+
+## [2026-12-12] build | Your Signature: zes 2D-duo's als cutout met glans (`in-draft`)
+
+Serhat leverde zes 2D-renders aan (goud en zilver naast elkaar op studiozwart) en vroeg ze in de Your Signature-rail bij de juiste artikelen te zetten, met dezelfde glinstereffecten, in de nieuwste draft. Die draft is `211644678478` “VEYR AURELIS 3D draft 03-12” (themelijst hermeten). De koppeling is gecontroleerd op de productfoto's: Layered Chain Set, Polished Serpentine Chain 1.2, Anchor Link Bracelet 6, Polished Serpentine Bracelet 1.8, Cubed Serpentine Bracelet 1.5 en Edge Cuff 3. Twee twijfels zijn zo beslecht: de box-armband is Cubed en niet Structured, en de langwerpige schakels zijn Anchor Link en niet Paperclip. De effecten zaten al in de sectie (warm onderlicht, glansband, sterglinsteringen op de cutout-alpha), dus de sectiecode bleef ongewijzigd. Wat wel gebeurde:
+
+- luma-key naar transparante WebP; over zwart teruggezet blijft de afwijking onder 0,5/255, dus het product blijft exact;
+- de zes WebP's naar Shopify Files, allemaal `READY`;
+- vijf nieuwe cutout-blokken en voor de Polished Serpentine Bracelet een nieuw beeld. Het oude bestand blijft staan, want de FAQ gebruikt het nog.
+
+`templates/index.json` is met de CLI byte-exact opgehaald, alleen in de railsectie gepatcht en als enig bestand gepusht (`a2cec098…` → `99a5c218…`, teruggelezen). Preview op 1440 en 375 px: alle zes renderen met glinsteringen, zonder consolefouten. Drift genoteerd: een andere sessie wijzigde om 15:01Z de rail-`.liquid`/`.css` op de draft, dus de mirrors daarvan in het pakket zijn niet meer byte-gelijk. In [[current-state]] stond nog het MAIN van augustus. Hermeten: MAIN is `204946178382` “Fable + Ambassadors 21-09”. De Shopify-connector weigert intussen `theme_bash` en `theme_screenshot` zonder extra rechten. Daarom gingen lezen en schrijven via de Admin API en de CLI, en de visuele controle via de preview. Niets gepubliceerd. Status: `in-draft`.
