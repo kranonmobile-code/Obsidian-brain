@@ -7,11 +7,11 @@ knowledge_id: core-current-state
 type: current-state
 status: current
 confidence: confirmed
-updated: 2026-12-10
-verified_at: 2026-12-10T22:44:35+01:00
+updated: 2026-12-12
+verified_at: 2026-12-12T18:55:58+01:00
 verified_scopes:
   git_remote: 2026-08-24T08:40:47+02:00
-  target_theme: 2026-08-24
+  target_theme: 2026-12-12
   installed_apps: 2026-08-22
   shopify_admin: 2026-08-26T23:24:02Z
   public_storefront: 2026-08-24
@@ -61,7 +61,7 @@ authority_for:
 | Orders / klanten | **1 / 2** | `live-geverifieerd` 26-08 23:24Z |
 | **Actieve producten** | **28** | `live-geverifieerd` 26-08 23:24Z |
 | Drafts / gearchiveerd | **1 / 0** | `live-geverifieerd` 26-08 23:24Z |
-| MAIN-theme | **`202626138446` “Kopie van VEYR scroll-intro draft 21-08”** is sinds 2026-08-22 19:27:06Z MAIN; oud MAIN `202140418382` staat UNPUBLISHED (themelijst hermeten 23-08 19:59Z; publicatie niet door Claude-sessies uitgevoerd) | `gepubliceerd`; live bereikbaarheid en geselecteerde storefront-/policy-/PDP-blockers zijn op 24-08 hermeten, maar volledige visuele, cart- en checkout-live-QA ontbreekt |
+| MAIN-theme | **`204946178382` “Fable + Ambassadors 21-09”** is MAIN (themelijst hermeten 2026-12-12 17:46Z). Het eerdere MAIN `202626138446` staat `UNPUBLISHED`. Wanneer en door wie de wissel gebeurde, staat niet in deze meting | `gepubliceerd` volgens de themelijst; de storefront van dit MAIN is op 12-12 niet visueel of via cart/checkout gecontroleerd |
 
 > [!success] Hermeting 2026-08-26 23:24Z — elke Admin-waarde ongewijzigd sinds 18-08
 > Eén `productsCount`/`ordersCount`/`customersCount`/`shop`-query tegen de Admin API. Plan, valuta, tijdzone, 28 actieve producten, 1 draft, 0 gearchiveerd, 1 order en 2 klanten zijn identiek aan de 18-08-snapshot. De cijfers zijn dus niet gedrift; ze dragen nu alleen een verse stempel.
@@ -73,6 +73,14 @@ authority_for:
 > `appInstallations` gaf `access denied` op de huidige MCP-token, dus de app-scope blijft bewust op de meting van 22-08 staan en het T2-alarm daarvoor blijft terecht rood. Dit is een toegangsgrens, geen meting. Alleen de Shopify Admin-UI of een token met de juiste scope kan dit sluiten.
 
 ## Doeldraft — `target_theme` · quick-add 2026-08-23 19:59Z; statement-only hero 2026-08-24
+
+> [!warning] Deelmeting 2026-12-12 — themelijst en homepage-template van de nieuwste draft
+> De waarschuwing en de tabel hieronder zijn de 24-08-stand en zijn voor "actuele werkdraft" achterhaald. Op 12-12 gemeten via de Admin API:
+> - de meest recent bijgewerkte draft is **`211644678478` “VEYR AURELIS 3D draft 03-12”**, `UNPUBLISHED`;
+> - een kopie `211788628302` is sinds 05-12 niet meer gewijzigd;
+> - het MAIN-theme staat in de Shopify Admin-tabel hierboven.
+>
+> Op die draft kregen zes producten in de Your Signature-rail een 2D-cutout. `templates/index.json` ging van `a2cec098…` naar `99a5c218…`; die md5 is op de server teruggelezen. Status: `in-draft`, niets gepubliceerd. Detail en bewijs: `assets/visuals/veyr-category-rail/README.md`.
 
 > [!warning] MAIN en doeldraft verschillen
 > MAIN `202626138446` bevat de oudere Market Takeover/lower-third-hero. Draft `202653794638` bevat inmiddels **zowel** de quick-add-bestsellersectie als de op 24-08 byte-exact teruggelezen statement-only hero. De eerdere fork “hero alleen in MAIN / quick-add alleen in `…638`” is daarmee voor deze twee doelwijzigingen vervangen. Open blijven een volledige remote diff, de expliciete publicatiekeuze en live QA na een eventuele publicatie → [[open-questions]].
