@@ -4,11 +4,13 @@ Basis: CLI-pull van die draft op 2026-12-13 (checksums gelijk aan de draft vlak
 voor de push). Na de push teruggelezen via Admin GraphQL checksumMd5:
   templates/index.json           58df3660ff7e7b90bbce0d4318deb2b6
   assets/veyr-aurelis-3d.css      245c15d69285a9f4d01f4c584318543f
-  assets/veyr-category-rail.css   15ae77a29f8a8d219d1cd38c16edb433 (na ringenfix 20:04Z)
+  assets/veyr-category-rail.css   3e176f1e3f57535a9de2ceda2bdbed2a (na ringenfix + juweel bovenaan, 20:10Z)
 Diff genomen met --ignore-cr-at-eol (veyr-aurelis-3d.css staat in CRLF).
 Rubycrab float 100/5; de drie ringen-duo's float 76/6 (100 liep onder het infopaneel).
 Ringenfix (Serhat, 13-12): op mobiel staan de drie duo's 30px lager op de steen en
 14px naar links, met hun contactschaduw mee (CSS onderaan de rail-css; niet in deze diff).
+Juweel bovenaan (Serhat, 13-12): .vcr-stage__jewels z-index 9, boven kristal-
+voorgrond, vonken, grain en vignet; alleen stukstal en pijlen blijven erboven.
 
 diff --git a/assets/veyr-aurelis-3d.css b/assets/veyr-aurelis-3d.css
 index 1b4bc42..79976a6 100644
