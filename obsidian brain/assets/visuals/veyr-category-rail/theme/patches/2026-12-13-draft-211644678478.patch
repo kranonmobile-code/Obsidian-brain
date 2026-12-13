@@ -1,0 +1,176 @@
+Draft 211644678478 "VEYR main draft" - wijzigingen van 2026-12-13 (in-draft)
+
+Basis: CLI-pull van die draft op 2026-12-13 (checksums gelijk aan de draft vlak
+voor de push). Na de push teruggelezen via Admin GraphQL checksumMd5:
+  templates/index.json           58df3660ff7e7b90bbce0d4318deb2b6
+  assets/veyr-aurelis-3d.css      245c15d69285a9f4d01f4c584318543f
+  assets/veyr-category-rail.css   ceed01520ac70646902c6e0fc0a5c4af
+Diff genomen met --ignore-cr-at-eol (veyr-aurelis-3d.css staat in CRLF).
+Rubycrab float 100/5; de drie ringen-duo's float 76/6 (100 liep onder het infopaneel).
+
+diff --git a/assets/veyr-aurelis-3d.css b/assets/veyr-aurelis-3d.css
+index 1b4bc42..79976a6 100644
+--- a/assets/veyr-aurelis-3d.css
++++ b/assets/veyr-aurelis-3d.css
+@@ -1518,3 +1518,11 @@
+   .veyr-a3d__tag,
+   .veyr-a3d__deal { animation: none !important; }
+ }
++
++/* (v18) Rail without mist directly below: that section starts black (#050505).
++   The boot probes the next section's first child, which is a <link>, and so
++   falls back to the white body. Name the colour here instead: a stylesheet
++   !important beats the boot's inline value, independent of load order. */
++.shopify-section:has(+ .shopify-section > .vcr:not(.vcr--mist)) .veyr-a3d {
++  --a3d-next: #050505 !important;
++}
+diff --git a/assets/veyr-category-rail.css b/assets/veyr-category-rail.css
+index e4f7c1c..8109bcb 100644
+--- a/assets/veyr-category-rail.css
++++ b/assets/veyr-category-rail.css
+@@ -1214,3 +1214,62 @@
+ .vcr .vcr-rail__track{--thumb:31px;gap:4px}
+ }
+ @media(max-width:359px){.vcr .vcr-card{grid-template-columns:55fr 25fr 20fr}.vcr .vcr-info{padding-inline:7px}.vcr .vcr-info__index{display:none}}
++
++/* (v18) Directly under the Aurelis 3D section, without mist: its water already
++   fades into this black, so the rail begins as plain black too. The warm glow
++   and the smoke rise in below the top edge instead of starting on it, so no
++   seam shows where the two sections meet. */
++.shopify-section:has(.veyr-a3d) + .shopify-section > .vcr:not(.vcr--mist) {
++  background:
++    linear-gradient(180deg, var(--vcr-bg) 0, rgba(5, 5, 5, 0) 220px),
++    radial-gradient(70% 40% at 50% 0%, rgba(120, 28, 12, 0.18), transparent 70%),
++    var(--vcr-bg);
++}
++.shopify-section:has(.veyr-a3d) + .shopify-section > .vcr:not(.vcr--mist) .vcr-atmos {
++  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 220px);
++  mask-image: linear-gradient(180deg, transparent 0, #000 220px);
++}
++
++/* (v18) Mobile card, 2026-12-13: the thumbnail rail leaves the panel for the
++   bottom strip of the stone, right of the piece count, and grows; add to cart
++   sits higher and larger; the details link becomes a full-width tap target.
++   Each card keeps one fixed height, whatever piece or option is shown. The
++   panel stays a grid item with its own z-index, so the rail, now placed
++   against the card, still paints above the stage. */
++@media (max-width: 767.98px) {
++  .vcr .vcr-card { height: 294px; }
++  .vcr .vcr-info { position: static; }
++  .vcr .vcr-rail {
++    position: absolute;
++    z-index: 11;
++    left: 86px;
++    right: calc(42% - 8px);
++    bottom: 5px;
++    margin: 0;
++    grid-template-columns: 26px minmax(0, 1fr) 26px;
++    gap: 2px;
++  }
++  .vcr .vcr-rail__arrow {
++    width: 26px;
++    height: 26px;
++    background: rgba(10, 8, 7, 0.55);
++    -webkit-backdrop-filter: blur(6px);
++    backdrop-filter: blur(6px);
++  }
++  .vcr .vcr-rail__arrow svg { width: 12px; height: 12px; }
++  .vcr .vcr-rail__track { --thumb: 42px; gap: 5px; }
++  .vcr .vcr-actions { gap: 23px; }
++  .vcr .vcr-btn--cart { min-height: 40px; font-size: 11px; }
++  .vcr .vcr-btn--details {
++    justify-self: stretch;
++    justify-content: center;
++    align-items: center;
++    min-height: 32px;
++    padding: 0;
++    font-size: 10px;
++  }
++}
++@media (max-width: 359px) {
++  .vcr .vcr-rail { right: calc(45% - 6px); }
++  .vcr .vcr-rail__track { --thumb: 36px; gap: 4px; }
++}
+diff --git a/templates/index.json b/templates/index.json
+index 2323954..00b1c40 100644
+--- a/templates/index.json
++++ b/templates/index.json
+@@ -267,7 +267,7 @@
+         "start_index": 9,
+         "above_fold": false,
+         "glb_filename": "veyr-aurelis-link-v5.glb",
+-        "bundle_filename": "veyr-aurelis-3d-bundle-v15.js",
++        "bundle_filename": "veyr-aurelis-3d-bundle-v16.js",
+         "rocks_basis_filename": "veyr-aurelis-rotsen-basis-v6.webp",
+         "rocks_gloed_filename": "veyr-aurelis-rotsen-gloed-v6.webp",
+         "rocks_zon_filename": "veyr-aurelis-rotsen-zon-v6.webp",
+@@ -556,6 +556,46 @@
+             "scale": 82,
+             "lift": 6
+           }
++        },
++        "cut_rubycrab": {
++          "type": "cutout",
++          "settings": {
++            "product": "rubycrab-silver-bracelet-3-mm",
++            "image": "shopify://shop_images/veyr-rail-rubycrab-silver-bracelet-3-mm-2d.webp",
++            "mode": "float",
++            "scale": 100,
++            "lift": 5
++          }
++        },
++        "cut_bold_open_band": {
++          "type": "cutout",
++          "settings": {
++            "product": "bold-open-band-ring-8-mm",
++            "image": "shopify://shop_images/veyr-rail-bold-open-band-ring-8-mm-2d.webp",
++            "mode": "float",
++            "scale": 76,
++            "lift": 6
++          }
++        },
++        "cut_open_band": {
++          "type": "cutout",
++          "settings": {
++            "product": "open-band-ring-4-mm",
++            "image": "shopify://shop_images/veyr-rail-open-band-ring-4-mm-2d.webp",
++            "mode": "float",
++            "scale": 76,
++            "lift": 6
++          }
++        },
++        "cut_claddagh": {
++          "type": "cutout",
++          "settings": {
++            "product": "claddagh-ring",
++            "image": "shopify://shop_images/veyr-rail-claddagh-ring-2d.webp",
++            "mode": "float",
++            "scale": 76,
++            "lift": 6
++          }
+         }
+       },
+       "block_order": [
+@@ -573,7 +613,11 @@
+         "cut_cubed_serp_bracelet",
+         "cut_edge_cuff",
+         "cut_knot_ring",
+-        "cut_scroll_ring"
++        "cut_scroll_ring",
++        "cut_rubycrab",
++        "cut_bold_open_band",
++        "cut_open_band",
++        "cut_claddagh"
+       ],
+       "name": "VEYR Category Rail",
+       "settings": {
+@@ -586,7 +630,8 @@
+         "badge_2": "none",
+         "badge_3": "none",
+         "padding_top": 56,
+-        "padding_bottom": 0
++        "padding_bottom": 0,
++        "mist": false
+       }
+     },
+     "veyr_categories": {

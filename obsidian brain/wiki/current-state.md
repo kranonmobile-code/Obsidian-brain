@@ -7,11 +7,11 @@ knowledge_id: core-current-state
 type: current-state
 status: current
 confidence: confirmed
-updated: 2026-08-24
-verified_at: 2026-08-27T01:24:02+02:00
+updated: 2026-12-13
+verified_at: 2026-12-13T19:41:29+01:00
 verified_scopes:
   git_remote: 2026-08-24T08:40:47+02:00
-  target_theme: 2026-08-24
+  target_theme: 2026-12-13T18:41:29Z
   installed_apps: 2026-08-22
   shopify_admin: 2026-08-26T23:24:02Z
   public_storefront: 2026-08-24
@@ -61,7 +61,7 @@ authority_for:
 | Orders / klanten | **1 / 2** | `live-geverifieerd` 26-08 23:24Z |
 | **Actieve producten** | **28** | `live-geverifieerd` 26-08 23:24Z |
 | Drafts / gearchiveerd | **1 / 0** | `live-geverifieerd` 26-08 23:24Z |
-| MAIN-theme | **`202626138446` “Kopie van VEYR scroll-intro draft 21-08”** is sinds 2026-08-22 19:27:06Z MAIN; oud MAIN `202140418382` staat UNPUBLISHED (themelijst hermeten 23-08 19:59Z; publicatie niet door Claude-sessies uitgevoerd) | `gepubliceerd`; live bereikbaarheid en geselecteerde storefront-/policy-/PDP-blockers zijn op 24-08 hermeten, maar volledige visuele, cart- en checkout-live-QA ontbreekt |
+| MAIN-theme | **`204946178382` “Fable + Ambassadors 21-09”** · `MAIN` · laatst gewijzigd 2026-09-30 08:13:55Z. De eerdere MAIN `202626138446` (22-08) is vervangen; wie of wanneer is niet hermeten | `gepubliceerd`; rol en wijzigdatum hermeten 2026-12-13 18:41Z, live storefront niet visueel geverifieerd |
 
 > [!success] Hermeting 2026-08-26 23:24Z — elke Admin-waarde ongewijzigd sinds 18-08
 > Eén `productsCount`/`ordersCount`/`customersCount`/`shop`-query tegen de Admin API. Plan, valuta, tijdzone, 28 actieve producten, 1 draft, 0 gearchiveerd, 1 order en 2 klanten zijn identiek aan de 18-08-snapshot. De cijfers zijn dus niet gedrift; ze dragen nu alleen een verse stempel.
@@ -72,7 +72,17 @@ authority_for:
 > [!warning] `installed_apps` is **niet** hermeten — geen toegang
 > `appInstallations` gaf `access denied` op de huidige MCP-token, dus de app-scope blijft bewust op de meting van 22-08 staan en het T2-alarm daarvoor blijft terecht rood. Dit is een toegangsgrens, geen meting. Alleen de Shopify Admin-UI of een token met de juiste scope kan dit sluiten.
 
-## Doeldraft — `target_theme` · quick-add 2026-08-23 19:59Z; statement-only hero 2026-08-24
+## Doeldraft — `target_theme` · hermeten 2026-12-13 18:41Z
+
+| Feit | Gemeten conclusie | Status |
+|---|---|---|
+| Actuele werkdraft | **`211644678478` “VEYR main draft”** · `UNPUBLISHED` · laatst gewijzigd 2026-12-13 18:38:27Z | `in-draft` |
+| Gewijzigd op 13-12 (Serhats opdracht) | AURELIS-3D-water: zonsverloop + zwarte uitloop (bundle `veyr-aurelis-3d-bundle-v16.js`); signature-rail: mist uit, vier nieuwe 2D-juwelen, mobiel thumbnailrail onderaan op de steen, grotere add-to-cart en details-tikzone, vaste kaarthoogte. Drie themebestanden byte-exact teruggelezen (`checksumMd5` = lokaal), bundle-md5 op de CDN = build; headless QA op 393 en 1440 zonder console-errors | `in-draft` |
+| Open bewijs | Serhats beoordeling op een echte telefoon; volledige diff MAIN ↔ draft; expliciete publicatiekeuze; na publicatie een schone live controle | open |
+
+Bron en checksums: `assets/visuals/veyr-category-rail/theme/patches/2026-12-13-draft-211644678478.patch`; watercode: `assets/visuals/aurelis-3d/web/patches/v18-zonsverloop-water.patch`. Niets gepubliceerd.
+
+### Historisch — doeldraft van 2026-08-23/24 (niet hermeten; draft-ID vervangen)
 
 > [!warning] MAIN en doeldraft verschillen
 > MAIN `202626138446` bevat de oudere Market Takeover/lower-third-hero. Draft `202653794638` bevat inmiddels **zowel** de quick-add-bestsellersectie als de op 24-08 byte-exact teruggelezen statement-only hero. De eerdere fork “hero alleen in MAIN / quick-add alleen in `…638`” is daarmee voor deze twee doelwijzigingen vervangen. Open blijven een volledige remote diff, de expliciete publicatiekeuze en live QA na een eventuele publicatie → [[open-questions]].
