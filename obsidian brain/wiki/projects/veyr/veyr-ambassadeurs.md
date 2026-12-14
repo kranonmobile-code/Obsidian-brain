@@ -42,7 +42,10 @@ De backend kan al rekenen op marge (`commissie_basis = marge`): marge = producto
 
 ## Voorstel — teambonus met een vaste bovengrens
 
-Serhat, 14-12: ambassadeurs krijgen **13% van de winstmarge**, mogen zelf ambassadeurs aanbrengen, en wie iemand aanbracht verdient een deel van diens verdiensten. Dat is zijn beslissing over het commissiepercentage; de verhouding van de teambonus is hieronder doorgerekend.
+Serhat, 14-12: ambassadeurs krijgen **13% van de winstmarge**, mogen zelf ambassadeurs aanbrengen, en wie iemand aanbracht verdient een deel van diens verdiensten.
+
+> [!success] Beslist 2026-12-14: **13% · 30% · 10%**
+> Serhat koos de aanbevolen verhouding hieronder → [[decisions]]. Nog niet ingebouwd; de regel “teambonus alleen in een maand met eigen verkoop” blijft een voorstel.
 
 ### De regels
 
@@ -87,21 +90,36 @@ Een **piramidesysteem** is in België verboden als de deelnemer *tegen betaling*
 
 **Fiscaal:** VEYR moet een **fiche 281.50** indienen voor elke ambassadeur die in een jaar meer dan **€250** ontvangt (drempel sinds KB 10-04-2022, circulaire 2022/C/96). De ambassadeur geeft het zelf aan. Of iemand die er regelmatig van leeft zelfstandige moet worden, is een vraag voor de boekhouder: niet nagekeken.
 
-## Wat er gebouwd moet worden als Serhat ja zegt
+## Bouwstand — 2026-12-14
 
-| Stap | Waar |
-|---|---|
-| Fullfilz-kost per stuk (inkoop + verzending) als *Cost per item* op elke variant | Shopify-producten |
-| `commissie_basis = marge`, `commissie_pct = 13` | Supabase `amb_config` |
-| Sponsorveld: aanmelden met een uitnodigingslink of de code van wie je aanbracht | Supabase + aanmeldpagina |
-| Per order tot twee extra regels voor sponsor en tweede lijn, met dezelfde wachttijd en retourherberekening | edge function `veyr-ambassadors` |
-| Teamblok in het dashboard: aantal mensen en teambonus, zonder hun persoonsgegevens | dashboardsectie |
-| Pagina en voorwaarden in lijn met de backend (marge, minimum, teambonus) | `sections/veyr-ambassador.liquid` in de draft |
+Gebouwd en getest op branch `claude/ambassador-teambonus` (commits `34d82c9`, `57feb46`), **niets uitgerold**. De live functie is nog v6, de database ongewijzigd, de pagina's ongewijzigd.
+
+| Stap | Waar | Stand |
+|---|---|---|
+| Teambonus per order: tot twee extra rijen (niveau 1 en 2), zelfde wachttijd, refund verlaagt, annulering zet op nul, ontbrekende kostprijs houdt vast, uitbetaalde rij wordt nooit herschreven | edge function `veyr-ambassadors` | in-draft (code), 48/48 tests |
+| Sponsor vastleggen: uitnodigingslink `?ref=CODE` of code invullen; alleen een actieve ambassador telt | `/signup` + aanmeldpagina | in-draft |
+| Beheer: beide percentages in Instellingen, sponsor en teamgrootte per ambassador, knop "Sponsor instellen" die een kring weigert | `/admin` | in-draft |
+| Database: `sponsor_id`, `niveau`, `bron_commissie_id`, één rij per order én niveau, percentages starten op 0 | migratie `20261214000000` | in-draft; twee keer gedraaid tegen een Postgres-kopie van de live constraints |
+| Aanmeldpagina en dashboard: 13 % marge, teambonus, uitnodigingsveld, teamblok met alleen aantallen | body van de Shopify-pagina's (`veyr-ambassadors/shopify-pages/`) | in-draft; gerenderd op 393 px met een nagebootste backend |
+| Fullfilz-kost per stuk (inkoop + verzending) als *Cost per item* op elke variant | Shopify-producten | **ontbreekt**: alle 32 actieve producten hebben geen kostprijs |
+
+> [!warning] De pagina's zitten niet in het thema
+> Gemeten 14-12: `/pages/ambassadors` en `/pages/ambassador-dashboard` hebben geen eigen sjabloon; hun inhoud staat in het body-veld van de pagina. De themasectie `veyr-ambassador.liquid` in de draft wordt door geen enkele live pagina gebruikt. Een themawijziging verandert daar dus niets.
+
+**Volgorde van uitrollen, elk met Serhats akkoord:**
+
+1. Migratie op de live database (additief, percentages op 0: verandert nog niets aan wat iemand verdient).
+2. Beide functies uitrollen (`veyr-ambassadors` en `veyr`).
+3. Fullfilz-kosten in Shopify zetten. Zonder die kosten komt elke commissie op `nazien`.
+4. In het beheer: basis `marge`, 13 %, teambonus 30 en 10.
+5. Pas dan de twee pagina-bodies bijwerken (`pageUpdate`), zodat de pagina niets belooft wat de backend nog niet betaalt.
 
 ## Open
 
 - De echte Fullfilz-kost per product, inclusief verzending. Pas dan zijn de bedragen hierboven echte cijfers.
 - De btw-status van VEYR: zonder btw-plicht stijgt de marge op €24,99 naar €16,49 en de verkoper krijgt €2,14.
-- Serhats keuze tussen beide verhoudingen, en of de regel "zelf iets verkocht" erin komt.
+- Of de regel "zelf iets verkocht" erin komt.
+- Twee eigenaarsnotities: deze en de oudere `veyr-ambassadors.md` op de niet-samengevoegde branch van 26-09. Bij het samenvoegen blijft er één over; die oudere wijst intussen naar deze beslissing.
+- De minimumuitbetaling: de oude pagina zegt €10, `amb_config` zegt €1. De nieuwe pagina verwijst naar het dashboard, dat het echte bedrag uit de backend toont.
 
 Verwant: [[veyr-prijsarchitectuur]] · [[current-state]] · [[veyr]]
