@@ -17,17 +17,29 @@ export type PortalStats = {
   hold_days: number;
   min_payout: number;
   share_url: string;
-  totals: { orders: number; in_wacht: number; uitbetaalbaar: number; uitbetaald: number; nazien: number; verdiend: number };
-  recent: Array<{ order: string; date: string; amount: number; status: string; release: string | null }>;
+  /** Link that pre-fills this ambassador's code as sponsor on the apply page. */
+  invite_url: string;
+  totals: { orders: number; in_wacht: number; uitbetaalbaar: number; uitbetaald: number; nazien: number; verdiend: number; eigen: number; teambonus: number };
+  /** Team bonus: counts only, never who is in the team. */
+  team: { direct: number; second: number; pct_direct: number; pct_second: number };
+  recent: Array<{ order: string; date: string; amount: number; status: string; release: string | null; kind: 'eigen' | 'team' }>;
   payouts: Array<{ date: string; amount: number; reference: string }>;
 };
 
-export function buildPortalStats(amb: Row, commissions: Row[], payouts: Row[], cfg: Config, siteUrl: string, now: Date): PortalStats {
-  const totals = { orders: 0, in_wacht: 0, uitbetaalbaar: 0, uitbetaald: 0, nazien: 0, verdiend: 0 };
+export function buildPortalStats(
+  amb: Row, commissions: Row[], payouts: Row[], cfg: Config, siteUrl: string, now: Date,
+  team: { direct: number; second: number } = { direct: 0, second: 0 },
+): PortalStats {
+  const totals = { orders: 0, in_wacht: 0, uitbetaalbaar: 0, uitbetaald: 0, nazien: 0, verdiend: 0, eigen: 0, teambonus: 0 };
   for (const c of commissions) {
     const st = String(c.status);
     const bedrag = Number(c.bedrag ?? 0);
-    if (st !== 'geannuleerd') totals.orders += 1;
+    const isTeam = Number(c.niveau ?? 0) > 0;
+    if (st !== 'geannuleerd' && !isTeam) totals.orders += 1;
+    if (st !== 'geannuleerd') {
+      if (isTeam) totals.teambonus = round2(totals.teambonus + bedrag);
+      else totals.eigen = round2(totals.eigen + bedrag);
+    }
     if (st === 'in_wacht') totals.in_wacht = round2(totals.in_wacht + bedrag);
     if (st === 'uitbetaalbaar') totals.uitbetaalbaar = round2(totals.uitbetaalbaar + bedrag);
     if (st === 'uitbetaald') totals.uitbetaald = round2(totals.uitbetaald + bedrag);
@@ -44,6 +56,7 @@ export function buildPortalStats(amb: Row, commissions: Row[], payouts: Row[], c
       amount: Number(c.bedrag ?? 0),
       status: String(c.status),
       release: c.status === 'in_wacht' && c.vrijgave_op ? day(c.vrijgave_op) : null,
+      kind: (Number(c.niveau ?? 0) > 0 ? 'team' : 'eigen') as 'eigen' | 'team',
     }));
   const pays = [...payouts]
     .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))
@@ -51,7 +64,7 @@ export function buildPortalStats(amb: Row, commissions: Row[], payouts: Row[], c
     .map((p) => ({ date: day(p.created_at), amount: Number(p.bedrag ?? 0), reference: String(p.referentie ?? '') }));
   const code = String(amb.code ?? '');
   return {
-    v: 1,
+    v: 2,
     updated_at: now.toISOString(),
     code,
     status: String(amb.status),
@@ -61,7 +74,9 @@ export function buildPortalStats(amb: Row, commissions: Row[], payouts: Row[], c
     hold_days: cfg.wachttijd_dagen,
     min_payout: cfg.min_uitbetaling_eur,
     share_url: `${siteUrl}/discount/${encodeURIComponent(code)}?redirect=/collections/all`,
+    invite_url: `${siteUrl}/pages/ambassadors?ref=${encodeURIComponent(code)}`,
     totals,
+    team: { direct: team.direct, second: team.second, pct_direct: cfg.teambonus_1_pct, pct_second: cfg.teambonus_2_pct },
     recent,
     payouts: pays,
   };

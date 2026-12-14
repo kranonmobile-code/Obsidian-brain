@@ -2,8 +2,8 @@
 // refunds/create and orders/cancelled, plus the order sync that repairs missed webhooks.
 
 import {
-  addDays, berekenCommissie, type Config, json, orderCodes, orderEmail, type OrderPayload, refundedQuantities, round2,
-  sha256Hex, verifyShopifyHmac,
+  addDays, berekenCommissie, berekenTeambonus, type Config, json, orderCodes, orderEmail, type OrderPayload, refundedQuantities,
+  round2, sha256Hex, sponsorKeten, TEAM_LEVELS, teambonusPct, verifyShopifyHmac,
 } from './core.ts';
 import { enc, type Row, type Store } from './db.ts';
 import { loadConfig } from './program.ts';
@@ -121,7 +121,7 @@ export async function onOrderPaid(order: OrderPayload, ctx: Ctx, opts: { refunde
   if (!codes.length) return 'geen kortingscode';
   if (!amb) return 'geen ambassadorcode';
 
-  const existing = await ctx.store.select('amb_commissions', `order_id=eq.${order.id}&select=id,status,payout_id,terugbetalingen`);
+  const existing = await ctx.store.select('amb_commissions', `order_id=eq.${order.id}&niveau=eq.0&select=id,status,payout_id,terugbetalingen`);
   if (existing.length && existing[0].status === 'uitbetaald') return 'al uitbetaald, ongewijzigd';
 
   const cfg = await loadConfig(ctx.store);
@@ -173,21 +173,149 @@ export async function onOrderPaid(order: OrderPayload, ctx: Ctx, opts: { refunde
     regels: calc.regels,
     snapshot,
     terugbetalingen: terug,
+    niveau: 0,
   };
   let result: string;
+  let stored: Row;
   if (existing.length) {
-    await ctx.store.update('amb_commissions', `id=eq.${enc(String(existing[0].id))}`, row);
+    const rows = await ctx.store.update('amb_commissions', `id=eq.${enc(String(existing[0].id))}`, row);
+    stored = rows[0] ?? { ...existing[0], ...row };
     result = `commissie bijgewerkt: ${row.bedrag} (${status})`;
   } else {
-    await ctx.store.insert('amb_commissions', row);
+    stored = await ctx.store.insert('amb_commissions', row);
     result = `commissie aangemaakt: ${row.bedrag} (${status})`;
   }
   await syncPortal(String(amb.id), cfg, ctx);
+  await syncTeamBonus(stored, cfg, ctx);
   return result;
+}
+
+/**
+ * Writes the team bonus for one seller commission: niveau 1 for the seller's sponsor,
+ * niveau 2 for that sponsor's sponsor, each a fixed share of what the seller earns.
+ * Idempotent: every change to the seller's row (paid, refund, cancel, recalculation) runs
+ * it again, and the bonus follows the seller's status and release date. Signing someone up
+ * earns nothing; only this, on a real paid order.
+ */
+export async function syncTeamBonus(seller: Row, cfg: Config, ctx: Ctx, opts: { cancelReason?: string } = {}): Promise<void> {
+  if (Number(seller.niveau ?? 0) !== 0) return;
+  const orderId = Number(seller.order_id);
+  const existing = await ctx.store.select('amb_commissions', `order_id=eq.${orderId}&niveau=gt.0&select=*`);
+  const people = new Map<string, Row>();
+  const load = async (id: string): Promise<Row | null> => {
+    if (!people.has(id)) {
+      const r = (await ctx.store.select('amb_ambassadors', `id=eq.${enc(id)}&select=id,sponsor_id,status,email`))[0];
+      if (r) people.set(id, r);
+    }
+    return people.get(id) ?? null;
+  };
+  let cur: string | null = String(seller.ambassador_id);
+  for (let i = 0; i <= TEAM_LEVELS && cur; i++) {
+    const r = await load(cur);
+    cur = r?.sponsor_id ? String(r.sponsor_id) : null;
+  }
+  const chain = sponsorKeten(String(seller.ambassador_id), (id) => {
+    const r = people.get(id);
+    return r?.sponsor_id ? String(r.sponsor_id) : null;
+  });
+  if (!existing.length && !chain.length) return;
+
+  const sellerBedrag = Number(seller.bedrag ?? 0);
+  const sellerStatus = String(seller.status);
+  const releaseAt = seller.vrijgave_op ? String(seller.vrijgave_op) : null;
+  const touched = new Set<string>();
+  for (let n = 1; n <= TEAM_LEVELS; n++) {
+    const prev = existing.find((r) => Number(r.niveau) === n) ?? null;
+    // The team at the moment of the sale: once a bonus row exists its beneficiary stays,
+    // even if the sponsor link changes later.
+    const beneficiary = prev ? String(prev.ambassador_id) : chain[n - 1] ?? null;
+    const sponsor = beneficiary ? await load(beneficiary) : null;
+    const pct = teambonusPct(cfg, n);
+    const berekend = berekenTeambonus(sellerBedrag, cfg, n);
+    let status: string;
+    let reden: string | null = null;
+    if (opts.cancelReason) {
+      status = 'geannuleerd';
+      reden = opts.cancelReason;
+    } else if (!sponsor) {
+      status = 'geannuleerd';
+      reden = 'geen sponsor op dit niveau';
+    } else if (pct <= 0) {
+      status = 'geannuleerd';
+      reden = 'teambonus staat uit';
+    } else if (sponsor.status !== 'actief') {
+      status = 'geannuleerd';
+      reden = `sponsor is ${sponsor.status}`;
+    } else if (seller.klant_email_hash && seller.klant_email_hash === (await sha256Hex(String(sponsor.email ?? '').toLowerCase()))) {
+      status = 'geannuleerd';
+      reden = 'eigen aankoop van de sponsor';
+    } else if (sellerStatus === 'nazien') {
+      // The seller's amount is not known yet (a cost is missing): hold the bonus with it.
+      status = 'nazien';
+      reden = 'wacht op de commissie van de verkoper';
+    } else if (sellerStatus === 'geannuleerd' || berekend <= 0) {
+      status = 'geannuleerd';
+      reden = 'de commissie van de verkoper vervalt';
+    } else {
+      status = releaseAt && new Date(releaseAt).getTime() <= ctx.now().getTime() ? 'uitbetaalbaar' : 'in_wacht';
+    }
+    const bedrag = status === 'geannuleerd' ? 0 : berekend;
+
+    if (prev && prev.status === 'uitbetaald') {
+      // Already paid: never rewrite, only record what has to be settled, as for a refund.
+      const teVeel = round2(Number(prev.bedrag) - bedrag);
+      if (teVeel > Number(prev.terugbetaald ?? 0)) {
+        await ctx.store.update('amb_commissions', `id=eq.${enc(String(prev.id))}`, { terugbetaald: teVeel, reden: `na uitbetaling: ${teVeel.toFixed(2)} te verrekenen` });
+        touched.add(String(prev.ambassador_id));
+      }
+      continue;
+    }
+    if (!prev && (!sponsor || status === 'geannuleerd')) continue;
+
+    const row: Row = {
+      ambassador_id: prev ? prev.ambassador_id : sponsor!.id,
+      order_id: orderId,
+      order_name: seller.order_name,
+      order_created_at: seller.order_created_at,
+      code: seller.code,
+      klant_email_hash: null,
+      eigen_aankoop: false,
+      basis: 'teambonus',
+      pct,
+      netto_omzet: 0,
+      kostprijs: null,
+      marge: null,
+      bedrag,
+      oorspronkelijk_bedrag: berekend,
+      kost_ontbreekt: false,
+      status,
+      reden,
+      vrijgave_op: releaseAt,
+      regels: null,
+      snapshot: null,
+      terugbetalingen: {},
+      niveau: n,
+      bron_commissie_id: seller.id ?? null,
+    };
+    if (prev) {
+      await ctx.store.update('amb_commissions', `id=eq.${enc(String(prev.id))}`, row);
+      touched.add(String(prev.ambassador_id));
+    } else {
+      await ctx.store.insert('amb_commissions', row);
+    }
+    touched.add(String(row.ambassador_id));
+  }
+  for (const id of touched) await syncPortal(id, cfg, ctx);
 }
 
 /** Recomputes a stored commission from its snapshot; used after refunds and from the admin "Herbereken". */
 export async function recalculate(commission: Row, cfg: Config, ctx: Ctx, opts: { refreshCosts?: boolean } = {}): Promise<Row> {
+  if (Number(commission.niveau ?? 0) > 0) {
+    // A team bonus has no basis of its own: recompute the seller's row, which rewrites this one.
+    const seller = (await ctx.store.select('amb_commissions', `order_id=eq.${Number(commission.order_id)}&niveau=eq.0&select=*`))[0];
+    if (seller) await recalculate(seller, cfg, ctx, opts);
+    return (await ctx.store.select('amb_commissions', `id=eq.${enc(String(commission.id))}&select=*`))[0] ?? commission;
+  }
   const snap = commission.snapshot as Snapshot | null;
   if (!snap) return commission;
   const refunded = new Map<number, number>();
@@ -224,12 +352,14 @@ export async function recalculate(commission: Row, cfg: Config, ctx: Ctx, opts: 
   }
   const rows = await ctx.store.update('amb_commissions', `id=eq.${enc(String(commission.id))}`, patch);
   await syncPortal(String(commission.ambassador_id), cfg, ctx);
-  return rows[0] ?? { ...commission, ...patch };
+  const stored = rows[0] ?? { ...commission, ...patch };
+  await syncTeamBonus(stored, cfg, ctx);
+  return stored;
 }
 
 export async function onRefund(refund: Row, ctx: Ctx): Promise<string> {
   const orderId = Number(refund.order_id);
-  const found = await ctx.store.select('amb_commissions', `order_id=eq.${orderId}&select=*`);
+  const found = await ctx.store.select('amb_commissions', `order_id=eq.${orderId}&niveau=eq.0&select=*`);
   if (!found.length) return 'geen commissie voor deze order';
   const commission = found[0];
   const add = refundedQuantities([refund as { refund_line_items?: Array<{ line_item_id: number; quantity: number }> }]);
@@ -243,16 +373,18 @@ export async function onRefund(refund: Row, ctx: Ctx): Promise<string> {
 }
 
 export async function onCancelled(order: Row, ctx: Ctx): Promise<string> {
-  const found = await ctx.store.select('amb_commissions', `order_id=eq.${Number(order.id)}&select=id,status,bedrag,ambassador_id`);
+  const found = await ctx.store.select('amb_commissions', `order_id=eq.${Number(order.id)}&niveau=eq.0&select=*`);
   if (!found.length) return 'geen commissie voor deze order';
   const c = found[0];
+  const cfg = await loadConfig(ctx.store);
   if (c.status === 'uitbetaald') {
     await ctx.store.update('amb_commissions', `id=eq.${enc(String(c.id))}`, { reden: 'order geannuleerd na uitbetaling: verrekenen' });
+    await syncTeamBonus(c, cfg, ctx, { cancelReason: 'order geannuleerd' });
     return 'order geannuleerd na uitbetaling';
   }
-  await ctx.store.update('amb_commissions', `id=eq.${enc(String(c.id))}`, { status: 'geannuleerd', bedrag: 0, reden: 'order geannuleerd' });
-  const cfg = await loadConfig(ctx.store);
+  const rows = await ctx.store.update('amb_commissions', `id=eq.${enc(String(c.id))}`, { status: 'geannuleerd', bedrag: 0, reden: 'order geannuleerd' });
   await syncPortal(String(c.ambassador_id), cfg, ctx);
+  await syncTeamBonus(rows[0] ?? { ...c, status: 'geannuleerd', bedrag: 0 }, cfg, ctx, { cancelReason: 'order geannuleerd' });
   return 'commissie geannuleerd';
 }
 

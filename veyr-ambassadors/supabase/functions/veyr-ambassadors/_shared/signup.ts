@@ -31,6 +31,8 @@ export type SignupFields = {
   iban: string;
   consent: boolean;
   website: string;
+  /** The code of the ambassador who invited this person (from ?ref= or typed in). Optional. */
+  sponsor_code: string;
 };
 
 export type SignupResult =
@@ -53,6 +55,7 @@ export function readFields(body: Record<string, unknown>): SignupFields {
     iban: normalizeIban(str(body.iban, 40)),
     consent: body.consent === true || body.consent === 'true' || body.consent === 'on' || body.consent === 1,
     website: str(body.website, 200),
+    sponsor_code: str(body.sponsor_code ?? body.ref, 24).toUpperCase().replace(/[^A-Z0-9]/g, ''),
   };
 }
 
@@ -85,6 +88,15 @@ export async function processSignup(f: SignupFields, req: Request, ctx: SignupCt
   }
   await ctx.store.insert('amb_signup_attempts', { ip_hash: ipHash });
 
+  // Invited by another ambassador: only an active one can be a sponsor. Signing someone up
+  // earns the sponsor nothing by itself; the team bonus only follows real sales.
+  let sponsorId: string | null = null;
+  if (f.sponsor_code) {
+    const sponsor = (await ctx.store.select('amb_ambassadors', `code=eq.${enc(f.sponsor_code)}&status=eq.actief&select=id`))[0];
+    if (!sponsor) return { ok: false, kind: 'errors', errors: { sponsor_code: 'No active ambassador uses this code. Check it, or leave it empty.' } };
+    sponsorId = String(sponsor.id);
+  }
+
   const existing = await ctx.store.select('amb_ambassadors', `email=eq.${enc(f.email)}&select=id,status`);
   if (existing.length) {
     return { ok: false, kind: 'email_exists', message: 'This email address is already registered. Email us if you lost your code or your dashboard link.' };
@@ -110,6 +122,7 @@ export async function processSignup(f: SignupFields, req: Request, ctx: SignupCt
       portal_token: token,
       consent_at: ctx.now().toISOString(),
       ip_hash: ipHash,
+      sponsor_id: sponsorId,
     });
   } catch (e) {
     const err = e as { code?: string };

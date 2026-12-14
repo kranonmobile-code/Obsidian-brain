@@ -194,7 +194,7 @@ function saldi(commissions: Row[]): Map<string, Saldo> {
     const s = m.get(id) ?? { ...EMPTY };
     const bedrag = Number(c.bedrag ?? 0);
     const st = String(c.status);
-    if (st !== 'geannuleerd') s.orders += 1;
+    if (st !== 'geannuleerd' && !Number(c.niveau ?? 0)) s.orders += 1;
     if (st === 'in_wacht') s.in_wacht = round2(s.in_wacht + bedrag);
     if (st === 'uitbetaalbaar') s.uitbetaalbaar = round2(s.uitbetaalbaar + bedrag);
     if (st === 'nazien') s.nazien = round2(s.nazien + bedrag);
@@ -273,6 +273,8 @@ async function dashboard(ctx: Ctx, msg: string | null): Promise<string> {
     <div><label>Klantkorting % (nieuwe codes)</label><input type="number" step="1" min="0" max="100" name="korting_pct" value="${cfg.korting_pct}"></div>
     <div><label>Wachttijd (dagen, retourtermijn)</label><input type="number" step="1" min="0" max="120" name="wachttijd_dagen" value="${cfg.wachttijd_dagen}"></div>
     <div><label>Minimum uitbetaling (€)</label><input type="number" step="1" min="0" name="min_uitbetaling_eur" value="${cfg.min_uitbetaling_eur}"></div>
+    <div><label>Teambonus sponsor (% van wat de verkoper verdient; 0 = uit)</label><input type="number" step="1" min="0" max="50" name="teambonus_1_pct" value="${cfg.teambonus_1_pct}"></div>
+    <div><label>Teambonus tweede lijn (% van wat de verkoper verdient; 0 = uit)</label><input type="number" step="1" min="0" max="50" name="teambonus_2_pct" value="${cfg.teambonus_2_pct}"></div>
     <div><label>IBAN-landen (komma-gescheiden)</label><input type="text" name="iban_landen" value="${h(cfg.iban_landen.join(','))}"></div>
     <div><label>Automatisch goedkeuren</label><select name="auto_goedkeuren"><option value="false"${!cfg.auto_goedkeuren ? ' selected' : ''}>Nee — ik keur elke aanvraag goed</option><option value="true"${cfg.auto_goedkeuren ? ' selected' : ''}>Ja — code meteen bij inschrijving</option></select></div>
     <div><label>Code één keer per klant</label><select name="code_eenmalig_per_klant"><option value="false"${!cfg.code_eenmalig_per_klant ? ' selected' : ''}>Nee — herhaalaankopen tellen mee</option><option value="true"${cfg.code_eenmalig_per_klant ? ' selected' : ''}>Ja (alleen nieuwe codes)</option></select></div>
@@ -306,15 +308,20 @@ async function dashboard(ctx: Ctx, msg: string | null): Promise<string> {
     const portal = a.portal_fout ? `<small class="bad">metafield: ${h(a.portal_fout)}</small>` : a.portal_synced_at ? `<small class="ok">metafield ${dt(a.portal_synced_at)}</small>` : '<small class="muted">metafield nog niet gevuld</small>';
     // The personal link to this ambassador's dashboard: stuur hem door per mail of DM.
     const link = a.portal_token ? `<br><small class="muted">link: <code>${h(portalUrl(ctx, String(a.portal_token)))}</code></small>` : '';
+    const sponsor = a.sponsor_id ? byId.get(String(a.sponsor_id)) : null;
+    const team = ambassadors.filter((x) => String(x.sponsor_id ?? '') === String(a.id) && x.status === 'actief').length;
+    const teamLine = `<br><small class="muted">sponsor: ${sponsor ? `<code>${h(sponsor.code)}</code>` : '—'} · team: ${team}</small>`;
+    const sponsorForm = btn('set_sponsor', String(a.id), 'Sponsor instellen', '', `<input type="text" name="sponsor_code" placeholder="code of leeg" size="9" value="${h(sponsor?.code ?? '')}"> `);
     return `<tr>
       <td>${h(a.voornaam)} ${h(a.achternaam)}<br><small>${h(a.email)}</small>${a.instagram ? `<br><small>@${h(a.instagram)}</small>` : ''}<br>${portal}${link}</td>
-      <td><code>${h(a.code)}</code><br>${tag(a.code_status)}${a.code_fout ? `<br><small class="bad">${h(a.code_fout)}</small>` : ''}</td>
+      <td><code>${h(a.code)}</code><br>${tag(a.code_status)}${a.code_fout ? `<br><small class="bad">${h(a.code_fout)}</small>` : ''}${teamLine}</td>
       <td>${tag(a.status)}</td>
       <td class="num">${s.orders}</td><td class="num">${eur(s.in_wacht)}</td><td class="num"><b>${eur(s.uitbetaalbaar)}</b></td><td class="num">${s.nazien ? eur(s.nazien) : '—'}</td><td class="num">${eur(s.uitbetaald)}</td>
       <td class="actions">${a.status === 'actief' ? btn('pause', String(a.id), 'Pauzeren') : a.status === 'gepauzeerd' ? btn('resume', String(a.id), 'Activeren') : ''}
         ${a.code_status !== 'aangemaakt' && a.status !== 'geweigerd' ? btn('retry_code', String(a.id), 'Code opnieuw maken') : ''}
         ${a.status !== 'geweigerd' ? btn('portal', String(a.id), 'Dashboard bijwerken') : ''}
-        ${canPay ? btn('mark_paid', String(a.id), `Markeer ${eur(s.uitbetaalbaar)} als uitbetaald`, 'primary') : ''}</td></tr>`;
+        ${canPay ? btn('mark_paid', String(a.id), `Markeer ${eur(s.uitbetaalbaar)} als uitbetaald`, 'primary') : ''}
+        ${a.status !== 'geweigerd' ? sponsorForm : ''}</td></tr>`;
   }).join('');
 
   const dueRows = due.map((a) => {
@@ -324,8 +331,10 @@ async function dashboard(ctx: Ctx, msg: string | null): Promise<string> {
 
   const comRows = commissions.slice(0, 300).map((c) => {
     const a = byId.get(String(c.ambassador_id));
+    const niveau = Number(c.niveau ?? 0);
+    const soort = niveau === 0 ? '' : `<br><small class="muted">teambonus ${niveau === 1 ? 'sponsor' : 'tweede lijn'} (${Number(c.pct)} %)</small>`;
     return `<tr><td>${h(c.order_name)}<br><small>${dt(c.order_created_at)}</small></td>
-      <td>${a ? `${h(a.voornaam)} ${h(a.achternaam)}` : '?'}<br><code>${h(c.code)}</code></td>
+      <td>${a ? `${h(a.voornaam)} ${h(a.achternaam)}` : '?'}<br><code>${h(c.code)}</code>${soort}</td>
       <td class="num">${eur(Number(c.netto_omzet))}</td><td class="num">${c.kostprijs == null ? '—' : eur(Number(c.kostprijs))}</td><td class="num">${c.marge == null ? '—' : eur(Number(c.marge))}</td>
       <td class="num"><b>${eur(Number(c.bedrag))}</b>${Number(c.terugbetaald) > 0 ? `<br><small class="bad">−${eur(Number(c.terugbetaald))} verrekenen</small>` : ''}</td>
       <td>${tag(c.status)}${c.status === 'in_wacht' ? `<br><small>vrij op ${dt(c.vrijgave_op)}</small>` : ''}${c.reden ? `<br><small class="muted">${h(c.reden)}</small>` : ''}</td>
@@ -478,6 +487,26 @@ async function runAction(action: string, form: FormData, ctx: Ctx): Promise<stri
       await syncPortal(id, cfg, ctx);
       return `${eur(total)} gemarkeerd als uitbetaald aan ${row.voornaam} (${due.length} commissies).`;
     }
+    case 'set_sponsor': {
+      const row = await one('amb_ambassadors');
+      if (!row) return 'Ambassador niet gevonden.';
+      const code = String(form.get('sponsor_code') ?? '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (!code) {
+        await ctx.store.update('amb_ambassadors', `id=eq.${enc(id)}`, { sponsor_id: null });
+        return `${row.voornaam} heeft geen sponsor meer. Bestaande teambonussen blijven staan.`;
+      }
+      const sponsor = (await ctx.store.select('amb_ambassadors', `code=eq.${enc(code)}&select=id,sponsor_id,voornaam`))[0];
+      if (!sponsor) return `Geen ambassador met code ${code}.`;
+      // No loops: the new sponsor may not be this ambassador or anyone in his own team below him.
+      let cur: string | null = String(sponsor.id);
+      for (let i = 0; cur && i < 50; i++) {
+        if (cur === id) return 'Dat maakt een kring: deze sponsor zit zelf in het team eronder.';
+        const up = (await ctx.store.select('amb_ambassadors', `id=eq.${enc(cur)}&select=sponsor_id`))[0];
+        cur = up?.sponsor_id ? String(up.sponsor_id) : null;
+      }
+      await ctx.store.update('amb_ambassadors', `id=eq.${enc(id)}`, { sponsor_id: sponsor.id });
+      return `${row.voornaam} valt nu onder ${sponsor.voornaam} (${code}). Geldt voor orders vanaf nu.`;
+    }
     case 'recalc': {
       const row = await one('amb_commissions');
       if (!row) return 'Commissie niet gevonden.';
@@ -485,7 +514,7 @@ async function runAction(action: string, form: FormData, ctx: Ctx): Promise<stri
       return `Order ${row.order_name} herberekend: ${eur(Number(updated.bedrag))} (${updated.status}).`;
     }
     case 'config': {
-      const keys = ['commissie_basis', 'commissie_pct', 'korting_pct', 'wachttijd_dagen', 'min_uitbetaling_eur', 'iban_landen', 'auto_goedkeuren', 'code_eenmalig_per_klant'];
+      const keys = ['commissie_basis', 'commissie_pct', 'korting_pct', 'wachttijd_dagen', 'min_uitbetaling_eur', 'iban_landen', 'auto_goedkeuren', 'code_eenmalig_per_klant', 'teambonus_1_pct', 'teambonus_2_pct'];
       const rows: Row[] = [];
       for (const k of keys) {
         const v = form.get(k);

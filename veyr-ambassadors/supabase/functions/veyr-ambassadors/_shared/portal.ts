@@ -5,6 +5,7 @@
 
 import type { Config } from './core.ts';
 import { enc } from './db.ts';
+import { teamCounts } from './config.ts';
 import { buildPortalStats } from './stats.ts';
 import type { Ctx } from './context.ts';
 
@@ -40,7 +41,8 @@ export async function syncPortal(ambassadorId: string, cfg: Config, ctx: Ctx): P
     }
     const commissions = await ctx.store.select('amb_commissions', `ambassador_id=eq.${enc(ambassadorId)}&select=*`);
     const payouts = await ctx.store.select('amb_payouts', `ambassador_id=eq.${enc(ambassadorId)}&select=*`);
-    const stats = buildPortalStats(amb, commissions, payouts, cfg, ctx.env.SITE_URL, ctx.now());
+    const team = await teamCounts(ctx.store, ambassadorId);
+    const stats = buildPortalStats(amb, commissions, payouts, cfg, ctx.env.SITE_URL, ctx.now(), team);
     await shopify.setJsonMetafield(customerId, PORTAL_NAMESPACE, PORTAL_KEY, stats);
     await ctx.store.update('amb_ambassadors', where, { portal_synced_at: ctx.now().toISOString(), portal_fout: null });
     return { ok: true };

@@ -10,7 +10,7 @@ import { handleWebhook, syncOrders } from '../supabase/functions/veyr-ambassador
 import { handleAdmin } from '../supabase/functions/veyr-ambassadors/_shared/admin.ts';
 import { route, subPath } from '../supabase/functions/veyr-ambassadors/_shared/router.ts';
 import { portalUrl } from '../supabase/functions/veyr-ambassadors/_shared/config.ts';
-import { sha256Hex } from '../supabase/functions/veyr-ambassadors/_shared/core.ts';
+import { berekenTeambonus, sha256Hex, sponsorKeten } from '../supabase/functions/veyr-ambassadors/_shared/core.ts';
 import { buildPortalStats } from '../supabase/functions/veyr-ambassadors/_shared/portal.ts';
 import { clearTokenCache, clientCredentialsToken, ShopifyAdmin, gidToId } from '../supabase/functions/veyr-ambassadors/_shared/shopify.ts';
 import { ORDER } from './fixtures.mjs';
@@ -473,7 +473,7 @@ test('portal stats: totals, recent orders and payouts, nothing private', () => {
   const payouts = [{ created_at: '2026-09-05T00:00:00Z', bedrag: 3, referentie: 'VEYR AMB SARAH10 2026-09', iban: 'BE68539007547034' }];
   const cfg = { commissie_basis: 'marge', commissie_pct: 10, korting_pct: 10, wachttijd_dagen: 14, min_uitbetaling_eur: 10 };
   const s = buildPortalStats(amb, commissions, payouts, cfg, 'https://veyrjewelry.com', new Date('2026-09-22T12:00:00Z'));
-  assert.deepEqual(s.totals, { orders: 3, in_wacht: 1, uitbetaalbaar: 2.5, uitbetaald: 3, nazien: 0, verdiend: 6.5 });
+  assert.deepEqual(s.totals, { orders: 3, in_wacht: 1, uitbetaalbaar: 2.5, uitbetaald: 3, nazien: 0, verdiend: 6.5, eigen: 6.5, teambonus: 0 });
   assert.equal(s.recent[0].order, '#4');
   assert.equal(s.recent[1].release, '2026-10-04');
   assert.equal(s.payouts[0].amount, 3);
@@ -649,4 +649,176 @@ test('ShopifyAdmin: de kortingscode stuurt geen abonnementsvelden mee', async ()
   assert.deepEqual(Object.keys(gezien.customerGets).sort(), ['items', 'value']);
   assert.equal(gezien.customerGets.value.percentage, 0.1);
   assert.equal(gezien.customerGets.items.all, true);
+});
+
+// ---------------------------------------------------------------- team bonus (14-12)
+
+const TEAM_CFG = { commissie_basis: 'marge', commissie_pct: '13', teambonus_1_pct: '30', teambonus_2_pct: '10' };
+
+/** Anna sponsors Bram, Bram sponsors Sarah. Sarah sells. */
+async function seedTeam(ctx) {
+  const anna = await ctx.store.insert('amb_ambassadors', {
+    voornaam: 'Anna', achternaam: 'A', email: 'anna@example.com', code_word: 'ANNA', code: 'ANNA10',
+    iban: 'BE68539007547034', status: 'actief', code_status: 'aangemaakt', shopify_customer_id: 'gid://shopify/Customer/1',
+  });
+  const bram = await ctx.store.insert('amb_ambassadors', {
+    voornaam: 'Bram', achternaam: 'B', email: 'bram@example.com', code_word: 'BRAM', code: 'BRAM10', sponsor_id: anna.id,
+    iban: 'BE68539007547034', status: 'actief', code_status: 'aangemaakt', shopify_customer_id: 'gid://shopify/Customer/2',
+  });
+  const sarah = await seedActive(ctx, { sponsor_id: bram.id });
+  return { anna, bram, sarah };
+}
+
+const byLevel = (ctx, orderId = 5001) =>
+  Object.fromEntries(ctx.store.tables.amb_commissions.filter((c) => c.order_id === orderId).map((c) => [c.niveau, c]));
+
+test('team bonus: 13 % for the seller, 30 % and 10 % of that for the two sponsors, never deeper', async () => {
+  const shopify = fakeShopify({ costs: { 111: 8, 222: 6 } });
+  const ctx = makeCtx({ config: TEAM_CFG, shopify, secrets: { shopify_webhook_secret: SECRET } });
+  const { anna, bram, sarah } = await seedTeam(ctx);
+  // A fourth person above Anna must earn nothing on Sarah's sale.
+  const top = await ctx.store.insert('amb_ambassadors', { voornaam: 'Top', achternaam: 'T', email: 'top@example.com', code: 'TOP10', status: 'actief', iban: 'BE68539007547034' });
+  await ctx.store.update('amb_ambassadors', `id=eq.${anna.id}`, { sponsor_id: top.id });
+
+  await handleWebhook(webhook('orders/paid', ORDER), ctx);
+  const rows = byLevel(ctx);
+  assert.equal(Object.keys(rows).length, 3, 'seller + two levels, nothing for a third');
+  assert.equal(rows[0].ambassador_id, sarah.id);
+  assert.equal(rows[1].ambassador_id, bram.id);
+  assert.equal(rows[2].ambassador_id, anna.id);
+  const seller = rows[0].bedrag;
+  assert.equal(rows[0].pct, 13);
+  assert.equal(rows[1].bedrag, Math.round(seller * 0.30 * 100) / 100);
+  assert.equal(rows[2].bedrag, Math.round(seller * 0.10 * 100) / 100);
+  assert.equal(rows[1].status, 'in_wacht');
+  assert.equal(rows[1].vrijgave_op, rows[0].vrijgave_op, 'same hold period as the sale');
+  assert.equal(rows[1].bron_commissie_id, rows[0].id);
+  assert.equal(rows[1].basis, 'teambonus');
+  // The whole order never costs more than seller × 1.4.
+  const total = rows[0].bedrag + rows[1].bedrag + rows[2].bedrag;
+  assert.ok(total <= seller * 1.4 + 0.02, `cap: ${total} vs ${seller}`);
+  // Bram's dashboard shows a team bonus, a team of one, and no one's name or email.
+  const mf = shopify.calls.metafields.filter((m) => m.ownerId === 'gid://shopify/Customer/2').at(-1).value;
+  assert.equal(mf.totals.teambonus, rows[1].bedrag);
+  assert.equal(mf.totals.orders, 0, 'a team bonus is not his own sale');
+  assert.deepEqual(mf.team, { direct: 1, second: 0, pct_direct: 30, pct_second: 10 });
+  assert.equal(mf.recent[0].kind, 'team');
+  assert.match(mf.invite_url, /\/pages\/ambassadors\?ref=BRAM10$/);
+  const text = JSON.stringify(mf);
+  assert.equal(text.includes('sarah'), false);
+  assert.equal(text.includes('klant@'), false);
+  const annaMf = shopify.calls.metafields.filter((m) => m.ownerId === 'gid://shopify/Customer/1').at(-1).value;
+  assert.deepEqual([annaMf.team.direct, annaMf.team.second], [1, 1]);
+});
+
+test('team bonus follows the sale: refund lowers it, cancellation zeroes it, a paid bonus is only annotated', async () => {
+  const shopify = fakeShopify({ costs: { 111: 8, 222: 6 } });
+  const ctx = makeCtx({ config: TEAM_CFG, shopify, secrets: { shopify_webhook_secret: SECRET } });
+  await seedTeam(ctx);
+  await handleWebhook(webhook('orders/paid', ORDER), ctx);
+  const before = byLevel(ctx)[1].bedrag;
+  await handleWebhook(webhook('refunds/create', { id: 9, order_id: 5001, refund_line_items: [{ line_item_id: 1, quantity: 1 }] }), ctx);
+  let rows = byLevel(ctx);
+  assert.ok(rows[1].bedrag < before, `refund lowers the bonus: ${rows[1].bedrag} < ${before}`);
+  assert.equal(rows[1].bedrag, Math.round(rows[0].bedrag * 0.30 * 100) / 100);
+  // Bram has already been paid his bonus; then the order is cancelled.
+  await ctx.store.update('amb_commissions', `id=eq.${rows[1].id}`, { status: 'uitbetaald' });
+  await handleWebhook(webhook('orders/cancelled', { id: 5001 }), ctx);
+  rows = byLevel(ctx);
+  assert.equal(rows[0].status, 'geannuleerd');
+  assert.equal(rows[2].status, 'geannuleerd');
+  assert.equal(rows[2].bedrag, 0);
+  assert.equal(rows[1].status, 'uitbetaald', 'a paid row is never rewritten');
+  assert.equal(rows[1].terugbetaald, rows[1].bedrag, 'the whole paid bonus is marked to settle');
+});
+
+test('team bonus: no sponsor, a paused sponsor, the sponsor buying himself, or the bonus switched off pay nothing', async () => {
+  const shopify = fakeShopify({ costs: { 111: 8, 222: 6 } });
+  const ctx = makeCtx({ config: TEAM_CFG, shopify, secrets: { shopify_webhook_secret: SECRET } });
+  const { anna, bram } = await seedTeam(ctx);
+  await ctx.store.update('amb_ambassadors', `id=eq.${anna.id}`, { status: 'gepauzeerd' });
+  await handleWebhook(webhook('orders/paid', ORDER), ctx);
+  let rows = byLevel(ctx);
+  assert.equal(rows[1].status, 'in_wacht');
+  assert.equal(rows[2], undefined, 'a paused sponsor gets no row');
+  // Bram buys with Sarah's code: Sarah earns, Bram does not earn on his own purchase.
+  await handleWebhook(webhook('orders/paid', { ...ORDER, id: 5002, email: 'BRAM@example.com' }), ctx);
+  rows = byLevel(ctx, 5002);
+  assert.equal(rows[0].status, 'in_wacht');
+  assert.equal(rows[1], undefined);
+  // Without a sponsor: one row, as before.
+  const solo = makeCtx({ config: TEAM_CFG, shopify, secrets: { shopify_webhook_secret: SECRET } });
+  await seedActive(solo);
+  await handleWebhook(webhook('orders/paid', ORDER), solo);
+  assert.equal(solo.store.tables.amb_commissions.length, 1);
+  // Switched off (the default until Serhat turns it on): no bonus rows at all.
+  const off = makeCtx({ config: { commissie_basis: 'marge', commissie_pct: '13' }, shopify, secrets: { shopify_webhook_secret: SECRET } });
+  await seedTeam(off);
+  await handleWebhook(webhook('orders/paid', ORDER), off);
+  assert.equal(off.store.tables.amb_commissions.length, 1);
+});
+
+test('team bonus: a missing cost holds the bonus too, and filling the cost in later releases both', async () => {
+  const costs = {};
+  const shopify = fakeShopify({ costs });
+  const ctx = makeCtx({ config: TEAM_CFG, shopify, env: { ADMIN_KEY }, secrets: { shopify_webhook_secret: SECRET } });
+  await seedTeam(ctx);
+  await handleWebhook(webhook('orders/paid', ORDER), ctx);
+  let rows = byLevel(ctx);
+  assert.equal(rows[0].status, 'nazien');
+  assert.equal(rows[1].status, 'nazien');
+  costs[111] = 8; costs[222] = 6;
+  // Herbereken on the bonus row recomputes the seller's row, which rewrites the bonus.
+  const cookie = await login(ctx);
+  const res = await handleAdmin(form({ action: 'recalc', id: rows[1].id }, cookie), ctx);
+  assert.ok(res.status < 500);
+  rows = byLevel(ctx);
+  assert.equal(rows[0].status, 'in_wacht');
+  assert.equal(rows[1].status, 'in_wacht');
+  assert.ok(rows[1].bedrag > 0);
+});
+
+test('signup: an invite code links the sponsor; an unknown or inactive code is refused', async () => {
+  const ctx = makeCtx({ config: { auto_goedkeuren: 'false' } });
+  const bram = await seedActive(ctx, { email: 'bram@example.com', code: 'BRAM10', code_word: 'BRAM', voornaam: 'Bram' });
+  let res = await handleSignup(post({ ...SIGNUP, email: 'nieuw@example.com', code_word: 'nieuw', sponsor_code: 'bram10' }), ctx);
+  assert.equal(res.status, 200, await res.clone().text());
+  const nieuw = ctx.store.tables.amb_ambassadors.find((a) => a.email === 'nieuw@example.com');
+  assert.equal(nieuw.sponsor_id, bram.id);
+  res = await handleSignup(post({ ...SIGNUP, email: 'ander@example.com', code_word: 'ander', ref: 'NIEMAND10' }), ctx);
+  assert.equal(res.status, 400);
+  assert.match(JSON.stringify(await res.json()), /sponsor_code/);
+  await ctx.store.update('amb_ambassadors', `id=eq.${bram.id}`, { status: 'gepauzeerd' });
+  res = await handleSignup(post({ ...SIGNUP, email: 'derde@example.com', code_word: 'derde', sponsor_code: 'BRAM10' }), ctx);
+  assert.equal(res.status, 400);
+});
+
+test('core: the sponsor chain stops after two levels and never loops back to the seller', () => {
+  const up = { s: 'b', b: 'a', a: 's' };
+  assert.deepEqual(sponsorKeten('s', (id) => up[id]), ['b', 'a']);
+  const loop = { s: 'b', b: 's' };
+  assert.deepEqual(sponsorKeten('s', (id) => loop[id]), ['b']);
+  assert.deepEqual(sponsorKeten('s', () => null), []);
+  const cfg = { teambonus_1_pct: 30, teambonus_2_pct: 10 };
+  assert.equal(berekenTeambonus(1.64, cfg, 1), 0.49);
+  assert.equal(berekenTeambonus(1.64, cfg, 2), 0.16);
+  assert.equal(berekenTeambonus(1.64, cfg, 3), 0);
+  assert.equal(berekenTeambonus(-2, cfg, 1), 0);
+});
+
+test('admin: set a sponsor by code, refuse a loop, clear it again; settings save both bonus rates', async () => {
+  const ctx = makeCtx({ env: { ADMIN_KEY } });
+  const { anna, bram, sarah } = await seedTeam(ctx);
+  const cookie = await login(ctx);
+  const say = async (fields) => decodeURIComponent((await handleAdmin(form(fields, cookie), ctx)).headers.get('location') ?? '');
+  assert.match(await say({ action: 'set_sponsor', id: anna.id, sponsor_code: 'sarah10' }), /kring/);
+  assert.equal(ctx.store.tables.amb_ambassadors.find((a) => a.id === anna.id).sponsor_id ?? null, null);
+  assert.match(await say({ action: 'set_sponsor', id: sarah.id, sponsor_code: '' }), /geen sponsor meer/);
+  assert.equal(ctx.store.tables.amb_ambassadors.find((a) => a.id === sarah.id).sponsor_id, null);
+  assert.match(await say({ action: 'set_sponsor', id: sarah.id, sponsor_code: 'ANNA10' }), /valt nu onder Anna/);
+  assert.equal(ctx.store.tables.amb_ambassadors.find((a) => a.id === sarah.id).sponsor_id, anna.id);
+  assert.equal(ctx.store.tables.amb_ambassadors.find((a) => a.id === bram.id).sponsor_id, anna.id);
+  await say({ action: 'config', commissie_basis: 'marge', commissie_pct: '13', teambonus_1_pct: '30', teambonus_2_pct: '10' });
+  const cfg = Object.fromEntries(ctx.store.tables.amb_config.map((r) => [r.key, r.value]));
+  assert.deepEqual([cfg.commissie_pct, cfg.teambonus_1_pct, cfg.teambonus_2_pct], ['13', '30', '10']);
 });

@@ -61,7 +61,7 @@ GET /health = keepalive
 | `supabase/migrations/*.sql` | tabellen `amb_*` (RLS zonder policies), Vault-RPC's, pg_cron-jobs, citext naar `extensions` |
 | `theme/sections/veyr-ambassador.liquid` + `theme/templates/page.ambassador.json` | inschrijfpagina |
 | `theme/sections/veyr-ambassador-dashboard.liquid` + `theme/templates/page.ambassador-dashboard.json` | dashboard van de ambassador |
-| `test/*.test.mjs` + `test/memory-store.ts` | `node --test 'test/*.test.mjs'` (43 tests, Node 22, geen Deno nodig). De in-memory store staat in `test/`, niet in de uitgerolde code |
+| `test/*.test.mjs` + `test/memory-store.ts` | `node --test 'test/*.test.mjs'` (48 tests, Node 22+, geen Deno nodig). De in-memory store staat in `test/`, niet in de uitgerolde code |
 | `.github/workflows/veyr-ambassadors-keepalive.yml` (repo-root) | tweede keepalive; draait alleen vanaf de standaardbranch |
 
 ## Regels van het programma (instelbaar in het beheer → Instellingen, tabel `amb_config`)
@@ -77,6 +77,37 @@ GET /health = keepalive
 | `iban_landen` | `BE` | toegelaten IBAN-landen |
 | `min_uitbetaling_eur` | `10` | drempel voor een uitbetaling |
 | `notify_email` | leeg | jouw adres voor een melding per nieuwe aanvraag (alleen met Resend) |
+| `teambonus_1_pct` | `0` (uit) | teambonus voor de sponsor van de verkoper, als % van wat de verkoper verdient. Serhats keuze 14-12: `30` |
+| `teambonus_2_pct` | `0` (uit) | teambonus voor de sponsor daarboven, als % van wat de verkoper verdient. Serhats keuze 14-12: `10` |
+
+## Teambonus (sinds 2026-12-14)
+
+Een ambassador kan anderen uitnodigen met zijn link `…/pages/ambassadors?ref=CODE` (staat in zijn
+dashboard als `invite_url`) of door de code in te vullen bij het aanmelden. Wie een ander
+uitnodigt, wordt diens sponsor.
+
+- **Alleen verkopen betalen.** Iemand aanmelden levert niets op; er is geen instapgeld, geen
+  pakket en geen verplichte aankoop. Dat houdt het buiten het verbod op piramidesystemen
+  (WER art. VI.100, 14°).
+- Per betaalde order: de verkoper krijgt `commissie_pct` van de marge; zijn sponsor
+  `teambonus_1_pct` **van wat de verkoper verdient**; de sponsor daarboven `teambonus_2_pct`.
+  Nooit dieper dan die twee lijnen. Met 13 · 30 · 10 kost een order dus hooguit
+  13 % × 1,4 = 18,2 % van de marge.
+- Een teambonus is een eigen rij in `amb_commissions` met `niveau` 1 of 2, `basis` `teambonus`
+  en `bron_commissie_id` naar de rij van de verkoper. Hij volgt die rij: zelfde wachttijd,
+  refund verlaagt hem, annulering zet hem op nul, een ontbrekende kostprijs houdt hem op
+  `nazien`. Een al uitbetaalde teambonus wordt nooit herschreven, alleen als "te verrekenen"
+  genoteerd.
+- Geen teambonus bij een gepauzeerde sponsor of als de sponsor zelf met de code van zijn
+  teamlid koopt.
+- Wie onder wie valt staat vast op het moment van de verkoop. Een sponsor wijzigen in het
+  beheer ("Sponsor instellen") geldt voor orders vanaf dan; een kring wordt geweigerd.
+- Het dashboard toont alleen aantallen (`team.direct`, `team.second`) en bedragen, nooit wie
+  er in het team zit.
+
+**Volgorde bij uitrollen:** eerst de migratie `20261214000000_veyr_ambassadors_teambonus.sql`
+(additief; zet beide percentages op 0), dan beide functies uitrollen, dan in het beheer de
+percentages zetten. Omgekeerd faalt de code, omdat ze de kolom `niveau` al gebruikt.
 
 Vaste regels: verzending, btw en giftcards tellen nooit mee; een order van de ambassador zelf (zelfde e-mailadres) levert niets op; een negatieve marge op één regel trekt niets af van de andere regels; refunds verlagen de commissie naar rato; een order zonder *Cost per item* komt op `nazien` tot je de kostprijs invult en op **Herbereken** klikt; een refund of annulering ná uitbetaling wordt alleen genoteerd als "te verrekenen".
 

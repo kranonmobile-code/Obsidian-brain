@@ -40,7 +40,7 @@ source_refs:
 
 - **Shopify Collabs** (gratis app van Shopify) neemt alleen creators uit de VS, Canada en het VK aan; een Belgische ambassador kan er niet in. Bron: Omnisend, Charle en de Shopify Help Center-pagina over Collabs-programma's, geraadpleegd 21-09 (derdenfeit, kan veranderen).
 - Betaalde affiliate-apps (UpPromote, Refersion, GoAffPro, Social Snowball) kosten maandelijks en betalen via PayPal; Serhat wil alleen een IBAN. Budgetregel: eerst de gratis route.
-- Eigen bouw kost €0 per maand op het gratis Supabase-tier plus Shopify Basic (plan gemeten 21-09 → [[current-state]]).
+- Eigen bouw kost €0 per maand op het gratis Supabase-tier plus het huidige Shopify-plan (eigenaar: [[current-state]]).
 
 ## Programmaregels — `voorstel` tot Serhat bevestigt
 
@@ -49,7 +49,7 @@ source_refs:
 | Klantkorting op de code | 10 % op alles, combineerbaar met verzendkorting, niet met andere codes | Serhats vraag |
 | Commissie | **10 % van de brutomarge** per betaalde order: prijs excl. btw − *Cost per item* uit Shopify | Serhats vraag ("10 % van de winstmarge"); brutomarge is het enige wat automatisch te berekenen is |
 | Alternatief in één klik | 10 % (of bv. 5 %) van de netto-omzet excl. btw | eenvoudiger uit te leggen, geen kostprijzen nodig |
-| Wachttijd | 14 dagen (= retourtermijn, [[current-state]]) | daarna `uitbetaalbaar`; nachtelijke job 03:05 UTC en bij elke beheerpagina-load |
+| Wachttijd | gelijk aan de retourtermijn (eigenaar: [[current-state]]) | daarna `uitbetaalbaar`; nachtelijke job 03:05 UTC en bij elke beheerpagina-load |
 | Minimum uitbetaling | €10 | drempel voor de CSV |
 | Goedkeuring | **handmatig** door Serhat in het beheer | anders geeft iedereen zichzelf 10 % korting via een eigen code |
 | Code één keer per klant | nee | herhaalaankopen tellen mee |
@@ -78,7 +78,7 @@ Statussen: ambassador `aangevraagd → actief | geweigerd`, `actief ⇄ gepauzee
 | Beheer (Serhat) | `/pages/veyr-beheer`. De backend maakt de HTML zoals altijd; de winkelpagina haalt hem op met de beheersleutel als `x-amb-key`-header (een SameSite=Strict-cookie gaat nooit cross-site), rendert hem in een iframe en stuurt de formulieren als fetch terug. De sleutel blijft in sessionStorage van dat tabblad | live getest |
 | Homepage-doorverwijzing | `sections/veyr-ambassador-cta.liquid` op draft `204946178382`, tussen de categorieën en de FAQ. Kop **"No logo on the piece. Your name on the code."** — het juweel draagt bewust geen logo, dus THE MARK leeft in beeld en taal, en een ambassadorcode ís dat teken. Één focuspunt: een geslagen tag `YOURNAME10`. Geen ambassadorstellingen, geen schaarste, geen verdienbeloftes; alleen de twee door Serhat verklaarde feiten plus de voorwaarden in fijndruk. Geen product in beeld, dus geen productgetrouwheidsrisico en geen nieuw asset nodig | `in-draft`, live gerenderd op de draft 26-09 |
 | Themavariant (optioneel) | de Liquid-sectie en het metafield `veyr.ambassador` blijven in de repo voor wie het later tóch in het thema wil; niet nodig om het te laten werken | `in-draft` |
-| Shopify-koppeling | app in het **Dev Dashboard** met scopes `write_discounts, read_discounts, read_products, read_inventory, write_customers, read_customers, read_orders`; de functie haalt haar Admin-API-token zelf op met de **client credentials grant** (`POST /admin/oauth/access_token`, `expires_in` 86399 s) en vernieuwt vijf minuten vóór verval; hetzelfde client secret ondertekent de webhooks `orders/paid`, `refunds/create`, `orders/cancelled` die de functie zelf registreert; ordersync leest gemiste orders (60 dagen, daarna sinds vorige sync) | door Serhat vrij te geven en te installeren; secrets alleen in Vault, nooit in de vault-notities |
+| Shopify-koppeling | app in het **Dev Dashboard** met scopes `write_discounts, read_discounts, read_products, read_inventory, write_customers, read_customers, read_orders`; de functie haalt haar Admin-API-token zelf op met de **client credentials grant** (`POST /admin/oauth/access_token`, `expires_in` 86399 s) en vernieuwt vijf minuten vóór verval; hetzelfde client secret ondertekent de webhooks `orders/paid`, `refunds/create`, `orders/cancelled` die de functie zelf registreert; ordersync leest gemiste orders (eerste keer twee maanden terug, daarna sinds vorige sync) | door Serhat vrij te geven en te installeren; secrets alleen in Vault, nooit in de vault-notities |
 | Themabestanden | inschrijfsectie + sjabloon en dashboardsectie + sjabloon op draft **`204946178382` "Fable + Ambassadors 21-09"** (`UNPUBLISHED`); bronkopieën `assets/site/theme-secties/*-2026-09-21.*` en `*-2026-09-22.*`; checksums in [[current-state]] | `in-draft` |
 | Shopify-pagina's | *Ambassadors* (`ambassadors`, `page.ambassador`) en *Ambassador dashboard* (`ambassador-dashboard`, `page.ambassador-dashboard`), beide verborgen; IDs in [[current-state]] | aangemaakt, niet gepubliceerd |
 | Keepalive | pg_cron `net.http_get` naar `/health` om de 2 dagen (laatste respons 200) + `.github/workflows/veyr-ambassadors-keepalive.yml` om de 3 dagen (alleen vanaf de standaardbranch) | actief |

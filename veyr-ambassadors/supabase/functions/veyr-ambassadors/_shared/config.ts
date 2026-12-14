@@ -21,6 +21,16 @@ export async function setConfigValue(store: Store, key: string, value: string, n
   await store.upsert('amb_config', [{ key, value, updated_at: now.toISOString() }], 'key');
 }
 
+/** How many active ambassadors someone brought in: directly, and one line further. Counts
+ *  only, never who they are. */
+export async function teamCounts(store: Store, ambassadorId: string): Promise<{ direct: number; second: number }> {
+  const direct = await store.select('amb_ambassadors', `sponsor_id=eq.${enc(ambassadorId)}&status=eq.actief&select=id`);
+  if (!direct.length) return { direct: 0, second: 0 };
+  const ids = direct.map((r) => String(r.id)).join(',');
+  const second = await store.select('amb_ambassadors', `sponsor_id=in.(${enc(ids)})&status=eq.actief&select=id`);
+  return { direct: direct.length, second: second.length };
+}
+
 /** The theme page, for when Serhat has published it. */
 export function dashboardUrl(ctx: UrlCtx): string {
   return `${ctx.env.SITE_URL}/pages/ambassador-dashboard`;

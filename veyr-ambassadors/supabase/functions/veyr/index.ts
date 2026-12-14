@@ -9,7 +9,7 @@
 // Deploy with verify_jwt = false; the token in the link is the credential.
 import { RestStore } from './_shared/db.ts';
 import { readEnv } from './_shared/env.ts';
-import { loadConfig, portalUrl } from './_shared/config.ts';
+import { loadConfig, portalUrl, teamCounts } from './_shared/config.ts';
 import { buildPortalStats } from './_shared/stats.ts';
 
 const env = readEnv(Deno.env.toObject());
@@ -56,7 +56,8 @@ async function meJson(req: Request): Promise<Response> {
   const id = String(amb.id);
   const commissions = await store.select('amb_commissions', `ambassador_id=eq.${enc(id)}&select=*`);
   const payouts = await store.select('amb_payouts', `ambassador_id=eq.${enc(id)}&select=*`);
-  const stats = buildPortalStats(amb, commissions, payouts, cfg, env.SITE_URL, ctx.now());
+  const team = await teamCounts(store, id);
+  const stats = buildPortalStats(amb, commissions, payouts, cfg, env.SITE_URL, ctx.now(), team);
   return json({ ok: true, first_name: String(amb.voornaam ?? ''), ...stats }, 200, origin);
 }
 

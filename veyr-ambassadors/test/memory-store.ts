@@ -6,9 +6,14 @@ import { type Row, type Store, StoreError } from '../supabase/functions/veyr-amb
 
 type Filter = { col: string; op: string; val: string };
 
+// Column defaults the real schema fills in, so a row inserted without them still matches.
+const DEFAULTS: Record<string, Row> = {
+  amb_commissions: { niveau: 0 },
+};
+
 const UNIQUE: Record<string, string[]> = {
   amb_ambassadors: ['email', 'code', 'portal_token'],
-  amb_commissions: ['order_id'],
+  amb_commissions: ['order_id+niveau'],
   amb_webhook_events: ['webhook_id'],
   amb_variant_costs: ['variant_id'],
   amb_config: ['key'],
@@ -77,10 +82,12 @@ export class MemoryStore implements Store {
   }
 
   private checkUnique(table: string, row: Row, ignore?: Row): void {
-    for (const col of UNIQUE[table] ?? []) {
-      if (row[col] == null) continue;
-      const clash = this.rows(table).find((r) => r !== ignore && r[col] != null && String(r[col]).toLowerCase() === String(row[col]).toLowerCase());
-      if (clash) throw new StoreError(`duplicate key value violates unique constraint (${table}.${col})`, 409, '23505');
+    for (const key of UNIQUE[table] ?? []) {
+      const cols = key.split('+');
+      if (cols.some((c) => row[c] == null)) continue;
+      const same = (r: Row) => cols.every((c) => r[c] != null && String(r[c]).toLowerCase() === String(row[c]).toLowerCase());
+      const clash = this.rows(table).find((r) => r !== ignore && same(r));
+      if (clash) throw new StoreError(`duplicate key value violates unique constraint (${table}.${key})`, 409, '23505');
     }
   }
 
@@ -103,6 +110,7 @@ export class MemoryStore implements Store {
       full.id = table === 'amb_signup_attempts' ? ++this.seq : `id-${table}-${++this.seq}`;
     }
     if (full.created_at === undefined) full.created_at = this.now().toISOString();
+    for (const [col, value] of Object.entries(DEFAULTS[table] ?? {})) if (full[col] === undefined) full[col] = value;
     this.checkUnique(table, full);
     this.rows(table).push(full);
     return { ...full };

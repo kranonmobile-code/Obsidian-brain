@@ -22,6 +22,10 @@ export type Config = {
   iban_landen: string[];
   /** Minimum payable balance before a payout is offered, in EUR. */
   min_uitbetaling_eur: number;
+  /** Team bonus for the sponsor of the seller, as a % of what the seller earns (e.g. 30). */
+  teambonus_1_pct: number;
+  /** Team bonus for the sponsor's sponsor, as a % of what the seller earns (e.g. 10). */
+  teambonus_2_pct: number;
 };
 
 export const DEFAULT_CONFIG: Config = {
@@ -33,6 +37,8 @@ export const DEFAULT_CONFIG: Config = {
   code_eenmalig_per_klant: false,
   iban_landen: ['BE'],
   min_uitbetaling_eur: 10,
+  teambonus_1_pct: 0,
+  teambonus_2_pct: 0,
 };
 
 export function parseConfig(rows: Array<{ key: string; value: string }>): Config {
@@ -46,7 +52,9 @@ export function parseConfig(rows: Array<{ key: string; value: string }>): Config
       case 'commissie_pct':
       case 'korting_pct':
       case 'wachttijd_dagen':
-      case 'min_uitbetaling_eur': {
+      case 'min_uitbetaling_eur':
+      case 'teambonus_1_pct':
+      case 'teambonus_2_pct': {
         const n = Number(v.replace(',', '.'));
         if (Number.isFinite(n) && n >= 0) cfg[r.key] = n;
         break;
@@ -318,6 +326,40 @@ export function berekenCommissie(
     kost_ontbreekt: cfg.commissie_basis === 'marge' && kost_ontbreekt,
     regels,
   };
+}
+
+// ---------------------------------------------------------------------------
+// Team bonus (Serhat, 2026-12-14: 13 % of the margin for the seller, then 30 % and 10 % of
+// that for the two sponsors above him). Only sales pay: signing someone up earns nothing.
+
+/** Never deeper than this: the seller's sponsor (1) and that sponsor's sponsor (2). */
+export const TEAM_LEVELS = 2;
+
+export function teambonusPct(cfg: Config, niveau: number): number {
+  if (niveau === 1) return cfg.teambonus_1_pct;
+  if (niveau === 2) return cfg.teambonus_2_pct;
+  return 0;
+}
+
+/** The bonus for one level: a fixed share of what the seller earns on the order. */
+export function berekenTeambonus(sellerBedrag: number, cfg: Config, niveau: number): number {
+  return round2(Math.max(0, sellerBedrag) * teambonusPct(cfg, niveau) / 100);
+}
+
+/**
+ * The sponsors above a seller, nearest first, at most TEAM_LEVELS of them. Stops at a missing
+ * link and at a loop, so a chain that points back at the seller never pays him for his own sale.
+ */
+export function sponsorKeten(sellerId: string, sponsorOf: (id: string) => string | null | undefined): string[] {
+  const out: string[] = [];
+  const seen = new Set([sellerId]);
+  let cur = sponsorOf(sellerId) ?? null;
+  while (cur && out.length < TEAM_LEVELS && !seen.has(cur)) {
+    out.push(cur);
+    seen.add(cur);
+    cur = sponsorOf(cur) ?? null;
+  }
+  return out;
 }
 
 /** Refund payloads list refund_line_items with line_item_id + quantity. */
