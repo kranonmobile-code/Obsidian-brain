@@ -1,0 +1,41 @@
+Draft 212485275982 "Kopie van VEYR main draft" - wijzigingen van 2026-12-14 (Serhats opdracht).
+Intro: beat 1 top 68% -> 21%, beat 2 top 73% -> 15,5% (in de lucht, zoals aangeduid op zijn telefoon).
+AURELIS: L'Original groter (mobiel clamp 27-36px, desktop 30-42px).
+Teruggelezen checksumMd5 na push (00:42Z):
+  sections/veyr-scroll-intro.liquid  45109b6c0da1ab1b0965a2741245830b
+  assets/veyr-aurelis-3d.css         15cb3d39d949ac71609d89c4c620b44b
+Vooraf gelijk aan de kopie: 4193495d... en 245c15d6.... MAIN niet aangeraakt.
+Diff zonder CR-verschillen (de css-file mengt CRLF en LF).
+
+diff --git a/assets/veyr-aurelis-3d.css b/assets/veyr-aurelis-3d.css
+index 8515413..72bea4f 100644
+--- a/assets/veyr-aurelis-3d.css
++++ b/assets/veyr-aurelis-3d.css
+@@ -1526,3 +1526,10 @@
+ .shopify-section:has(+ .shopify-section > .vcr:not(.vcr--mist)) .veyr-a3d {
+   --a3d-next: #050505 !important;
+ }
++
++/* (v19) L'Original groter en opvallender (Serhat, 14-12): bijna anderhalf keer zo
++   groot en wat ruimer gespatieerd, zodat het als eigen regel boven AURELIS leest. */
++.veyr-a3d .veyr-a3d__t1 { font-size: clamp(27px, 7.6vw, 36px); letter-spacing: .06em; margin: 0 0 .12em; }
++@media (min-width: 1024px) {
++  .veyr-a3d .veyr-a3d__t1 { font-size: clamp(30px, 2.5vw, 42px); }
++}
+diff --git a/sections/veyr-scroll-intro.liquid b/sections/veyr-scroll-intro.liquid
+index 62252e9..bf006f6 100644
+--- a/sections/veyr-scroll-intro.liquid
++++ b/sections/veyr-scroll-intro.liquid
+@@ -42,10 +42,10 @@
+     <div class="veyr-oi__edge" data-oi="edge" aria-hidden="true"></div>
+ 
+     <div class="veyr-oi__overlay">
+-      <div class="veyr-oi__beat veyr-oi__scrim" data-k="1" data-inx="1" data-iny="0" data-outx="-1" data-outy="0" style="top:68%">
++      <div class="veyr-oi__beat veyr-oi__scrim" data-k="1" data-inx="1" data-iny="0" data-outx="-1" data-outy="0" style="top:21%">
+         <div class="veyr-oi__line">{{ section.settings.text_1 | default: 'You found us!' | escape }}</div>
+       </div>
+-      <div class="veyr-oi__beat veyr-oi__scrim" data-k="2" data-inx="0" data-iny="1" data-outx="0" data-outy="-1" style="top:73%">
++      <div class="veyr-oi__beat veyr-oi__scrim" data-k="2" data-inx="0" data-iny="1" data-outx="0" data-outy="-1" style="top:15.5%">
+         <div class="veyr-oi__line veyr-oi__it">{{ section.settings.text_2 | default: "It's time!" | escape }}</div>
+       </div>
+       <div class="veyr-oi__beat" data-k="4" data-inx="-1" data-iny="0" data-outx="0" data-outy="-1" style="top:27%">

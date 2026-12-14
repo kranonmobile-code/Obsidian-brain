@@ -7,11 +7,11 @@ knowledge_id: core-current-state
 type: current-state
 status: current
 confidence: confirmed
-updated: 2026-12-13
-verified_at: 2026-12-13T19:41:29+01:00
+updated: 2026-12-14
+verified_at: 2026-12-14T01:42:06+01:00
 verified_scopes:
   git_remote: 2026-08-24T08:40:47+02:00
-  target_theme: 2026-12-13T18:41:29Z
+  target_theme: 2026-12-14T00:42:06Z
   installed_apps: 2026-08-22
   shopify_admin: 2026-08-26T23:24:02Z
   public_storefront: 2026-08-24
@@ -61,7 +61,7 @@ authority_for:
 | Orders / klanten | **1 / 2** | `live-geverifieerd` 26-08 23:24Z |
 | **Actieve producten** | **28** | `live-geverifieerd` 26-08 23:24Z |
 | Drafts / gearchiveerd | **1 / 0** | `live-geverifieerd` 26-08 23:24Z |
-| MAIN-theme | **`204946178382` “Fable + Ambassadors 21-09”** · `MAIN` · laatst gewijzigd 2026-09-30 08:13:55Z. De eerdere MAIN `202626138446` (22-08) is vervangen; wie of wanneer is niet hermeten | `gepubliceerd`; rol en wijzigdatum hermeten 2026-12-13 18:41Z, live storefront niet visueel geverifieerd |
+| MAIN-theme | **`211644678478` “VEYR main draft”** · `MAIN` · laatst gewijzigd 2026-12-13 23:56:15Z. Daarmee staan de wijzigingen van 13-12 (AURELIS-zonsverloop, signature-rail) live. De vorige MAIN `204946178382` “Fable + Ambassadors 21-09” is nu `UNPUBLISHED` | `gepubliceerd`; rol hermeten 2026-12-14 00:42Z, live storefront niet visueel geverifieerd |
 
 > [!success] Hermeting 2026-08-26 23:24Z — elke Admin-waarde ongewijzigd sinds 18-08
 > Eén `productsCount`/`ordersCount`/`customersCount`/`shop`-query tegen de Admin API. Plan, valuta, tijdzone, 28 actieve producten, 1 draft, 0 gearchiveerd, 1 order en 2 klanten zijn identiek aan de 18-08-snapshot. De cijfers zijn dus niet gedrift; ze dragen nu alleen een verse stempel.
@@ -72,11 +72,21 @@ authority_for:
 > [!warning] `installed_apps` is **niet** hermeten — geen toegang
 > `appInstallations` gaf `access denied` op de huidige MCP-token, dus de app-scope blijft bewust op de meting van 22-08 staan en het T2-alarm daarvoor blijft terecht rood. Dit is een toegangsgrens, geen meting. Alleen de Shopify Admin-UI of een token met de juiste scope kan dit sluiten.
 
-## Doeldraft — `target_theme` · hermeten 2026-12-13 18:41Z
+## Doeldraft — `target_theme` · hermeten 2026-12-14 00:42Z
 
 | Feit | Gemeten conclusie | Status |
 |---|---|---|
-| Actuele werkdraft | **`211644678478` “VEYR main draft”** · `UNPUBLISHED` · laatst gewijzigd 2026-12-13 18:38:27Z | `in-draft` |
+| Actuele werkdraft | **`212485275982` “Kopie van VEYR main draft”** · `UNPUBLISHED` · aangemaakt 2026-12-14 00:26Z als kopie van de huidige MAIN | `in-draft` |
+| Gewijzigd op 14-12 (Serhats opdracht) | Intro: “You found us!” en “It’s time!” staan in de lucht bovenaan (top 21% en 15,5% in plaats van 68% en 73%); AURELIS: “L’Original” ruim anderhalf keer zo groot. `sections/veyr-scroll-intro.liquid` (`45109b6c…`) en `assets/veyr-aurelis-3d.css` (`15cb3d39…`) byte-exact teruggelezen; vooraf waren beide ongewijzigd sinds de kopie. Headless QA op 393×680 en 1440×900 | `in-draft` |
+| Open bewijs | Serhats blik op een echte telefoon; publicatiekeuze | open |
+
+Bron: `assets/visuals/veyr-category-rail/theme/patches/2026-12-14-draft-212485275982.patch`. Niets gepubliceerd.
+
+### Historisch — werkdraft van 2026-12-13, inmiddels MAIN
+
+| Feit | Gemeten conclusie | Status |
+|---|---|---|
+| Werkdraft van 13-12 | **`211644678478` “VEYR main draft”** · toen `UNPUBLISHED`, sinds 2026-12-13 23:56Z `MAIN` | vervangen door publicatie |
 | Gewijzigd op 13-12 (Serhats opdracht) | AURELIS-3D-water: zonsverloop + zwarte uitloop (bundle `veyr-aurelis-3d-bundle-v16.js`); signature-rail: mist uit, vier nieuwe 2D-juwelen, mobiel thumbnailrail onderaan op de steen, grotere add-to-cart en details-tikzone, vaste kaarthoogte. Drie themebestanden byte-exact teruggelezen (`checksumMd5` = lokaal), bundle-md5 op de CDN = build; headless QA op 393 en 1440 zonder console-errors | `in-draft` |
 | Open bewijs | Serhats beoordeling op een echte telefoon; volledige diff MAIN ↔ draft; expliciete publicatiekeuze; na publicatie een schone live controle | open |
 
