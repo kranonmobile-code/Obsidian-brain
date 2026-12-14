@@ -33,6 +33,9 @@ source_refs:
 
 # 🤝 VEYR Ambassadors — programma, code en uitrolstand
 
+> [!important] 2026-12-14: nieuwe commissieregels beslist, teambonus gebouwd maar niet live
+> Serhat koos op 14-12 **13 % van de marge** voor de verkoper en een **teambonus van 30 % en 10 %** van wat de verkoper verdient voor de twee sponsors erboven, nooit dieper. De code staat op branch `claude/ambassador-teambonus` (`veyr-ambassadors/README.md` → "Teambonus"); de live functie en database zijn nog ongewijzigd. De regeltabel hieronder beschrijft de stand van 25-09. Bij het samenvoegen met `veyr-ambassadeurs.md` (branch `claude/aurelis-bracelet-shopify-8d1770`) blijft één eigenaar over.
+
 > [!warning] Status 2026-09-22: draait live op veyrjewelry.com; alleen de Shopify-koppeling ontbreekt
 > Serhat vroeg op 21-09 een ambassadorsysteem en op 22-09 dat alles werkt. Onderweg bleek een harde beperking: **Supabase herschrijft `text/html` naar `text/plain` met `nosniff` op `*.supabase.co`**, dus een browser toont daar de broncode in plaats van de pagina. Alles wat een mens ziet staat nu als **paginabody** op de winkel zelf, met het standaard `page`-sjabloon, dus **zonder themapublicatie**: aanmelden op `/pages/ambassadors`, het dashboard van een ambassador op `/pages/ambassador-dashboard?k=<token>`, Serhats beheer op `/pages/veyr-beheer`. De twee edge functions leveren nog data en de beheer-HTML. Alles is in een echte browser doorlopen en de testdata is gewist. **Wat alleen Serhat kan:** (1) de app in het Dev Dashboard vrijgeven en op de winkel installeren, dan Klant-ID, Geheim en beheersleutel invullen op `/pages/veyr-beheer`, daarna "Webhooks registreren"; (2) kostprijzen invullen óf de basis op netto-omzet zetten; (3) de voorwaarden goedkeuren. De programmaregels blijven een **voorstel** tot hij ze bevestigt. Live-IDs, URL's en meetstand: [[current-state]].
 

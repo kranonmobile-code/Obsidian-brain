@@ -62,8 +62,24 @@
     return list.map(function(r){
       var s=STATUS[r.status]||r.status;
       if(r.status==='in_wacht'&&r.release) s+=' <small>'+esc(r.release)+'</small>';
-      return '<tr><td>'+esc(r.order)+'</td><td>'+esc(r.date)+'</td><td class="num">'+eur(r.amount)+'</td><td>'+s+'</td></tr>';
+      var what=r.kind==='team'?esc(r.order)+' <small>team bonus</small>':esc(r.order);
+      return '<tr><td>'+what+'</td><td>'+esc(r.date)+'</td><td class="num">'+eur(r.amount)+'</td><td>'+s+'</td></tr>';
     }).join('');
+  }
+  // Team bonus: only counts and amounts, never who is in the team. Hidden while it is off.
+  function team(d){
+    var tm=d.team, t=d.totals||{};
+    if(!tm||!(tm.pct_direct>0)||!d.invite_url) return '';
+    return '<div class="sec"><h3>Your team</h3>'+
+      '<ul class="tiles">'+
+      '<li class="ac"><span class="lb">Team bonus</span><b>'+eur(t.teambonus)+'</b></li>'+
+      '<li><span class="lb">Invited by you</span><b>'+esc(tm.direct||0)+'</b></li>'+
+      '<li><span class="lb">Invited by them</span><b>'+esc(tm.second||0)+'</b></li>'+
+      '<li><span class="lb">Own sales</span><b>'+eur(t.eigen)+'</b></li></ul>'+
+      '<span class="lb" style="margin-top:20px">Your invite link</span><a class="link" href="'+esc(d.invite_url)+'">'+esc(d.invite_url)+'</a>'+
+      '<div><button class="btn" type="button" data-copy="'+esc(d.invite_url)+'">Copy invite link</button></div>'+
+      '<p class="sm" style="margin-top:14px">Whoever joins with this link is in your team. On their paid orders you get '+esc(tm.pct_direct)+'% of what they earn'+
+      (tm.pct_second>0?', and '+esc(tm.pct_second)+'% on orders of the people they bring in':'')+'. That is on top of their commission, never out of it. Inviting alone pays nothing; only real orders do.</p></div>';
   }
   function render(d){
     var t=d.totals||{};
@@ -92,7 +108,8 @@
       '<li><span class="lb">Orders</span><b>'+esc(t.orders||0)+'</b></li></ul>'+
       '<p class="sm" style="margin-top:16px">A commission waits '+esc(d.hold_days)+' days (the return window) and then becomes payable. We transfer payable balances of '+eur(d.min_payout)+' or more to your IBAN, at least once a month.'+
       ((t.nazien>0)?' One or more orders are under review; they count once we have checked them.':'')+'</p>'+
-      '<div class="sec"><h3>Recent orders with your code</h3>'+
+      team(d)+
+      '<div class="sec"><h3>Recent orders</h3>'+
       ((d.recent&&d.recent.length)?'<div class="wrap"><table><thead><tr><th>Order</th><th>Date</th><th class="num">Your commission</th><th>Status</th></tr></thead><tbody>'+rows(d.recent)+'</tbody></table></div>':'<p class="sm">No orders with your code yet. Share it and check back.</p>')+'</div>'+
       '<div class="sec"><h3>Payouts</h3>'+
       ((d.payouts&&d.payouts.length)?'<div class="wrap"><table><thead><tr><th>Date</th><th class="num">Amount</th><th>Reference</th></tr></thead><tbody>'+d.payouts.map(function(p){return '<tr><td>'+esc(p.date)+'</td><td class="num">'+eur(p.amount)+'</td><td>'+esc(p.reference)+'</td></tr>';}).join('')+'</tbody></table></div>':'<p class="sm">Nothing paid out yet.</p>')+'</div>'+
