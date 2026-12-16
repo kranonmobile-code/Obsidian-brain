@@ -1,0 +1,498 @@
+AURELIS 3D v20 - de sluiting opnieuw gebouwd naar Serhats foto's en video (2026-12-16)
+
+Basis: claude/aurelis-metal-lookdev @ 6882948 + v18-zonsverloop-water.patch.
+Toepassen vanuit de repo-root met `git apply` (eerst v18, dan deze; beide
+gecontroleerd met --check op een schone git archive van 6882948). Build:
+npx esbuild src/mount.js --bundle --format=esm --minify --legal-comments=eof
+  --outfile=dist/veyr-aurelis-3d-bundle-v17.js
+Resultaat 655 195 B, md5 8a88596f5c3f879e13f5706a784ee9b4 = Shopify Files
+veyr-aurelis-3d-bundle-v17.js (CDN teruggelezen). GLB: model/veyr-aurelis-
+link-v6.glb op de draftlijn (230 272 B, md5 2a9161eb43b4bf72dee8c78de01c3565);
+steen en zetting byte-identiek aan v5. Details: de README-sectie v20 hieronder.
+
+diff --git a/obsidian brain/assets/visuals/aurelis-3d/README.md b/obsidian brain/assets/visuals/aurelis-3d/README.md
+index 265088c..a15f4b8 100644
+--- a/obsidian brain/assets/visuals/aurelis-3d/README.md	
++++ b/obsidian brain/assets/visuals/aurelis-3d/README.md	
+@@ -1,11 +1,51 @@
+ # AURELIS DREMPEL — interactieve 3D-sectie
+ 
+-Status: **`in-draft`** (v17, 2026-12-11 ~21:53Z; v16 op 08-12; v13 2026-12-06 ~15:00Z; v3–v10 op 05-12) op het ongepubliceerde thema `211644678478` "VEYR AURELIS 3D draft 03-12" (kopie van MAIN `204946178382`, gemaakt 2026-12-03). Niet gepubliceerd, niet live-geverifieerd. Ravine staat in die draft nog in `templates/index.json`, maar op `disabled: true`, zodat terugschakelen één vinkje is.
++Status: **`in-draft`** (v20, 2026-12-16 ~13:31Z) op het ongepubliceerde thema `212485275982` "Kopie van VEYR main draft" (kopie van MAIN `211644678478`, gemaakt 2026-12-14). v18 (zonsverloopwater, `web/patches/v18-zonsverloop-water.patch` op de draftlijn) staat sinds 2026-12-13 23:56Z op MAIN `211644678478`, door Serhat gepubliceerd en niet live-geverifieerd. Eerder: v17 op 11-12, v16 op 08-12, v13 op 06-12 en v3–v10 op 05-12, allemaal in `211644678478` toen dat nog een draft was. Ravine staat in de template nog op `disabled: true`.
+ 
+ Eén AURELIS-lus zweeft boven haar echte spiegelbeeld in donker Tiffany-blauw water, voor een karmijnrode zonsondergang met de zon midden in de lus, tussen donkere kristalrotspartijen die in de kleur van de gekozen colorway gloeien. Kies je een kleur of maat, dan draait de lus eerst terug naar rust en duikt dan: de sluiting gaat als laatste onder, onder water wisselt de colorway, en de sluiting komt als eerste terug. De lus draait volledig rond op twee assen en kan dichterbij en verder weg. Ontwerp en motivering van v1: [ONTWERPBRIEF.md](ONTWERPBRIEF.md) (status `voorstel`; afwijkingen hieronder).
+ 
+ ![v12 in de draft, mobiel 375 px, Gold / Emerald Green](beelden/v12-draft-mobiel-goud-groen.jpg)
+ 
++## v20 (16-12) — de sluiting opnieuw gebouwd naar Serhats foto's en video
++
++Serhats vraag (16-12): "de bracelet clasp, maak die beter a.d.h.v deze afbeeldingen en video". Bron: acht foto's van de echte sluiting (open, dicht, binnen, buiten, zij) en een video van 78 s (576 × 1024), allebei van 16-12. De stenen en zettingen zijn **byte-identiek** aan GLB v5; alleen `VEYR_Clasp` en `VEYR_ClaspLatch` zijn nieuw.
++
++**Wat de beelden tonen (een vouwsluiting met klep):**
++- dicht, buitenkant (steenkant): twee aparte kastjes, elk met twee brede gepolijste rails met ronde randen en een verzonken eindbalk tegen de schakel, met een open naad ertussen. Kastje A is 7,5 % langer dan B (Serhat 05-12: 5–10 %);
++- een vlakke, gepolijste klep met krasjes, ongeveer 2,2 d lang, iets boven de rails, met een opgerold scharnier bij kastje A en een ronde neus over kastje B. Voorbij de neus zit een open venster;
++- binnenkant (polskant): rechthoekige ramen, een scharnier van knokkels in de naad, en een haak om een vangpen in kastje B;
++- zijkant: pennen met bolle koppen door de rails.
++
++**Het oude model** las als één witte rechthoek met twee lange kijkvensters. De klep was geborsteld (uit de leveranciersfoto van 05-12). Serhats foto's van 16-12 tonen een spiegelende klep.
++
++| Wat | Uitvoering |
++|---|---|
++| Geometrie (`blender/sluiting_v6.py`, nieuw) | Laadt `veyr_aurelis_build.py` en vervangt alleen `bouw_sluiting` en `bouw_beugel`. Rails met afronding van 0,06 d. Klep met echte ronde hoeken in bovenaanzicht (r 0,11 d) en een opgerolde scharnierrol. Tong met opgerolde punt, drie knokkels in de naad, haak en vangpen, en vier penkoppen. Het binnenwerk is bewust eenvoudig en afgerond: het is op de site alleen achteraan op de lus te zien, en een gedetailleerde maar gegokte hefboom dient de productgetrouwheid niet. |
++| Niet getekend | Het stempeltje op de klep. Het is te klein om te lezen, dus niet getekend. |
++| Productgetrouwheid | Blender bouwt de zetting niet bit voor bit gelijk: zelfde aantallen en grenzen, andere bytes. Daarom zet `blender/glb_splice.py` de buffers van `VEYR_Stone` en `VEYR_Setting` byte-exact uit v5 over. `blender/glb_vergelijk.py` controleert dat: Stone `0318e20e…` en Setting `ce18b712…` zijn gelijk aan v5. De sluiting zelf is om dezelfde reden niet bit voor bit herbouwbaar. De referentie is het bestand `model/veyr-aurelis-link-v6.glb`. |
++| GLB v6 | 230.272 B, md5 `2a9161eb…` (v5: 173.148 B). Driehoeken: sluiting 3.908 (was 968), klep 936 (was 680), zetting 6.324 en steen 110 (ongewijzigd). |
++| Web (`web/src/scene.js`) | De klep is gepolijst zoals de rest: `polijst()`, ruwheid 0,05, in plaats van geborsteld 0,26. Sluiting en klep krijgen een lichte bolling in de schaduwnormalen (`claspPillow`, standaard 30, `dev.html?cp=`): een vlak toont een verloop in plaats van één egale spiegeling, en de vorm blijft exact. |
++| Bundel v17 | 655.195 B, md5 `8a88596f…` (v16: 655.088 B). |
++| Posters | 40 × v17 (q 0,8: mobiel 159–172 kB, desktop 216–234 kB). **Bijvangst:** de v16-posters dateerden van vóór het zonsverloopwater van 13-12 en toonden nog turquoise water. De v17-posters vallen weer samen met het eerste 3D-beeld. |
++
++**Uitrol 16-12** op draft `212485275982` "Kopie van VEYR main draft". MAIN `211644678478` is niet aangeraakt (`updatedAt` 2026-12-13T23:56:15Z, hermeten na de uitrol).
++- Files: GLB v6, bundel v17 en 40 posters `…-v17.webp`, alle READY. Op de CDN zijn GLB en bundel byte-gelijk aan de build. Beelden levert de CDN per browser in een ander formaat; dat deed hij bij v16 ook.
++- `templates/index.json`: van `58df3660…` naar `d9bbbc73…` (31.109 B). Vlak voor de push hermeten: ongewijzigd sinds de kopie van 14-12. Alleen `glb_filename`, `bundle_filename` en de 40 posterverwijzingen zijn vervangen (42 regels). Push met de Shopify CLI (`--only templates/index.json`); `checksumMd5` teruggelezen = lokaal.
++- Draft-preview, ingebouwde browser, 393 px en 1280 px: thema `212485275982` geserveerd, tier A, live. GLB v6, bundel v17 en de v17-poster zijn geladen. Geen consolefouten.
++- Niet getest: een echte iPhone.
++
++**Terug naar v18:** zet in `templates/index.json` `veyr-aurelis-link-v5.glb`, `veyr-aurelis-3d-bundle-v16.js` en de v16-posters terug; die staan nog in Files.
++
++**Herbouwen:** `blender -b --factory-startup --python blender/sluiting_v6.py -- <uitmap>`, dan `python blender/glb_splice.py model/veyr-aurelis-link-v5.glb <uitmap>/veyr-aurelis-link-v6.glb <doel>`, en controleren met `glb_vergelijk.py`. Close-ups: `dev.html?pose=photo&rocks=0&glb=…`, dan `await import('/web/closeup.js')` → `drie(tag)`.
++
++![v20 foto, oud, nieuw](beelden/v20-sluiting-foto-oud-nieuw.jpg)
++![v20 close-up](beelden/v20-sluiting-closeup.jpg)
++![v20 in de scène, boven oud en onder nieuw](beelden/v20-sluiting-in-scene-oud-nieuw.jpg)
++![v20 goud](beelden/v20-sluiting-goud.jpg)
++![v20 posters](beelden/v20-posters-blad.jpg)
++![v20 draft mobiel 393](beelden/v20-draft-mobiel-393.jpg)
++![v20 draft desktop 1280](beelden/v20-draft-desktop-1280.jpg)
++
+ ## v17 (11-12) — luxe gepolijst goud en zilver: look-dev in Cycles, vertaald naar three.js
+ 
+ Serhats vraag (11-12, look-dev-prompt): het goud en het zilver/witgoud van de armband veel realistischer en luxer gepolijst. Gevraagd waren Principled BSDF met Metallic 1, ruwheid uit Noise → Map Range (~0,03–0,14), een subtiele bump (0,01–0,04), een randcontrole en licht zonder vlakke oranje of blauwe gloed en zonder donkere gaten. Eerst goud, dan zilver, met de webweergave als doel. De kleurnamen gaan over de render. Het product blijft 316L staal in gold-tone en silver-tone; dit is geen materiaalclaim.
+diff --git a/obsidian brain/assets/visuals/aurelis-3d/blender/glb_splice.py b/obsidian brain/assets/visuals/aurelis-3d/blender/glb_splice.py
+new file mode 100644
+index 0000000..5d18e02
+--- /dev/null
++++ b/obsidian brain/assets/visuals/aurelis-3d/blender/glb_splice.py	
+@@ -0,0 +1,33 @@
++"""Neemt VEYR_Stone en VEYR_Setting byte-exact uit GLB v5 over in de nieuwe GLB."""
++import json, struct, sys
++def lees(p):
++    b = bytearray(open(p, 'rb').read()); n = struct.unpack_from('<I', b, 12)[0]
++    js = json.loads(b[20:20 + n]); off = 20 + n; bl = struct.unpack_from('<I', b, off)[0]
++    return b, js, off + 8, bl
++def prim(js, naam):
++    nd = next(x for x in js['nodes'] if x.get('name', '').split('.')[0] == naam)
++    return nd, js['meshes'][nd['mesh']]['primitives'][0]
++oud, joud, boud, _ = lees(sys.argv[1]); nieuw, jn, bn, _ = lees(sys.argv[2])
++for naam in ('VEYR_Stone', 'VEYR_Setting'):
++    no, po = prim(joud, naam); nn, pn = prim(jn, naam)
++    for k in ('translation', 'rotation', 'scale', 'matrix'):
++        assert no.get(k) == nn.get(k), (naam, k)
++    sleutels = sorted(po['attributes']); assert sleutels == sorted(pn['attributes'])
++    for ao, an in [(po['attributes'][k], pn['attributes'][k]) for k in sleutels] + [(po['indices'], pn['indices'])]:
++        a, b = joud['accessors'][ao], jn['accessors'][an]
++        assert (a['count'], a['type'], a['componentType']) == (b['count'], b['type'], b['componentType'])
++        va, vb = joud['bufferViews'][a['bufferView']], jn['bufferViews'][b['bufferView']]
++        assert va['byteLength'] == vb['byteLength']
++        sa = boud + va.get('byteOffset', 0) + a.get('byteOffset', 0); sb = bn + vb.get('byteOffset', 0) + b.get('byteOffset', 0)
++        nieuw[sb: sb + va['byteLength']] = oud[sa: sa + va['byteLength']]
++        for k in ('min', 'max'):
++            if k in a: b[k] = a[k]
++# JSON opnieuw schrijven met dezelfde lengte-uitlijning
++js = json.dumps(jn, separators=(',', ':')).encode()
++js += b' ' * ((4 - len(js) % 4) % 4)
++n_oud = struct.unpack_from('<I', nieuw, 12)[0]
++binstuk = nieuw[20 + n_oud:]
++uit = bytearray(b'glTF') + struct.pack('<II', 2, 0) + struct.pack('<I', len(js)) + b'JSON' + js + binstuk
++struct.pack_into('<I', uit, 8, len(uit))
++open(sys.argv[3], 'wb').write(uit)
++print('geschreven', len(uit))
+diff --git a/obsidian brain/assets/visuals/aurelis-3d/blender/glb_vergelijk.py b/obsidian brain/assets/visuals/aurelis-3d/blender/glb_vergelijk.py
+new file mode 100644
+index 0000000..09e15cb
+--- /dev/null
++++ b/obsidian brain/assets/visuals/aurelis-3d/blender/glb_vergelijk.py	
+@@ -0,0 +1,24 @@
++import json, struct, hashlib, sys
++def lees(pad):
++    b = open(pad, 'rb').read()
++    n = struct.unpack_from('<I', b, 12)[0]
++    js = json.loads(b[20:20 + n])
++    off = 20 + n
++    blen = struct.unpack_from('<I', b, off)[0]
++    bin_ = b[off + 8: off + 8 + blen]
++    uit = {}
++    for node in js['nodes']:
++        if 'mesh' not in node: continue
++        m = js['meshes'][node['mesh']]
++        h = hashlib.md5()
++        for prim in m['primitives']:
++            accs = [prim['attributes'][k] for k in sorted(prim['attributes'])] + [prim['indices']]
++            for ai in accs:
++                a = js['accessors'][ai]; bv = js['bufferViews'][a['bufferView']]
++                s = bv.get('byteOffset', 0) + a.get('byteOffset', 0)
++                h.update(bin_[s: s + bv['byteLength']])
++        uit[node['name']] = (h.hexdigest()[:12], node.get('translation'), node.get('rotation'), node.get('scale'))
++    return uit
++a, b = lees(sys.argv[1]), lees(sys.argv[2])
++for k in sorted(set(a) | set(b)):
++    print(k, a.get(k), '|', b.get(k), 'GELIJK' if a.get(k) == b.get(k) else 'ANDERS')
+diff --git a/obsidian brain/assets/visuals/aurelis-3d/blender/sluiting_v6.py b/obsidian brain/assets/visuals/aurelis-3d/blender/sluiting_v6.py
+new file mode 100644
+index 0000000..de173cf
+--- /dev/null
++++ b/obsidian brain/assets/visuals/aurelis-3d/blender/sluiting_v6.py	
+@@ -0,0 +1,233 @@
++"""sluiting_v6.py - AURELIS-sluiting v6 (16-12), naar Serhats foto's en video van 16-12.
++
++Draai zo (zelfde Blender 5.2 als de schakel):
++  blender -b --factory-startup --python sluiting_v6.py -- <uitmap>
++
++Bouwt de schakel met veyr_aurelis_build.py (steen en zetting ongewijzigd) en
++vervangt alleen de twee sluitingsdelen. De namen VEYR_Clasp en VEYR_ClaspLatch
++blijven het contract met three.js. Exporteert veyr-aurelis-link-v6.glb.
++
++Wat de beelden laten zien (dicht, buitenkant = steenkant, foto 26):
++  - twee kastjes, elk met twee brede gepolijste rails (~0,2 w, ronde randen)
++    en een verzonken eindbalk tegen de schakel; het ene kastje is 7,5% langer
++    (Serhat 05-12: 5-10%). Tussen de kastjes een open naad van ~0,28 d.
++  - een vlakke gepolijste klep tussen de rails, ~2,2 d lang, iets boven de
++    rails, met een opgerold scharnier aan het einde bij kastje A en een
++    afgeronde vrije neus over kastje B. Voorbij de neus een open venster.
++  - in het venster van kastje A de opgerolde punt van de tong (video 0:50).
++Binnenkant (polskant, foto 24 en video 0:30): elk kastje een rechthoekig
++raam; in de naad een scharnier van drie knokkels; in het raam van kastje B
++de haak die om de vangpen grijpt; de tong loopt onder de klep door naar
++kastje A. Het binnenwerk is bewust eenvoudig en afgerond gehouden: het is
++op de site alleen achteraan op de lus te zien, en een gedetailleerde maar
++gegokte hefboom zou de productgetrouwheid niet dienen.
++Zijkant (foto 28): pennen met bolle koppen door de rails (klepscharnier en
++vangpen).
++
++Wat we niet kennen, tekenen we niet: de kleine stempel op de klep (foto 26)
++blijft weg.
++"""
++import bpy, bmesh, math, os, sys, json, importlib.util
++from mathutils import Matrix, Vector
++
++HIER = os.path.dirname(os.path.abspath(__file__))
++spec = importlib.util.spec_from_file_location('build', os.path.join(HIER, 'veyr_aurelis_build.py'))
++build = importlib.util.module_from_spec(spec)
++spec.loader.exec_module(build)
++
++# Langs X (koorde) en Z (0 = polskant, 0,60 = buitenkant), in d; Y in w.
++S6 = {
++    'lc': 3.6,
++    'la': 1.72, 'lb': 1.60,          # kastje A en B (A 7,5% langer)
++    'rail': 0.20,                    # railbreedte in w
++    'h': 0.60,                       # kasthoogte = h_rim
++    'eind': 0.22, 'eind_top': 0.42,  # eindbalk tegen de schakel, verzonken
++    'kruis': 0.22, 'kruis_top': 0.20,  # dwarsbalk aan de polskant, naadzijde
++    'klep': (-1.22, 1.00),           # klep van/tot
++    'klep_z': (0.47, 0.62),          # klep onder/boven (0,02 boven de rails)
++    'rol_x': -1.17, 'rol_r': 0.085,  # opgerold scharnier van de klep
++    'tong': (-1.46, 0.31), 'tong_z': (0.30, 0.40), 'tong_b': 0.26,
++    'haak_x': (0.50, 0.70), 'vang_x': 0.62, 'vang_z': 0.27,
++    'knok_x': 0.06, 'knok_z': 0.15, 'knok_r': 0.12,   # scharnier in de naad
++}
++
++
++def kast_x(d):
++    x0 = -S6['lc'] / 2 * d
++    xa1 = x0 + S6['la'] * d
++    xb1 = S6['lc'] / 2 * d
++    xb0 = xb1 - S6['lb'] * d
++    return x0, xa1, xb0, xb1
++
++
++def doos_ob(naam, x0, x1, y0, y1, z0, z1):
++    return build.hulpvorm(naam, lambda bm: build.doos(bm, x0, x1, y0, y1, z0, z1))
++
++
++def rol(naam, x, z, r, lengte, seg=20, y=0.0):
++    """Cilinder langs Y (de scharnierrichting)."""
++    def b(bm):
++        bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=r, radius2=r, depth=lengte,
++                              matrix=Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(90), 4, 'X'))
++    return build.hulpvorm(naam, b)
++
++
++def kop(naam, x, y, z, r, zijde):
++    """Bolle penkop op de buitenkant van een rail (zijde +1/-1 langs Y)."""
++    def b(bm):
++        bmesh.ops.create_uvsphere(bm, u_segments=14, v_segments=8, radius=r,
++                                  matrix=Matrix.Translation((x, y, z)) @ Matrix.Diagonal((1, 0.38, 1, 1)))
++    return build.hulpvorm(naam, b)
++
++
++def plan_hoeken(ob, r, seg=4):
++    """Rondt de vier verticale ribben af (afgeronde hoeken in bovenaanzicht)."""
++    bm = bmesh.new()
++    bm.from_mesh(ob.data)
++    ribben = [e for e in bm.edges
++              if abs((e.verts[0].co - e.verts[1].co).normalized().z) > 0.99]
++    bmesh.ops.bevel(bm, geom=ribben, offset=r, segments=seg, affect='EDGES', clamp_overlap=True)
++    bm.to_mesh(ob.data)
++    bm.free()
++
++
++def afgeronde_plaat(naam, x0, x1, hw, r, z0, z1, seg=6):
++    """Plaat met afgeronde hoeken in bovenaanzicht: omtrek met bogen, dan
++    geëxtrudeerd van z0 tot z1."""
++    cx = ((x1 - r, hw - r, 0), (x0 + r, hw - r, 90), (x0 + r, -hw + r, 180), (x1 - r, -hw + r, 270))
++    pts = []
++    for (mx, my, a0) in cx:
++        for i in range(seg + 1):
++            a = math.radians(a0 + 90 * i / seg)
++            pts.append((mx + r * math.cos(a), my + r * math.sin(a)))
++    bm = bmesh.new()
++    onder = [bm.verts.new((x, y, z0)) for x, y in pts]
++    boven = [bm.verts.new((x, y, z1)) for x, y in pts]
++    bm.faces.new(list(reversed(onder)))
++    bm.faces.new(boven)
++    n = len(pts)
++    for i in range(n):
++        j = (i + 1) % n
++        bm.faces.new((onder[i], onder[j], boven[j], boven[i]))
++    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
++    return build.mesh_object(naam, bm)
++
++
++def join(doel, delen):
++    objs = [doel] + delen
++    with bpy.context.temp_override(active_object=doel, selected_editable_objects=objs, selected_objects=objs):
++        bpy.ops.object.join()
++    return doel
++
++
++def bouw_sluiting(p):
++    d, w = p.d, p.w
++    x0, xa1, xb0, xb1 = kast_x(d)
++    H = S6['h'] * d
++    rw = S6['rail'] * w
++    yi = w / 2 - rw                         # binnenkant van een rail
++    stukken = []
++    # --- twee kastjes: rails, verzonken eindbalk, dwarsbalk aan de polskant
++    for k, (a, b, buiten) in enumerate(((x0, xa1, -1), (xb0, xb1, +1))):
++        for s in (1, -1):
++            y0, y1 = (yi, w / 2) if s > 0 else (-w / 2, -yi)
++            r = doos_ob(f'_rail{k}{s}', a, b, y0, y1, 0.0, H)
++            build.rond_af(r, 0.06 * d, seg=4, hoek=30.0)
++            stukken.append(r)
++        if buiten < 0:
++            e0, e1 = a, a + S6['eind'] * d
++            c0, c1 = b - S6['kruis'] * d, b
++        else:
++            e0, e1 = b - S6['eind'] * d, b
++            c0, c1 = a, a + S6['kruis'] * d
++        e = doos_ob(f'_eind{k}', e0, e1, -yi - 0.02 * d, yi + 0.02 * d, 0.0, S6['eind_top'] * d)
++        build.rond_af(e, 0.04 * d, seg=3)
++        c = doos_ob(f'_kruis{k}', c0, c1, -yi - 0.02 * d, yi + 0.02 * d, 0.0, S6['kruis_top'] * d)
++        build.rond_af(c, 0.04 * d, seg=3)
++        stukken += [e, c]
++    # --- tong: van kastje B onder de klep door, opgerolde punt in kastje A
++    t0, t1 = S6['tong'][0] * d, S6['tong'][1] * d
++    tz0, tz1 = S6['tong_z'][0] * d, S6['tong_z'][1] * d
++    tb = S6['tong_b'] * w
++    tong = doos_ob('_tong', t0 + 0.05 * d, t1, -tb, tb, tz0, tz1)
++    build.rond_af(tong, 0.025 * d, seg=2)
++    punt = rol('_tongpunt', t0 + 0.06 * d, (tz0 + tz1) / 2, 0.07 * d, 2 * tb, seg=16)
++    build.rond_af(punt, 0.015 * d, seg=2, hoek=40.0)
++    stukken += [tong, punt]
++    # --- naad: scharnier in drie knokkels aan de polskant (foto 24, video 0:30)
++    kl = 2 * yi
++    seg_l = kl / 3 - 0.025 * d
++    for i, m in enumerate((-kl / 3, 0.0, kl / 3)):
++        kn = rol(f'_knok{i}', S6['knok_x'] * d, S6['knok_z'] * d, S6['knok_r'] * d, seg_l, seg=18, y=m)
++        build.rond_af(kn, 0.025 * d, seg=2, hoek=40.0)
++        stukken.append(kn)
++    # --- haak van de hefboom in het raam van kastje B, om de vangpen
++    hb = 0.16 * w
++    hx0, hx1 = S6['haak_x'][0] * d, S6['haak_x'][1] * d
++    haak = doos_ob('_haak', hx0, hx1, -hb, hb, 0.03 * d, 0.30 * d)
++    build.rond_af(haak, 0.05 * d, seg=3)
++    vang = rol('_vangpen', S6['vang_x'] * d, S6['vang_z'] * d, 0.045 * d, kl, seg=14)
++    stukken += [haak, vang]
++    # --- penkoppen op de buitenkant van de rails (foto 28)
++    pennen = [(S6['rol_x'], 0.545), (S6['vang_x'], S6['vang_z'])]
++    for i, (px, pz) in enumerate(pennen):
++        for s in (1, -1):
++            stukken.append(kop(f'_kop{i}{s}', px * d, s * w / 2, pz * d, 0.062 * d, s))
++    ob = stukken[0]
++    join(ob, stukken[1:])
++    for f in ob.data.polygons:
++        f.use_smooth = True
++    ob.name = 'VEYR_Clasp'
++    ob.data.name = 'VEYR_Clasp'
++    return ob
++
++
++def bouw_beugel(p):
++    """De klep: vlakke gepolijste plaat tussen de rails, met afgeronde hoeken,
++    een opgerold scharnier bij kastje A en een afgeronde neus over kastje B."""
++    d, w = p.d, p.w
++    rw = S6['rail'] * w
++    hw = w / 2 - rw - 0.015 * d
++    k0, k1 = S6['klep'][0] * d, S6['klep'][1] * d
++    z0, z1 = S6['klep_z'][0] * d, S6['klep_z'][1] * d
++    plaat = afgeronde_plaat('_klep', k0 + 0.06 * d, k1, hw, 0.11 * d, z0, z1, seg=6)
++    build.rond_af(plaat, 0.045 * d, seg=4, hoek=40.0)
++    rr = S6['rol_r'] * d
++    rl = rol('_klerol', S6['rol_x'] * d, 0.545 * d, rr, 2 * hw, seg=24)
++    build.rond_af(rl, 0.025 * d, seg=3, hoek=40.0)
++    join(plaat, [rl])
++    for f in plaat.data.polygons:
++        f.use_smooth = True
++    plaat.name = 'VEYR_ClaspLatch'
++    plaat.data.name = 'VEYR_ClaspLatch'
++    return plaat
++
++
++def main():
++    a = build.argv()
++    uitmap = a[0]
++    os.makedirs(uitmap, exist_ok=True)
++    build.bouw_sluiting = bouw_sluiting
++    build.bouw_beugel = bouw_beugel
++    p = build.params(a)
++    steen, zetting, sluiting, beugel = build.bouw_alles(p)
++    rapport = build.valideer(p, steen, zetting, sluiting, beugel)
++    bpy.data.objects.remove(bpy.data.objects['_lijf'], do_unlink=True)
++    for o in list(bpy.data.objects):
++        if o.name.startswith('_'):
++            bpy.data.objects.remove(o, do_unlink=True)
++    glb = os.path.join(uitmap, 'veyr-aurelis-link-v6.glb')
++    build.exporteer(glb, [steen, zetting, sluiting, beugel])
++    rapport['glb_bytes'] = os.path.getsize(glb)
++    sl = [Vector(v) for v in sluiting.bound_box]
++    rapport['sluiting_bbox_d'] = [[round(min(v[i] for v in sl) / p.d, 3), round(max(v[i] for v in sl) / p.d, 3)] for i in range(3)]
++    bl = [Vector(v) for v in beugel.bound_box]
++    rapport['klep_bbox_d'] = [[round(min(v[i] for v in bl) / p.d, 3), round(max(v[i] for v in bl) / p.d, 3)] for i in range(3)]
++    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(uitmap, 'veyr-aurelis-parts-v6.blend'))
++    with open(os.path.join(uitmap, 'bouwrapport-v6.json'), 'w') as fh:
++        json.dump(rapport, fh, indent=1)
++    print('BOUWRAPPORT', json.dumps(rapport))
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/obsidian brain/assets/visuals/aurelis-3d/web/blad.py b/obsidian brain/assets/visuals/aurelis-3d/web/blad.py
+new file mode 100644
+index 0000000..432edff
+--- /dev/null
++++ b/obsidian brain/assets/visuals/aurelis-3d/web/blad.py	
+@@ -0,0 +1,12 @@
++import sys
++from PIL import Image, ImageDraw
++tags = sys.argv[1].split(',')
++views = ('buiten', 'binnen', 'zij')
++ims = [[Image.open(f'{t}-{v}.jpg').convert('RGB') for v in views] for t in tags]
++w, h = ims[0][0].width // 2, ims[0][0].height // 2
++blad = Image.new('RGB', (w * len(tags), h * 3), 'white')
++for i, col in enumerate(ims):
++    for j, im in enumerate(col):
++        blad.paste(im.resize((w, h)), (i * w, j * h))
++    ImageDraw.Draw(blad).text((i * w + 8, 6), tags[i], fill=(200, 0, 0))
++blad.save(sys.argv[2], quality=90)
+diff --git a/obsidian brain/assets/visuals/aurelis-3d/web/closeup.js b/obsidian brain/assets/visuals/aurelis-3d/web/closeup.js
+new file mode 100644
+index 0000000..384b713
+--- /dev/null
++++ b/obsidian brain/assets/visuals/aurelis-3d/web/closeup.js	
+@@ -0,0 +1,50 @@
++// Ontwikkelhulp: close-ups van de sluiting vanuit een vaste richting in het sluitingsframe.
++export async function closeup(name, d, upAxis, dist = 0.042, fov = 22, type = 'image/jpeg') {
++  const A = window.A;
++  const cam = A.camera.clone();
++  const m = A.clasp.matrixWorld;
++  const V = () => A.camera.position.clone().set(0, 0, 0);
++  const X = V().setFromMatrixColumn(m, 0).normalize();
++  const Y = V().setFromMatrixColumn(m, 1).normalize();
++  const Z = V().setFromMatrixColumn(m, 2).normalize();
++  const c = V().set(0, 0, 0.0012).applyMatrix4(m);
++  const dir = V().addScaledVector(X, d[0]).addScaledVector(Y, d[1]).addScaledVector(Z, d[2]).normalize();
++  cam.fov = fov; cam.aspect = A.canvas.width / A.canvas.height; cam.near = 0.002;
++  cam.position.copy(c).addScaledVector(dir, dist);
++  cam.up.copy(upAxis === 'Y' ? Y : upAxis === 'Z' ? Z : X);
++  cam.lookAt(c); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
++  A.renderer.render(A.scene, cam);
++  const blob = await new Promise((r) => A.canvas.toBlob(r, type, 0.92));
++  const res = await fetch('/save?name=' + encodeURIComponent(name), { method: 'POST', body: blob });
++  return res.ok ? blob.size : -1;
++}
++
++export async function drie(tag) {
++  return [
++    await closeup(tag + '-buiten.jpg', [0, 0.45, 0.9], 'Y'),
++    await closeup(tag + '-binnen.jpg', [0, 0.45, -0.9], 'Y'),
++    await closeup(tag + '-zij.jpg', [0, 1, 0.25], 'Z'),
++  ];
++}
++
++export async function klaar(ms = 4000) {
++  await new Promise((r) => setTimeout(r, ms));
++  window.stepFrames(120);
++}
++
++// Proef: bolling in de schaduwnormalen van een sluitingsdeel (vorm blijft exact).
++export function kussen(geo, k, cz = 0.0012) {
++  const p = geo.attributes.position, n = geo.attributes.normal;
++  if (!geo.userData.n0) geo.userData.n0 = n.array.slice();
++  n.array.set(geo.userData.n0);
++  const V = () => window.A.camera.position.clone().set(0, 0, 0);
++  const v = V(), m = V();
++  for (let i = 0; i < p.count; i++) {
++    v.fromBufferAttribute(p, i); v.z -= cz;
++    m.fromBufferAttribute(n, i);
++    v.addScaledVector(m, -v.dot(m));
++    m.addScaledVector(v, k).normalize();
++    n.setXYZ(i, m.x, m.y, m.z);
++  }
++  n.needsUpdate = true;
++}
+diff --git a/obsidian brain/assets/visuals/aurelis-3d/web/src/dev.js b/obsidian brain/assets/visuals/aurelis-3d/web/src/dev.js
+index af603d5..b5a45e4 100644
+--- a/obsidian brain/assets/visuals/aurelis-3d/web/src/dev.js	
++++ b/obsidian brain/assets/visuals/aurelis-3d/web/src/dev.js	
+@@ -24,6 +24,7 @@ if (q.get('rocks') !== '0') setRockAtlas(await (await fetch(ATL + '/rotsen-atlas
+ const scene = new AurelisScene(canvas, {
+   glb: q.get('glb') || '../out6/veyr-aurelis-link-v5.glb',
+   pillow: q.has('pillow') ? +q.get('pillow') : undefined,
++  claspPillow: q.has('cp') ? +q.get('cp') : undefined,
+   photoPose: q.get('pose') === 'photo',
+   n: 41,
+   colour: +(q.get('colour') || 6),
+diff --git a/obsidian brain/assets/visuals/aurelis-3d/web/src/scene.js b/obsidian brain/assets/visuals/aurelis-3d/web/src/scene.js
+index 9353bd2..ee5d0c9 100644
+--- a/obsidian brain/assets/visuals/aurelis-3d/web/src/scene.js	
++++ b/obsidian brain/assets/visuals/aurelis-3d/web/src/scene.js	
+@@ -343,6 +343,13 @@ export class AurelisScene {
+     kussen(gSetting, c.pillow ?? 120);
+     const gClasp = part('VEYR_Clasp');
+     const gLatch = part('VEYR_ClaspLatch');
++    // (v20, 16-12) sluiting v6 naar Serhats foto's: rails, klep en knokkels
++    // krijgen een lichte bolling in de schaduwnormalen, zodat een vlak niet
++    // één egale spiegeling is maar een verloop, zoals gepolijst staal
++    for (const g of [gClasp, gLatch]) {
++      g.userData.n0 = g.attributes.normal.array.slice();
++      kussen(g, c.claspPillow ?? 30);
++    }
+     this.geos = [gStone, gSetting, gClasp, gLatch];
+     this.planes = stonePlanes(gStone);
+     await pauze();
+@@ -371,10 +378,12 @@ export class AurelisScene {
+       name: 'VEYR_MetalClasp', metalness: 1, roughness: 0.05, envMapIntensity: 1.0, envMap: this.metalEnv5.zilver.texture,
+     }), METAAL.zilver);
+     this.clasp = new Mesh(gClasp, this.claspMat);
+-    // de klep is geborsteld (productfoto binnenkant), de rest gepolijst
+-    this.latchMat = new MeshPhysicalMaterial({
+-      name: 'VEYR_MetalBrushed', metalness: 1, roughness: 0.26, envMapIntensity: 1.0, envMap: this.metalEnv5.zilver.texture,
+-    });
++    // (v20, 16-12) de klep is gepolijst zoals de rest: Serhats eigen foto's
++    // van 16-12 tonen een spiegelende plaat (het geborstelde kwam uit de
++    // leveranciersfoto van 05-12)
++    this.latchMat = polijst(new MeshPhysicalMaterial({
++      name: 'VEYR_MetalClaspLatch', metalness: 1, roughness: 0.05, envMapIntensity: 1.0, envMap: this.metalEnv5.zilver.texture,
++    }), METAAL.zilver);
+     this.latch = new Mesh(gLatch, this.latchMat);
+     for (const m of [this.clasp, this.latch]) m.matrixAutoUpdate = false;
+     this.tilt.add(this.stones, this.settings, this.clasp, this.latch, this.sparkles);
