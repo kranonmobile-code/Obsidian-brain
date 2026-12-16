@@ -49,9 +49,11 @@ Serhat, 14-12: ambassadeurs krijgen **13% van de winstmarge**, mogen zelf ambass
 
 ### De regels
 
+Iedereen is gewoon ambassadeur. "Verkoper" en "doorverwijzer" (in de code: `sponsor`) zijn geen soorten ambassadeurs maar rollen per order: de verkoper is de ambassadeur wiens code de klant gebruikte, de doorverwijzer is de ambassadeur die hem ooit doorverwees. Voorbeeld: Anna verwijst Bram door, Bram verwijst Sarah door. Koopt een klant met Sarahs code, dan krijgt Sarah 13% van de marge, Bram 30% van Sarahs bedrag en Anna 10% ervan. Koopt een klant met Brams code, dan krijgt Bram 13% en Anna 30% van Brams bedrag. Op de pagina heet het "referred by" en "refer".
+
 1. **Verkoper:** 13% van de marge van elke betaalde order met zijn code.
-2. **Sponsor** (wie de verkoper aanbracht): een vast deel van wat de verkoper verdient.
-3. **Tweede lijn** (wie de sponsor aanbracht): een kleiner vast deel van wat de verkoper verdient.
+2. **Doorverwijzer** (wie de verkoper doorverwees): een vast deel van wat de verkoper verdient.
+3. **Tweede lijn** (wie de doorverwijzer doorverwees): een kleiner vast deel van wat de verkoper verdient.
 4. **Daaronder niets.** Drie niveaus, nooit meer. Daardoor ligt de totale kost per order vast, hoe groot het team ook wordt.
 5. Teambonus wordt pas opeisbaar als de order definitief is (na de wachttijd hierboven), net als de commissie. Een retour schrapt alle drie.
 
@@ -100,11 +102,14 @@ Gebouwd en getest op branch `claude/ambassador-teambonus` (commits `34d82c9`, `5
 | Sponsor vastleggen: uitnodigingslink `?ref=CODE` of code invullen; alleen een actieve ambassador telt | `/signup` + aanmeldpagina | in-draft |
 | Beheer: beide percentages in Instellingen, sponsor en teamgrootte per ambassador, knop "Sponsor instellen" die een kring weigert | `/admin` | in-draft |
 | Database: `sponsor_id`, `niveau`, `bron_commissie_id`, één rij per order én niveau, percentages starten op 0 | migratie `20261214000000` | in-draft; twee keer gedraaid tegen een Postgres-kopie van de live constraints |
-| Aanmeldpagina en dashboard: 13 % marge, teambonus, uitnodigingsveld, teamblok met alleen aantallen | body van de Shopify-pagina's (`veyr-ambassadors/shopify-pages/`) | in-draft; gerenderd op 393 px met een nagebootste backend |
+| Aanmeldpagina met 13 % marge, doorverwijsuitleg, veld "Referred by an ambassador?" (vult zich in via `?ref=CODE`) en na aanmelden de dashboardlink | draft `212485275982`: `sections/veyr-ambassador.liquid`, `templates/page.json`, `sections/main-page.liquid` | in-draft sinds 16-12, byte-exact teruggelezen en in de preview gecontroleerd → [[current-state]] |
+| Dezelfde tekst als paginabody (terugval voor andere thema's) en het teamblok in het dashboard | `veyr-ambassadors/shopify-pages/` op de backendbranch | in-draft; gerenderd op 393 px met een nagebootste backend |
 | Fullfilz-kost per stuk (inkoop + verzending) als *Cost per item* op elke variant | Shopify-producten | **ontbreekt**: alle 32 actieve producten hebben geen kostprijs |
 
-> [!warning] De pagina's zitten niet in het thema
-> Gemeten 14-12: `/pages/ambassadors` en `/pages/ambassador-dashboard` hebben geen eigen sjabloon; hun inhoud staat in het body-veld van de pagina. De themasectie `veyr-ambassador.liquid` in de draft wordt door geen enkele live pagina gebruikt. Een themawijziging verandert daar dus niets.
+> [!warning] De pagina's zitten niet in het thema, behalve in de draft van 16-12
+> Gemeten 14-12: `/pages/ambassadors` en `/pages/ambassador-dashboard` hebben geen eigen sjabloon; hun inhoud staat in het body-veld van de pagina. Sinds 16-12 neemt de draft `/pages/ambassadors` over: `templates/page.json` draagt de ambassadeurssectie met `only_on_handle: ambassadors` en de gewone paginasectie wijkt daar (`hide_on_handles`). De pagina-instelling zelf is niet gewijzigd; het dashboard blijft de body tonen.
+>
+> **Publiceer die draft pas na de backend.** De live backend betaalt nog 10 % van de netto-omzet, kent geen doorverwijsbonus en negeert het doorverwijsveld: een code die iemand daar invult, gaat nu verloren.
 
 **Volgorde van uitrollen, elk met Serhats akkoord:**
 

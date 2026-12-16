@@ -7,11 +7,11 @@ knowledge_id: core-current-state
 type: current-state
 status: current
 confidence: confirmed
-updated: 2026-12-14
-verified_at: 2026-12-14T01:42:06+01:00
+updated: 2026-12-16
+verified_at: 2026-12-16T13:05:07+01:00
 verified_scopes:
   git_remote: 2026-08-24T08:40:47+02:00
-  target_theme: 2026-12-14T00:42:06Z
+  target_theme: 2026-12-16T12:05:07Z
   installed_apps: 2026-08-22
   shopify_admin: 2026-08-26T23:24:02Z
   public_storefront: 2026-08-24
@@ -72,15 +72,16 @@ authority_for:
 > [!warning] `installed_apps` is **niet** hermeten — geen toegang
 > `appInstallations` gaf `access denied` op de huidige MCP-token, dus de app-scope blijft bewust op de meting van 22-08 staan en het T2-alarm daarvoor blijft terecht rood. Dit is een toegangsgrens, geen meting. Alleen de Shopify Admin-UI of een token met de juiste scope kan dit sluiten.
 
-## Doeldraft — `target_theme` · hermeten 2026-12-14 00:42Z
+## Doeldraft — `target_theme` · hermeten 2026-12-16 12:05Z
 
 | Feit | Gemeten conclusie | Status |
 |---|---|---|
 | Actuele werkdraft | **`212485275982` “Kopie van VEYR main draft”** · `UNPUBLISHED` · aangemaakt 2026-12-14 00:26Z als kopie van de huidige MAIN | `in-draft` |
 | Gewijzigd op 14-12 (Serhats opdracht) | Intro: “You found us!” en “It’s time!” staan in de lucht bovenaan (top 21% en 15,5% in plaats van 68% en 73%); AURELIS: “L’Original” ruim anderhalf keer zo groot. `sections/veyr-scroll-intro.liquid` (`45109b6c…`) en `assets/veyr-aurelis-3d.css` (`15cb3d39…`) byte-exact teruggelezen; vooraf waren beide ongewijzigd sinds de kopie. Headless QA op 393×680 en 1440×900 | `in-draft` |
-| Open bewijs | Serhats blik op een echte telefoon; publicatiekeuze | open |
+| Gewijzigd op 16-12 (Serhats opdracht) | `/pages/ambassadors` toont in deze draft de ambassadeurssectie in plaats van de paginabody: 13 % marge, doorverwijsuitleg (30 % · 10 %), veld “Referred by an ambassador?” dat zich via `?ref=CODE` invult, dashboardlink na aanmelden. `sections/veyr-ambassador.liquid` (`e414e477…`), `templates/page.json` (`93bb85e7…`), `sections/main-page.liquid` (`2fd35ab7…`) byte-exact teruggelezen 12:05Z; vooraf gelijk aan de kopie. Preview 393 en 1440 px: sectie zichtbaar, oude body weg, geen horizontale overloop; verzending met onderschept netwerk stuurt `sponsor_code`; `/pages/ambassador-dashboard` ongewijzigd. MAIN `updatedAt` blijft 2026-12-13 23:56:15Z | `in-draft` |
+| Open bewijs | Serhats blik op een echte telefoon; publicatiekeuze; de draft pas publiceren nadat de teambonus-backend live is → [[veyr-ambassadeurs]] | open |
 
-Bron: `assets/visuals/veyr-category-rail/theme/patches/2026-12-14-draft-212485275982.patch`. Niets gepubliceerd.
+Bron: `assets/visuals/veyr-category-rail/theme/patches/2026-12-14-draft-212485275982.patch` en `…/2026-12-16-draft-212485275982-ambassadors.patch`. Niets gepubliceerd.
 
 ### Historisch — werkdraft van 2026-12-13, inmiddels MAIN
 

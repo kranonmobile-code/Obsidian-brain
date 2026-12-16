@@ -1,0 +1,309 @@
+# Draft 212485275982, 2026-12-16 12:05Z: /pages/ambassadors rendered by the ambassador section
+# sections/veyr-ambassador.liquid e414e4775c9c621f2916b6a21b8c5716 (was 015f26b3...)
+# templates/page.json             93bb85e7b6b424087935057f197c5272 (was c3b74921...)
+# sections/main-page.liquid       2fd35ab7c878c6fc1671bd04e7e7868d (was 71456bd1...)
+diff --git a/sections/main-page.liquid b/sections/main-page.liquid
+index 68acb6e..1cf3770 100644
+--- a/sections/main-page.liquid
++++ b/sections/main-page.liquid
+@@ -1,5 +1,21 @@
+ 
+ 
++{%- comment -%}
++  VEYR (2026-12-16): `hide_on_handles` lets this generic page section step aside on the
++  pages listed there, so a dedicated section in the same template takes over the page in
++  this theme only. Used for /pages/ambassadors, whose sign-up now comes from the
++  veyr-ambassador section instead of the page body. Leave empty for normal behaviour.
++{%- endcomment -%}
++{%- liquid
++  assign vp_hidden = false
++  if section.settings.hide_on_handles != blank and template.suffix == blank
++    assign vp_handles = section.settings.hide_on_handles | remove: ' ' | split: ','
++    if vp_handles contains page.handle
++      assign vp_hidden = true
++    endif
++  endif
++-%}
++{%- unless vp_hidden -%}
+ <div class="section-background color-{{ section.settings.color_scheme }}"></div>
+ <div class="section page-width-content color-{{ section.settings.color_scheme }}">
+   <div
+@@ -18,6 +34,7 @@
+     {% content_for 'blocks' %}
+   </div>
+ </div>
++{%- endunless -%}
+ 
+ {% schema %}
+ {
+@@ -38,6 +55,12 @@
+     "groups": ["header"]
+   },
+   "settings": [
++    {
++      "type": "text",
++      "id": "hide_on_handles",
++      "label": "Hide on these pages (handles, comma-separated)",
++      "info": "VEYR: on these pages another section in this template shows the page instead. Leave empty for normal pages."
++    },
+     {
+       "type": "select",
+       "id": "content_direction",
+diff --git a/sections/veyr-ambassador.liquid b/sections/veyr-ambassador.liquid
+index 1da8f83..a9efeee 100644
+--- a/sections/veyr-ambassador.liquid
++++ b/sections/veyr-ambassador.liquid
+@@ -9,16 +9,29 @@
+   (veyr-ambassadors/supabase/functions/veyr-ambassadors, route /signup). Without JavaScript the
+   form does nothing harmful: the submit button is disabled until the script runs.
+ 
+-  Every visible string is a setting. The terms are a richtext setting with a
+-  default that describes the program as configured on 2026-09-21 (10 % customer
+-  discount, commission on the margin, 14-day hold, €10 minimum). Change the
+-  program in the admin dashboard AND here; the page does not read the backend.
++  Every visible string is a setting. The defaults describe the program as Serhat
++  decided it on 2026-12-14: 10 % customer discount, 13 % of the margin for the
++  ambassador whose code is used, and a referral bonus of 30 % and 10 % of what that
++  ambassador earns for the one who referred them and the one above. Never deeper. 14-day
++  hold; payout minimum as shown in the ambassador's own dashboard. Change the program in
++  the admin dashboard AND here; the page does not read the backend.
++
++  WHERE IT RENDERS (2026-12-16). /pages/ambassadors has no template of its own, so in this
++  theme templates/page.json carries this section with `only_on_handle: ambassadors`, and
++  main-page steps aside there (`hide_on_handles`). On every other page it renders nothing.
++  The page body in the Shopify admin stays the fallback for other themes.
++
++  ORDER OF RELEASE. On 2026-12-16 the live backend still pays 10 % of net revenue, has no
++  referral bonus and ignores the referral field. Publish this theme only after the
++  team-bonus backend is deployed and amb_config says marge / 13 / 30 / 10, or the page
++  promises what is not paid and referral codes are lost.
+ 
+   CLAIM REGISTER — never rendered.
+-  | element      | publication_authority                                  | evidence_status                     |
+-  | header/steps | owner program rules, declared 2026-09-21 (in-draft)     | describes the program, no claims    |
+-  | commission   | amb_config in Supabase (basis marge, 10 %)              | must match the dashboard settings   |
+-  | terms        | proposal for Serhat's sign-off; no legal review yet     | voorstel                            |
++  | element       | publication_authority                                  | evidence_status                    |
++  | header/steps  | owner program rules, declared 2026-12-14 (in-draft)     | describes the program, no claims   |
++  | commission    | amb_config in Supabase (target: marge, 13 %)            | must match the dashboard settings  |
++  | referrals     | owner decision 2026-12-14 (30 % · 10 %, two steps)      | backend built, not deployed        |
++  | terms         | proposal for Serhat's sign-off; no legal review yet     | voorstel                           |
+ {%- endcomment -%}
+ 
+ {%- liquid
+@@ -28,13 +41,20 @@
+   if am_title == blank
+     assign am_title = page.title
+   endif
++  assign am_show = true
++  if section.settings.only_on_handle != blank and page.handle != section.settings.only_on_handle
++    assign am_show = false
++  endif
++  assign am_dash = section.settings.dashboard_path | default: '/pages/ambassador-dashboard'
+ -%}
++{%- if am_show -%}
+ 
+ <veyr-ambassador
+   id="VeyrAmb-{{ section.id }}"
+   class="veyr-am"
+   data-endpoint="{{ am_endpoint | escape }}"
+   data-pct="{{ am_pct }}"
++  data-dash="{{ am_dash | escape }}"
+   style="--veyr-am-pad-top: {{ section.settings.padding_top }}px; --veyr-am-pad-bottom: {{ section.settings.padding_bottom }}px;"
+ >
+   <div class="veyr-am__shell">
+@@ -70,6 +90,16 @@
+       <p class="veyr-am__commission">{{ section.settings.commission_text | escape }}</p>
+     {%- endif -%}
+ 
++    {%- if section.settings.team_body != blank -%}
++      <section class="veyr-am__team" aria-labelledby="VeyrAmbTeam-{{ section.id }}">
++        <h2 id="VeyrAmbTeam-{{ section.id }}" class="veyr-am__team-heading">{{ section.settings.team_heading | escape }}</h2>
++        <p class="veyr-am__team-body">{{ section.settings.team_body | escape }}</p>
++        {%- if section.settings.team_note != blank -%}
++          <p class="veyr-am__commission">{{ section.settings.team_note | escape }}</p>
++        {%- endif -%}
++      </section>
++    {%- endif -%}
++
+     <form class="veyr-am__form" novalidate data-am-form aria-describedby="VeyrAmbStatus-{{ section.id }}">
+       <h2 class="veyr-am__form-heading">{{ section.settings.form_heading | escape }}</h2>
+ 
+@@ -111,6 +141,13 @@
+         <p class="veyr-am__error" data-am-error="iban" role="alert"></p>
+       </div>
+ 
++      <div class="veyr-am__field">
++        <label for="am-ref-{{ section.id }}">{{ section.settings.referral_label | escape }} <span class="veyr-am__opt">optional</span></label>
++        <input id="am-ref-{{ section.id }}" name="sponsor_code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="{{ section.settings.referral_placeholder | escape }}" maxlength="24" data-am-ref>
++        <p class="veyr-am__hint">{{ section.settings.referral_hint | escape }}</p>
++        <p class="veyr-am__error" data-am-error="sponsor_code" role="alert"></p>
++      </div>
++
+       <div class="veyr-am__field veyr-am__field--check">
+         <input id="am-consent-{{ section.id }}" name="consent" type="checkbox" required>
+         <label for="am-consent-{{ section.id }}">{{ section.settings.consent_label | escape }}</label>
+@@ -131,6 +168,12 @@
+       <p class="veyr-am__status-title" data-am-status-title></p>
+       <p class="veyr-am__status-body" data-am-status-body></p>
+       <p class="veyr-am__code" data-am-status-code hidden></p>
++      <div class="veyr-am__dash" data-am-dash hidden>
++        <p class="veyr-am__dash-label">{{ section.settings.dashboard_label | escape }}</p>
++        <a class="veyr-am__dash-link" href="#" data-am-dash-link></a>
++        <p class="veyr-am__hint">{{ section.settings.dashboard_note | escape }}</p>
++        <a class="veyr-am__submit veyr-am__dash-cta" href="#" data-am-dash-cta>{{ section.settings.dashboard_cta | escape }}</a>
++      </div>
+     </div>
+ 
+     {%- if section.settings.terms != blank -%}
+@@ -163,6 +206,13 @@
+   #VeyrAmb-{{ section.id }} .veyr-am__step-body { margin: 0; color: rgba(255,255,255,.72); font-size: 15px; line-height: 1.65; max-width: 56ch; }
+   #VeyrAmb-{{ section.id }} .veyr-am__commission { margin: 22px 0 0; padding-left: 14px; border-left: 1px solid rgba(238,116,104,.45); color: rgba(255,255,255,.62); font-size: 14px; line-height: 1.6; max-width: 60ch; }
+ 
++  #VeyrAmb-{{ section.id }} .veyr-am__team { margin: 48px 0 0; padding-top: 36px; border-top: 1px solid rgba(255,255,255,.1); }
++  #VeyrAmb-{{ section.id }} .veyr-am__team-heading { margin: 0 0 12px; font-family: var(--font-heading--family, "Instrument Serif", Georgia, serif); font-weight: 400; font-size: clamp(28px, 3.4vw, 38px); line-height: 1.05; color: #f5f5f5; }
++  #VeyrAmb-{{ section.id }} .veyr-am__team-body { margin: 0; color: rgba(255,255,255,.72); font-size: 15px; line-height: 1.65; max-width: 58ch; }
++  #VeyrAmb-{{ section.id }} .veyr-am__dash { margin: 22px 0 0; }
++  #VeyrAmb-{{ section.id }} .veyr-am__dash-label { margin: 0 0 8px; font-size: 11px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: rgba(255,255,255,.6); }
++  #VeyrAmb-{{ section.id }} .veyr-am__dash-link { display: block; padding: 12px 14px; border: 1px solid rgba(255,255,255,.18); border-radius: 10px; background: #050505; color: #f5f5f5; font-size: 13px; word-break: break-all; text-decoration: none; }
++  #VeyrAmb-{{ section.id }} .veyr-am__dash-cta { margin-top: 18px; text-decoration: none; }
+   #VeyrAmb-{{ section.id }} .veyr-am__form { margin: 56px 0 0; }
+   #VeyrAmb-{{ section.id }} .veyr-am__form-heading, #VeyrAmb-{{ section.id }} .veyr-am__terms-heading { margin: 0 0 22px; font-family: var(--font-heading--family, "Instrument Serif", Georgia, serif); font-weight: 400; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.05; letter-spacing: -.02em; }
+   #VeyrAmb-{{ section.id }} .veyr-am__row { display: grid; grid-template-columns: 1fr; gap: 0 16px; }
+@@ -233,6 +283,10 @@
+         this.code = this.querySelector('[data-am-code]');
+         this.preview = this.querySelector('[data-am-preview]');
+         this.status = this.querySelector('[data-am-status]');
++        // A referral link (?ref=CODE) fills in who referred this person.
++        const refInput = this.querySelector('[data-am-ref]');
++        const ref = new URLSearchParams(window.location.search).get('ref');
++        if (refInput && ref && !refInput.value) refInput.value = String(ref).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 24);
+         this.pct = this.dataset.pct || '10';
+         this.endpoint = this.dataset.endpoint || '';
+         if (!this.form || !this.submit) return;
+@@ -274,6 +328,7 @@
+           iban: f.iban.value.trim(),
+           consent: !!f.consent.checked,
+           website: f.website.value,
++          sponsor_code: f.sponsor_code ? f.sponsor_code.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '') : '',
+         };
+       }
+ 
+@@ -319,16 +374,26 @@
+         const title = this.status.querySelector('[data-am-status-title]');
+         const text = this.status.querySelector('[data-am-status-body]');
+         const code = this.status.querySelector('[data-am-status-code]');
+-        const s = this.closest('veyr-ambassador').dataset;
++        const s = this.dataset;
+         if (body.status === 'actief' && body.code) {
+           title.textContent = s.activeTitle || ("You're in, " + firstName + '.');
+-          text.textContent = s.activeBody || 'This is your personal code. Screenshot it: anyone who enters it at checkout gets ' + this.pct + '% off, and every paid order earns you a commission.';
+-          code.textContent = body.code;
+-          code.hidden = false;
++          text.textContent = s.activeBody || 'This is your personal code. Anyone who enters it at checkout gets ' + this.pct + '% off, and every paid order earns you a commission.';
+         } else {
+           title.textContent = s.pendingTitle || ('Thanks, ' + firstName + '.');
+-          text.textContent = s.pendingBody || 'We read every application ourselves and email your personal code as soon as it is approved.';
+-          code.hidden = true;
++          text.textContent = s.pendingBody || 'We read every application ourselves. Once it is approved your code goes live and your dashboard fills up.';
++        }
++        code.textContent = body.code || '';
++        code.hidden = !body.code;
++        // The dashboard link is the only way back to the numbers: show it, on this domain.
++        const token = String(body.dashboard || '').split('k=')[1] || '';
++        const dash = this.status.querySelector('[data-am-dash]');
++        if (dash && token) {
++          const url = (s.dash || '/pages/ambassador-dashboard') + '?k=' + encodeURIComponent(token);
++          const link = dash.querySelector('[data-am-dash-link]');
++          link.textContent = window.location.origin + url;
++          link.href = url;
++          dash.querySelector('[data-am-dash-cta]').href = url;
++          dash.hidden = false;
+         }
+         this.form.hidden = true;
+         this.status.hidden = false;
+@@ -340,35 +405,50 @@
+   })();
+ </script>
+ 
++{%- endif -%}
++
+ {% schema %}
+ {
+   "name": "VEYR Ambassadors",
+   "tag": "section",
+   "class": "veyr-ambassador-section",
+   "settings": [
++    { "type": "text", "id": "only_on_handle", "label": "Only on page (handle)", "info": "Set when this section sits in the general page template: it then renders only on this page. Leave empty in its own template." },
+     { "type": "header", "content": "Backend" },
+     { "type": "text", "id": "signup_endpoint", "label": "Sign-up endpoint (Supabase function URL)", "default": "https://wfjajusprumtfeepjzhy.supabase.co/functions/v1/veyr-ambassadors/signup", "info": "The veyr-ambassadors edge function, /signup route. Leave blank to disable the form." },
+     { "type": "range", "id": "korting_pct", "label": "Customer discount shown (%)", "min": 5, "max": 30, "step": 1, "default": 10, "info": "Only for the copy and the code preview; the real percentage lives in the admin settings." },
+     { "type": "header", "content": "Header" },
+     { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Ambassadors" },
+     { "type": "text", "id": "title", "label": "Title (H1)", "default": "Your people. Your code. Your cut.", "info": "Leave blank to use the page title." },
+-    { "type": "textarea", "id": "intro", "label": "Intro", "default": "Get a personal code. Everyone who uses it at checkout gets 10% off, and every paid order earns you a commission, paid to your bank account." },
++    { "type": "textarea", "id": "intro", "label": "Intro", "default": "Get a personal code. Everyone who uses it at checkout gets 10% off, and every paid order earns you a commission, paid to your bank account. Refer other ambassadors and you earn on their orders too." },
+     { "type": "header", "content": "Steps" },
+     { "type": "text", "id": "step1_heading", "label": "Step 1 heading", "default": "Apply" },
+-    { "type": "textarea", "id": "step1_body", "label": "Step 1 body", "default": "Fill in the form below. We read every application ourselves and email your code once it is approved." },
++    { "type": "textarea", "id": "step1_body", "label": "Step 1 body", "default": "Fill in the form below. We read every application ourselves and your code appears on your dashboard once it is approved." },
+     { "type": "text", "id": "step2_heading", "label": "Step 2 heading", "default": "Share your code" },
+     { "type": "textarea", "id": "step2_body", "label": "Step 2 body", "default": "Stories, bio, group chats: wherever your people are. Say it is your ambassador code, that is all the disclosure we ask for." },
+     { "type": "text", "id": "step3_heading", "label": "Step 3 heading", "default": "Get paid" },
+     { "type": "textarea", "id": "step3_body", "label": "Step 3 body", "default": "Commissions unlock once the 14-day return window has passed, and we transfer your balance to your IBAN." },
+-    { "type": "textarea", "id": "commission_text", "label": "Commission line", "default": "You earn a 10% share of the margin on every paid order that uses your code. Shipping, taxes, gift cards and your own orders do not count." },
++    { "type": "textarea", "id": "commission_text", "label": "Commission line", "default": "You earn 13% of our margin on every paid order that uses your code: the price paid without VAT, minus what the piece costs us. Shipping, taxes, gift cards and your own orders do not count." },
++    { "type": "header", "content": "Referrals" },
++    { "type": "text", "id": "team_heading", "label": "Heading", "default": "Refer other ambassadors" },
++    { "type": "textarea", "id": "team_body", "label": "Text", "default": "Share your referral link from your dashboard. Everyone who becomes an ambassador through you earns their own commission as usual, and on top of that you get 30% of what they earn, paid by us and never taken from them. If someone you referred refers someone too, you get 10% of what that person earns. It stops there: two steps, never deeper." },
++    { "type": "textarea", "id": "team_note", "label": "Fine print", "default": "Referring people earns nothing by itself: only real, paid orders do. Joining is free and always will be. Nobody has to buy anything." },
+     { "type": "header", "content": "Form" },
+     { "type": "text", "id": "form_heading", "label": "Form heading", "default": "Apply" },
+     { "type": "text", "id": "iban_hint", "label": "IBAN hint", "default": "Only used to pay you. Belgian accounts for now; the name on the account must be yours." },
++    { "type": "text", "id": "referral_label", "label": "Referral field label", "default": "Referred by an ambassador?" },
++    { "type": "text", "id": "referral_placeholder", "label": "Referral field placeholder", "default": "Their code, e.g. SARAH10" },
++    { "type": "textarea", "id": "referral_hint", "label": "Referral field hint", "default": "Enter the code of the ambassador who referred you. They get a bonus on your sales; you earn exactly the same. Leave it empty if nobody referred you." },
+     { "type": "textarea", "id": "consent_label", "label": "Consent checkbox label", "default": "I am 18 or older and I agree to the ambassador terms below." },
+     { "type": "text", "id": "submit_label", "label": "Submit button", "default": "Send my application" },
++    { "type": "header", "content": "After applying" },
++    { "type": "text", "id": "dashboard_path", "label": "Dashboard page", "default": "/pages/ambassador-dashboard" },
++    { "type": "text", "id": "dashboard_label", "label": "Dashboard link label", "default": "Your dashboard, keep this link" },
++    { "type": "textarea", "id": "dashboard_note", "label": "Dashboard link note", "default": "This link is personal and it is how you reach your numbers and your referral link. Bookmark it now." },
++    { "type": "text", "id": "dashboard_cta", "label": "Dashboard button", "default": "Open my dashboard" },
+     { "type": "header", "content": "Terms" },
+     { "type": "text", "id": "terms_heading", "label": "Terms heading", "default": "The terms, in plain words" },
+-    { "type": "richtext", "id": "terms", "label": "Terms", "default": "<p><strong>Your code.</strong> It is personal and gives 10% off to whoever enters it at checkout. We can pause or end a code at any time, for example when it turns up on coupon sites or in ads.</p><p><strong>Your commission.</strong> A 10% share of the margin on every paid order placed with your code, excluding shipping, taxes, gift cards and your own orders. Refunds and cancellations reduce it.</p><p><strong>Payout.</strong> A commission becomes payable 14 days after the order. We pay out by bank transfer to the IBAN you gave us once your balance reaches €10, at least once a month. You are responsible for declaring what you earn.</p><p><strong>How you share.</strong> Say that it is your ambassador code where you post it. No paid ads on the VEYR name, no coupon sites, no spam, no claims about the products we have not made ourselves.</p><p><strong>Your data.</strong> We store your name, email, handle and IBAN only to run this program and pay you, and delete them when you leave. See our <a href=\"/policies/privacy-policy\">privacy policy</a>.</p>" },
++    { "type": "richtext", "id": "terms", "label": "Terms", "default": "<p><strong>Your code.</strong> It is personal and gives 10% off to whoever enters it at checkout. We can pause or end a code at any time, for example when it turns up on coupon sites or in ads.</p><p><strong>Your commission.</strong> 13% of the margin on every paid order placed with your code: the price paid excluding VAT, minus our cost for the piece. Shipping, taxes, gift cards and your own orders do not count. Refunds and cancellations reduce it.</p><p><strong>Referrals.</strong> Whoever joins through your referral link, or enters your code when applying, is referred by you. On each of their paid orders you get 30% of the commission they earn on it, and 10% on orders of the people they refer in turn. It comes on top of their commission, not out of it, and it stops after those two steps. The same rules apply: the same wait, lower after a refund, nothing on a cancelled order, nothing on your own purchases and nothing while your code is paused. Referring alone pays nothing, and joining is always free.</p><p><strong>Payout.</strong> A commission or referral bonus becomes payable 14 days after the order. We pay out by bank transfer to the IBAN you gave us once your balance reaches the minimum shown in your dashboard, at least once a month. You are responsible for declaring what you earn; depending on the yearly amount we may have to report it to the tax authorities.</p><p><strong>How you share.</strong> Say that it is your ambassador code where you post it. No paid ads on the VEYR name, no coupon sites, no spam, no claims about the products we have not made ourselves, and never promise anyone an income to get them to join.</p><p><strong>Your data.</strong> We store your name, email, handle and IBAN only to run this program and pay you, and delete them when you leave. The ambassador who referred you sees how many people they referred and what they earn from it, never your name or your contact details. See our <a href=\"/policies/privacy-policy\">privacy policy</a>.</p>" },
+     { "type": "header", "content": "Spacing" },
+     { "type": "range", "id": "padding_top", "label": "Top spacing", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 72 },
+     { "type": "range", "id": "padding_bottom", "label": "Bottom spacing", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 72 }
+diff --git a/templates/page.json b/templates/page.json
+index 0297255..5fc32a9 100644
+--- a/templates/page.json
++++ b/templates/page.json
+@@ -48,15 +48,23 @@
+         "page-content"
+       ],
+       "settings": {
++        "hide_on_handles": "ambassadors",
+         "content_direction": "column",
+         "gap": 32,
+         "color_scheme": "scheme-2",
+         "padding-block-start": 40,
+         "padding-block-end": 80
+       }
++    },
++    "ambassador": {
++      "type": "veyr-ambassador",
++      "settings": {
++        "only_on_handle": "ambassadors"
++      }
+     }
+   },
+   "order": [
+-    "main"
++    "main",
++    "ambassador"
+   ]
+ }
+\ No newline at end of file
