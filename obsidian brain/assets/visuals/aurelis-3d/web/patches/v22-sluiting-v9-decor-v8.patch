@@ -1,0 +1,3561 @@
+diff --git a/obsidian brain/assets/visuals/aurelis-3d/blender/decor_render_v7.py b/obsidian brain/assets/visuals/aurelis-3d/blender/decor_render_v7.py
+new file mode 100644
+index 0000000..e762656
+--- /dev/null
++++ b/obsidian brain/assets/visuals/aurelis-3d/blender/decor_render_v7.py	
+@@ -0,0 +1,598 @@
++"""AURELIS DREMPEL decor v1 (16-12): low-poly palmen + facetrotsen, in Cycles.
++
++Vervangt de kristalpartijen van rocks_render.py v4. Serhat (16-12): "vervang die
++kristallen rotsen door palmbomen zoals de andere foto's, met zo'n soort rotsen;
++behoud het water; kijk eerder naar foto 1". Foto 1 = facet-stijl: platte
++facetten, gesegmenteerde gebogen stam, brede gevouwen bladeren met tanden,
++grote hoekige keien die IN het water staan (voet onder de waterlijn).
++
++Zelfde contract als rocks_render.py, zodat rotsen_pak.py en rocks.js blijven
++werken: orthografische camera 4,5 graden omlaag, maten in meter, kaartonderkant
++op voet_m = -0.012 (waterlijn op v = -voet/h), drie passen per partij:
++  basis  RGBA, donker neutraal lichaam, per facet licht wisselend albedo;
++         sleutel linksboven (laag), koele vulling, lage omgeving
++  gloed  grijs, randlicht: strijklicht van de binnenzijde schuin voor + licht
++         van boven (de site kleurt dit in de colorway, zoals de 3 bordvarianten)
++  zon    grijs, tegenlicht van de lage maan achter het midden (richting de
++         armband), bladeren licht doorschijnend
++Uitvoer: rots-<naam>-<pas>.png + rotsen.json (+ decor-info.json met ankers).
++
++  blender -b --factory-startup --python decor_render.py -- <uitmap> [hoogte_px] [samples]
++  (omgeving ROTS=links,rechts,ver beperkt de partijen; de verre partij rendert
++  op de halve hoogte)
++"""
++import bpy, bmesh, math, random, sys, os, json
++from mathutils import Vector, Matrix, Quaternion
++
++a = sys.argv[sys.argv.index('--') + 1:]
++UIT = os.path.abspath(a[0])
++os.makedirs(UIT, exist_ok=True)
++HOOGTE_PX = int(a[1]) if len(a) > 1 else 1400
++SAMPLES = int(a[2]) if len(a) > 2 else 96
++
++bpy.ops.wm.read_factory_settings(use_empty=True)
++sc = bpy.context.scene
++
++# Blender: X rechts, Y van de camera af, Z omhoog. Waterlijn z = 0.
++EL = math.radians(4.5)
++VOET = -0.012                 # kaartonderkant (m), zoals v4
++GROND = -0.045                # keien lopen tot hier door: het water snijdt ze
++Z = Vector((0, 0, 1))
++
++# lichtrichtingen (richting NAAR het licht)
++SLEUTEL = Vector((-0.78, -0.18, 0.6)).normalized()        # basis: linksboven, iets voor
++# binnenzijde = naar de armband: links +x, rechts -x; ver staat ongespiegeld links
++BINNEN = {'links': 1.0, 'rechts': -1.0, 'ver': 1.0}
++
++
++def maan(naam):
++    s = BINNEN[naam]
++    if naam == 'ver':
++        return Vector((0.35 * s, 1.0, 0.12)).normalized()
++    return Vector((0.9 * s, 0.55, 0.28)).normalized()
++
++
++def rand_licht(naam):
++    s = BINNEN[naam]
++    return Vector((1.0 * s, 0.15, 0.5)).normalized()
++
++
++def top_licht(naam):
++    # van boven, iets voor en iets van de binnenzijde: bovenvlakken en
++    # schuine voor-bovenranden lichten op, zuivere voorvlakken blijven donker
++    return Vector((0.1 * BINNEN[naam], -0.05, 1.0)).normalized()
++
++
++TOP = top_licht('links')
++
++
++# ------------------------------------------------------------------ geometrie
++def snij(bm, co, no):
++    geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
++    bmesh.ops.bisect_plane(bm, geom=geom, plane_co=co, plane_no=no, clear_outer=True)
++    rand = [e for e in bm.edges if e.is_boundary]
++    if rand:
++        bmesh.ops.holes_fill(bm, edges=rand, sides=0)
++
++
++def kei_bm(rng, w, d, top, snedes=9, diepte=(0.12, 0.42), z0=GROND):
++    """Hoekige kei: een blok waarvan hoeken en randen met vlakke sneden zijn
++    afgeschuind: bovenranden, verticale hoeken (geen rechthoekige plattegrond)
++    en voorranden (geen vlakke rechthoekige voorkant)."""
++    bm = bmesh.new()
++    bmesh.ops.create_cube(bm, size=1.0)
++    h = top - z0
++    for v in bm.verts:
++        v.co.x *= w
++        v.co.y *= d
++        v.co.z = z0 + (v.co.z + 0.5) * h
++    c = Vector((0, 0, (top + z0) / 2))
++    maat = min(w, d, max(top, 0.01))
++    for _ in range(snedes):
++        r = rng.random()
++        if r < 0.4:      # bovenrand of bovenhoek
++            n = Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(0.5, 1.2)))
++        elif r < 0.75:   # verticale hoek
++            n = Vector((rng.choice((-1, 1)) * rng.uniform(0.5, 1), rng.choice((-1, 1)) * rng.uniform(0.5, 1),
++                        rng.uniform(-0.1, 0.3)))
++        else:            # voorrand (naar de camera) of achterrand
++            n = Vector((rng.uniform(-0.6, 0.6), rng.choice((-1, -1, 1)), rng.uniform(0.3, 0.9)))
++        n.normalize()
++        sup = max((v.co - c).dot(n) for v in bm.verts)
++        kopie = bm.copy()
++        snij(bm, c + n * (sup - rng.uniform(*diepte) * maat), n)
++        # geen schijven of naalden: de kei houdt zijn massa boven het water
++        boven = [v.co for v in bm.verts if v.co.z > 0.0] or [v.co for v in bm.verts]
++        bx = max(p.x for p in boven) - min(p.x for p in boven)
++        by = max(p.y for p in boven) - min(p.y for p in boven)
++        bz = max(p.z for p in bm.verts for p in [p.co])
++        if bx < 0.62 * w or by < 0.58 * d or bz < 0.8 * top:
++            bm.free()
++            bm = kopie
++        else:
++            kopie.free()
++    return bm
++
++
++def plaats(bm, x, y, rz=0.0, rx=0.0, ry=0.0, z=0.0):
++    M = (Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(rz), 4, 'Z')
++         @ Matrix.Rotation(math.radians(ry), 4, 'Y') @ Matrix.Rotation(math.radians(rx), 4, 'X'))
++    bmesh.ops.transform(bm, matrix=M, verts=bm.verts)
++    return bm
++
++
++def afschuin(bm, off):
++    bmesh.ops.bevel(bm, geom=bm.edges[:] + bm.verts[:], offset=off, offset_type='OFFSET',
++                    segments=1, profile=0.5, affect='EDGES', clamp_overlap=True)
++
++
++def splijt(bm, co, no, spleet=0.0028):
++    """Gebarsten kei (foto 1, grijze referentie): twee brokken met een smalle spleet."""
++    no = no.normalized()
++    bm2 = bm.copy()
++    snij(bm, co + no * spleet / 2, no)
++    snij(bm2, co - no * spleet / 2, -no)
++    return [bm, bm2]
++
++
++def bezier(p0, p1, p2, t):
++    return p0 * (1 - t) ** 2 + p1 * (2 * (1 - t) * t) + p2 * (t * t)
++
++
++def bezier_d(p0, p1, p2, t):
++    return (p1 - p0) * (2 * (1 - t)) + (p2 - p1) * (2 * t)
++
++
++def stam_bm(rng, p0, p1, p2, r0, r1, segs, zijden=7):
++    """Gesegmenteerde stam: elk segment wijkt naar boven toe licht uit en springt
++    dan terug, zodat de ringen als richels het licht vangen."""
++    bm = bmesh.new()
++    ref = Vector((0, 1, 0))
++
++    def ring(t, r, rot):
++        c = bezier(p0, p1, p2, t)
++        T = bezier_d(p0, p1, p2, t).normalized()
++        B = T.cross(ref).normalized()
++        N = B.cross(T).normalized()
++        return [bm.verts.new(c + (B * math.cos(rot + 2 * math.pi * k / zijden)
++                                  + N * math.sin(rot + 2 * math.pi * k / zijden)) * r)
++                for k in range(zijden)]
++
++    lussen = []
++    rot = 0.0
++    for i in range(segs):
++        ta, tb = i / segs, (i + 1) / segs
++        ra, rb = r0 + (r1 - r0) * ta, r0 + (r1 - r0) * tb
++        rot += rng.uniform(-0.3, 0.3)
++        lussen.append(ring(ta, ra * 0.9, rot))
++        lussen.append(ring(tb - 0.2 / segs, rb * 1.07, rot + rng.uniform(-0.12, 0.12)))
++    lussen.append(ring(1.0, r1 * 0.85, rot))
++    for la, lb in zip(lussen, lussen[1:]):
++        for k in range(zijden):
++            bm.faces.new((la[k], la[(k + 1) % zijden], lb[(k + 1) % zijden], lb[k]))
++    bm.faces.new(list(reversed(lussen[0])))
++    bm.faces.new(lussen[-1])
++    return bm
++
++
++def kruin_bm(bm, c, r, rng):
++    """Donkere facetbol waar de bladeren uit komen."""
++    tmp = bmesh.new()
++    bmesh.ops.create_icosphere(tmp, subdivisions=1, radius=r)
++    for v in tmp.verts:
++        v.co.z *= 0.75
++        v.co += Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1))) * r * 0.12
++        v.co += c
++    me = bpy.data.meshes.new('tmp')
++    tmp.to_mesh(me)
++    tmp.free()
++    bm.from_mesh(me)
++    bpy.data.meshes.remove(me)
++
++
++def blad_bm(bm, o, az, el, L, W, buig, draai, segs=6, inkeping=0.66, vouw=0.5, tand=0.8):
++    """Breed gevouwen palmblad: middennerf als rug, randen hangen af (omgekeerde V),
++    zaagtand-rand (blaadjes die naar de punt wijzen), buigt onder zijn gewicht."""
++    d = Vector((math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el)))
++    ps, ds = [o.copy()], [d.copy()]
++    p = o.copy()
++    dt = 1.0 / segs
++    for k in range(segs):
++        t = (k + 0.5) * dt
++        h = d.cross(Z)
++        if h.length < 1e-4:
++            h = Vector((0, -1, 0))
++        h.normalize()
++        d = (Quaternion(h, -buig * dt * (0.45 + 1.3 * t)) @ d).normalized()
++        p = p + d * (L * dt)
++        ps.append(p.copy())
++        ds.append(d.copy())
++
++    def frame(i_f):
++        i0 = min(int(i_f), segs - 1)
++        f = i_f - i0
++        pp = ps[i0].lerp(ps[i0 + 1], f)
++        dd = ds[i0].lerp(ds[i0 + 1], f).normalized()
++        S = dd.cross(Z)
++        if S.length < 1e-4:
++            S = Vector((1, 0, 0))
++        S.normalize()
++        U = S.cross(dd).normalized()
++        q = Quaternion(dd, draai * (i_f / segs))
++        return pp, q @ S, q @ U
++
++    def breedte(t):
++        if t >= 1.0:
++            return 0.0
++        return W * max(0.1, math.sin(math.pi * t ** 0.78)) ** 0.75
++
++    def rand(i_f, w, s):
++        pp, S, U = frame(i_f)
++        return pp + (S * (s * math.cos(vouw)) - U * math.sin(vouw)) * w
++
++    M = [bm.verts.new(ps[i]) for i in range(segs + 1)]
++    for s in (1, -1):
++        N = []
++        for i in range(segs + 1):
++            t = i / segs
++            w = breedte(t) * (inkeping if i > 0 else 0.6)
++            N.append(M[i] if w < 1e-5 else bm.verts.new(rand(i, w, s)))
++        T = [bm.verts.new(rand(k + tand, breedte((k + tand) / segs), s)) for k in range(segs)]
++        for k in range(segs):
++            tri = [(M[k], N[k], T[k]), (M[k], T[k], M[k + 1]), (M[k + 1], T[k], N[k + 1])]
++            for f in tri:
++                if len(set(f)) == 3:
++                    try:
++                        bm.faces.new(f if s > 0 else tuple(reversed(f)))
++                    except ValueError:
++                        pass
++    return ps
++
++
++def palm(rng, naam, p0, p1, p2, r0, r1, segs, bladen, L, W, kruin_r):
++    """Stam + kruin + bladen. bladen: (az, el, lengtefactor, buiging, draai) in graden/rad."""
++    st = stam_bm(rng, p0, p1, p2, r0, r1, segs)
++    bl = bmesh.new()
++    T = bezier_d(p0, p1, p2, 1.0).normalized()
++    c = p2 + T * kruin_r * 0.3
++    kruin_bm(bl, c, kruin_r, rng)
++    uiteinden = []
++    for az, el, lf, buig, draai in bladen:
++        az = math.radians(az + rng.uniform(-6, 6))
++        el = math.radians(el + rng.uniform(-5, 5))
++        o = c + Vector((math.cos(az), math.sin(az), 0.15)) * kruin_r * 0.6
++        ps = blad_bm(bl, o, az, el, L * lf, W * (0.85 + 0.3 * rng.random()) * (0.75 + 0.25 * lf),
++                     buig, draai + rng.uniform(-0.25, 0.25), segs=6 if lf > 0.6 else 4)
++        uiteinden += ps
++    return st, bl, c, uiteinden
++
++
++# ------------------------------------------------------------------ partijen
++# kei: (x, y, breedte, diepte, top, rz, rx, ry, snedes, zaad, splijt-normaal of None)
++# bladen: (azimut vanaf +x naar achter, elevatie, lengte, buiging rad, draai rad)
++BLADEN_GROOT = [
++    (166, 50, 1.0, 1.9, 0.25), (14, 46, 1.05, 1.95, -0.25), (-8, 14, 1.0, 1.45, 0.3),
++    (194, 10, 0.95, 1.45, -0.3), (64, 30, 0.9, 1.6, 0.1), (118, 33, 0.88, 1.6, -0.1),
++    (292, 22, 0.8, 1.5, 0.2), (242, 24, 0.8, 1.5, -0.2),
++]
++
++
++def spiegel_bladen(bl):
++    return [(180 - az, el, lf, b, -dr) for az, el, lf, b, dr in bl]
++
++
++KLEIN = [(178, 32, 1.0, 1.7, 0.1), (4, 34, 1.0, 1.7, -0.1), (95, 42, 0.9, 1.5, 0.0),
++         (240, 18, 0.85, 1.4, 0.1), (305, 20, 0.85, 1.4, 0.0)]
++
++PARTIJEN = {
++    # links: hoge palm die naar binnen (+x) leunt, kruin boven de stapel, en
++    # een grote gebarsten kei met een schuine plaat rechts en een lage plaat voor
++    'links': dict(
++        keien=[(-0.046, 0.022, 0.158, 0.115, 0.165, 24, 0, -5, 15, 11, Vector((-0.75, -0.35, 0.4))),
++               (0.066, -0.01, 0.118, 0.085, 0.066, -28, 0, 7, 14, 12, None),
++               (-0.118, -0.054, 0.16, 0.058, 0.022, 8, 0, 2, 11, 13, None),
++               (0.142, -0.026, 0.052, 0.042, 0.024, 35, 0, 0, 10, 14, None),
++               (-0.142, 0.054, 0.085, 0.075, 0.092, -30, 0, 0, 13, 15, None)],
++        palmen=[dict(p0=(-0.152, 0.085, GROND), p1=(-0.146, 0.085, 0.18), p2=(-0.07, 0.062, 0.322),
++                     r0=0.0125, r1=0.0084, segs=12, bladen=BLADEN_GROOT, L=0.2, W=0.028, kruin=0.014)],
++        zaad=101),
++    # rechts: palm die naar links (binnen) leunt, lagere stapel links van de stam
++    'rechts': dict(
++        keien=[(0.012, 0.016, 0.112, 0.092, 0.104, -26, 0, 4, 15, 26, None),
++               (0.094, -0.022, 0.098, 0.078, 0.062, 30, 0, -7, 14, 22, None),
++               (-0.072, -0.036, 0.112, 0.058, 0.028, -10, 0, 3, 11, 23, None),
++               (-0.142, -0.04, 0.045, 0.036, 0.013, 30, 0, 0, 9, 24, None),
++               (0.142, 0.036, 0.065, 0.058, 0.04, 28, 0, 0, 12, 25, None)],
++        palmen=[dict(p0=(0.124, 0.075, GROND), p1=(0.13, 0.075, 0.16), p2=(0.062, 0.056, 0.296),
++                     r0=0.0118, r1=0.008, segs=11, bladen=spiegel_bladen(BLADEN_GROOT), L=0.186,
++                     W=0.0265, kruin=0.0132)],
++        zaad=201),
++    # ver: laag rotseilandje met drie kleine palmen (staat in de mist)
++    'ver': dict(
++        keien=[(-0.165, 0.0, 0.07, 0.04, 0.012, 25, 0, 0, 10, 31, None),
++               (-0.105, 0.012, 0.085, 0.05, 0.030, -22, 0, 4, 11, 32, None),
++               (-0.040, 0.018, 0.095, 0.055, 0.046, 18, 0, -3, 13, 33, None),
++               (0.030, 0.010, 0.085, 0.05, 0.034, -24, 0, 2, 12, 34, None),
++               (0.095, 0.0, 0.075, 0.045, 0.020, 30, 0, 0, 11, 35, None),
++               (0.160, -0.004, 0.07, 0.04, 0.011, -28, 0, 0, 10, 36, None)],
++        palmen=[dict(p0=(-0.062, 0.035, 0.0), p1=(-0.066, 0.035, 0.05), p2=(-0.08, 0.035, 0.094),
++                     r0=0.0034, r1=0.0024, segs=8, bladen=KLEIN, L=0.044, W=0.0068, kruin=0.004),
++                dict(p0=(-0.022, 0.04, 0.0), p1=(-0.018, 0.04, 0.06), p2=(0.008, 0.04, 0.112),
++                     r0=0.0036, r1=0.0025, segs=9, bladen=spiegel_bladen(KLEIN), L=0.048, W=0.0072, kruin=0.0042),
++                dict(p0=(0.066, 0.03, 0.0), p1=(0.07, 0.03, 0.04), p2=(0.094, 0.03, 0.075),
++                     r0=0.003, r1=0.0021, segs=7, bladen=KLEIN, L=0.038, W=0.006, kruin=0.0035)],
++        zaad=301),
++}
++
++
++# ------------------------------------------------------------------ materialen
++def materiaal(naam, kleur, ruw=0.55, spec=0.35, facet=0.5, doorschijn=0.0):
++    m = bpy.data.materials.new(naam)
++    m.use_nodes = True
++    N, L = m.node_tree.nodes, m.node_tree.links
++    b = next(n for n in N if n.type == 'BSDF_PRINCIPLED')
++    b.inputs['Roughness'].default_value = ruw
++    b.inputs['Specular IOR Level'].default_value = spec
++    at = N.new('ShaderNodeAttribute')
++    at.attribute_name = 'facet'
++    mr = N.new('ShaderNodeMapRange')
++    mr.inputs['To Min'].default_value = 1.0 - facet
++    mr.inputs['To Max'].default_value = 1.0 + facet
++    L.new(at.outputs['Fac'], mr.inputs['Value'])
++    vm = N.new('ShaderNodeVectorMath')
++    vm.operation = 'SCALE'
++    vm.inputs[0].default_value = kleur
++    L.new(mr.outputs['Result'], vm.inputs['Scale'])
++    L.new(vm.outputs['Vector'], b.inputs['Base Color'])
++    if doorschijn > 0:
++        out = next(n for n in N if n.type == 'OUTPUT_MATERIAL')
++        tr = N.new('ShaderNodeBsdfTranslucent')
++        tr.inputs['Color'].default_value = (1, 1, 1, 1)
++        mx = N.new('ShaderNodeMixShader')
++        mx.inputs['Fac'].default_value = doorschijn
++        L.new(b.outputs['BSDF'], mx.inputs[1])
++        L.new(tr.outputs['BSDF'], mx.inputs[2])
++        L.new(mx.outputs['Shader'], out.inputs['Surface'])
++    return m
++
++
++def toon_vanger(naam, grootte=0.5, zacht=0.1, lambert=0.06):
++    """Gloedpas: een facet is aan of uit (toon), met een kwart gewone glooiing,
++    zodat alleen vlakken die naar het randlicht of naar boven wijzen oplichten."""
++    m = bpy.data.materials.new(naam)
++    m.use_nodes = True
++    N, L = m.node_tree.nodes, m.node_tree.links
++    for n in list(N):
++        if n.type == 'BSDF_PRINCIPLED':
++            N.remove(n)
++    out = next(n for n in N if n.type == 'OUTPUT_MATERIAL')
++    t = N.new('ShaderNodeBsdfToon')
++    t.component = 'DIFFUSE'
++    t.inputs['Color'].default_value = (0.85, 0.85, 0.85, 1)
++    t.inputs['Size'].default_value = grootte
++    t.inputs['Smooth'].default_value = zacht
++    d = N.new('ShaderNodeBsdfDiffuse')
++    d.inputs['Color'].default_value = (0.85, 0.85, 0.85, 1)
++    mx = N.new('ShaderNodeMixShader')
++    mx.inputs['Fac'].default_value = lambert
++    L.new(t.outputs['BSDF'], mx.inputs[1])
++    L.new(d.outputs['BSDF'], mx.inputs[2])
++    L.new(mx.outputs['Shader'], out.inputs['Surface'])
++    return m
++
++
++# rol -> materiaal per pas; gloed en zon zijn witte lichtvangers, zodat het
++# zuivere lichtmaten zijn (de site kleurt ze)
++_TOON = toon_vanger('gloed-vang')
++# bladen: smallere toon-hoek, zodat elke gevouwen bladhelft eigen licht/donker houdt
++_TOON_BLAD = toon_vanger('gloed-vang-blad', grootte=0.34, zacht=0.08, lambert=0.05)
++MAT = {
++    'R': {'basis': materiaal('R-basis', (0.105, 0.100, 0.098), 0.6, 0.3, 0.28), 'gloed': _TOON,
++          'zon': materiaal('R-vang', (0.8, 0.8, 0.8), 0.6, 0.25, 0.08)},
++    'T': {'basis': materiaal('T-basis', (0.085, 0.070, 0.060), 0.65, 0.25, 0.2), 'gloed': _TOON,
++          'zon': materiaal('T-vang', (0.75, 0.75, 0.75), 0.65, 0.2, 0.08)},
++    'F': {'basis': materiaal('F-basis', (0.066, 0.072, 0.058), 0.55, 0.3, 0.25), 'gloed': _TOON_BLAD,
++          'zon': materiaal('F-vang-zon', (0.8, 0.8, 0.8), 0.55, 0.25, 0.08, doorschijn=0.14)},
++}
++
++
++def object_uit(bm, naam, rol, rng):
++    lay = bm.loops.layers.float_color.new('facet')
++    for f in bm.faces:
++        r = rng.random()
++        for l in f.loops:
++            l[lay] = (r, r, r, 1.0)
++        f.smooth = False
++    me = bpy.data.meshes.new(naam)
++    bm.to_mesh(me)
++    bm.free()
++    ob = bpy.data.objects.new(naam, me)
++    sc.collection.objects.link(ob)
++    me.materials.append(MAT[rol]['basis'])
++    ob['rol'] = rol
++    return ob
++
++
++def partij(naam, spec):
++    rng = random.Random(spec['zaad'])
++    obs = []
++    for (x, y, w, d, top, rz, rx, ry, snedes, zaad, spl) in spec['keien']:
++        r2 = random.Random(zaad)
++        bm = kei_bm(r2, w, d, top, snedes)
++        delen = splijt(bm, Vector((w * 0.08, 0, top * 0.55)), spl) if spl is not None else [bm]
++        for j, dl in enumerate(delen):
++            if j == 1:
++                # het afgebroken brok zakt en kantelt een fractie
++                plaats(dl, 0, 0, rz=r2.uniform(-2, 2), ry=r2.uniform(-3, 3), z=-0.002)
++            plaats(dl, x, y, rz, rx, ry)
++            afschuin(dl, 0.0011 if top > 0.03 else 0.0006)
++            obs.append(object_uit(dl, f'{naam}-kei', 'R', r2))
++    ankers = []
++    for p in spec['palmen']:
++        st, bl, c, ps = palm(rng, naam, Vector(p['p0']), Vector(p['p1']), Vector(p['p2']),
++                             p['r0'], p['r1'], p['segs'], p['bladen'], p['L'], p['W'], p['kruin'])
++        obs.append(object_uit(st, f'{naam}-stam', 'T', rng))
++        obs.append(object_uit(bl, f'{naam}-blad', 'F', rng))
++        ankers.append({'kruin': c, 'voet': Vector(p['p0']), 'blad': ps})
++    return obs, ankers
++
++
++# ------------------------------------------------------------------ licht en wereld
++def licht(naam, soort, richting, energie, kleur=(1, 1, 1), hoek=4.0, pos=None, grootte=0.3):
++    ld = bpy.data.lights.new(naam, soort)
++    ld.energy = energie
++    ld.color = kleur
++    lo = bpy.data.objects.new(naam, ld)
++    sc.collection.objects.link(lo)
++    if soort == 'SUN':
++        ld.angle = math.radians(hoek)
++        lo.rotation_euler = (-richting).to_track_quat('-Z', 'Y').to_euler()
++    else:
++        ld.shape = 'RECTANGLE'
++        ld.size = grootte
++        ld.size_y = grootte
++        lo.location = pos
++        lo.rotation_euler = (Vector((0, 0, 0.08)) - pos).to_track_quat('-Z', 'Y').to_euler()
++    return lo
++
++
++sc.render.engine = 'CYCLES'
++pref = bpy.context.preferences.addons['cycles'].preferences
++pref.compute_device_type = 'CUDA'
++pref.get_devices()
++for dv in pref.devices:
++    dv.use = dv.type == 'CUDA'
++sc.cycles.device = 'GPU'
++sc.cycles.use_denoising = True
++sc.cycles.max_bounces = 4
++sc.cycles.diffuse_bounces = 2
++sc.cycles.glossy_bounces = 2
++sc.cycles.transmission_bounces = 2
++sc.render.film_transparent = True
++sc.view_settings.view_transform = 'Standard'
++sc.view_settings.look = 'None'
++sc.render.image_settings.file_format = 'PNG'
++sc.render.image_settings.color_mode = 'RGBA'
++sc.render.image_settings.color_depth = '16'
++
++w = bpy.data.worlds.new('w')
++sc.world = w
++try:
++    w.use_nodes = True
++except Exception:
++    pass
++WN, WL = w.node_tree.nodes, w.node_tree.links
++bg = next(n for n in WN if n.type == 'BACKGROUND')
++wco = WN.new('ShaderNodeTexCoord')
++wsep = WN.new('ShaderNodeSeparateXYZ')
++WL.new(wco.outputs['Generated'], wsep.inputs['Vector'])
++wz = WN.new('ShaderNodeMapRange')
++wz.inputs['From Min'].default_value = -0.05
++wz.inputs['From Max'].default_value = 0.5
++WL.new(wsep.outputs['Z'], wz.inputs['Value'])
++wramp = WN.new('ShaderNodeValToRGB')
++wramp.color_ramp.elements[0].color = (0.16, 0.10, 0.09, 1)
++wramp.color_ramp.elements[1].color = (0.012, 0.013, 0.018, 1)
++wramp.color_ramp.elements.new(0.3).color = (0.05, 0.045, 0.05, 1)
++WL.new(wz.outputs['Result'], wramp.inputs['Fac'])
++WL.new(wramp.outputs['Color'], bg.inputs['Color'])
++wsterk = bg.inputs['Strength']
++
++cd = bpy.data.cameras.new('cam')
++cd.type = 'ORTHO'
++cam = bpy.data.objects.new('cam', cd)
++sc.collection.objects.link(cam)
++sc.camera = cam
++
++L_SLEUTEL = licht('sleutel', 'SUN', SLEUTEL, 1.7, kleur=(1.0, 0.93, 0.85))
++L_VUL = licht('vul', 'SUN', Vector((0.4, -1.0, 0.25)).normalized(), 0.3, kleur=(0.75, 0.85, 1.0), hoek=30)
++L_RAND = licht('rand', 'SUN', Vector((1, 0.2, 0.75)).normalized(), 2.3, hoek=6)
++L_TOP = licht('top', 'SUN', TOP, 0.6, hoek=12)
++L_MAAN = licht('maan', 'SUN', Vector((1, 1, 0.2)).normalized(), 3.8, hoek=3)
++PAS_LICHT = {'basis': [L_SLEUTEL, L_VUL], 'gloed': [L_RAND, L_TOP], 'zon': [L_MAAN]}
++
++
++def zet_pas(obs, pas):
++    for ob in obs:
++        ob.data.materials[0] = MAT[ob['rol']][pas]
++    for p, ls in PAS_LICHT.items():
++        for l in ls:
++            l.hide_render = p != pas
++    wsterk.default_value = 0.6 if pas == 'basis' else 0.0
++    sc.cycles.max_bounces = 4 if pas == 'basis' else 0
++
++
++def richt(lo, v):
++    lo.rotation_euler = (-v).to_track_quat('-Z', 'Y').to_euler()
++
++
++UP = Vector((0, math.sin(EL), math.cos(EL)))
++DIR = Vector((0, math.cos(EL), -math.sin(EL)))
++
++info, ankers_uit = {}, {}
++GROEPEN = [n for n in ('links', 'rechts', 'ver')
++           if not os.environ.get('ROTS') or n in os.environ['ROTS'].split(',')]
++for naam in GROEPEN:
++    for o in list(sc.objects):
++        if o.type == 'MESH':
++            bpy.data.objects.remove(o, do_unlink=True)
++    obs, ankers = partij(naam, PARTIJEN[naam])
++    dg = bpy.context.evaluated_depsgraph_get()
++    pts = []
++    for ob in obs:
++        ev = ob.evaluated_get(dg)
++        pts += [ev.matrix_world @ v.co for v in ev.data.vertices]
++    us = [p.x for p in pts]
++    vs = [p.dot(UP) for p in pts]
++    marge = 0.004
++    u0, u1 = min(us) - marge, max(us) + marge
++    v0, v1 = VOET, max(vs) + marge
++    H = HOOGTE_PX if naam != 'ver' else max(200, HOOGTE_PX // 2)
++    bh = v1 - v0
++    Wpx = int(round(H * (u1 - u0) / bh))
++    bw = Wpx * bh / H
++    uc = (u0 + u1) / 2
++    u0, u1 = uc - bw / 2, uc + bw / 2
++    sc.render.resolution_y = H
++    sc.render.resolution_x = Wpx
++    sc.render.resolution_percentage = 100
++    cd.ortho_scale = max(bw, bh)
++    vc = (v0 + v1) / 2
++    cam.location = Vector((uc, 0, 0)) + UP * vc - DIR * 1.0
++    cam.rotation_euler = DIR.to_track_quat('-Z', 'Y').to_euler()
++    info[naam] = {'breedte_m': bw, 'hoogte_m': bh, 'voet_m': VOET, 'px': [Wpx, H]}
++
++    def uv(p):
++        return [round((p.x - u0) / bw, 4), round((p.dot(UP) - v0) / bh, 4)]
++
++    ankers_uit[naam] = []
++    for an in ankers:
++        bu = [uv(p) for p in an['blad']]
++        ankers_uit[naam].append({
++            'kruin_uv': uv(an['kruin']),
++            'bladen_uv_box': [min(b[0] for b in bu), min(b[1] for b in bu),
++                              max(b[0] for b in bu), max(b[1] for b in bu)],
++        })
++    rots_u = [((p.x - u0) / bw) for ob in obs if ob['rol'] == 'R'
++              for p in [ob.matrix_world @ v.co for v in ob.data.vertices]]
++    rots_v = [((p.dot(UP) - v0) / bh) for ob in obs if ob['rol'] == 'R'
++              for p in [ob.matrix_world @ v.co for v in ob.data.vertices]]
++    ankers_uit[naam].append({'rotsen_uv_box': [round(min(rots_u), 4), 0.0, round(max(rots_u), 4),
++                                               round(max(rots_v), 4)],
++                             'waterlijn_v': round(-VOET / bh, 4)})
++
++    richt(L_RAND, rand_licht(naam))
++    richt(L_MAAN, maan(naam))
++    richt(L_TOP, top_licht(naam))
++    for pas, smp in (('basis', SAMPLES), ('gloed', max(32, SAMPLES * 2 // 3)), ('zon', max(32, SAMPLES * 2 // 3))):
++        zet_pas(obs, pas)
++        sc.cycles.samples = smp
++        sc.render.filepath = os.path.join(UIT, f'rots-{naam}-{pas}.png')
++        bpy.ops.render.render(write_still=True)
++
++with open(os.path.join(UIT, 'rotsen.json'), 'w') as fh:
++    json.dump(info, fh, indent=1)
++with open(os.path.join(UIT, 'decor-info.json'), 'w') as fh:
++    json.dump(ankers_uit, fh, indent=1)
++print('DECOR', json.dumps(info))
++print('ANKERS', json.dumps(ankers_uit))
+diff --git a/obsidian brain/assets/visuals/aurelis-3d/blender/decor_render_v8.py b/obsidian brain/assets/visuals/aurelis-3d/blender/decor_render_v8.py
+new file mode 100644
+index 0000000..ce15017
+--- /dev/null
++++ b/obsidian brain/assets/visuals/aurelis-3d/blender/decor_render_v8.py	
+@@ -0,0 +1,1032 @@
++"""AURELIS DREMPEL decor v8 (17-12): kleur en textuur op palmen en rotsen.
++
++Serhat (17-12): "maak de palmbomen en de rotsen ook wat mooier in kleur en
++textuur". v7 las in de scène als bijna zwarte silhouetten met een oranje rand:
++een neutraal-grijs lichaam (albedo ~0,1) dat de site met 0,14 dimde.
++v8 houdt geometrie, zaden, camera en atlasindeling EXACT gelijk (zelfde
++silhouetten, zelfde rotsen-atlas.json) en geeft alleen materiaal:
++  rotsen  gelaagd sediment (banden met eigen kleur per laag, golvend, per kei
++          een eigen helling), breuknetwerk + laagvoegen, koele donkere spleten
++          (AO), stoffige bovenvlakken, natte donkere voet aan de waterlijn,
++          facetten blijven vlak (alleen een lichte bump in de barsten)
++  stam    warm bruingrijs, ringen per segment (donkere voeg, lichte bult),
++          vezels in de lengte, per segment een eigen toon
++  blad    diepgroen tot olijf per blad, lichter naar de punt, blaadjes
++          (schuine voegen vanaf de nerf), lichte middennerf, bruine bladvoet;
++          in de basispas schijnt de maan door de bladeren (lichtkoppeling)
++De gloed- en zonpas krijgen dezelfde textuur als lichtmodulatie (barsten,
++lagen, ringen en blaadjes tekenen ook in het randlicht), de bladeren zijn in
++de zonpas doorschijnender.
++Aanbevolen in rocks.js: zie het eindrapport (ROCK_STYLE body ~0,4).
++
++  blender -b --factory-startup --python decor_render_v8.py -- <uitmap> [hoogte_px] [samples]
++
++--- oorspronkelijke kop (v7) ---
++AURELIS DREMPEL decor v1 (16-12): low-poly palmen + facetrotsen, in Cycles.
++
++Vervangt de kristalpartijen van rocks_render.py v4. Serhat (16-12): "vervang die
++kristallen rotsen door palmbomen zoals de andere foto's, met zo'n soort rotsen;
++behoud het water; kijk eerder naar foto 1". Foto 1 = facet-stijl: platte
++facetten, gesegmenteerde gebogen stam, brede gevouwen bladeren met tanden,
++grote hoekige keien die IN het water staan (voet onder de waterlijn).
++
++Zelfde contract als rocks_render.py, zodat rotsen_pak.py en rocks.js blijven
++werken: orthografische camera 4,5 graden omlaag, maten in meter, kaartonderkant
++op voet_m = -0.012 (waterlijn op v = -voet/h), drie passen per partij:
++  basis  RGBA, donker neutraal lichaam, per facet licht wisselend albedo;
++         sleutel linksboven (laag), koele vulling, lage omgeving
++  gloed  grijs, randlicht: strijklicht van de binnenzijde schuin voor + licht
++         van boven (de site kleurt dit in de colorway, zoals de 3 bordvarianten)
++  zon    grijs, tegenlicht van de lage maan achter het midden (richting de
++         armband), bladeren licht doorschijnend
++Uitvoer: rots-<naam>-<pas>.png + rotsen.json (+ decor-info.json met ankers).
++
++  blender -b --factory-startup --python decor_render.py -- <uitmap> [hoogte_px] [samples]
++  (omgeving ROTS=links,rechts,ver beperkt de partijen; de verre partij rendert
++  op de halve hoogte)
++"""
++import bpy, bmesh, math, random, sys, os, json
++from mathutils import Vector, Matrix, Quaternion
++
++a = sys.argv[sys.argv.index('--') + 1:]
++UIT = os.path.abspath(a[0])
++os.makedirs(UIT, exist_ok=True)
++HOOGTE_PX = int(a[1]) if len(a) > 1 else 1400
++SAMPLES = int(a[2]) if len(a) > 2 else 96
++
++bpy.ops.wm.read_factory_settings(use_empty=True)
++sc = bpy.context.scene
++
++# Blender: X rechts, Y van de camera af, Z omhoog. Waterlijn z = 0.
++EL = math.radians(4.5)
++VOET = -0.012                 # kaartonderkant (m), zoals v4
++GROND = -0.045                # keien lopen tot hier door: het water snijdt ze
++Z = Vector((0, 0, 1))
++
++# lichtrichtingen (richting NAAR het licht)
++SLEUTEL = Vector((-0.78, -0.18, 0.6)).normalized()        # basis: linksboven, iets voor
++# binnenzijde = naar de armband: links +x, rechts -x; ver staat ongespiegeld links
++BINNEN = {'links': 1.0, 'rechts': -1.0, 'ver': 1.0}
++
++
++def maan(naam):
++    s = BINNEN[naam]
++    if naam == 'ver':
++        return Vector((0.35 * s, 1.0, 0.12)).normalized()
++    return Vector((0.9 * s, 0.55, 0.28)).normalized()
++
++
++def rand_licht(naam):
++    s = BINNEN[naam]
++    return Vector((1.0 * s, 0.15, 0.5)).normalized()
++
++
++def top_licht(naam):
++    # van boven, iets voor en iets van de binnenzijde: bovenvlakken en
++    # schuine voor-bovenranden lichten op, zuivere voorvlakken blijven donker
++    return Vector((0.1 * BINNEN[naam], -0.05, 1.0)).normalized()
++
++
++TOP = top_licht('links')
++
++
++# ------------------------------------------------------------------ geometrie
++def snij(bm, co, no):
++    geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
++    bmesh.ops.bisect_plane(bm, geom=geom, plane_co=co, plane_no=no, clear_outer=True)
++    rand = [e for e in bm.edges if e.is_boundary]
++    if rand:
++        bmesh.ops.holes_fill(bm, edges=rand, sides=0)
++
++
++def kei_bm(rng, w, d, top, snedes=9, diepte=(0.12, 0.42), z0=GROND):
++    """Hoekige kei: een blok waarvan hoeken en randen met vlakke sneden zijn
++    afgeschuind: bovenranden, verticale hoeken (geen rechthoekige plattegrond)
++    en voorranden (geen vlakke rechthoekige voorkant)."""
++    bm = bmesh.new()
++    bmesh.ops.create_cube(bm, size=1.0)
++    h = top - z0
++    for v in bm.verts:
++        v.co.x *= w
++        v.co.y *= d
++        v.co.z = z0 + (v.co.z + 0.5) * h
++    c = Vector((0, 0, (top + z0) / 2))
++    maat = min(w, d, max(top, 0.01))
++    for _ in range(snedes):
++        r = rng.random()
++        if r < 0.4:      # bovenrand of bovenhoek
++            n = Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(0.5, 1.2)))
++        elif r < 0.75:   # verticale hoek
++            n = Vector((rng.choice((-1, 1)) * rng.uniform(0.5, 1), rng.choice((-1, 1)) * rng.uniform(0.5, 1),
++                        rng.uniform(-0.1, 0.3)))
++        else:            # voorrand (naar de camera) of achterrand
++            n = Vector((rng.uniform(-0.6, 0.6), rng.choice((-1, -1, 1)), rng.uniform(0.3, 0.9)))
++        n.normalize()
++        sup = max((v.co - c).dot(n) for v in bm.verts)
++        kopie = bm.copy()
++        snij(bm, c + n * (sup - rng.uniform(*diepte) * maat), n)
++        # geen schijven of naalden: de kei houdt zijn massa boven het water
++        boven = [v.co for v in bm.verts if v.co.z > 0.0] or [v.co for v in bm.verts]
++        bx = max(p.x for p in boven) - min(p.x for p in boven)
++        by = max(p.y for p in boven) - min(p.y for p in boven)
++        bz = max(p.z for p in bm.verts for p in [p.co])
++        if bx < 0.62 * w or by < 0.58 * d or bz < 0.8 * top:
++            bm.free()
++            bm = kopie
++        else:
++            kopie.free()
++    return bm
++
++
++def plaats(bm, x, y, rz=0.0, rx=0.0, ry=0.0, z=0.0):
++    M = (Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(rz), 4, 'Z')
++         @ Matrix.Rotation(math.radians(ry), 4, 'Y') @ Matrix.Rotation(math.radians(rx), 4, 'X'))
++    bmesh.ops.transform(bm, matrix=M, verts=bm.verts)
++    return bm
++
++
++def afschuin(bm, off):
++    bmesh.ops.bevel(bm, geom=bm.edges[:] + bm.verts[:], offset=off, offset_type='OFFSET',
++                    segments=1, profile=0.5, affect='EDGES', clamp_overlap=True)
++
++
++def splijt(bm, co, no, spleet=0.0028):
++    """Gebarsten kei (foto 1, grijze referentie): twee brokken met een smalle spleet."""
++    no = no.normalized()
++    bm2 = bm.copy()
++    snij(bm, co + no * spleet / 2, no)
++    snij(bm2, co - no * spleet / 2, -no)
++    return [bm, bm2]
++
++
++def bezier(p0, p1, p2, t):
++    return p0 * (1 - t) ** 2 + p1 * (2 * (1 - t) * t) + p2 * (t * t)
++
++
++def bezier_d(p0, p1, p2, t):
++    return (p1 - p0) * (2 * (1 - t)) + (p2 - p1) * (2 * t)
++
++
++def stam_bm(rng, p0, p1, p2, r0, r1, segs, zijden=7):
++    """Gesegmenteerde stam: elk segment wijkt naar boven toe licht uit en springt
++    dan terug, zodat de ringen als richels het licht vangen."""
++    bm = bmesh.new()
++    ref = Vector((0, 1, 0))
++    # (v8) textuurcoördinaten: sv = segmentcoördinaat (i + 0 onderaan het
++    # segment, i + 0,8 op de bult, i + 1 na de voeg), sc/ss = cos/sin rond de
++    # stam (geen naad), voor ringen en vezels. Geen rng-gebruik.
++    L_SV = bm.verts.layers.float.new('sv')
++    L_SC = bm.verts.layers.float.new('sc')
++    L_SS = bm.verts.layers.float.new('ss')
++
++    def ring(t, r, rot, sv=0.0):
++        c = bezier(p0, p1, p2, t)
++        T = bezier_d(p0, p1, p2, t).normalized()
++        B = T.cross(ref).normalized()
++        N = B.cross(T).normalized()
++        uit = []
++        for k in range(zijden):
++            h = rot + 2 * math.pi * k / zijden
++            v = bm.verts.new(c + (B * math.cos(h) + N * math.sin(h)) * r)
++            v[L_SV] = sv
++            v[L_SC] = math.cos(2 * math.pi * k / zijden)
++            v[L_SS] = math.sin(2 * math.pi * k / zijden)
++            uit.append(v)
++        return uit
++
++    lussen = []
++    rot = 0.0
++    for i in range(segs):
++        ta, tb = i / segs, (i + 1) / segs
++        ra, rb = r0 + (r1 - r0) * ta, r0 + (r1 - r0) * tb
++        rot += rng.uniform(-0.3, 0.3)
++        lussen.append(ring(ta, ra * 0.9, rot, sv=i + 0.0))
++        lussen.append(ring(tb - 0.2 / segs, rb * 1.07, rot + rng.uniform(-0.12, 0.12), sv=i + 0.8))
++    lussen.append(ring(1.0, r1 * 0.85, rot, sv=segs + 0.0))
++    for la, lb in zip(lussen, lussen[1:]):
++        for k in range(zijden):
++            bm.faces.new((la[k], la[(k + 1) % zijden], lb[(k + 1) % zijden], lb[k]))
++    bm.faces.new(list(reversed(lussen[0])))
++    bm.faces.new(lussen[-1])
++    return bm
++
++
++def kruin_bm(bm, c, r, rng):
++    """Donkere facetbol waar de bladeren uit komen."""
++    tmp = bmesh.new()
++    bmesh.ops.create_icosphere(tmp, subdivisions=1, radius=r)
++    for v in tmp.verts:
++        v.co.z *= 0.75
++        v.co += Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1))) * r * 0.12
++        v.co += c
++    me = bpy.data.meshes.new('tmp')
++    tmp.to_mesh(me)
++    tmp.free()
++    bm.from_mesh(me)
++    bpy.data.meshes.remove(me)
++
++
++def blad_bm(bm, o, az, el, L, W, buig, draai, segs=6, inkeping=0.66, vouw=0.5, tand=0.8, blad_toon=0.5):
++    """Breed gevouwen palmblad: middennerf als rug, randen hangen af (omgekeerde V),
++    zaagtand-rand (blaadjes die naar de punt wijzen), buigt onder zijn gewicht."""
++    d = Vector((math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el)))
++    ps, ds = [o.copy()], [d.copy()]
++    p = o.copy()
++    dt = 1.0 / segs
++    for k in range(segs):
++        t = (k + 0.5) * dt
++        h = d.cross(Z)
++        if h.length < 1e-4:
++            h = Vector((0, -1, 0))
++        h.normalize()
++        d = (Quaternion(h, -buig * dt * (0.45 + 1.3 * t)) @ d).normalized()
++        p = p + d * (L * dt)
++        ps.append(p.copy())
++        ds.append(d.copy())
++
++    def frame(i_f):
++        i0 = min(int(i_f), segs - 1)
++        f = i_f - i0
++        pp = ps[i0].lerp(ps[i0 + 1], f)
++        dd = ds[i0].lerp(ds[i0 + 1], f).normalized()
++        S = dd.cross(Z)
++        if S.length < 1e-4:
++            S = Vector((1, 0, 0))
++        S.normalize()
++        U = S.cross(dd).normalized()
++        q = Quaternion(dd, draai * (i_f / segs))
++        return pp, q @ S, q @ U
++
++    def breedte(t):
++        if t >= 1.0:
++            return 0.0
++        return W * max(0.1, math.sin(math.pi * t ** 0.78)) ** 0.75
++
++    def rand(i_f, w, s):
++        pp, S, U = frame(i_f)
++        return pp + (S * (s * math.cos(vouw)) - U * math.sin(vouw)) * w
++
++    # (v8) bladcoördinaten: bt langs het blad (0 voet, 1 punt), bs dwars
++    # (0 nerf, +-1 tandpunt), bf een vaste toon per blad
++    L_BT = bm.verts.layers.float.get('bt')
++    L_BS = bm.verts.layers.float.get('bs')
++    L_BF = bm.verts.layers.float.get('bf')
++
++    def nv(co, t, s_):
++        v = bm.verts.new(co)
++        if L_BT is not None:
++            v[L_BT] = t
++            v[L_BS] = s_
++            v[L_BF] = blad_toon
++        return v
++
++    M = [nv(ps[i], i / segs, 0.0) for i in range(segs + 1)]
++    for s in (1, -1):
++        N = []
++        for i in range(segs + 1):
++            t = i / segs
++            w = breedte(t) * (inkeping if i > 0 else 0.6)
++            N.append(M[i] if w < 1e-5 else nv(rand(i, w, s), t, s * (inkeping if i > 0 else 0.6)))
++        T = [nv(rand(k + tand, breedte((k + tand) / segs), s), (k + tand) / segs, s * 1.0) for k in range(segs)]
++        for k in range(segs):
++            tri = [(M[k], N[k], T[k]), (M[k], T[k], M[k + 1]), (M[k + 1], T[k], N[k + 1])]
++            for f in tri:
++                if len(set(f)) == 3:
++                    try:
++                        bm.faces.new(f if s > 0 else tuple(reversed(f)))
++                    except ValueError:
++                        pass
++    return ps
++
++
++def palm(rng, naam, p0, p1, p2, r0, r1, segs, bladen, L, W, kruin_r):
++    """Stam + kruin + bladen. bladen: (az, el, lengtefactor, buiging, draai) in graden/rad."""
++    st = stam_bm(rng, p0, p1, p2, r0, r1, segs)
++    bl = bmesh.new()
++    T = bezier_d(p0, p1, p2, 1.0).normalized()
++    c = p2 + T * kruin_r * 0.3
++    kruin_bm(bl, c, kruin_r, rng)
++    # (v8) lagen na de kruin (from_mesh), vóór de bladen; bkr = 1 op de kruin.
++    # Eigen rng voor de bladtoon: de hoofd-rng (vorm) blijft exact gelijk.
++    L_BKR = bl.verts.layers.float.new('bkr')
++    for v in bl.verts:
++        v[L_BKR] = 1.0
++    for nm in ('bt', 'bs', 'bf'):
++        bl.verts.layers.float.new(nm)
++    toon_rng = random.Random(int(abs(p0.x) * 1e5) + 7 * len(bladen) + segs)
++    uiteinden = []
++    for az, el, lf, buig, draai in bladen:
++        az = math.radians(az + rng.uniform(-6, 6))
++        el = math.radians(el + rng.uniform(-5, 5))
++        o = c + Vector((math.cos(az), math.sin(az), 0.15)) * kruin_r * 0.6
++        ps = blad_bm(bl, o, az, el, L * lf, W * (0.85 + 0.3 * rng.random()) * (0.75 + 0.25 * lf),
++                     buig, draai + rng.uniform(-0.25, 0.25), segs=6 if lf > 0.6 else 4,
++                     blad_toon=toon_rng.random())
++        uiteinden += ps
++    return st, bl, c, uiteinden
++
++
++# ------------------------------------------------------------------ partijen
++# kei: (x, y, breedte, diepte, top, rz, rx, ry, snedes, zaad, splijt-normaal of None)
++# bladen: (azimut vanaf +x naar achter, elevatie, lengte, buiging rad, draai rad)
++BLADEN_GROOT = [
++    (166, 50, 1.0, 1.9, 0.25), (14, 46, 1.05, 1.95, -0.25), (-8, 14, 1.0, 1.45, 0.3),
++    (194, 10, 0.95, 1.45, -0.3), (64, 30, 0.9, 1.6, 0.1), (118, 33, 0.88, 1.6, -0.1),
++    (292, 22, 0.8, 1.5, 0.2), (242, 24, 0.8, 1.5, -0.2),
++]
++
++
++def spiegel_bladen(bl):
++    return [(180 - az, el, lf, b, -dr) for az, el, lf, b, dr in bl]
++
++
++KLEIN = [(178, 32, 1.0, 1.7, 0.1), (4, 34, 1.0, 1.7, -0.1), (95, 42, 0.9, 1.5, 0.0),
++         (240, 18, 0.85, 1.4, 0.1), (305, 20, 0.85, 1.4, 0.0)]
++
++PARTIJEN = {
++    # links: hoge palm die naar binnen (+x) leunt, kruin boven de stapel, en
++    # een grote gebarsten kei met een schuine plaat rechts en een lage plaat voor
++    'links': dict(
++        keien=[(-0.046, 0.022, 0.158, 0.115, 0.165, 24, 0, -5, 15, 11, Vector((-0.75, -0.35, 0.4))),
++               (0.066, -0.01, 0.118, 0.085, 0.066, -28, 0, 7, 14, 12, None),
++               (-0.118, -0.054, 0.16, 0.058, 0.022, 8, 0, 2, 11, 13, None),
++               (0.142, -0.026, 0.052, 0.042, 0.024, 35, 0, 0, 10, 14, None),
++               (-0.142, 0.054, 0.085, 0.075, 0.092, -30, 0, 0, 13, 15, None)],
++        palmen=[dict(p0=(-0.152, 0.085, GROND), p1=(-0.146, 0.085, 0.18), p2=(-0.07, 0.062, 0.322),
++                     r0=0.0125, r1=0.0084, segs=12, bladen=BLADEN_GROOT, L=0.2, W=0.028, kruin=0.014)],
++        zaad=101),
++    # rechts: palm die naar links (binnen) leunt, lagere stapel links van de stam
++    'rechts': dict(
++        keien=[(0.012, 0.016, 0.112, 0.092, 0.104, -26, 0, 4, 15, 26, None),
++               (0.094, -0.022, 0.098, 0.078, 0.062, 30, 0, -7, 14, 22, None),
++               (-0.072, -0.036, 0.112, 0.058, 0.028, -10, 0, 3, 11, 23, None),
++               (-0.142, -0.04, 0.045, 0.036, 0.013, 30, 0, 0, 9, 24, None),
++               (0.142, 0.036, 0.065, 0.058, 0.04, 28, 0, 0, 12, 25, None)],
++        palmen=[dict(p0=(0.124, 0.075, GROND), p1=(0.13, 0.075, 0.16), p2=(0.062, 0.056, 0.296),
++                     r0=0.0118, r1=0.008, segs=11, bladen=spiegel_bladen(BLADEN_GROOT), L=0.186,
++                     W=0.0265, kruin=0.0132)],
++        zaad=201),
++    # ver: laag rotseilandje met drie kleine palmen (staat in de mist)
++    'ver': dict(
++        keien=[(-0.165, 0.0, 0.07, 0.04, 0.012, 25, 0, 0, 10, 31, None),
++               (-0.105, 0.012, 0.085, 0.05, 0.030, -22, 0, 4, 11, 32, None),
++               (-0.040, 0.018, 0.095, 0.055, 0.046, 18, 0, -3, 13, 33, None),
++               (0.030, 0.010, 0.085, 0.05, 0.034, -24, 0, 2, 12, 34, None),
++               (0.095, 0.0, 0.075, 0.045, 0.020, 30, 0, 0, 11, 35, None),
++               (0.160, -0.004, 0.07, 0.04, 0.011, -28, 0, 0, 10, 36, None)],
++        palmen=[dict(p0=(-0.062, 0.035, 0.0), p1=(-0.066, 0.035, 0.05), p2=(-0.08, 0.035, 0.094),
++                     r0=0.0034, r1=0.0024, segs=8, bladen=KLEIN, L=0.044, W=0.0068, kruin=0.004),
++                dict(p0=(-0.022, 0.04, 0.0), p1=(-0.018, 0.04, 0.06), p2=(0.008, 0.04, 0.112),
++                     r0=0.0036, r1=0.0025, segs=9, bladen=spiegel_bladen(KLEIN), L=0.048, W=0.0072, kruin=0.0042),
++                dict(p0=(0.066, 0.03, 0.0), p1=(0.07, 0.03, 0.04), p2=(0.094, 0.03, 0.075),
++                     r0=0.003, r1=0.0021, segs=7, bladen=KLEIN, L=0.038, W=0.006, kruin=0.0035)],
++        zaad=301),
++}
++
++
++# ------------------------------------------------------------------ materialen (v8)
++# Alle kleuren lineair. De basispas draagt nu de kleur; rocks.js dimt hem met
++# uDecorBody (~0,4). De gloed- en zonpas blijven grijze lichtmaten, maar met
++# dezelfde textuur als modulatie (mod), zodat barsten, lagen, ringen en
++# blaadjes ook in het randlicht tekenen.
++class NB:
++    """Kleine node-bouwer."""
++
++    def __init__(self, m):
++        self.nt = m.node_tree
++        self.N, self.L = self.nt.nodes, self.nt.links
++
++    def zet(self, sock, v):
++        if isinstance(v, bpy.types.NodeSocket):
++            self.L.new(v, sock)
++        elif isinstance(v, (tuple, list)) and sock.type == 'RGBA' and len(v) == 3:
++            sock.default_value = (*v, 1.0)
++        else:
++            sock.default_value = v
++
++    def math(self, op, a, b=None, c=None, clamp=False):
++        n = self.N.new('ShaderNodeMath')
++        n.operation = op
++        n.use_clamp = clamp
++        self.zet(n.inputs[0], a)
++        if b is not None:
++            self.zet(n.inputs[1], b)
++        if c is not None:
++            self.zet(n.inputs[2], c)
++        return n.outputs[0]
++
++    def add(self, a, b): return self.math('ADD', a, b)
++    def mul(self, a, b): return self.math('MULTIPLY', a, b)
++    def sub(self, a, b): return self.math('SUBTRACT', a, b)
++
++    def mad(self, a, b, c):
++        return self.math('MULTIPLY_ADD', a, b, c)
++
++    def ss(self, v, a, b, t0=0.0, t1=1.0):
++        """smoothstep(a, b, v) naar [t0, t1]"""
++        n = self.N.new('ShaderNodeMapRange')
++        n.interpolation_type = 'SMOOTHSTEP'
++        n.clamp = True
++        self.zet(n.inputs['Value'], v)
++        n.inputs['From Min'].default_value = a
++        n.inputs['From Max'].default_value = b
++        n.inputs['To Min'].default_value = t0
++        n.inputs['To Max'].default_value = t1
++        return n.outputs['Result']
++
++    def lin(self, v, a, b, t0=0.0, t1=1.0, clamp=True):
++        n = self.N.new('ShaderNodeMapRange')
++        n.clamp = clamp
++        self.zet(n.inputs['Value'], v)
++        n.inputs['From Min'].default_value = a
++        n.inputs['From Max'].default_value = b
++        n.inputs['To Min'].default_value = t0
++        n.inputs['To Max'].default_value = t1
++        return n.outputs['Result']
++
++    def mix(self, fac, a, b, blend='MIX'):
++        n = self.N.new('ShaderNodeMix')
++        n.data_type = 'RGBA'
++        n.blend_type = blend
++        n.clamp_result = False
++        self.zet(n.inputs[0], fac)
++        self.zet(n.inputs[6], a)
++        self.zet(n.inputs[7], b)
++        return n.outputs[2]
++
++    def cmul(self, a, b):
++        return self.mix(1.0, a, b, 'MULTIPLY')
++
++    def rgb(self, c):
++        n = self.N.new('ShaderNodeRGB')
++        n.outputs[0].default_value = (*c, 1.0)
++        return n.outputs[0]
++
++    def grijs(self, v):
++        n = self.N.new('ShaderNodeCombineColor')
++        for i in range(3):
++            self.zet(n.inputs[i], v)
++        return n.outputs[0]
++
++    def geo(self, naam):
++        if not hasattr(self, '_geo'):
++            self._geo = self.N.new('ShaderNodeNewGeometry')
++        return self._geo.outputs[naam]
++
++    def xyz(self, v):
++        n = self.N.new('ShaderNodeSeparateXYZ')
++        self.zet(n.inputs[0], v)
++        return n.outputs['X'], n.outputs['Y'], n.outputs['Z']
++
++    def vec(self, x, y, z):
++        n = self.N.new('ShaderNodeCombineXYZ')
++        for i, v in enumerate((x, y, z)):
++            self.zet(n.inputs[i], v)
++        return n.outputs[0]
++
++    def vop(self, op, a, b=None, s=None):
++        n = self.N.new('ShaderNodeVectorMath')
++        n.operation = op
++        self.zet(n.inputs[0], a)
++        if b is not None:
++            self.zet(n.inputs[1], b)
++        if s is not None:
++            self.zet(n.inputs['Scale'], s)
++        return n.outputs['Vector']
++
++    def attr(self, naam, soort='GEOMETRY', uit='Fac'):
++        n = self.N.new('ShaderNodeAttribute')
++        n.attribute_type = soort
++        n.attribute_name = naam
++        return n.outputs[uit]
++
++    def ruis(self, v, schaal, detail=2.0, ruw=0.5, vervorm=0.0, uit='Factor'):
++        n = self.N.new('ShaderNodeTexNoise')
++        n.noise_dimensions = '3D'
++        self.zet(n.inputs['Vector'], v)
++        n.inputs['Scale'].default_value = schaal
++        n.inputs['Detail'].default_value = detail
++        n.inputs['Roughness'].default_value = ruw
++        n.inputs['Distortion'].default_value = vervorm
++        return n.outputs[uit]
++
++    def wit(self, w):
++        n = self.N.new('ShaderNodeTexWhiteNoise')
++        n.noise_dimensions = '1D'
++        self.zet(n.inputs['W'], w)
++        return n.outputs['Value']
++
++    def voronoi_rand(self, v, schaal):
++        n = self.N.new('ShaderNodeTexVoronoi')
++        n.voronoi_dimensions = '3D'
++        n.feature = 'DISTANCE_TO_EDGE'
++        self.zet(n.inputs['Vector'], v)
++        n.inputs['Scale'].default_value = schaal
++        n.inputs['Randomness'].default_value = 1.0
++        return n.outputs['Distance']
++
++    def ramp(self, v, stops):
++        n = self.N.new('ShaderNodeValToRGB')
++        cr = n.color_ramp
++        cr.interpolation = 'LINEAR'
++        el = cr.elements
++        while len(el) < len(stops):
++            el.new(0.5)
++        for e, (p, c) in zip(el, stops):
++            e.position = p
++            e.color = (*c, 1.0)
++        self.zet(n.inputs[0], v)
++        return n.outputs['Color']
++
++    def bump(self, h, sterkte, afstand):
++        n = self.N.new('ShaderNodeBump')
++        n.inputs['Strength'].default_value = sterkte
++        n.inputs['Distance'].default_value = afstand
++        self.zet(n.inputs['Height'], h)
++        return n.outputs['Normal']
++
++    def ao(self, afstand):
++        n = self.N.new('ShaderNodeAmbientOcclusion')
++        n.samples = 16
++        n.inputs['Distance'].default_value = afstand
++        return n.outputs['AO']
++
++    def uit(self):
++        return next(n for n in self.N if n.type == 'OUTPUT_MATERIAL')
++
++
++def lum3(c):
++    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
++
++
++# --- rots -------------------------------------------------------------------
++def rots_tex(nb, basis=True):
++    """Gelaagd, gebarsten gesteente. Geeft kleur, ruwheid, mod (lichtmodulatie
++    voor gloed/zon), bump-hoogte."""
++    P = nb.geo('Position')
++    px, py, pz = nb.xyz(P)
++    # lagen: horizontale banden met per kei een eigen helling, golvend
++    k1 = nb.attr('kantel', 'OBJECT')
++    k2 = nb.attr('kantel2', 'OBJECT')
++    zt = nb.add(nb.add(pz, nb.mul(px, k1)), nb.mul(py, k2))
++    golf = nb.ruis(P, 22.0, detail=3.0, ruw=0.55)
++    zw = nb.mad(nb.sub(golf, 0.5), 0.014, zt)
++    # twee bandreeksen: dikke lagen (~24 mm) en fijne laminae (~8 mm)
++    zA = nb.math('DIVIDE', zw, 0.024)
++    zB = nb.math('DIVIDE', nb.add(zw, 0.0031), 0.0085)
++    rA = nb.wit(nb.math('FLOOR', zA))
++    rB = nb.wit(nb.add(nb.math('FLOOR', zB), 17.0))
++    band = nb.mad(rA, 0.62, nb.mul(rB, 0.38))
++    steen = nb.ramp(band, [
++        (0.00, (0.110, 0.080, 0.058)),    # omber
++        (0.20, (0.190, 0.148, 0.110)),    # warm bruingrijs
++        (0.42, (0.260, 0.215, 0.168)),    # zandgrijs
++        (0.58, (0.200, 0.180, 0.158)),    # greige
++        (0.75, (0.150, 0.135, 0.122)),    # donker grijsbruin
++        (0.90, (0.280, 0.190, 0.110)),    # oker
++        (1.00, (0.220, 0.120, 0.075)),    # roestrood
++    ])
++    # laagvoegen: donkere lijnen op een deel van de dikke laaggrenzen
++    fA = nb.math('FRACT', zA)
++    voeg_d = nb.mul(nb.math('MINIMUM', fA, nb.sub(1.0, fA)), 0.024)    # m tot de voeg
++    voeg = nb.sub(1.0, nb.ss(voeg_d, 0.0004, 0.0016))
++    voeg_m = nb.ss(nb.ruis(P, 9.0, detail=2.0), 0.42, 0.58)
++    voeg = nb.mul(voeg, voeg_m)
++    # breuken: diaklazen (overwegend verticale voegen: voronoi in de hoogte
++    # uitgerekt, cel ~5 x 18 cm), deels zichtbaar, plus zeldzame haarscheuren
++    warp = nb.ruis(P, 30.0, detail=2.0, uit='Color')
++    Pw = nb.vop('ADD', P, nb.vop('SCALE', nb.vop('SUBTRACT', warp, (0.5, 0.5, 0.5)), s=0.01))
++    Pj = nb.vop('MULTIPLY', Pw, (1.0, 1.0, 0.28))
++    d1 = nb.voronoi_rand(Pj, 20.0)
++    c1 = nb.sub(1.0, nb.ss(d1, 0.006, 0.036))
++    m1 = nb.ss(nb.ruis(P, 7.0, detail=2.0), 0.42, 0.56)
++    d2 = nb.voronoi_rand(Pw, 55.0)
++    c2 = nb.sub(1.0, nb.ss(d2, 0.006, 0.04))
++    m2 = nb.ss(nb.ruis(nb.vop('ADD', P, (3.1, 1.7, 0.4)), 9.0, detail=2.0), 0.58, 0.7)
++    barst = nb.math('MAXIMUM', nb.mul(c1, m1), nb.mul(nb.mul(c2, m2), 0.4))
++    barst = nb.math('MAXIMUM', barst, nb.mul(voeg, 0.75))
++    # vlekken en korrel
++    vlek = nb.ruis(P, 48.0, detail=4.0, ruw=0.6)
++    korrel = nb.ruis(P, 420.0, detail=1.0)
++    helder = nb.mul(nb.lin(vlek, 0.25, 0.75, 0.78, 1.18), nb.lin(korrel, 0.3, 0.7, 0.9, 1.08))
++    # facet: elk vlak een fractie eigen toon (zoals v7) en een zweem koeler
++    fa = nb.attr('facet')
++    fmul = nb.lin(fa, 0.0, 1.0, 0.84, 1.16)
++    helder = nb.mul(helder, fmul)
++    # natte voet: donker, iets verzadigder, glanzender; rafelige natlijn
++    natrand = nb.mad(nb.ruis(nb.vec(nb.mul(px, 60.0), 0.0, 0.0), 1.0, detail=2.0), 0.012, 0.004)
++    nat = nb.sub(1.0, nb.ss(nb.sub(pz, natrand), -0.002, 0.006))
++    # bovenvlakken: stoffig en verweerd, iets lichter en warmer
++    nx, ny, nz = nb.xyz(nb.geo('Normal'))
++    boven = nb.ss(nz, 0.5, 0.95)
++    mod_basis = nb.mul(nb.mul(nb.sub(1.0, nb.mul(barst, 0.72)), nb.lin(band, 0.0, 1.0, 0.82, 1.16)),
++                       nb.sub(1.0, nb.mul(nat, 0.35)))
++    h = nb.add(nb.mul(barst, -1.0), nb.mul(vlek, 0.35))
++    h = nb.add(h, nb.mul(korrel, 0.12))
++    uit = {'mod': nb.mul(mod_basis, nb.lin(vlek, 0.25, 0.75, 0.9, 1.08)), 'h': h, 'nat': nat}
++    if not basis:
++        return uit
++    col = nb.cmul(steen, nb.grijs(helder))
++    col = nb.mix(nb.mul(fa, 0.22), col, nb.cmul(col, (0.86, 0.95, 1.1)))
++    col = nb.mix(nb.mul(boven, 0.45), col, nb.cmul(col, (1.32, 1.24, 1.12)))
++    # spleten (AO): koel en donker
++    holte = nb.sub(1.0, nb.ao(0.03))
++    col = nb.mix(nb.ss(holte, 0.25, 0.9, 0.0, 0.75), col, (0.026, 0.028, 0.036))
++    # barsten: bijna zwart, koel
++    col = nb.mix(nb.mul(barst, 0.85), col, (0.018, 0.018, 0.022))
++    col = nb.mix(nat, col, nb.cmul(col, (0.40, 0.40, 0.38)))
++    uit['col'] = col
++    uit['ruw'] = nb.lin(nat, 0.0, 1.0, 0.72, 0.38)
++    return uit
++
++
++# --- stam -------------------------------------------------------------------
++def stam_tex(nb, basis=True):
++    sv = nb.attr('sv')
++    sc = nb.attr('sc')
++    ssn = nb.attr('ss')
++    loc = nb.math('FRACT', sv)
++    voeg = nb.ss(loc, 0.76, 0.86)                       # de ring (insnoering)
++    onder = nb.sub(1.0, nb.ss(loc, 0.0, 0.2))           # onder de vorige ring
++    bult = nb.mul(nb.ss(loc, 0.42, 0.76), nb.sub(1.0, voeg))
++    # vezels in de lengte: ruis op (cos, sin) rond de stam, traag langs sv
++    V = nb.vec(nb.mul(sc, 2.6), nb.mul(ssn, 2.6), nb.mul(sv, 0.22))
++    vezel = nb.ruis(V, 1.0, detail=5.0, ruw=0.62)
++    vezel2 = nb.ruis(nb.vec(nb.mul(sc, 7.0), nb.mul(ssn, 7.0), nb.mul(sv, 0.9)), 1.0, detail=3.0)
++    seg = nb.wit(nb.add(nb.math('FLOOR', sv), 3.0))     # eigen toon per segment
++    P = nb.geo('Position')
++    px, py, pz = nb.xyz(P)
++    nat = nb.sub(1.0, nb.ss(pz, 0.0, 0.016))
++    mod = nb.mul(nb.sub(1.0, nb.mul(voeg, 0.55)), nb.lin(vezel, 0.3, 0.7, 0.78, 1.12))
++    mod = nb.mul(mod, nb.sub(1.0, nb.mul(onder, 0.3)))
++    h = nb.add(nb.mul(vezel2, 0.6), nb.mul(voeg, -0.7))
++    uit = {'mod': mod, 'h': h}
++    if not basis:
++        return uit
++    stam = nb.ramp(seg, [(0.0, (0.088, 0.064, 0.046)), (0.5, (0.118, 0.090, 0.066)),
++                         (1.0, (0.135, 0.112, 0.090))])
++    col = nb.cmul(stam, nb.grijs(nb.mul(nb.lin(vezel, 0.25, 0.75, 0.68, 1.22), nb.lin(vezel2, 0.3, 0.7, 0.88, 1.1))))
++    col = nb.mix(nb.mul(bult, 0.62), col, (0.20, 0.178, 0.150))    # verweerde, grijze bult
++    col = nb.mix(nb.mul(onder, 0.55), col, nb.cmul(col, (0.5, 0.46, 0.42)))
++    col = nb.mix(nb.mul(voeg, 0.9), col, (0.026, 0.018, 0.013))   # donkere ringvoeg
++    col = nb.mix(nat, col, nb.cmul(col, (0.45, 0.45, 0.45)))
++    uit['col'] = col
++    uit['ruw'] = 0.78
++    return uit
++
++
++# --- blad -------------------------------------------------------------------
++def blad_tex(nb, basis=True):
++    bt = nb.attr('bt')
++    bs = nb.attr('bs')
++    bf = nb.attr('bf')
++    bkr = nb.attr('bkr')
++    a = nb.math('ABSOLUTE', bs)
++    # blaadjes: schuine voegen vanaf de nerf naar de punt (~3,5 per segment)
++    p = nb.mul(nb.sub(bt, nb.mul(a, 0.12)), 21.0)
++    lf = nb.math('FRACT', p)
++    voeg = nb.sub(1.0, nb.mul(nb.ss(lf, 0.0, 0.16), nb.sub(1.0, nb.ss(lf, 0.84, 1.0))))
++    voeg = nb.mul(voeg, nb.ss(a, 0.06, 0.2))           # niet op de nerf
++    ader = nb.mul(nb.sub(1.0, nb.ss(nb.math('ABSOLUTE', nb.sub(lf, 0.5)), 0.0, 0.1)), nb.ss(a, 0.1, 0.3))
++    blaadje = nb.wit(nb.add(nb.math('FLOOR', p), nb.mul(bf, 97.0)))
++    nerf = nb.sub(1.0, nb.ss(a, 0.025, 0.075))
++    mod = nb.mul(nb.sub(1.0, nb.mul(voeg, 0.5)), nb.lin(a, 0.0, 1.0, 0.92, 1.08))
++    mod = nb.mul(mod, nb.lin(blaadje, 0.0, 1.0, 0.9, 1.08))
++    h = nb.add(nb.mul(voeg, -0.8), nb.mul(ader, 0.25))
++    uit = {'mod': mod, 'h': h, 'voeg': voeg}
++    if not basis:
++        return uit
++    # per blad: jong diepgroen ... oud olijf
++    groen = nb.ramp(nb.mad(bf, 0.85, nb.mul(blaadje, 0.15)), [
++        (0.0, (0.006, 0.026, 0.012)), (0.35, (0.012, 0.042, 0.016)),
++        (0.65, (0.026, 0.050, 0.014)), (1.0, (0.052, 0.058, 0.016))])
++    # lichter naar de punt: de eigen tint van het blad, opgehaald
++    punt = nb.mix(0.5, nb.cmul(groen, (2.1, 2.0, 1.7)), (0.060, 0.096, 0.028))
++    col = nb.mix(nb.ss(bt, 0.28, 1.0, 0.0, 0.72), groen, punt)
++    # bladvoet: bruingeel (bladsteel)
++    col = nb.mix(nb.sub(1.0, nb.ss(bt, 0.04, 0.2)), col, (0.068, 0.050, 0.025))
++    # droge punt op de oudere bladen
++    droog = nb.mul(nb.ss(bt, 0.86, 1.0), nb.ss(bf, 0.55, 0.85))
++    col = nb.mix(nb.mul(droog, 0.6), col, (0.11, 0.085, 0.035))
++    # blaadjes iets lichter naar de rand, elk een eigen toon
++    col = nb.cmul(col, nb.grijs(nb.mul(nb.lin(a, 0.0, 1.0, 0.86, 1.12), nb.lin(blaadje, 0.0, 1.0, 0.85, 1.12))))
++    col = nb.mix(nb.mul(nerf, 0.65), col, (0.085, 0.085, 0.036))    # lichte middennerf
++    col = nb.mix(nb.mul(voeg, 0.7), col, nb.cmul(col, (0.28, 0.3, 0.26)))
++    # kruin: donker vezelig bruin
++    kr = nb.cmul(nb.rgb((0.050, 0.036, 0.024)),
++                 nb.grijs(nb.lin(nb.ruis(nb.geo('Position'), 900.0, detail=3.0), 0.3, 0.7, 0.6, 1.3)))
++    col = nb.mix(bkr, col, kr)
++    uit['col'] = col
++    uit['ruw'] = 0.5
++    # doorschijn-kleur (maan door het blad)
++    tr = nb.mix(nb.ss(bt, 0.2, 1.0), (0.05, 0.20, 0.03), (0.14, 0.30, 0.035))
++    tr = nb.cmul(tr, nb.grijs(nb.sub(1.0, nb.mul(voeg, 0.7))))
++    uit['tr'] = nb.mix(bkr, tr, (0.0, 0.0, 0.0))
++    return uit
++
++
++TEX = {'R': rots_tex, 'T': stam_tex, 'F': blad_tex}
++BUMP = {'R': (0.55, 0.0009), 'T': (0.45, 0.0005), 'F': (0.3, 0.0003)}
++DOORSCHIJN_BASIS = 0.3    # blad: aandeel doorschijnend in de basispas
++DOORSCHIJN_ZON = 0.24      # blad: in de zonpas (v7: 0,14)
++
++
++def mat_basis(rol):
++    m = bpy.data.materials.new(f'{rol}-basis')
++    m.use_nodes = True
++    nb = NB(m)
++    b = next(n for n in nb.N if n.type == 'BSDF_PRINCIPLED')
++    t = TEX[rol](nb, True)
++    nb.zet(b.inputs['Base Color'], t['col'])
++    nb.zet(b.inputs['Roughness'], t['ruw'])
++    b.inputs['Specular IOR Level'].default_value = 0.4 if rol != 'T' else 0.25
++    nrm = nb.bump(t['h'], *BUMP[rol])
++    nb.zet(b.inputs['Normal'], nrm)
++    if rol == 'F':
++        tr = nb.N.new('ShaderNodeBsdfTranslucent')
++        nb.zet(tr.inputs['Color'], t['tr'])
++        nb.zet(tr.inputs['Normal'], nrm)
++        mx = nb.N.new('ShaderNodeMixShader')
++        mx.inputs['Fac'].default_value = DOORSCHIJN_BASIS
++        nb.L.new(b.outputs['BSDF'], mx.inputs[1])
++        nb.L.new(tr.outputs['BSDF'], mx.inputs[2])
++        nb.L.new(mx.outputs['Shader'], nb.uit().inputs['Surface'])
++    return m
++
++
++def mat_gloed(rol):
++    """Gloedpas: een facet is aan of uit (toon), met een kwart gewone glooiing;
++    de textuur moduleert het randlicht."""
++    grootte, zacht, lam = (0.34, 0.08, 0.05) if rol == 'F' else (0.5, 0.1, 0.06)
++    m = bpy.data.materials.new(f'{rol}-gloed')
++    m.use_nodes = True
++    nb = NB(m)
++    for n in list(nb.N):
++        if n.type == 'BSDF_PRINCIPLED':
++            nb.N.remove(n)
++    t = TEX[rol](nb, False)
++    kleur = nb.grijs(nb.mul(t['mod'], 0.85 if rol != 'F' else 0.76))
++    nrm = nb.bump(t['h'], BUMP[rol][0] * 0.7, BUMP[rol][1])
++    to = nb.N.new('ShaderNodeBsdfToon')
++    to.component = 'DIFFUSE'
++    nb.zet(to.inputs['Color'], kleur)
++    to.inputs['Size'].default_value = grootte
++    to.inputs['Smooth'].default_value = zacht
++    nb.zet(to.inputs['Normal'], nrm)
++    d = nb.N.new('ShaderNodeBsdfDiffuse')
++    nb.zet(d.inputs['Color'], kleur)
++    nb.zet(d.inputs['Normal'], nrm)
++    mx = nb.N.new('ShaderNodeMixShader')
++    mx.inputs['Fac'].default_value = lam
++    nb.L.new(to.outputs['BSDF'], mx.inputs[1])
++    nb.L.new(d.outputs['BSDF'], mx.inputs[2])
++    nb.L.new(mx.outputs['Shader'], nb.uit().inputs['Surface'])
++    return m
++
++
++def mat_zon(rol):
++    m = bpy.data.materials.new(f'{rol}-zon')
++    m.use_nodes = True
++    nb = NB(m)
++    b = next(n for n in nb.N if n.type == 'BSDF_PRINCIPLED')
++    t = TEX[rol](nb, False)
++    fa = nb.attr('facet')
++    v = nb.mul(nb.mul(t['mod'], 0.8 if rol != 'T' else 0.75), nb.lin(fa, 0.0, 1.0, 0.92, 1.08))
++    nb.zet(b.inputs['Base Color'], nb.grijs(v))
++    b.inputs['Roughness'].default_value = 0.6
++    b.inputs['Specular IOR Level'].default_value = 0.25
++    nrm = nb.bump(t['h'], BUMP[rol][0] * 0.7, BUMP[rol][1])
++    nb.zet(b.inputs['Normal'], nrm)
++    if rol == 'F':
++        tr = nb.N.new('ShaderNodeBsdfTranslucent')
++        nb.zet(tr.inputs['Color'], nb.grijs(nb.sub(1.0, nb.mul(t['voeg'], 0.6))))
++        nb.zet(tr.inputs['Normal'], nrm)
++        mx = nb.N.new('ShaderNodeMixShader')
++        mx.inputs['Fac'].default_value = DOORSCHIJN_ZON
++        nb.L.new(b.outputs['BSDF'], mx.inputs[1])
++        nb.L.new(tr.outputs['BSDF'], mx.inputs[2])
++        nb.L.new(mx.outputs['Shader'], nb.uit().inputs['Surface'])
++    return m
++
++
++MAT = {r: {'basis': mat_basis(r), 'gloed': mat_gloed(r), 'zon': mat_zon(r)} for r in ('R', 'T', 'F')}
++BLAD_COLL = bpy.data.collections.new('bladen-doorschijn')   # ontvangers van de maan in de basispas
++
++
++def object_uit(bm, naam, rol, rng):
++    lay = bm.loops.layers.float_color.new('facet')
++    for f in bm.faces:
++        r = rng.random()
++        for l in f.loops:
++            l[lay] = (r, r, r, 1.0)
++        f.smooth = False
++    me = bpy.data.meshes.new(naam)
++    bm.to_mesh(me)
++    bm.free()
++    ob = bpy.data.objects.new(naam, me)
++    sc.collection.objects.link(ob)
++    me.materials.append(MAT[rol]['basis'])
++    ob['rol'] = rol
++    return ob
++
++
++def partij(naam, spec):
++    rng = random.Random(spec['zaad'])
++    obs = []
++    for (x, y, w, d, top, rz, rx, ry, snedes, zaad, spl) in spec['keien']:
++        r2 = random.Random(zaad)
++        bm = kei_bm(r2, w, d, top, snedes)
++        delen = splijt(bm, Vector((w * 0.08, 0, top * 0.55)), spl) if spl is not None else [bm]
++        for j, dl in enumerate(delen):
++            if j == 1:
++                # het afgebroken brok zakt en kantelt een fractie
++                plaats(dl, 0, 0, rz=r2.uniform(-2, 2), ry=r2.uniform(-3, 3), z=-0.002)
++            plaats(dl, x, y, rz, rx, ry)
++            afschuin(dl, 0.0011 if top > 0.03 else 0.0006)
++            ob = object_uit(dl, f'{naam}-kei', 'R', r2)
++            # (v8) eigen laaghelling per kei (beide brokken van een gespleten
++            # kei delen hem); eigen rng, de vorm-rng blijft onaangeroerd
++            kr = random.Random(zaad * 7 + 3)
++            ob['kantel'] = kr.uniform(-0.28, 0.28)
++            ob['kantel2'] = kr.uniform(-0.2, 0.2)
++            obs.append(ob)
++    ankers = []
++    for p in spec['palmen']:
++        st, bl, c, ps = palm(rng, naam, Vector(p['p0']), Vector(p['p1']), Vector(p['p2']),
++                             p['r0'], p['r1'], p['segs'], p['bladen'], p['L'], p['W'], p['kruin'])
++        obs.append(object_uit(st, f'{naam}-stam', 'T', rng))
++        obs.append(object_uit(bl, f'{naam}-blad', 'F', rng))
++        BLAD_COLL.objects.link(obs[-1])
++        ankers.append({'kruin': c, 'voet': Vector(p['p0']), 'blad': ps})
++    return obs, ankers
++
++
++# ------------------------------------------------------------------ licht en wereld
++def licht(naam, soort, richting, energie, kleur=(1, 1, 1), hoek=4.0, pos=None, grootte=0.3):
++    ld = bpy.data.lights.new(naam, soort)
++    ld.energy = energie
++    ld.color = kleur
++    lo = bpy.data.objects.new(naam, ld)
++    sc.collection.objects.link(lo)
++    if soort == 'SUN':
++        ld.angle = math.radians(hoek)
++        lo.rotation_euler = (-richting).to_track_quat('-Z', 'Y').to_euler()
++    else:
++        ld.shape = 'RECTANGLE'
++        ld.size = grootte
++        ld.size_y = grootte
++        lo.location = pos
++        lo.rotation_euler = (Vector((0, 0, 0.08)) - pos).to_track_quat('-Z', 'Y').to_euler()
++    return lo
++
++
++sc.render.engine = 'CYCLES'
++pref = bpy.context.preferences.addons['cycles'].preferences
++pref.compute_device_type = 'CUDA'
++pref.get_devices()
++for dv in pref.devices:
++    dv.use = dv.type == 'CUDA'
++sc.cycles.device = 'GPU'
++sc.cycles.use_denoising = True
++sc.cycles.max_bounces = 4
++sc.cycles.diffuse_bounces = 2
++sc.cycles.glossy_bounces = 2
++sc.cycles.transmission_bounces = 2
++sc.render.film_transparent = True
++sc.view_settings.view_transform = 'Standard'
++sc.view_settings.look = 'None'
++sc.render.image_settings.file_format = 'PNG'
++sc.render.image_settings.color_mode = 'RGBA'
++sc.render.image_settings.color_depth = '16'
++
++w = bpy.data.worlds.new('w')
++sc.world = w
++try:
++    w.use_nodes = True
++except Exception:
++    pass
++WN, WL = w.node_tree.nodes, w.node_tree.links
++bg = next(n for n in WN if n.type == 'BACKGROUND')
++wco = WN.new('ShaderNodeTexCoord')
++wsep = WN.new('ShaderNodeSeparateXYZ')
++WL.new(wco.outputs['Generated'], wsep.inputs['Vector'])
++wz = WN.new('ShaderNodeMapRange')
++wz.inputs['From Min'].default_value = -0.05
++wz.inputs['From Max'].default_value = 0.5
++WL.new(wsep.outputs['Z'], wz.inputs['Value'])
++wramp = WN.new('ShaderNodeValToRGB')
++wramp.color_ramp.elements[0].color = (0.16, 0.10, 0.09, 1)
++wramp.color_ramp.elements[1].color = (0.012, 0.013, 0.018, 1)
++wramp.color_ramp.elements.new(0.3).color = (0.05, 0.045, 0.05, 1)
++WL.new(wz.outputs['Result'], wramp.inputs['Fac'])
++WL.new(wramp.outputs['Color'], bg.inputs['Color'])
++wsterk = bg.inputs['Strength']
++
++cd = bpy.data.cameras.new('cam')
++cd.type = 'ORTHO'
++cam = bpy.data.objects.new('cam', cd)
++sc.collection.objects.link(cam)
++sc.camera = cam
++
++L_SLEUTEL = licht('sleutel', 'SUN', SLEUTEL, 1.7, kleur=(1.0, 0.93, 0.85))
++L_VUL = licht('vul', 'SUN', Vector((0.4, -1.0, 0.25)).normalized(), 0.3, kleur=(0.75, 0.85, 1.0), hoek=30)
++L_RAND = licht('rand', 'SUN', Vector((1, 0.2, 0.75)).normalized(), 2.3, hoek=6)
++L_TOP = licht('top', 'SUN', TOP, 0.6, hoek=12)
++L_MAAN = licht('maan', 'SUN', Vector((1, 1, 0.2)).normalized(), 3.8, hoek=3)
++# (v8) de maan schijnt in de basispas alleen door de bladeren (lichtkoppeling):
++# geelgroene doorschijn waar het blad tegen de maan staat; rotsen en stam
++# krijgen hem niet (hun tegenlicht is de zonpas)
++L_MAAN_BLAD = licht('maan-blad', 'SUN', Vector((1, 1, 0.2)).normalized(),
++                    float(os.environ.get('MAAN_BLAD', '2.0')), kleur=(1.0, 0.82, 0.62), hoek=4)
++L_MAAN_BLAD.light_linking.receiver_collection = BLAD_COLL
++PAS_LICHT = {'basis': [L_SLEUTEL, L_VUL, L_MAAN_BLAD], 'gloed': [L_RAND, L_TOP], 'zon': [L_MAAN]}
++
++
++def zet_pas(obs, pas):
++    for ob in obs:
++        ob.data.materials[0] = MAT[ob['rol']][pas]
++    for p, ls in PAS_LICHT.items():
++        for l in ls:
++            l.hide_render = p != pas
++    wsterk.default_value = 0.6 if pas == 'basis' else 0.0
++    sc.cycles.max_bounces = 4 if pas == 'basis' else 0
++
++
++def richt(lo, v):
++    lo.rotation_euler = (-v).to_track_quat('-Z', 'Y').to_euler()
++
++
++UP = Vector((0, math.sin(EL), math.cos(EL)))
++DIR = Vector((0, math.cos(EL), -math.sin(EL)))
++
++info, ankers_uit = {}, {}
++GROEPEN = [n for n in ('links', 'rechts', 'ver')
++           if not os.environ.get('ROTS') or n in os.environ['ROTS'].split(',')]
++for naam in GROEPEN:
++    for o in list(sc.objects):
++        if o.type == 'MESH':
++            bpy.data.objects.remove(o, do_unlink=True)
++    obs, ankers = partij(naam, PARTIJEN[naam])
++    dg = bpy.context.evaluated_depsgraph_get()
++    pts = []
++    for ob in obs:
++        ev = ob.evaluated_get(dg)
++        pts += [ev.matrix_world @ v.co for v in ev.data.vertices]
++    us = [p.x for p in pts]
++    vs = [p.dot(UP) for p in pts]
++    marge = 0.004
++    u0, u1 = min(us) - marge, max(us) + marge
++    v0, v1 = VOET, max(vs) + marge
++    H = HOOGTE_PX if naam != 'ver' else max(200, HOOGTE_PX // 2)
++    bh = v1 - v0
++    Wpx = int(round(H * (u1 - u0) / bh))
++    bw = Wpx * bh / H
++    uc = (u0 + u1) / 2
++    u0, u1 = uc - bw / 2, uc + bw / 2
++    sc.render.resolution_y = H
++    sc.render.resolution_x = Wpx
++    sc.render.resolution_percentage = 100
++    cd.ortho_scale = max(bw, bh)
++    vc = (v0 + v1) / 2
++    cam.location = Vector((uc, 0, 0)) + UP * vc - DIR * 1.0
++    cam.rotation_euler = DIR.to_track_quat('-Z', 'Y').to_euler()
++    info[naam] = {'breedte_m': bw, 'hoogte_m': bh, 'voet_m': VOET, 'px': [Wpx, H]}
++
++    def uv(p):
++        return [round((p.x - u0) / bw, 4), round((p.dot(UP) - v0) / bh, 4)]
++
++    ankers_uit[naam] = []
++    for an in ankers:
++        bu = [uv(p) for p in an['blad']]
++        ankers_uit[naam].append({
++            'kruin_uv': uv(an['kruin']),
++            'bladen_uv_box': [min(b[0] for b in bu), min(b[1] for b in bu),
++                              max(b[0] for b in bu), max(b[1] for b in bu)],
++        })
++    rots_u = [((p.x - u0) / bw) for ob in obs if ob['rol'] == 'R'
++              for p in [ob.matrix_world @ v.co for v in ob.data.vertices]]
++    rots_v = [((p.dot(UP) - v0) / bh) for ob in obs if ob['rol'] == 'R'
++              for p in [ob.matrix_world @ v.co for v in ob.data.vertices]]
++    ankers_uit[naam].append({'rotsen_uv_box': [round(min(rots_u), 4), 0.0, round(max(rots_u), 4),
++                                               round(max(rots_v), 4)],
++                             'waterlijn_v': round(-VOET / bh, 4)})
++
++    richt(L_RAND, rand_licht(naam))
++    richt(L_MAAN, maan(naam))
++    richt(L_MAAN_BLAD, maan(naam))
++    richt(L_TOP, top_licht(naam))
++    PASSEN = os.environ.get('PASSEN', 'basis,gloed,zon').split(',')
++    for pas, smp in (('basis', SAMPLES), ('gloed', max(32, SAMPLES * 2 // 3)), ('zon', max(32, SAMPLES * 2 // 3))):
++        if pas not in PASSEN:
++            continue
++        zet_pas(obs, pas)
++        sc.cycles.samples = smp
++        sc.render.filepath = os.path.join(UIT, f'rots-{naam}-{pas}.png')
++        bpy.ops.render.render(write_still=True)
++
++with open(os.path.join(UIT, 'rotsen.json'), 'w') as fh:
++    json.dump(info, fh, indent=1)
++with open(os.path.join(UIT, 'decor-info.json'), 'w') as fh:
++    json.dump(ankers_uit, fh, indent=1)
++print('DECOR', json.dumps(info))
++print('ANKERS', json.dumps(ankers_uit))
+diff --git a/obsidian brain/assets/visuals/aurelis-3d/blender/sluiting_v7.py b/obsidian brain/assets/visuals/aurelis-3d/blender/sluiting_v7.py
+new file mode 100644
+index 0000000..80f1e42
+--- /dev/null
++++ b/obsidian brain/assets/visuals/aurelis-3d/blender/sluiting_v7.py	
+@@ -0,0 +1,173 @@
++"""sluiting_v7.py - AURELIS-sluiting v7 (16-12): dezelfde vorm als v6, nu in drie
++bewegende delen, zodat de site de sluiting kan openen en sluiten zoals in
++Serhats video van 16-12.
++
++Draai zo (zelfde Blender 5.2 als de schakel):
++  blender -b --factory-startup --python sluiting_v7.py -- <uitmap>
++
++Contract met three.js (namen, schakelframe: X koorde, Y bandbreedte, Z naar buiten):
++  VEYR_Clasp       kastje A (het langere) met het klepscharnier: staat stil
++  VEYR_ClaspB      kastje B met de tong, de knokkels in de naad en de vangpen:
++                   schuift langs +X uit kastje A
++  VEYR_ClaspLatch  de klep: plaat, opgerold scharnier en de haak die om de
++                   vangpen grijpt; draait om de scharnieras (Y) op
++                   x = rol_x, z = rol_z (in d), zie SCHARNIER hieronder
++
++Wat verandert tegenover v6 (de rest is bit voor bit dezelfde bouw):
++  - de haak in het raam van kastje B hoort bij de klep: een J die onder de
++    plaat naar beneden loopt en onder de vangpen omkrult (video 0:14-0:17:
++    de klep komt als een tent omhoog, met de haak aan het opgetilde einde);
++  - de delen worden niet meer samengevoegd tot één mesh.
++Steen en zetting blijven ongewijzigd (en worden daarna byte-exact uit v5
++overgenomen, zie splice.py).
++"""
++import bpy, math, os, sys, json, importlib.util
++from mathutils import Vector
++
++HIER = os.path.dirname(os.path.abspath(__file__))
++spec = importlib.util.spec_from_file_location('sluiting_v6', os.path.join(HIER, 'sluiting_v6.py'))
++v6 = importlib.util.module_from_spec(spec)
++spec.loader.exec_module(v6)
++build = v6.build
++S6 = v6.S6
++
++# Scharnieras van de klep en de haak (in d); door three.js gelezen via
++# bouwrapport-v7.json -> scene.js CLASP_RIG.
++SCHARNIER = {'x': S6['rol_x'], 'z': 0.545}
++HAAK = {
++    'stam_x': (0.70, 0.78), 'stam_z': (0.20, 0.50),   # loodrecht onder de plaat
++    'voet_x': (0.52, 0.78), 'voet_z': (0.145, 0.205),  # onder de vangpen door
++    'punt_x': (0.52, 0.565), 'punt_z': (0.145, 0.245),  # omhooggekrulde punt
++    'b': 0.16,                                         # halve breedte in w
++}
++# welk stuk bij welk deel hoort (A, B of klep)
++DELEN = {'tong': 'B', 'knok': 'B', 'vang': 'B'}
++
++_B = {}
++
++
++def kastje(p, k, a, b, buiten):
++    d, w = p.d, p.w
++    H = S6['h'] * d
++    rw = S6['rail'] * w
++    yi = w / 2 - rw
++    uit = []
++    for s in (1, -1):
++        y0, y1 = (yi, w / 2) if s > 0 else (-w / 2, -yi)
++        r = v6.doos_ob(f'_rail{k}{s}', a, b, y0, y1, 0.0, H)
++        build.rond_af(r, 0.06 * d, seg=4, hoek=30.0)
++        uit.append(r)
++    if buiten < 0:
++        e0, e1 = a, a + S6['eind'] * d
++        c0, c1 = b - S6['kruis'] * d, b
++    else:
++        e0, e1 = b - S6['eind'] * d, b
++        c0, c1 = a, a + S6['kruis'] * d
++    e = v6.doos_ob(f'_eind{k}', e0, e1, -yi - 0.02 * d, yi + 0.02 * d, 0.0, S6['eind_top'] * d)
++    build.rond_af(e, 0.04 * d, seg=3)
++    c = v6.doos_ob(f'_kruis{k}', c0, c1, -yi - 0.02 * d, yi + 0.02 * d, 0.0, S6['kruis_top'] * d)
++    build.rond_af(c, 0.04 * d, seg=3)
++    return uit + [e, c]
++
++
++def afwerk(ob, naam):
++    for f in ob.data.polygons:
++        f.use_smooth = True
++    ob.name = naam
++    ob.data.name = naam
++    return ob
++
++
++def bouw_sluiting(p):
++    d, w = p.d, p.w
++    x0, xa1, xb0, xb1 = v6.kast_x(d)
++    rw = S6['rail'] * w
++    yi = w / 2 - rw
++    delen = {'A': kastje(p, 0, x0, xa1, -1), 'B': kastje(p, 1, xb0, xb1, +1)}
++    # tong (van kastje B, onder de klep door, opgerolde punt in kastje A)
++    t0, t1 = S6['tong'][0] * d, S6['tong'][1] * d
++    tz0, tz1 = S6['tong_z'][0] * d, S6['tong_z'][1] * d
++    tb = S6['tong_b'] * w
++    tong = v6.doos_ob('_tong', t0 + 0.05 * d, t1, -tb, tb, tz0, tz1)
++    build.rond_af(tong, 0.025 * d, seg=2)
++    punt = v6.rol('_tongpunt', t0 + 0.06 * d, (tz0 + tz1) / 2, 0.07 * d, 2 * tb, seg=16)
++    build.rond_af(punt, 0.015 * d, seg=2, hoek=40.0)
++    delen[DELEN['tong']] += [tong, punt]
++    # knokkels in de naad
++    kl = 2 * yi
++    seg_l = kl / 3 - 0.025 * d
++    for i, m in enumerate((-kl / 3, 0.0, kl / 3)):
++        kn = v6.rol(f'_knok{i}', S6['knok_x'] * d, S6['knok_z'] * d, S6['knok_r'] * d, seg_l, seg=18, y=m)
++        build.rond_af(kn, 0.025 * d, seg=2, hoek=40.0)
++        delen[DELEN['knok']].append(kn)
++    # vangpen met haar koppen (kastje B) en de koppen van het klepscharnier (A)
++    vang = v6.rol('_vangpen', S6['vang_x'] * d, S6['vang_z'] * d, 0.045 * d, kl, seg=14)
++    delen[DELEN['vang']].append(vang)
++    for s in (1, -1):
++        delen['A'].append(v6.kop(f'_kop0{s}', S6['rol_x'] * d, s * w / 2, SCHARNIER['z'] * d, 0.062 * d, s))
++        delen[DELEN['vang']].append(v6.kop(f'_kop1{s}', S6['vang_x'] * d, s * w / 2, S6['vang_z'] * d, 0.062 * d, s))
++    a = v6.join(delen['A'][0], delen['A'][1:])
++    b = v6.join(delen['B'][0], delen['B'][1:])
++    afwerk(b, 'VEYR_ClaspB')
++    _B['ob'] = b
++    return afwerk(a, 'VEYR_Clasp')
++
++
++def bouw_beugel(p):
++    """De klep van v6 plus de haak: een J onder de plaat, om de vangpen."""
++    d, w = p.d, p.w
++    rw = S6['rail'] * w
++    hw = w / 2 - rw - 0.015 * d
++    k0, k1 = S6['klep'][0] * d, S6['klep'][1] * d
++    z0, z1 = S6['klep_z'][0] * d, S6['klep_z'][1] * d
++    plaat = v6.afgeronde_plaat('_klep', k0 + 0.06 * d, k1, hw, 0.11 * d, z0, z1, seg=6)
++    build.rond_af(plaat, 0.045 * d, seg=4, hoek=40.0)
++    rr = S6['rol_r'] * d
++    rl = v6.rol('_klerol', S6['rol_x'] * d, SCHARNIER['z'] * d, rr, 2 * hw, seg=24)
++    build.rond_af(rl, 0.025 * d, seg=3, hoek=40.0)
++    hb = HAAK['b'] * w
++    stukken = [rl]
++    for naam, kx, kz in (('stam', 'stam_x', 'stam_z'), ('voet', 'voet_x', 'voet_z'), ('punt', 'punt_x', 'punt_z')):
++        st = v6.doos_ob(f'_haak_{naam}', HAAK[kx][0] * d, HAAK[kx][1] * d, -hb, hb, HAAK[kz][0] * d, HAAK[kz][1] * d)
++        build.rond_af(st, 0.022 * d, seg=2, hoek=40.0)
++        stukken.append(st)
++    v6.join(plaat, stukken)
++    return afwerk(plaat, 'VEYR_ClaspLatch')
++
++
++def main():
++    a = build.argv()
++    uitmap = a[0]
++    os.makedirs(uitmap, exist_ok=True)
++    build.bouw_sluiting = bouw_sluiting
++    build.bouw_beugel = bouw_beugel
++    p = build.params(a)
++    steen, zetting, sluiting, beugel = build.bouw_alles(p)
++    b = _B['ob']
++    metal = sluiting.data.materials[0]
++    b.data.materials.clear()
++    b.data.materials.append(metal)
++    rapport = build.valideer(p, steen, zetting, sluiting, beugel)
++    rapport['tris']['VEYR_ClaspB'] = build.tris(b)
++    bpy.data.objects.remove(bpy.data.objects['_lijf'], do_unlink=True)
++    for o in list(bpy.data.objects):
++        if o.name.startswith('_'):
++            bpy.data.objects.remove(o, do_unlink=True)
++    glb = os.path.join(uitmap, 'veyr-aurelis-link-v7.glb')
++    build.exporteer(glb, [steen, zetting, sluiting, beugel, b])
++    rapport['glb_bytes'] = os.path.getsize(glb)
++    for naam, ob in (('kast_a', sluiting), ('kast_b', b), ('klep', beugel)):
++        bb = [Vector(v) for v in ob.bound_box]
++        rapport[naam + '_bbox_d'] = [[round(min(v[i] for v in bb) / p.d, 3), round(max(v[i] for v in bb) / p.d, 3)] for i in range(3)]
++    rapport['scharnier_d'] = SCHARNIER
++    rapport['haak_d'] = HAAK
++    rapport['delen'] = DELEN
++    rapport['d_mm'] = round(p.d * 1000, 4)
++    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(uitmap, 'veyr-aurelis-parts-v7.blend'))
++    with open(os.path.join(uitmap, 'bouwrapport-v7.json'), 'w') as fh:
++        json.dump(rapport, fh, indent=1)
++    print('BOUWRAPPORT', json.dumps(rapport))
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/obsidian brain/assets/visuals/aurelis-3d/blender/sluiting_v8.py b/obsidian brain/assets/visuals/aurelis-3d/blender/sluiting_v8.py
+new file mode 100644
+index 0000000..6229c1a
+--- /dev/null
++++ b/obsidian brain/assets/visuals/aurelis-3d/blender/sluiting_v8.py	
+@@ -0,0 +1,172 @@
++"""sluiting_v8.py - AURELIS-sluiting v8 (17-12): de vorm van v6, nu in vier
++bewegende delen die het mechanisme uit Serhats video van 16-12 volgen.
++
++Draai zo (zelfde Blender 5.2 als de schakel):
++  blender -b --factory-startup --python sluiting_v8.py -- <uitmap>
++
++Wat de video toont (beeldanalyse 16-12, 54,9-56,4 s, 48,8-51,0 s, foto 24):
++  - de klep scharniert bij het verre einde van kastje A en zwaait ongeveer
++    100 graden open;
++  - onder de klep, vlak voor de neus, hangt een voet met een gevorkt uiteinde
++    dat van bovenaf over de vangpen in kastje B klikt (foto 24: een staand
++    lipje in het raam van B). v7 had daar een J die onder de pen omkrulde: die
++    kan bij het openen niet van de pen af;
++  - kastje B draagt in de naad drie knokkels met daaraan een platte schakel
++    (de tong) van ongeveer een kastje lang, met een kort omgebogen einde. De
++    tong ligt dicht in kastje A onder de klep. Bij het openen en sluiten
++    staat ze schuin op kastje A (31,5-33,5 s en 51,4-53,6 s); de site laat
++    haar daarom na een korte schuif aan haar knokkels naar buiten kantelen
++    (scene.js, CLASP_RIG.tilt). Op 48,4-48,8 s ligt ze recht in lijn met B.
++
++Contract met three.js (namen, schakelframe: X koorde, Y bandbreedte, Z naar buiten):
++  VEYR_Clasp       kastje A (het langere) met de koppen van het klepscharnier
++  VEYR_ClaspB      kastje B met de vangpen en haar koppen
++  VEYR_ClaspLink   de tong: knokkels, verbindingsstuk, platte schakel en
++                   omgebogen einde; draait om de knokkelas (Y) op
++                   x = knok_x, z = knok_z (in d) tegenover kastje B
++  VEYR_ClaspLatch  de klep: plaat, opgerold scharnier en de gevorkte voet;
++                   draait om de scharnieras (Y) op x = rol_x, z = 0,545
++
++Dicht is de buitenkant (wat de site op de lus toont) gelijk aan v6/v7.
++Steen en zetting blijven ongewijzigd (en worden daarna byte-exact uit v5
++overgenomen, zie splice.py).
++"""
++import bpy, os, sys, json, importlib.util
++from mathutils import Vector
++
++HIER = os.path.dirname(os.path.abspath(__file__))
++
++
++def _laad(naam):
++    spec = importlib.util.spec_from_file_location(naam, os.path.join(HIER, naam + '.py'))
++    mod = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(mod)
++    return mod
++
++
++v6 = _laad('sluiting_v6')
++v7 = _laad('sluiting_v7')
++build = v6.build
++S6 = v6.S6
++
++SCHARNIER = {'x': S6['rol_x'], 'z': 0.545}
++KNOKKEL = {'x': S6['knok_x'], 'z': S6['knok_z']}
++# Gevorkte voet onder de klep: een blok tegen de onderkant van de plaat en twee
++# tanden die de vangpen (x 0,62, z 0,27, r 0,045) aan beide kanten insluiten.
++# (17-12, review) tanden dieper, tot z 0,04 (onder de vork staat in B geen
++# dwarsbalk): in de video is de voet ~0,3-0,4 van de arm, de opgeheven klep
++# leest zo als de '7' uit de video in plaats van een Γ met een kort tandje.
++VOET = {
++    'blok_x': (0.51, 0.75), 'blok_z': (0.33, 0.48),
++    'tand_a_x': (0.51, 0.55), 'tand_b_x': (0.69, 0.75), 'tand_z': (0.04, 0.34),
++    'b': 0.16,                                     # halve breedte in w
++}
++# De tong (de schakel van B), in d.
++TONG = {
++    'x': (-1.38, 0.16), 'z': S6['tong_z'], 'b': S6['tong_b'],
++    'einde_x': (-1.46, -1.38), 'einde_z': (0.22, 0.40),   # kort omgebogen einde
++    'strip_x': (0.0, 0.14), 'strip_z': (0.20, 0.32),      # tong naar de knokkels
++}
++
++
++def bouw_sluiting(p):
++    d, w = p.d, p.w
++    x0, xa1, xb0, xb1 = v6.kast_x(d)
++    rw = S6['rail'] * w
++    yi = w / 2 - rw
++    A = v7.kastje(p, 0, x0, xa1, -1)
++    B = v7.kastje(p, 1, xb0, xb1, +1)
++    tb = TONG['b'] * w
++    # de tong: platte schakel, omgebogen einde en een strip naar de knokkels
++    tong = v6.doos_ob('_tong', TONG['x'][0] * d, TONG['x'][1] * d, -tb, tb, TONG['z'][0] * d, TONG['z'][1] * d)
++    build.rond_af(tong, 0.025 * d, seg=2)
++    einde = v6.doos_ob('_tongeinde', TONG['einde_x'][0] * d, TONG['einde_x'][1] * d, -tb, tb,
++                       TONG['einde_z'][0] * d, TONG['einde_z'][1] * d)
++    build.rond_af(einde, 0.03 * d, seg=3, hoek=40.0)
++    strip = v6.doos_ob('_tongstrip', TONG['strip_x'][0] * d, TONG['strip_x'][1] * d, -tb * 0.8, tb * 0.8,
++                       TONG['strip_z'][0] * d, TONG['strip_z'][1] * d)
++    build.rond_af(strip, 0.02 * d, seg=2)
++    L = [tong, einde, strip]
++    kl = 2 * yi
++    seg_l = kl / 3 - 0.025 * d
++    for i, m in enumerate((-kl / 3, 0.0, kl / 3)):
++        kn = v6.rol(f'_knok{i}', KNOKKEL['x'] * d, KNOKKEL['z'] * d, S6['knok_r'] * d, seg_l, seg=18, y=m)
++        build.rond_af(kn, 0.025 * d, seg=2, hoek=40.0)
++        L.append(kn)
++    # vangpen met haar koppen (B) en de koppen van het klepscharnier (A)
++    B.append(v6.rol('_vangpen', S6['vang_x'] * d, S6['vang_z'] * d, 0.045 * d, kl, seg=14))
++    for s in (1, -1):
++        A.append(v6.kop(f'_kop0{s}', S6['rol_x'] * d, s * w / 2, SCHARNIER['z'] * d, 0.062 * d, s))
++        B.append(v6.kop(f'_kop1{s}', S6['vang_x'] * d, s * w / 2, S6['vang_z'] * d, 0.062 * d, s))
++    a = v6.join(A[0], A[1:])
++    b = v6.join(B[0], B[1:])
++    lk = v6.join(L[0], L[1:])
++    _DELEN['B'] = v7.afwerk(b, 'VEYR_ClaspB')
++    _DELEN['L'] = v7.afwerk(lk, 'VEYR_ClaspLink')
++    return v7.afwerk(a, 'VEYR_Clasp')
++
++
++def bouw_beugel(p):
++    """De klep van v6 met de gevorkte voet."""
++    d, w = p.d, p.w
++    rw = S6['rail'] * w
++    hw = w / 2 - rw - 0.015 * d
++    k0, k1 = S6['klep'][0] * d, S6['klep'][1] * d
++    z0, z1 = S6['klep_z'][0] * d, S6['klep_z'][1] * d
++    plaat = v6.afgeronde_plaat('_klep', k0 + 0.06 * d, k1, hw, 0.11 * d, z0, z1, seg=6)
++    build.rond_af(plaat, 0.045 * d, seg=4, hoek=40.0)
++    rr = S6['rol_r'] * d
++    rl = v6.rol('_klerol', S6['rol_x'] * d, SCHARNIER['z'] * d, rr, 2 * hw, seg=24)
++    build.rond_af(rl, 0.025 * d, seg=3, hoek=40.0)
++    hb = VOET['b'] * w
++    stukken = [rl]
++    for naam, kx, kz in (('blok', 'blok_x', 'blok_z'), ('tand_a', 'tand_a_x', 'tand_z'), ('tand_b', 'tand_b_x', 'tand_z')):
++        st = v6.doos_ob(f'_voet_{naam}', VOET[kx][0] * d, VOET[kx][1] * d, -hb, hb, VOET[kz][0] * d, VOET[kz][1] * d)
++        build.rond_af(st, 0.02 * d, seg=2, hoek=40.0)
++        stukken.append(st)
++    v6.join(plaat, stukken)
++    return v7.afwerk(plaat, 'VEYR_ClaspLatch')
++
++
++_DELEN = {}
++
++
++def main():
++    a = build.argv()
++    uitmap = a[0]
++    os.makedirs(uitmap, exist_ok=True)
++    build.bouw_sluiting = bouw_sluiting
++    build.bouw_beugel = bouw_beugel
++    p = build.params(a)
++    steen, zetting, sluiting, beugel = build.bouw_alles(p)
++    b, lk = _DELEN['B'], _DELEN['L']
++    metal = sluiting.data.materials[0]
++    for ob in (b, lk):
++        ob.data.materials.clear()
++        ob.data.materials.append(metal)
++    rapport = build.valideer(p, steen, zetting, sluiting, beugel)
++    rapport['tris']['VEYR_ClaspB'] = build.tris(b)
++    rapport['tris']['VEYR_ClaspLink'] = build.tris(lk)
++    bpy.data.objects.remove(bpy.data.objects['_lijf'], do_unlink=True)
++    for o in list(bpy.data.objects):
++        if o.name.startswith('_'):
++            bpy.data.objects.remove(o, do_unlink=True)
++    glb = os.path.join(uitmap, 'veyr-aurelis-link-v8.glb')
++    build.exporteer(glb, [steen, zetting, sluiting, beugel, b, lk])
++    rapport['glb_bytes'] = os.path.getsize(glb)
++    for naam, ob in (('kast_a', sluiting), ('kast_b', b), ('tong', lk), ('klep', beugel)):
++        bb = [Vector(v) for v in ob.bound_box]
++        rapport[naam + '_bbox_d'] = [[round(min(v[i] for v in bb) / p.d, 3), round(max(v[i] for v in bb) / p.d, 3)] for i in range(3)]
++    rapport['scharnier_d'] = SCHARNIER
++    rapport['knokkel_d'] = KNOKKEL
++    rapport['voet_d'] = VOET
++    rapport['tong_d'] = TONG
++    rapport['d_mm'] = round(p.d * 1000, 4)
++    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(uitmap, 'veyr-aurelis-parts-v8.blend'))
++    with open(os.path.join(uitmap, 'bouwrapport-v8.json'), 'w') as fh:
++        json.dump(rapport, fh, indent=1)
++    print('BOUWRAPPORT', json.dumps(rapport))
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/obsidian brain/assets/visuals/aurelis-3d/blender/sluiting_v9.py b/obsidian brain/assets/visuals/aurelis-3d/blender/sluiting_v9.py
+new file mode 100644
+index 0000000..75f1c43
+--- /dev/null
++++ b/obsidian brain/assets/visuals/aurelis-3d/blender/sluiting_v9.py	
+@@ -0,0 +1,225 @@
++"""sluiting_v9.py - AURELIS-sluiting v9 (17-12): het echte mechanisme.
++
++Draai zo (zelfde Blender 5.2 als de schakel):
++  blender -b --factory-startup --python sluiting_v9.py -- <uitmap>
++
++Serhat 17-12: "die sluiting is fout, het is 1 kant die de andere omringt,
++check de video tegoei". Twee onafhankelijke beeldanalyses (video 16-12 en
++17-12, foto's 21-33) geven samen:
++  - beide uiteinden zijn een OPEN raam (twee rails, een eindbalk tegen de
++    schakel en een dwarsbalk aan de naad); geen gesloten kastjes, geen tong;
++  - de klep is GEEN scharnierend deksel van kastje A. Het is een losse
++    hefboom: een vlakke plaat met aan de wortel een oor met klinknagel en aan
++    de punt een omgebogen lip. Dicht ligt ze verzonken tussen de rails van
++    BEIDE ramen, over de naad (foto 26): de ramen omsluiten de klep;
++  - een dunne U-draad hangt met zijn bocht om de dwarsbalk van raam B (naad-
++    zijde) en met zijn twee benen aan de klinknagel van het oor, aan weerszij
++    van het oor (van de polskant gezien: drie knokkels, foto 24);
++  - de lip valt in het raam van B, vlak voor de eindbalk (foto 26: open
++    spleet voorbij de punt);
++  - openen (video 16-12, 14,7-16,3 s): de duimnagel tilt de lip uit B, de klep
++    draait ~100 graden om de klinknagel omhoog, dan gaat B weg en neemt draad
++    en klep mee; raam A blijft leeg achter (foto 30).
++Wat we niet zien, tekenen we niet: geen stempel op de klep, geen gegokte
++veer.
++
++Contract met three.js (schakelframe: X koorde, Y bandbreedte, Z naar buiten;
++in d, zie bouwrapport-v9.json -> scene.js CLASP_RIG):
++  VEYR_Clasp       raam A (het langere): leeg, staat stil
++  VEYR_ClaspB      raam B
++  VEYR_ClaspLink   de U-draad: draait om de dwarsbalk van B (RING)
++  VEYR_ClaspLatch  de klep met oor, klinknagel en lip: draait om de
++                   klinknagel (NAGEL), die aan het einde van de draad zit
++
++Dicht is de buitenkant (wat de site op de lus toont) gelijk aan v6: dezelfde
++rails, eindbalken en klepplaat. Steen en zetting blijven ongewijzigd (en
++worden daarna byte-exact uit v5 overgenomen, zie splice.py).
++"""
++import bpy, bmesh, math, os, json, importlib.util
++from mathutils import Vector, Matrix
++
++HIER = os.path.dirname(os.path.abspath(__file__))
++
++
++def _laad(naam):
++    spec = importlib.util.spec_from_file_location(naam, os.path.join(HIER, naam + '.py'))
++    mod = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(mod)
++    return mod
++
++
++v6 = _laad('sluiting_v6')
++v7 = _laad('sluiting_v7')
++build = v6.build
++S6 = v6.S6
++
++# Draaipunten (in d): de klinknagel in het oor van de klep, en het midden van
++# de dwarsbalk van B waar de draadbocht omheen ligt.
++NAGEL = {'x': -1.02, 'z': 0.30}
++RING = {'x': 0.31, 'z': 0.10}
++KLEP = {
++    'oor_x': (-1.14, -0.90), 'oor_z': (0.30, 0.50), 'oor_r': 0.12, 'oor_b': 0.085,   # b: halve breedte in w
++    'nagel_r': 0.042, 'nagel_b': 0.27,
++    'lip_x': (0.86, 0.98), 'lip_z': (0.12, 0.50), 'lip_b': 0.20,
++}
++DRAAD = {
++    'r': 0.03,                 # draaddikte (straal)
++    'y': 0.20,                 # benen op +-0,20 w, aan weerszij van het oor
++    'oog_r': 0.075, 'oog_b': 0.05,
++    'bocht_r': 0.19,           # straal van de bocht om de dwarsbalk van B
++}
++
++
++def buis(naam, pts, r, seg=10):
++    """Gesloten-rand buis langs een 3D-polylijn (parallel transport)."""
++    bm = bmesh.new()
++    P = [Vector(p) for p in pts]
++    n = len(P)
++    T = []
++    for i in range(n):
++        a = P[max(i - 1, 0)]
++        b = P[min(i + 1, n - 1)]
++        T.append((b - a).normalized())
++    ref = Vector((0, 0, 1)) if abs(T[0].z) < 0.9 else Vector((1, 0, 0))
++    N = (ref - T[0] * ref.dot(T[0])).normalized()
++    ringen = []
++    for i in range(n):
++        if i > 0:
++            N = (N - T[i] * N.dot(T[i])).normalized()
++        Bv = T[i].cross(N)
++        ring = []
++        for k in range(seg):
++            a = 2 * math.pi * k / seg
++            ring.append(bm.verts.new(P[i] + (N * math.cos(a) + Bv * math.sin(a)) * r))
++        ringen.append(ring)
++    for i in range(n - 1):
++        for k in range(seg):
++            k2 = (k + 1) % seg
++            bm.faces.new((ringen[i][k], ringen[i][k2], ringen[i + 1][k2], ringen[i + 1][k]))
++    bm.faces.new(list(reversed(ringen[0])))
++    bm.faces.new(ringen[-1])
++    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
++    return build.mesh_object(naam, bm)
++
++
++def draad_pad(d, w):
++    """Het pad van de U-draad: oog links -> been -> bocht om de dwarsbalk ->
++    dwars onder de balk -> bocht -> been -> oog rechts."""
++    nx, nz = NAGEL['x'] * d, NAGEL['z'] * d
++    rx, rz = RING['x'] * d, RING['z'] * d
++    rb = DRAAD['bocht_r'] * d
++    yl = DRAAD['y'] * w
++    top = (rx, rz + rb)
++
++    def boog(y, omgekeerd=False):
++        pts = []
++        for i in range(13):
++            a = math.pi * i / 12               # 0 = boven, pi = onder, via +x
++            pts.append((rx + rb * math.sin(a), y, rz + rb * math.cos(a)))
++        return pts[::-1] if omgekeerd else pts
++
++    # been: van het oog (net naast de nagel) naar de top van de bocht
++    def been(y, omgekeerd=False):
++        pts = []
++        for i in range(9):
++            t = i / 8
++            pts.append((nx + (top[0] - nx) * t, y, nz + (top[1] - nz) * t))
++        return pts[::-1] if omgekeerd else pts
++
++    links = been(-yl) + boog(-yl)[1:]
++    # dwars onder de balk, met afgeronde hoeken
++    onder_z = rz - rb
++    dwars = []
++    for i in range(1, 12):
++        t = i / 12
++        dwars.append((rx, -yl + 2 * yl * t, onder_z))
++    rechts = boog(yl, omgekeerd=True)[:-1] + been(yl, omgekeerd=True)
++    return links + dwars + rechts
++
++
++def bouw_sluiting(p):
++    d, w = p.d, p.w
++    x0, xa1, xb0, xb1 = v6.kast_x(d)
++    A = v7.kastje(p, 0, x0, xa1, -1)
++    B = v7.kastje(p, 1, xb0, xb1, +1)
++    # de draad: U om de dwarsbalk van B, ogen om de klinknagel
++    stukken = [buis('_draad', draad_pad(d, w), DRAAD['r'] * d, seg=10)]
++    for s in (1, -1):
++        oog = v6.rol(f'_oog{s}', NAGEL['x'] * d, NAGEL['z'] * d, DRAAD['oog_r'] * d, DRAAD['oog_b'] * d,
++                     seg=18, y=s * DRAAD['y'] * w)
++        build.rond_af(oog, 0.012 * d, seg=2, hoek=40.0)
++        stukken.append(oog)
++    a = v6.join(A[0], A[1:])
++    b = v6.join(B[0], B[1:])
++    lk = v6.join(stukken[0], stukken[1:])
++    _DELEN['B'] = v7.afwerk(b, 'VEYR_ClaspB')
++    _DELEN['L'] = v7.afwerk(lk, 'VEYR_ClaspLink')
++    return v7.afwerk(a, 'VEYR_Clasp')
++
++
++def bouw_beugel(p):
++    """De klep: plaat van v6, oor met klinknagel aan de wortel, lip aan de punt."""
++    d, w = p.d, p.w
++    rw = S6['rail'] * w
++    hw = w / 2 - rw - 0.015 * d
++    k0, k1 = S6['klep'][0] * d, S6['klep'][1] * d
++    z0, z1 = S6['klep_z'][0] * d, S6['klep_z'][1] * d
++    plaat = v6.afgeronde_plaat('_klep', k0 + 0.06 * d, k1, hw, 0.11 * d, z0, z1, seg=6)
++    build.rond_af(plaat, 0.045 * d, seg=4, hoek=40.0)
++    K = KLEP
++    ob = K['oor_b'] * w
++    oor = v6.doos_ob('_oor', K['oor_x'][0] * d, K['oor_x'][1] * d, -ob, ob, K['oor_z'][0] * d, K['oor_z'][1] * d)
++    build.rond_af(oor, 0.03 * d, seg=2, hoek=40.0)
++    schijf = v6.rol('_oorschijf', NAGEL['x'] * d, NAGEL['z'] * d, K['oor_r'] * d, 2 * ob, seg=24)
++    build.rond_af(schijf, 0.025 * d, seg=2, hoek=40.0)
++    nagel = v6.rol('_nagel', NAGEL['x'] * d, NAGEL['z'] * d, K['nagel_r'] * d, 2 * K['nagel_b'] * w, seg=14)
++    build.rond_af(nagel, 0.012 * d, seg=2, hoek=40.0)
++    lb = K['lip_b'] * w
++    lip = v6.doos_ob('_lip', K['lip_x'][0] * d, K['lip_x'][1] * d, -lb, lb, K['lip_z'][0] * d, K['lip_z'][1] * d)
++    build.rond_af(lip, 0.035 * d, seg=3, hoek=40.0)
++    v6.join(plaat, [oor, schijf, nagel, lip])
++    return v7.afwerk(plaat, 'VEYR_ClaspLatch')
++
++
++_DELEN = {}
++
++
++def main():
++    a = build.argv()
++    uitmap = a[0]
++    os.makedirs(uitmap, exist_ok=True)
++    build.bouw_sluiting = bouw_sluiting
++    build.bouw_beugel = bouw_beugel
++    p = build.params(a)
++    steen, zetting, sluiting, beugel = build.bouw_alles(p)
++    b, lk = _DELEN['B'], _DELEN['L']
++    metal = sluiting.data.materials[0]
++    for ob in (b, lk):
++        ob.data.materials.clear()
++        ob.data.materials.append(metal)
++    rapport = build.valideer(p, steen, zetting, sluiting, beugel)
++    rapport['tris']['VEYR_ClaspB'] = build.tris(b)
++    rapport['tris']['VEYR_ClaspLink'] = build.tris(lk)
++    bpy.data.objects.remove(bpy.data.objects['_lijf'], do_unlink=True)
++    for o in list(bpy.data.objects):
++        if o.name.startswith('_'):
++            bpy.data.objects.remove(o, do_unlink=True)
++    glb = os.path.join(uitmap, 'veyr-aurelis-link-v9.glb')
++    build.exporteer(glb, [steen, zetting, sluiting, beugel, b, lk])
++    rapport['glb_bytes'] = os.path.getsize(glb)
++    for naam, ob in (('raam_a', sluiting), ('raam_b', b), ('draad', lk), ('klep', beugel)):
++        bb = [Vector(v) for v in ob.bound_box]
++        rapport[naam + '_bbox_d'] = [[round(min(v[i] for v in bb) / p.d, 3), round(max(v[i] for v in bb) / p.d, 3)] for i in range(3)]
++    rapport['nagel_d'] = NAGEL
++    rapport['ring_d'] = RING
++    rapport['klep_d'] = KLEP
++    rapport['draad_d'] = DRAAD
++    rapport['d_mm'] = round(p.d * 1000, 4)
++    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(uitmap, 'veyr-aurelis-parts-v9.blend'))
++    with open(os.path.join(uitmap, 'bouwrapport-v9.json'), 'w') as fh:
++        json.dump(rapport, fh, indent=1)
++    print('BOUWRAPPORT', json.dumps(rapport))
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/obsidian brain/assets/visuals/aurelis-3d/blender/sluiting_v9_botsing.py b/obsidian brain/assets/visuals/aurelis-3d/blender/sluiting_v9_botsing.py
+new file mode 100644
+index 0000000..4275c68
+--- /dev/null
++++ b/obsidian brain/assets/visuals/aurelis-3d/blender/sluiting_v9_botsing.py	
+@@ -0,0 +1,73 @@
++import math, sys
++D=math.radians
++def eoc(t): return 1-(1-t)**3
++def eioc(t): return 4*t*t*t if t<0.5 else 1-(-2*t+2)**3/2
++def eis(t): return -(math.cos(math.pi*t)-1)/2
++P2=(-1.02,0.30); R1=(0.31,0.10)
++SLIDE=float(sys.argv[1]) if len(sys.argv)>1 else 2.2
++K=(0.3,32,20); LEAN=50; OPEN=100
++def S(p): return SLIDE*eioc(p)
++def TH(p): return D(K[1])*eoc(p/K[0]) if p<K[0] else D(K[1]+(K[2]-K[1])*eis((p-K[0])/(1-K[0])))
++def PH(p): return D(LEAN)*eis(p)
++# punten
++lever=[]
++import itertools
++def boxpts(x0,x1,y0,y1,z0,z1,n=7):
++    return [(x0+(x1-x0)*i/(n-1), y0+(y1-y0)*j/2, z0+(z1-z0)*k/2) for i in range(n) for j in range(3) for k in range(3)]
++lever+=boxpts(-1.16,1.0,-0.285,0.285,0.47,0.62,23)
++lever+=boxpts(-1.14,-0.90,-0.085,0.085,0.30,0.50,4)
++for a in range(0,360,20):
++    lever.append((P2[0]+0.12*math.cos(D(a)),0,P2[1]+0.12*math.sin(D(a))))
++lever+=boxpts(0.86,0.98,-0.2,0.2,0.12,0.5,3)
++wire=[]
++for y in (-0.2,0.2):
++    for i in range(12):
++        t=i/11; wire.append((P2[0]+(0.31-P2[0])*t,y,0.30+(0.29-0.30)*t))
++    for i in range(13):
++        a=math.pi*i/12; wire.append((0.31+0.19*math.sin(a),y,0.10+0.19*math.cos(a)))
++for i in range(9): wire.append((0.31,-0.2+0.4*i/8,-0.09))
++WR=0.03
++def boxesA():
++    return [('A.rail',-1.8,-0.08,0.30,0.5,0,0.6),('A.rail',-1.8,-0.08,-0.5,-0.30,0,0.6),('A.eind',-1.8,-1.58,-0.32,0.32,0,0.42),('A.kruis',-0.30,-0.08,-0.32,0.32,0,0.20)]
++def boxesB(s):
++    return [('B.rail',0.2+s,1.8+s,0.30,0.5,0,0.6),('B.rail',0.2+s,1.8+s,-0.5,-0.30,0,0.6),('B.eind',1.58+s,1.8+s,-0.32,0.32,0,0.42),('B.kruis',0.2+s,0.42+s,-0.32,0.32,0,0.20)]
++def inside(pt,b,m):
++    n,x0,x1,y0,y1,z0,z1=b
++    return x0-m<pt[0]<x1+m and y0-m<pt[1]<y1+m and z0-m<pt[2]<z1+m
++def ccw(x,z,c,ang):
++    dx,dz=x-c[0],z-c[1]; ca,sa=math.cos(ang),math.sin(ang)
++    return c[0]+dx*ca-dz*sa, c[1]+dx*sa+dz*ca
++def cw(x,z,c,ang): return ccw(x,z,c,-ang)
++def pose(phi,s,dt):
++    # wire: cw om R1 met dt, dan +s
++    W=[]
++    for (x,y,z) in wire:
++        xx,zz=cw(x,z,R1,dt); W.append((xx+s,y,zz))
++    r2x,r2z=cw(P2[0],P2[1],R1,dt); r2x+=s
++    L=[]
++    for (x,y,z) in lever:
++        xx,zz=ccw(x,z,P2,phi); L.append((xx-P2[0]+r2x,y,zz-P2[1]+r2z))
++    return L,W,(r2x,r2z)
++def check(tag,phi,s,dt,verbose=False):
++    L,W,r2=pose(phi,s,dt)
++    hits={}
++    for nm,pts,m in (('lever',L,0.0),('wire',W,WR)):
++        for pt in pts:
++            for b in boxesA()+boxesB(s):
++                if nm=='lever' and b[0].startswith('B') and s<1e-9 and phi<1e-9: continue
++                if inside(pt,b,m-0.005):
++                    hits.setdefault(nm+'>'+b[0],0); hits[nm+'>'+b[0]]+=1
++            if pt[0]<-1.8 and pt[2]<0.85 and pt[2]>-0.1: hits.setdefault(nm+'>buur',0); hits[nm+'>buur']+=1
++    low=min(p[2] for p in L)
++    return hits,r2,low
++bad=0
++# lift
++for i in range(0,101,5):
++    ph=D(OPEN*i/100); h,r2,low=check('lift',ph,0,0)
++    if h: print('LIFT',i,h); bad+=1
++for i in range(0,101,2):
++    p=i/100; ph=D(OPEN)+PH(p); s=S(p); dt=TH(p)
++    h,r2,low=check('part',ph,s,dt)
++    if h or i%10==0: print('PART p=%.2f s=%.2f dt=%.1f phi=%.0f R2=(%.2f,%.2f) low=%.2f'%(p,s,math.degrees(dt),math.degrees(ph),r2[0],r2[1],low),h)
++    if h: bad+=1
++print('BAD',bad)
+diff --git a/obsidian brain/assets/visuals/aurelis-3d/web/src/dev.js b/obsidian brain/assets/visuals/aurelis-3d/web/src/dev.js
+index b5a45e4..54b81a1 100644
+--- a/obsidian brain/assets/visuals/aurelis-3d/web/src/dev.js	
++++ b/obsidian brain/assets/visuals/aurelis-3d/web/src/dev.js	
+@@ -4,8 +4,12 @@
+  *   ?w=375&h=625     sectiemaat in CSS-px;  ?dpr=1
+  *   ?colour=1..7 &size=17|19 &frame=M|D &undoc=1
+  */
+-import { AurelisScene, COLOURWAYS, setRockAtlas, ROCK_PLACE } from './scene.js';
++import { AurelisScene, COLOURWAYS, setRockAtlas, ROCK_PLACE, CLASP_RIG } from './scene.js';
++import { ROCK_STYLE } from './rocks.js';
++window.ROCK_STYLE = ROCK_STYLE;
++if (new URLSearchParams(location.search).get('decor') === '0') ROCK_STYLE.decor = 0;
+ window.ROCK_PLACE = ROCK_PLACE;
++window.CLASP_RIG = CLASP_RIG;
+ import { parity } from './ring.js';
+ import { Color, Mesh, ShaderMaterial } from 'three';
+ 
+@@ -40,6 +44,10 @@ const scene = new AurelisScene(canvas, {
+     zon: ATL + '/veyr-aurelis-rotsen-zon.webp',
+   },
+   ambient: q.get('amb') === '1',
++  reducedMotion: q.get('rm') === '1',
++  onClasp: (st) => { (window.CLASPLOG ||= []).push({ t: +scene.now.toFixed(3), ...st }); },
++  skyPhoto: q.get('lucht') === '0' ? undefined : (q.get('lucht') || '../lucht/veyr-aurelis-lucht-maan-q90.webp'),
++  sky: q.has('prefl') ? { photoRefl: +q.get('prefl') } : {},
+ });
+ window.A = scene;
+ window.COLOURWAYS = COLOURWAYS;
+@@ -115,6 +123,12 @@ for (let p = 1; p <= 10; p++) {
+   b.onclick = () => scene.select(p, scene.size);
+   ui.appendChild(b);
+ }
++{
++  const b = document.createElement('button');
++  b.textContent = 'sluiting';
++  b.onclick = () => scene.setClasp(!scene.claspOpen);
++  ui.appendChild(b);
++}
+ for (const s of [17, 19]) {
+   const b = document.createElement('button');
+   b.textContent = s + ' cm';
+@@ -133,3 +147,16 @@ canvas.addEventListener('pointermove', (e) => {
+ canvas.addEventListener('pointerup', () => { last = null; scene.dragEnd(false); });
+ canvas.addEventListener('wheel', (e) => { e.preventDefault(); scene.zoomBy(Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
+ window.Color = Color; window.Mesh = Mesh;
++
++/** Sluiting: open op tijdstip tt (s) na de start, zonder rAF. */
++window.claspAt = async (open, times, prefix) => {
++  scene.setVisible(false); scene.manual = true;
++  const out = [];
++  scene.setClasp(open);
++  let prev = 0;
++  for (const tt of times) {
++    stepFrames(Math.round((tt - prev) * 60)); prev = tt;
++    out.push(prefix ? await save(prefix + '-' + String(tt).replace('.', '_') + '.png') : 0);
++  }
++  return out;
++};
+diff --git a/obsidian brain/assets/visuals/aurelis-3d/web/src/rocks.js b/obsidian brain/assets/visuals/aurelis-3d/web/src/rocks.js
+index 793cb13..66b941d 100644
+--- a/obsidian brain/assets/visuals/aurelis-3d/web/src/rocks.js	
++++ b/obsidian brain/assets/visuals/aurelis-3d/web/src/rocks.js	
+@@ -17,6 +17,15 @@
+  * meer het opgaat in exact de luchtkleur erachter (zelfde functie als de lucht).
+  *
+  * Laden gebeurt na de armband: tot de atlas binnen is, is er gewoon water.
++ *
++ * (v21, 17-12) Serhat: "vervang die kristallen rotsen door palmbomen zoals de
++ * andere foto's, met erbij zo'n soort rotsen ... kijk naar foto 1". Decor v7:
++ * low-poly palmen op gefacetteerde rotsblokken die in het water staan
++ * (decor_render.py). Zelfde drie passen, andere betekenis: `basis` het donkere
++ * lichaam met facetten, `gloed` het randlicht op randen en bovenvlakken (de
++ * site kleurt het per colorway, zoals de drie varianten op Serhats bord), `zon`
++ * het warme tegenlicht van de maan achter de lus. Geen kristal, geen
++ * lichtlijntjes, geen koraalkorst; wel een natte voet en schuim.
+  */
+ import {
+   Color, Group, LinearMipmapLinearFilter, Mesh, PlaneGeometry, ShaderMaterial, SRGBColorSpace,
+@@ -31,15 +40,40 @@ export const ROCK_TINT = {
+   8: '#c99a64', 9: '#ff3a26', 10: '#47e06a',
+ };
+ 
++/**
++ * (v21) Decor: palmen en rotsblokken (atlas v7) in plaats van kristallen.
++ * body: schaal op de basispas (lineair; decor_render.py belicht die op
++ * precisie), rim: randlicht in de colorway, zon: warm tegenlicht van de
++ * maan, foam/reef: schuim en rif aan de voet in het water (foto 1: schoon
++ * water tegen de rotsen).
++ * (v22, 17-12) Serhat: "maak de palmbomen en de rotsen ook wat mooier in
++ * kleur en textuur". Atlas v8 (decor_render_v8.py) draagt echte kleur:
++ * groene bladeren met nerven, een geringde bruingrijze stam, gelaagde en
++ * gebarsten rots in warm grijsbruin. Bedoeld voor body ~0,4 (0,35-0,5 werkt;
++ * lager zakt het terug naar silhouetten). Randlicht en maanlicht nemen nu
++ * een deel van de oppervlaktekleur over (chroma), zodat aangelichte
++ * bladeren groen blijven in plaats van oranje.
++ */
++export const ROCK_STYLE = { decor: 1, body: 0.42, rim: 0.22, zon: 0.3, foam: 0.3, reef: 0, chroma: [0.45, 0.35] };
++
+ // (v12) Atlas v4: rotspartijen met kristal (rotsen_pak.py, 3 rijen 900/720/400
+-// px, 1702x2020): u0, v0, du, dv + maten in meter. Overgenomen uit
+-// rotsen-atlas.json van die bouwstap; een nieuwe atlas vraagt nieuwe waarden
+-// (dev.js leest de json zelf in).
+-export const ROCK_ATLAS = {
++// px, 1702x2020): u0, v0, du, dv + maten in meter.
++export const ATLAS_KRISTAL = {
+   links: { rect: [0, 0.5528455, 0.9111111, 0.4471545], w: 0.3224587, h: 0.1922324, voet: -0.012 },
+   rechts: { rect: [0, 0.195122, 1, 0.3577236], w: 0.3155316, h: 0.1371081, voet: -0.012 },
+   ver: { rect: [0, 0, 0.8251852, 0.195122], w: 0.3921212, h: 0.112665, voet: -0.012 },
+ };
++// (v21) Atlas v7 (decor_render.py, HD: rijen 1300/1040/520 px, 1505x2860):
++// rotsen-atlas.json van die bouwstap
++export const ATLAS_DECOR = {
++  links: { rect: [0, 0.5454545, 0.9069767, 0.4545455], w: 0.4065762, h: 0.3872155, voet: -0.012 },
++  rechts: { rect: [0, 0.1818182, 0.7388704, 0.3636364], w: 0.3854006, h: 0.3604466, voet: -0.012 },
++  ver: { rect: [0, 0, 1, 0.1818182], w: 0.4110322, h: 0.1420367, voet: -0.012 },
++};
++// Een atlas v4 (kristal) is breed (1702x2020), v7 smal (1505x2860): de bundel
++// herkent bij het laden welke de theme serveert en kiest vorm en shading mee.
++const KRISTAL_ASP = 0.7;
++export const ROCK_ATLAS = JSON.parse(JSON.stringify(ATLAS_DECOR));
+ 
+ /** Zet de atlasmaten uit rotsen-atlas.json (bouwstap) in ROCK_ATLAS. */
+ export function setRockAtlas(json) {
+@@ -78,6 +112,10 @@ const FRAG = /* glsl */`
+   uniform vec3 uCamPos;
+   uniform vec2 uWater;     // v van de waterlijn in dit vlak, hoogte van het vlak (m)
+   uniform float uTime;
++  uniform float uDecor;    // (v21) 1 = palmen en rotsblokken (decor v7), 0 = kristallen
++  uniform float uDecorBody; // lichaam: schaal op de basispas (lineair)
++  uniform float uDecorRim;  // randlicht in de colorway
++  uniform vec2 uDecorChroma; // (v22) deel oppervlaktekleur in randlicht (x) en maanlicht (y)
+   varying vec2 vUv;
+   varying vec3 vW;
+   float h12(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
+@@ -117,7 +155,7 @@ const FRAG = /* glsl */`
+     // gloed boven ~0,04 komt is het kristal: de rots zelf is in die pas zwart
+     // op een paar aders na, en die mogen de kleur dragen.
+     float lum = dot(b.rgb, vec3(0.3, 0.55, 0.15));
+-    float m = smoothstep(0.035, 0.12, g);
++    float m = smoothstep(0.035, 0.12, g) * (1.0 - uDecor);
+     float L = pow(lum, 0.75);
+     vec3 steen = mix(vec3(0.018, 0.010, 0.012), vec3(0.42, 0.36, 0.37), L);
+     steen += uRockTint * 0.03 * L + vec3(smoothstep(0.55, 0.95, lum)) * 0.6;
+@@ -126,8 +164,21 @@ const FRAG = /* glsl */`
+     vec3 rock = mix(steen, krist, m);
+     float ge = pow(g, 1.5);
+     vec3 glow = (uRockTint * ge * 1.3 + vec3(pow(g, 3.0) * 0.6)) * uRockGlow * uGlowMul;
++    vec3 chromaD = vec3(1.0);
++    if (uDecor > 0.5) {
++      // (v21) decor: het lichaam zoals gerenderd (donker, met facetten), een
++      // vleugje luchtgloed als omgevingslicht; het randlicht in de colorway
++      // met een witte kern op de felste randen (foto 1: warme facetranden)
++      rock = b.rgb * uDecorBody + uSkySun * 0.012 * (0.4 + lum);
++      vec3 tintD = mix(uRockTint, vec3(dot(uRockTint, vec3(0.3, 0.55, 0.15))), 0.25);
++      glow = (tintD * g * uDecorRim + vec3(pow(g, 3.0) * 0.03)) * uRockGlow * uGlowMul;
++      // (v22) randlicht en maanlicht nemen de oppervlaktekleur deels over
++      chromaD = clamp(b.rgb / max(dot(b.rgb, vec3(0.3, 0.55, 0.15)), 1e-3), 0.0, 2.5);
++      glow *= mix(vec3(1.0), chromaD, uDecorChroma.x);
++    }
+     // (v5) tegenlicht van de lage zon: warme rand aan de binnenkant
+     vec3 zon = (uSkySun * 1.3 + uSunCore * 0.18) * pow(z, 1.15) * uZonAmt;
++    zon *= mix(vec3(1.0), chromaD, uDecorChroma.y);
+     vec3 col = rock + glow + zon;
+     // (v16) Serhat: "geef de kristallen meer felle gebroken lichtlijntjes".
+     // Hoogdoorlaat van gloed- en basispas: waar een breukvlak of facetrand
+@@ -136,7 +187,7 @@ const FRAG = /* glsl */`
+     float lb = dot(texture2D(uBase, uv, 2.5).rgb, vec3(0.3, 0.55, 0.15));
+     float lijn = smoothstep(0.025, 0.11, g - gb) + 0.8 * smoothstep(0.05, 0.2, lum - lb);
+     float fonk = 0.55 + 0.45 * sin(uTime * 2.3 + vW.x * 260.0 + vW.y * 170.0);
+-    col += (vec3(1.0, 0.97, 0.94) + uRockTint * 0.5) * clamp(lijn, 0.0, 1.4) * m * (0.65 + 0.6 * fonk);
++    col += (vec3(1.0, 0.97, 0.94) + uRockTint * 0.5) * clamp(lijn, 0.0, 1.4) * m * (0.65 + 0.6 * fonk);   // m = 0 bij decor
+     // voet: nat (donkerder, glanzend) en schuim dat tegen de rots slaat
+     float y = (vUv.y - uWater.x) * uWater.y;                  // m boven het water
+     float x = lu.x * 40.0;
+@@ -145,7 +196,7 @@ const FRAG = /* glsl */`
+     col *= mix(0.65, 1.0, smoothstep(0.0, 0.015, y));
+     // (v16) koraalkorst op de natte voet: licht, knobbelig, perzik tot roze
+     float kn = vn(vec2(x * 3.1, y * 700.0)) * 0.6 + vn(vec2(x * 7.3, y * 1500.0 + 3.0)) * 0.4;
+-    float korst = smoothstep(0.5, 0.72, kn) * (1.0 - smoothstep(0.004, 0.016, y)) * (1.0 - m);
++    float korst = smoothstep(0.5, 0.72, kn) * (1.0 - smoothstep(0.004, 0.016, y)) * (1.0 - m) * (1.0 - uDecor);
+     col = mix(col, mix(vec3(0.62, 0.3, 0.27), vec3(0.95, 0.72, 0.58), smoothstep(0.6, 0.85, kn)), korst * 0.75);
+     // (v7) het schuim was blokkerig: de ruis (240 cellen per vlak, 900 per
+     // meter hoogte) was fijner dan een pixel. Nu grover, twee octaven, met een
+@@ -160,7 +211,7 @@ const FRAG = /* glsl */`
+     float brk = smoothstep(0.25, 0.75, vn(vec2(x * 2.2, uTime * 0.25)));
+     float sp = (1.0 - smoothstep(rand * 0.5, rand, y)) * mix(gat, 1.0, (1.0 - smoothstep(0.0, 0.003, y)) * brk);
+     vec3 fcol = mix(uFoamCol, uSkySun * 1.2 + uSunCore * 0.08, 0.2) * 0.95;
+-    col = mix(col, fcol, clamp(sp, 0.0, 1.0) * 0.7 * (1.0 - uHazeAmt));
++    col = mix(col, fcol, clamp(sp, 0.0, 1.0) * 0.7 * (1.0 - uHazeAmt) * (1.0 - 0.75 * uDecor));
+     // atmosfeer: opgaan in exact de luchtkleur erachter; laag tegen het water
+     // hangt de mist dikker
+     vec3 dir = normalize(vW - uCamPos);
+@@ -210,6 +261,9 @@ async function laadAtlas(r, lijst, renderer, onReady) {
+       }
+     }
+     if (r.disposed) return;
++    // (v21 review) oude kristalatlas (v4) met deze bundel: kristalvorm en -shading
++    const im = imgs[0];
++    if (im.naturalWidth / Math.max(1, im.naturalHeight) > KRISTAL_ASP) zetKristal(r);
+     r.ready = true;
+     for (const m of r.meshes) m.visible = !m.userData.off;
+     if (onReady) onReady(r);
+@@ -218,6 +272,24 @@ async function laadAtlas(r, lijst, renderer, onReady) {
+   }
+ }
+ 
++/** Vlakken en uniforms omzetten naar atlas v4 (kristal). */
++function zetKristal(r) {
++  r.style = 'kristal';
++  for (const m of r.meshes) {
++    const a = ATLAS_KRISTAL[m.userData.spec.naam];
++    m.geometry.dispose();
++    const geo = new PlaneGeometry(a.w, a.h);
++    geo.translate(0, a.voet + a.h / 2, 0);
++    m.geometry = geo;
++    m.material.uniforms.uRect.value.set(...a.rect);
++    m.material.uniforms.uWater.value.set(-a.voet / a.h, a.h);
++    m.userData.atlas = a;
++  }
++  r.uniforms.uDecor.value = 0;
++  r.uniforms.uDecorChroma.value.set(0, 0);
++  if (r.zon) r.uniforms.uZonAmt.value = 1.0;
++}
++
+ /**
+  * @param {{basis: string, gloed: string, zon?: string}} urls
+  * @param {Array<{naam: string, flip?: boolean, haze?: number, glow?: number}>} spec  één vlak per item
+@@ -227,7 +299,7 @@ async function laadAtlas(r, lijst, renderer, onReady) {
+  */
+ export function createRocks(urls, spec, sky, onReady, renderer) {
+   const tint = new Color(ROCK_TINT[6]);
+-  const r = { ready: false, disposed: false };
++  const r = { ready: false, disposed: false, style: ROCK_STYLE.decor ? 'decor' : 'kristal' };
+   const lijst = [];
+   const tex = (url) => {
+     const t = new Texture();
+@@ -245,11 +317,15 @@ export function createRocks(urls, spec, sky, onReady, renderer) {
+     uZonTex: { value: null },
+     uRockTint: { value: new Vector3(tint.r, tint.g, tint.b) },
+     uRockGlow: { value: 1.05 },
+-    uZonAmt: { value: 1.0 },
++    uZonAmt: { value: ROCK_STYLE.decor ? ROCK_STYLE.zon : 1.0 },
+     uFade: { value: 0 },
+     uFoamCol: { value: new Vector3(0.83, 0.97, 0.95) },
+     uCamPos: { value: new Vector3() },
+     uTime: { value: 11.3 },
++    uDecor: { value: ROCK_STYLE.decor },
++    uDecorBody: { value: ROCK_STYLE.body },
++    uDecorRim: { value: ROCK_STYLE.rim },
++    uDecorChroma: { value: new Vector2(...(ROCK_STYLE.chroma || [0, 0])) },
+   };
+   const maak = (s) => {
+     const a = ROCK_ATLAS[s.naam];
+diff --git a/obsidian brain/assets/visuals/aurelis-3d/web/src/scene.js b/obsidian brain/assets/visuals/aurelis-3d/web/src/scene.js
+index ee5d0c9..49a3a38 100644
+--- a/obsidian brain/assets/visuals/aurelis-3d/web/src/scene.js	
++++ b/obsidian brain/assets/visuals/aurelis-3d/web/src/scene.js	
+@@ -24,12 +24,12 @@ import { leesGlb } from './glb.js';
+ import { ringFrames } from './ring.js';
+ import { buildStudio, disposeStudio } from './studio.js';
+ import { METAAL, metaalStudio, polijst, zetMetaal } from './metaal.js';
+-import { bakeClouds, buildSky, disposeSkyBake, SUN_DIR, SKY_SUN_EL } from './sky.js';
++import { bakeClouds, buildSky, disposeSkyBake, loadSkyPhoto, PHOTO, setSkyPhoto, SUN_DIR, SKY_SUN_EL } from './sky.js';
+ import { createStoneMaterial, stonePlanes } from './stone.js';
+ import { createSparkles } from './sparkle.js';
+ import { WaterA } from './water.js';
+ import { Spray, SPRAY_WARM, SPRAY_COOL } from './spray.js';
+-import { createRocks, disposeRocks, ROCK_TINT } from './rocks.js';
++import { createRocks, disposeRocks, ROCK_STYLE, ROCK_TINT } from './rocks.js';
+ export { setRockAtlas } from './rocks.js';
+ import { REST, T, entranceYaw, nodHeight, swapHeight, easeInOutSine } from './choreo.js';
+ 
+@@ -65,6 +65,7 @@ export const COLOURWAYS = {
+ // sectie toont alleen meer water en lucht, nooit een ander kader - daarom
+ // passen de posters op elke breedte.
+ // (v18) hulpstraal voor uFrontZ, één keer aangemaakt
++const CLASP_W = new Vector3();
+ const FRONT_RAY = new Vector3();
+ // (v18) mobiel: het verloop bereikt zijn leisteen op deze hoogte (NDC, -1 = onderrand)
+ const FRONT_NDC_M = -0.42;
+@@ -109,6 +110,48 @@ const GEOM = {
+   tableZ: 0.79 * D_MM / 1000,
+ };
+ const D_OUT_19 = 2 * (0.030257 + 0.95 * D_MM / 1000);
++// (v21, 16-12) Serhat: "een clasp-open-animatie naar de video, en een knop die
++// haar afspeelt, zodat ze open en toe kan".
++// (v22, 17-12) Serhat: "die sluiting is fout, het is 1 kant die de andere
++// omringt, check de video tegoei". Model v9 (sluiting_v9.py, twee beeld-
++// analyses van beide video's en foto's 21-33): beide uiteinden zijn open
++// ramen; de klep is een losse hefboom die dicht verzonken tussen de rails van
++// beide ramen ligt (de ramen omsluiten haar), met een oor en klinknagel aan de
++// wortel (in raam A) en een lip aan de punt (in raam B). Een U-draad loopt van
++// de klinknagel naar de dwarsbalk van B. Openen (video 16-12, 14,7-16,3 s): de
++// lip komt uit B, de klep draait ~100 graden om de klinknagel omhoog; dan gaat
++// B weg en neemt draad en klep mee, raam A blijft leeg. `part` (0..1) is die
++// tweede beweging: schuif, draadhoek en het achteroverleunen van de klep
++// volgen er samen uit (botsingsvrij nagerekend, v22/check/coll.py).
++// Maten in het schakelframe (X koorde, Z naar buiten), zelfde getallen als
++// sluiting_v9.py.
++export const CLASP_RIG = {
++  pivot: [-1.02 * D_MM / 1000, 0.30 * D_MM / 1000],   // klinknagel (draait mee met de draad)
++  ring: [0.31 * D_MM / 1000, 0.10 * D_MM / 1000],     // draadbocht om de dwarsbalk van B
++  latchOpen: 100 * DEG,         // klep open (video 16-12, 16,1 s: ~90-110 graden)
++  press: -0.6 * DEG,            // eerst drukt de duim de punt iets in
++  overshoot: 3 * DEG,           // de klep zwaait iets door en veert terug
++  lean: 50 * DEG,               // tijdens het uit elkaar gaan leunt de klep naar A
++  slide: 2.2 * D_MM / 1000,     // B en de klep goed los van raam A
++  wire: [0.3, 32 * DEG, 20 * DEG],   // draad eerst omhoog (klep uit raam A), dan iets terug
++  poseX: 98, poseY: 28,         // lus rechtop, sluiting boven, schuin
++  zoom: { D: 3.0, M: 2.8 },     // camera naar de sluiting
++  ndcY: { D: 0.3, M: 0.22 },    // waar de sluiting dan in beeld staat
++  nose: [0.95 * D_MM / 1000, 0.64 * D_MM / 1000],   // punt van de klep (glint bij het dichtklikken)
++  dur: {
++    turn: 1.0, press: 0.12, unclick: 0.3, swing: 0.55, settle: 0.14,
++    part: 1.15, unpart: 1.0, drop: 0.5, back: 1.1,
++  },
++};
++/** Stand van de tweede beweging bij part p (0..1): schuif, draadhoek, extra klephoek. */
++const claspPartPose = (p) => {
++  const R = CLASP_RIG;
++  const [p1, up, end] = R.wire;
++  const th = p < p1 ? up * easeOutCubic(p / p1) : up + (end - up) * easeInOutSine((p - p1) / (1 - p1));
++  return { s: R.slide * easeInOutCubic(p), th: p > 0 ? th : 0, lean: R.lean * easeInOutSine(p) };
++};
++const _T = new Matrix4();
++const _R = new Matrix4();
+ const LIFT_CLEAR = 0.005;      // vrije ruimte boven het water bij het draaien
+ const ZOOM_MIN = 0.8;
+ const ZOOM_MAX = 1.5;
+@@ -129,7 +172,7 @@ export const ROCK_SET = [
+   { naam: 'ver', haze: 0.42, glow: 0.55 },
+   { naam: 'ver', flip: true, haze: 0.5, glow: 0.5 },
+ ];
+-export const ROCK_PLACE = {
++export const ROCK_PLACE_KRISTAL = {
+   // (v5) mobiel dichterbij en groter (Serhat: "te leeg, ietsjes te ver"),
+   // binnenste spitsen weggeknipt in een spleet zodat de lus vrij blijft; de
+   // verre zeestapels stonden hier binnen de lus naast de zon en vallen weg
+@@ -146,6 +189,15 @@ export const ROCK_PLACE = {
+   // zeestapels als twee kleine groepjes (geknipt) in plaats van een rij
+   D: { asp: 16 / 9, gloed: 0.0, items: [[-0.78, -0.45, 1.15, 0, 0.635], [0.82, -0.65, 1.3, 0.265, 1], [-0.55, -3.0, 1.7, 0.305, 0.572], [0.58, -3.4, 1.9, 0.552, 0.83]] },
+ };
++// (v21) decor v7: palmen op rotsblokken. Desktop: twee partijen ver weg aan
++// de horizon, palmkruinen leunen in de bovenhoeken naar de maan (foto 1), de
++// lus en de maan vrij; de verre groepjes vlak naast de lus. Mobiel: de lus
++// vult de breedte, dus kleiner en naar de randen: kruin linksboven, rotsen
++// laag aan de randen achter de lus.
++export const ROCK_PLACE = {
++  M: { asp: 375 / 442, gloed: 0.0, items: [[-0.88, -0.35, 0.26, 0, 1], [0.8, -0.4, 0.26, 0, 1], null, null] },
++  D: { asp: 16 / 9, gloed: 0.0, items: [[-0.8, -1.0, 0.6, 0, 1], [0.82, -1.15, 0.6, 0, 1], [-0.36, -3.0, 0.9, 0, 1], [0.38, -3.4, 1.0, 0, 1]] },
++};
+ // (v9) Serhat: "het water mag nooit stilstaan, zo'n grote plas is altijd in
+ // beweging". (v10) Ook nooit meer trager: altijd 30 beelden per seconde. Een
+ // toestel dat dat niet haalt, krijgt een lagere scherpte (QUALITY), nooit
+@@ -194,6 +246,9 @@ function hash01(k) {
+ }
+ 
+ const easeInOutCubic = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
++const easeOutCubic = (x) => 1 - Math.pow(1 - x, 3);
++/** Uitlopen met een kleine doorzwaai (een scharnier dat onder zijn gewicht uitslingert). */
++const easeOutBack = (x, c = 1.2) => 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2);
+ 
+ function glintTexture() {
+   const c = document.createElement('canvas');
+@@ -267,6 +322,10 @@ export class AurelisScene {
+     this.log = [];
+     this.now = 0;
+     this.center = new Vector3();
++    // (v21) sluiting: doel, beweging, camerablik (0..1), klephoek (rad), schuif (m)
++    this.claspOpen = false; this.claspMoving = false; this.claspAnim = null; this.claspAfter = null;
++    this.claspView = 0; this.claspAngle = 0; this.claspSlide = 0; this.claspSlidePosed = 0; this.claspLinkAngle = 0;
++    this.claspPart = 0;   // (v22) 0 = klep in raam A, 1 = B met draad en klep los
+   }
+ 
+   async init() {
+@@ -284,6 +343,8 @@ export class AurelisScene {
+ 
+     const scene = this.scene = new Scene();
+     scene.background = new Color(c.photoPose ? '#EBE7E4' : '#03070c');
++    // (v21) de luchtfoto laadt parallel met het model
++    const fotoP = !c.photoPose && c.skyPhoto ? loadSkyPhoto(c.skyPhoto) : null;
+ 
+     // (v10) De opbouw loopt in stukken met telkens een pauze ertussen: zo
+     // blijft de pagina scrollen en animeren terwijl de 3D in de achtergrond
+@@ -343,14 +404,24 @@ export class AurelisScene {
+     kussen(gSetting, c.pillow ?? 120);
+     const gClasp = part('VEYR_Clasp');
+     const gLatch = part('VEYR_ClaspLatch');
++    // (v21) kastje B als eigen deel (GLB v7); een oudere GLB heeft het niet en
++    // dan blijft de sluiting gewoon dicht (geen knop)
++    const heeftB = delen.some((o) => o.name === 'VEYR_ClaspB' || o.name.startsWith('VEYR_ClaspB.') || o.name.startsWith('VEYR_ClaspB_'));
++    const gB = heeftB ? part('VEYR_ClaspB') : null;
++    // (v21) GLB v8: de tong als eigen deel aan haar knokkels (alleen met B)
++    const heeftL = gB && delen.some((o) => o.name === 'VEYR_ClaspLink' || o.name.startsWith('VEYR_ClaspLink.') || o.name.startsWith('VEYR_ClaspLink_'));
++    const gL = heeftL ? part('VEYR_ClaspLink') : null;
+     // (v20, 16-12) sluiting v6 naar Serhats foto's: rails, klep en knokkels
+     // krijgen een lichte bolling in de schaduwnormalen, zodat een vlak niet
+     // één egale spiegeling is maar een verloop, zoals gepolijst staal
+-    for (const g of [gClasp, gLatch]) {
++    for (const g of [gClasp, gLatch, gB, gL]) {
++      if (!g) continue;
+       g.userData.n0 = g.attributes.normal.array.slice();
+       kussen(g, c.claspPillow ?? 30);
+     }
+     this.geos = [gStone, gSetting, gClasp, gLatch];
++    if (gB) this.geos.push(gB);
++    if (gL) this.geos.push(gL);
+     this.planes = stonePlanes(gStone);
+     await pauze();
+ 
+@@ -385,9 +456,12 @@ export class AurelisScene {
+       name: 'VEYR_MetalClaspLatch', metalness: 1, roughness: 0.05, envMapIntensity: 1.0, envMap: this.metalEnv5.zilver.texture,
+     }), METAAL.zilver);
+     this.latch = new Mesh(gLatch, this.latchMat);
+-    for (const m of [this.clasp, this.latch]) m.matrixAutoUpdate = false;
+-    this.tilt.add(this.stones, this.settings, this.clasp, this.latch, this.sparkles);
+-    for (const m of [this.stones, this.settings, this.clasp, this.latch]) m.frustumCulled = false;
++    this.claspB = gB ? new Mesh(gB, this.claspMat) : null;
++    this.claspLink = gL ? new Mesh(gL, this.claspMat) : null;
++    const sluitDelen = [this.clasp, this.latch, this.claspB, this.claspLink].filter(Boolean);
++    for (const m of sluitDelen) m.matrixAutoUpdate = false;
++    this.tilt.add(this.stones, this.settings, ...sluitDelen, this.sparkles);
++    for (const m of [this.stones, this.settings, ...sluitDelen]) m.frustumCulled = false;
+     scene.add(this.pivot);
+ 
+     // ---- klik-glint op de sluiting
+@@ -403,10 +477,33 @@ export class AurelisScene {
+     if (!c.photoPose) {
+       await pauze();
+       this.sky = buildSky(c.sky);
++      this.sky.uniforms.uExpo.value = c.exposure;
+       // (v7) de lucht als laatste van het ondoorzichtige werk: waar water,
+       // armband of rots al staat, slaat de GPU haar pixels over (diepte 1,0)
+       this.sky.mesh.renderOrder = 1;
+       scene.add(this.sky.mesh);
++      // (v21) Serhats foto als lucht. Hooguit 6 s wachten (de poster dekt
++      // zolang): daarna de getekende lucht, en de foto komt er bij zodra hij
++      // binnen is. (review) De timer wordt opgeruimd, en een late foto tekent
++      // pas als het kader er is (resize zette this.w), anders doet de eerste
++      // render na de opbouw dat zelf.
++      if (fotoP) {
++        const zet = (tex) => {
++          if (!tex || this.disposed) return;
++          setSkyPhoto(this.sky, tex);
++          this.renderer.initTexture(tex);
++          if (Array.isArray(this.cloud) && this.w) {
++            this.placeRocks();
++            this.bakeSky();
++            this.renderOnce();
++          }
++        };
++        let timer = 0;
++        const wacht = new Promise((ok) => { timer = setTimeout(() => ok(undefined), 6000); });
++        const tex = await Promise.race([fotoP, wacht]);
++        clearTimeout(timer);
++        if (tex === undefined) fotoP.then(zet); else zet(tex);
++      }
+       const msaa = c.tier === 'A' ? QUALITY[this.qLevel].msaa : 0;
+       this.water = new WaterA(r, { samples: msaa, sunDir: SUN_DIR, look: c.water, sky: this.sky.uniforms });
+       scene.add(this.water.mesh);
+@@ -592,12 +689,17 @@ export class AurelisScene {
+     const dist = D_OUT_19 / (2 * Math.tan((f.fov * DEG) / 2) * f.k);
+     const camZ = dist * Math.cos(f.elev * DEG);
+     const D = this.frameKey() === 'D';
+-    const asp = ROCK_PLACE[D ? 'D' : 'M'].asp;
++    const TAB = this.rocks && this.rocks.style === 'kristal' ? ROCK_PLACE_KRISTAL : ROCK_PLACE;
++    const asp = TAB[D ? 'D' : 'M'].asp;
+     // (v4) de gloed in de lucht staat per kader net binnen de linkerrots
+     if (this.sky) {
+-      const gl = ROCK_PLACE[D ? 'D' : 'M'].gloed;
++      const gl = TAB[D ? 'D' : 'M'].gloed;
+       const tanH = Math.tan((f.fov * DEG) / 2) * asp;
+-      this.sky.uniforms.uSkySunDir.value.set(gl * tanH, Math.tan(SKY_SUN_EL), -1).normalize();
++      // (v21) met de foto: de richting van haar maan, zodat het lichtspoor in
++      // het water recht onder de maan loopt
++      const fotoAan = this.sky.uniforms.uPhotoOn.value > 0.5;
++      const el = fotoAan ? PHOTO.hoogte * DEG : SKY_SUN_EL;
++      this.sky.uniforms.uSkySunDir.value.set(fotoAan ? 0 : gl * tanH, Math.tan(el), -1).normalize();
+     }
+     if (!this.rocks) return;
+     // ndc = midden van de partij (-1 linkerrand, 1 rechterrand) op de referentiebreedte
+@@ -606,7 +708,7 @@ export class AurelisScene {
+       m.position.set(ndc * halfW, 0, z);
+       m.scale.setScalar(s);
+     };
+-    const L = ROCK_PLACE[D ? 'D' : 'M'];
++    const L = TAB[D ? 'D' : 'M'];
+     this.rocks.meshes.forEach((m, i) => {
+       const it = L.items[i];
+       m.userData.off = !it;
+@@ -640,6 +742,9 @@ export class AurelisScene {
+     u.uRectA.value.copy(rk.left.material.uniforms.uRect.value);
+     u.uRectB.value.copy(rk.right.material.uniforms.uRect.value);
+     u.uRockOn.value = 1;
++    // (v21) decor: schoon water tegen de rotsen (foto 1), geen rif
++    if (rk.style === 'decor') u.uRockFx.value.set(ROCK_STYLE.foam, ROCK_STYLE.reef);
++    else u.uRockFx.value.set(1, 1);
+     this.placeRocks();
+     if (this.running && !this.cfg.reducedMotion) {
+       this.rocksT0 = this.clock();
+@@ -656,15 +761,17 @@ export class AurelisScene {
+     const { R, links, clasp } = ringFrames(n, GEOM.pitch, GEOM.lc);
+     this.R = R;
+     this.frames = links;
+-    const rz = new Matrix4();
+     const half = (n - 1) / 2;
++    this.linkRz = [];
+     links.forEach((M, k) => {
+       // Gespiegelde steen-azimut per paar k <-> N-1-k: in rust licht ook de
+       // fonkeling symmetrisch op.
+       const pair = Math.min(k, n - 1 - k);
+       const sgn = k > half ? -1 : k < half ? 1 : 0;
+       const az = sgn * (hash01(pair) * 45) * DEG;
+-      const S = M.clone().multiply(rz.makeRotationZ(az));
++      const rz = new Matrix4().makeRotationZ(az);
++      this.linkRz.push(rz);
++      const S = M.clone().multiply(rz);
+       this.stones.setMatrixAt(k, S);
+       this.sparkles.setMatrixAt(k, S);
+       this.settings.setMatrixAt(k, M);
+@@ -673,8 +780,63 @@ export class AurelisScene {
+     for (const m of [this.stones, this.settings, this.sparkles]) m.instanceMatrix.needsUpdate = true;
+     this.clasp.matrix.copy(clasp);
+     this.latch.matrix.copy(clasp);
++    if (this.claspB) this.claspB.matrix.copy(clasp);
++    if (this.claspLink) this.claspLink.matrix.copy(clasp);
+     this.claspFrame = clasp;
++    this.claspSlidePosed = 0;
+     this.measure();
++    if (this.claspAngle || this.claspPart) this.poseClasp();
++  }
++
++  /**
++   * (v22) Sluiting in de huidige stand: klephoek en `part`. De lus blijft een
++   * regelmatige veelhoek; alleen haar starre koorde wordt langer (A + opening
++   * + B), dus de straal groeit iets. De draad hangt aan B en draait om de
++   * dwarsbalk van B; de klep hangt aan de draad en draait om de klinknagel.
++   * claspAngle is de klephoek in het frame van A (positief = punt omhoog).
++   */
++  poseClasp() {
++    if (!this.claspB) return;
++    const P = claspPartPose(this.claspPart);
++    const s = P.s;
++    this.claspSlide = s;
++    this.claspLinkAngle = this.claspLink ? P.th : 0;
++    if (Math.abs(s - this.claspSlidePosed) > 1e-9) {
++      const { links, clasp } = ringFrames(this.n, GEOM.pitch, GEOM.lc + s);
++      links.forEach((M, k) => {
++        const S = M.clone().multiply(this.linkRz[k]);
++        this.stones.setMatrixAt(k, S);
++        this.sparkles.setMatrixAt(k, S);
++        this.settings.setMatrixAt(k, M);
++      });
++      for (const m of [this.stones, this.settings, this.sparkles]) m.instanceMatrix.needsUpdate = true;
++      this.clasp.matrix.copy(clasp).multiply(_T.makeTranslation(-s / 2, 0, 0));
++      this.claspB.matrix.copy(clasp).multiply(_T.makeTranslation(s / 2, 0, 0));
++      this.claspSlidePosed = s;
++    }
++    const th = this.claspLinkAngle;
++    const [rx, rz] = CLASP_RIG.ring;
++    const [px, pz] = CLASP_RIG.pivot;
++    if (this.claspLink) {
++      // positief = de kant van de klinknagel omhoog (naar buiten)
++      this.claspLink.matrix.copy(this.claspB.matrix)
++        .multiply(_T.makeTranslation(rx, 0, rz))
++        .multiply(_R.makeRotationY(th))
++        .multiply(_T.makeTranslation(-rx, 0, -rz));
++    }
++    const drager = this.claspLink ? this.claspLink.matrix : this.claspB.matrix;
++    this.latch.matrix.copy(drager)
++      .multiply(_T.makeTranslation(px, 0, pz))
++      .multiply(_R.makeRotationY(-(this.claspAngle + P.lean + th)))
++      .multiply(_T.makeTranslation(-px, 0, -pz));
++    // (review) open delen in de puntenwolk: de klep steekt ~9 mm uit en mag
++    // bij vrij draaien niet onder het water zakken
++    if (this.claspAngle || this.claspPart) {
++      const parts = [[this.geos[2], this.clasp.matrix], [this.geos[3], this.latch.matrix]];
++      if (this.geos[4]) parts.push([this.geos[4], this.claspB.matrix]);
++      if (this.geos[5] && this.claspLink) parts.push([this.geos[5], this.claspLink.matrix]);
++      this.cloudOpen = parts.flatMap(([g, M]) => this.corners(g, M, false));
++    } else this.cloudOpen = null;
+   }
+ 
+   /**
+@@ -701,29 +863,28 @@ export class AurelisScene {
+     });
+     const cl = low(this.geos[2], this.claspFrame);
+     const lt = low(this.geos[3], this.claspFrame);
+-    this.claspLow = cl.y < lt.y ? cl : lt;
++    // (v21) ook kastje B en de tong (GLB v7/v8), dicht in het sluitingsframe
++    const sl = [cl, lt, ...this.geos.slice(4).map((g) => low(g, this.claspFrame))];
++    this.claspLow = sl.reduce((a, b) => (b.y < a.y ? b : a));
+     const yMin = Math.min(...this.linkLow.map((l) => l.y), this.claspLow.y);
+-    const yMax = Math.max(...this.linkLow.map((l) => l.top), cl.top, lt.top);
++    const yMax = Math.max(...this.linkLow.map((l) => l.top), ...sl.map((l) => l.top));
+     this.yMin = yMin;
+     this.Hmm = (yMax - yMin) * 1000;
+-    this.HtopMm = (Math.max(cl.top, lt.top) - yMin) * 1000;
++    this.HtopMm = (Math.max(...sl.map((l) => l.top)) - yMin) * 1000;
+     // puntenwolk: de 8 hoeken van elk bakje (met steen) en van de sluiting
+-    const corners = (geo, M) => {
+-      geo.computeBoundingBox();
+-      const b = geo.boundingBox;
+-      const TM = tiltM.clone().multiply(M);
+-      const out = [];
+-      for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) {
+-        out.push(new Vector3(x, y, Math.max(z, z)).applyMatrix4(TM));
+-      }
+-      return out;
+-    };
++    this.tiltM = tiltM;
++    const corners = (geo, M) => this.corners(geo, M);
+     const sb = this.geos[1].clone();
+     sb.computeBoundingBox();
+     sb.boundingBox.max.z = Math.max(sb.boundingBox.max.z, GEOM.tableZ);
+     this.cloud = [];
+     for (const M of this.frames) this.cloud.push(...corners(sb, M));
+     this.cloud.push(...corners(this.geos[2], this.claspFrame), ...corners(this.geos[3], this.claspFrame));
++    for (const g of this.geos.slice(4)) this.cloud.push(...corners(g, this.claspFrame));
++    // (v21) brandpunt voor de sluitingsblik en de neus van de klep (dicht)
++    const TC = tiltM.clone().multiply(this.claspFrame);
++    this.claspLocal = new Vector3(0, 0, 0.3 * D_MM / 1000).applyMatrix4(TC);
++    this.noseLocal = new Vector3(CLASP_RIG.nose[0], 0, CLASP_RIG.nose[1]).applyMatrix4(TC);
+     sb.dispose();
+     // glintpunt: midden van de sluiting, aan de polskant
+     this.geos[3].computeBoundingBox();
+@@ -732,15 +893,33 @@ export class AurelisScene {
+       .applyMatrix4(tiltM.clone().multiply(this.claspFrame));
+   }
+ 
++  /** De 8 hoeken van de omhullende doos van geo onder M, in het pivot-frame. */
++  corners(geo, M, fresh = true) {
++    // fresh: zoals voorheen telkens opnieuw meten (dus ook een aangepaste doos
++    // van een kloon wordt teruggezet: de rusthoogte blijft exact gelijk)
++    if (fresh || !geo.boundingBox) geo.computeBoundingBox();
++    const b = geo.boundingBox;
++    const TM = this.tiltM.clone().multiply(M);
++    const out = [];
++    for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) {
++      out.push(new Vector3(x, y, z).applyMatrix4(TM));
++    }
++    return out;
++  }
++
+   /** Laagste y van de lus (t.o.v. het lusmidden) bij rotatie q; zet ook de hoogste. */
+   lowest(q) {
+     let m = 1e9, M = -1e9;
+     const v = new Vector3();
+-    for (const p of this.cloud) {
+-      v.copy(p).applyQuaternion(q);
+-      if (v.y < m) m = v.y;
+-      if (v.y > M) M = v.y;
+-    }
++    const scan = (pts) => {
++      for (const p of pts) {
++        v.copy(p).applyQuaternion(q);
++        if (v.y < m) m = v.y;
++        if (v.y > M) M = v.y;
++      }
++    };
++    scan(this.cloud);
++    if (this.cloudOpen) scan(this.cloudOpen);
+     this.highRel = M;
+     return m;
+   }
+@@ -796,6 +975,8 @@ export class AurelisScene {
+    */
+   bakeSky() {
+     if (!this.sky || this.cfg.cloudBake === false) return;
++    const su = this.sky.uniforms;
++    if (su.uPhotoOn.value > 0.5 && su.uPhotoRefl.value > 0.5) return;   // (v21) alles foto: geen wolken nodig
+     const cam = this.camera;
+     cam.updateMatrixWorld();
+     const v = new Vector3();
+@@ -833,6 +1014,22 @@ export class AurelisScene {
+     cam.position.lerp(C, 1 - 1 / z);
+     cam.setViewOffset(this.w, this.h, 0, (0.5 - f.water) * this.h, this.w, this.h);
+     cam.updateProjectionMatrix();
++    // (v21) sluitingsblik: de camera schuift (zonder te draaien: de horizon en
++    // de maan blijven staan) naar een punt waar de sluiting groot en net boven
++    // het midden in beeld komt, met de maan erachter
++    const kv = this.claspView;
++    if (kv > 0 && this.claspLocal) {
++      const kk = kv * kv * (3 - 2 * kv);
++      const W = CLASP_W.copy(this.claspLocal).applyQuaternion(this.q).add(this.center);
++      cam.updateMatrixWorld();
++      const key = this.frameKey();
++      const dir = FRONT_RAY.set(0, CLASP_RIG.ndcY[key], 0.5).unproject(cam).sub(cam.position).normalize();
++      // (review) eigen zoom hooguit 1,2: anders komen de voorste schakels tot
++      // het near-vlak als de open sluiting achteraan staat
++      const Dc = dist / (CLASP_RIG.zoom[key] * Math.min(this.zoom, 1.2));
++      const P = W.addScaledVector(dir, -Dc);
++      cam.position.lerp(P, kk);
++    }
+     if (this.water) {
+       this.water.uniforms.uCam.value.copy(cam.position);
+       // (v18) waar de onderrand van het beeld het water raakt: daar eindigt het
+@@ -862,6 +1059,14 @@ export class AurelisScene {
+ 
+   /** Nieuwe keuze. Commit (UI, variant) gebeurt buiten; dit is alleen beeld. */
+   select(colour, size) {
++    // (v21) eerst de sluiting dicht, dan pas de duik; (review) de huidige
++    // keuze nog eens aantikken laat een open sluiting open
++    if (this.claspOpen || this.claspAnim) {
++      const same = colour === this.colour && size === this.size;
++      this.claspAfter = same ? null : { colour, size };
++      if (!same) this.setClasp(false);
++      return;
++    }
+     const t = this.clock();
+     const target = { colour, size };
+     if (this.cfg.reducedMotion) {
+@@ -909,7 +1114,8 @@ export class AurelisScene {
+   }
+ 
+   entrance() {
+-    if (this.cfg.reducedMotion) return;
++    // (review) nooit over een open of bewegende sluiting heen
++    if (this.cfg.reducedMotion || this.claspOpen || this.claspAnim) return;
+     this.entranceState = { t0: this.clock() };
+     this.wake();
+   }
+@@ -917,7 +1123,7 @@ export class AurelisScene {
+   busyDive() { return !!(this.swap || this.pre); }
+ 
+   dragStart() {
+-    if (this.busyDive()) return false;
++    if (this.busyDive() || this.claspAnim) return false;
+     this.drag = { t: this.clock() };
+     this.av.x = this.av.y = 0;
+     this.lastInput = this.clock();
+@@ -928,7 +1134,7 @@ export class AurelisScene {
+ 
+   /** Draai met dx graden om de verticale as en dy graden om de horizontale schermas. */
+   dragBy(dx, dy, dt) {
+-    if (!this.drag || this.busyDive()) return;
++    if (!this.drag || this.busyDive() || this.claspAnim) return;
+     this.rotate(dx, dy);
+     if (dt > 0) {
+       this.av.x = 0.6 * this.av.x + 0.4 * (dx / dt);
+@@ -957,7 +1163,7 @@ export class AurelisScene {
+ 
+   /** Stap (toetsenbord): draaien in graden, zonder traagheid. */
+   turn(dx, dy) {
+-    if (this.busyDive()) return;
++    if (this.busyDive() || this.claspAnim) return;
+     this.entranceState = null;
+     this.rotate(dx, dy);
+     this.lastInput = this.clock();
+@@ -965,13 +1171,14 @@ export class AurelisScene {
+   }
+ 
+   zoomBy(factor) {
+-    if (this.busyDive()) return;
++    if (this.busyDive() || this.claspAnim) return;
+     this.zoomTarget = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, this.zoomTarget * factor));
+     this.lastInput = this.clock();
+     this.wake();
+   }
+ 
+   resetView() {
++    if (this.claspOpen || this.claspAnim) { this.setClasp(false); return; }   // al dicht onderweg: geen herstart
+     this.lastInput = -1e9;
+     this.av.x = this.av.y = 0;
+     this.returning = true;
+@@ -991,6 +1198,180 @@ export class AurelisScene {
+   setFocus(on) { this.focused = on; this.lastInput = this.clock(); this.wake(); }
+   locked() { return this.busyDive(); }
+ 
++  // ------------------------------------------------------------ sluiting (v21)
++  /** Kan deze scene de sluiting openen (GLB v7 met kastje B)? */
++  get claspReady() { return !!this.claspB; }
++
++  /** Ruststand bij open sluiting: lus rechtop, sluiting boven, licht schuin. */
++  claspPose() {
++    const q = new Quaternion().setFromAxisAngle(AX, CLASP_RIG.poseX * DEG);
++    return q.premultiply(new Quaternion().setFromAxisAngle(AY, CLASP_RIG.poseY * DEG));
++  }
++
++  /**
++   * Sluiting openen (true) of sluiten (false), naar Serhats video's van 16-12
++   * en 17-12. Open: de armband draait de sluiting naar de kijker; de duim
++   * drukt de punt van de klep even in, de lip komt uit raam B, de klep zwaait
++   * ~100 graden om haar klinknagel open en veert iets terug; dan gaat B weg,
++   * de draad trekt de klep uit raam A en raam A blijft leeg. Dicht: B komt
++   * terug, de klep zakt met haar oor terug in raam A, valt versnellend dicht
++   * tussen de rails van beide ramen en klikt; de armband keert terug naar
++   * rust. Mag halverwege omkeren: elke fase loopt dan vanaf de stand waar ze
++   * was. Reduced motion: meteen in de eindstand.
++   */
++  setClasp(open) {
++    if (!this.claspB || this.disposed || !this.pivot) return false;
++    open = !!open;
++    // (review) niet tijdens een duik of de belichtingsdip van reduced motion
++    if (open && (this.busyDive() || this.dip)) return false;
++    // (review) zelfde richting (al open, al dicht, of al onderweg): niets herstarten
++    if (open === this.claspOpen) return true;
++    const R = CLASP_RIG;
++    this.claspOpen = open;
++    this.drag = null;
++    this.av.x = this.av.y = 0;
++    this.entranceState = null;
++    this.returning = false;
++    if (open) this.claspAfter = null;
++    if (this.cfg.reducedMotion) {
++      this.claspAnim = null;
++      this.claspView = open ? 1 : 0;
++      this.claspAngle = open ? R.latchOpen : 0;
++      this.claspPart = open ? 1 : 0;
++      this.q.copy(open ? this.claspPose() : ID);
++      this.zoom = this.zoomTarget = 1;
++      this.poseClasp();
++      this.claspMoving = false;
++      this.renderOnce();
++      this.wake();
++      // (review) eerst een wachtende keuze starten, dan pas melden: zo ziet de
++      // knop meteen dat de scene bezig is
++      this.claspDone();
++      this.emitClasp();
++      return true;
++    }
++    const t = this.clock();
++    const A = {
++      open, t0: t, q0: this.q.clone(), v0: this.claspView, a0: this.claspAngle, p0: this.claspPart, z0: this.zoom,
++    };
++    const d = R.dur;
++    if (open) {
++      A.qc = this.claspPose();
++      const span = Math.max(ID.angleTo(A.qc), 1e-3);
++      const fTurn = Math.min(1, Math.max(1 - A.v0, A.q0.angleTo(A.qc) / span, Math.abs(A.z0 - 1)));
++      A.tTurn = d.turn * fTurn;
++      A.lS = A.tTurn * 0.8;
++      // dicht vanaf rust: indrukken, losklikken, zwaaien, terugveren; anders
++      // (omkeren halverwege) zwaait de klep vanaf haar stand verder open
++      A.fromRest = A.a0 < 1e-4 && A.p0 < 1e-6;
++      if (A.fromRest) {
++        A.tPress = d.press; A.tUnclick = d.unclick; A.tSwing = d.swing;
++      } else {
++        A.tPress = 0; A.tUnclick = 0; A.tSwing = d.swing * Math.max(0.25, 1 - A.a0 / R.latchOpen);
++      }
++      // (review) alleen exact open telt als klaar; uit de doorzwaai veert ze terug
++      A.tLever = Math.abs(A.a0 - R.latchOpen) < 1e-4 ? 0 : A.tPress + A.tUnclick + A.tSwing + d.settle;
++      // B gaat pas weg als de klep (bijna) open staat: het oor moet vrij zijn
++      A.pS = A.lS + Math.max(0, A.tLever - d.settle * 0.5);
++      A.tPart = d.part * (1 - A.p0);
++      A.end = Math.max(A.tTurn, A.lS + A.tLever, A.pS + A.tPart);
++    } else {
++      // 1. B terug, de klep zakt met haar oor terug in raam A
++      A.tUnpart = d.unpart * A.p0;
++      // 2. de klep valt pas als B weer tegen A staat
++      A.dS = A.tUnpart + (A.tUnpart > 0 ? 0.05 : 0);
++      A.tDrop = d.drop * Math.sqrt(Math.max(0, A.a0) / R.latchOpen);
++      A.snapT = A.a0 > 1e-4 ? A.dS + A.tDrop : null;
++      A.bS = A.dS + A.tDrop + (A.a0 > 1e-4 ? 0.3 : 0);
++      A.tBack = d.back * Math.max(A.v0, Math.min(1, A.q0.angleTo(ID) / (60 * DEG)));
++      A.end = A.bS + A.tBack;
++    }
++    this.claspAnim = A;
++    this.claspMoving = true;
++    this.emitClasp();
++    this.wake();
++    return true;
++  }
++
++  emitClasp() {
++    if (this.cfg.onClasp) this.cfg.onClasp({ open: this.claspOpen, moving: this.claspMoving });
++  }
++
++  /** Na het sluiten: een keuze die op de sluiting wachtte, nu uitvoeren. */
++  claspDone() {
++    if (this.claspOpen || !this.claspAfter) return;
++    const q = this.claspAfter;
++    this.claspAfter = null;
++    this.select(q.colour, q.size);
++  }
++
++  stepClasp(t) {
++    const A = this.claspAnim;
++    const R = CLASP_RIG;
++    const e = t - A.t0;
++    const ph = (s0, d) => (d <= 0 ? (e >= s0 ? 1 : 0) : Math.min(1, Math.max(0, (e - s0) / d)));
++    if (A.open) {
++      const k = easeInOutCubic(ph(0, A.tTurn));
++      this.q.slerpQuaternions(A.q0, A.qc, k);
++      this.claspView = A.v0 + (1 - A.v0) * k;
++      this.zoom = this.zoomTarget = A.z0 + (1 - A.z0) * k;
++      // de klep: punt in, losklikken (traag), zwaaien (vlot, iets door) en
++      // terugveren op de open stand
++      const u = e - A.lS;
++      const top = R.latchOpen + R.overshoot;
++      let ang = A.a0;
++      if (A.tLever <= 0 || u <= 0) ang = A.a0;
++      else if (A.fromRest && u < A.tPress) ang = R.press * Math.sin(0.5 * Math.PI * (u / A.tPress));
++      else if (A.fromRest && u < A.tPress + A.tUnclick) {
++        const x = (u - A.tPress) / A.tUnclick;
++        ang = R.press + (20 * DEG - R.press) * x * x;
++      } else {
++        const s0 = A.fromRest ? A.tPress + A.tUnclick : 0;
++        const a1 = A.fromRest ? 20 * DEG : A.a0;
++        if (u < s0 + A.tSwing) ang = a1 + (top - a1) * easeOutCubic((u - s0) / A.tSwing);
++        else ang = top + (R.latchOpen - top) * easeInOutSine(Math.min(1, (u - s0 - A.tSwing) / R.dur.settle));
++      }
++      this.claspAngle = ang;
++      // B met draad en klep weg (de vorm van de beweging zit in claspPartPose)
++      this.claspPart = A.p0 + (1 - A.p0) * ph(A.pS, A.tPart);
++    } else {
++      this.claspPart = A.p0 * (1 - ph(0, A.tUnpart));
++      // dichtvallen versnelt (veer en zwaartekracht) en klikt in raam B
++      const kd = ph(A.dS, A.tDrop);
++      let ang = A.a0 * (1 - kd * kd * kd);
++      if (A.snapT != null && e >= A.snapT) {
++        const u = e - A.snapT;
++        ang = 2.2 * DEG * Math.max(0, Math.sin(Math.PI * u / 0.09)) * Math.exp(-u / 0.05);
++        if (!A.snapped) {
++          A.snapped = true;
++          this.glintAtLocal = this.noseLocal;
++          this.glintT0 = t - 0.12;
++        }
++      }
++      this.claspAngle = ang;
++      const kb = easeInOutCubic(ph(A.bS, A.tBack));
++      this.q.slerpQuaternions(A.q0, ID, kb);
++      this.claspView = A.v0 * (1 - kb);
++      this.zoom = this.zoomTarget = A.z0 + (1 - A.z0) * kb;
++    }
++    this.poseClasp();
++    if (e >= A.end) {
++      this.claspAnim = null;
++      this.claspMoving = false;
++      if (A.open) {
++        this.q.copy(A.qc); this.claspView = 1; this.claspAngle = R.latchOpen; this.claspPart = 1;
++      } else {
++        this.q.identity(); this.claspView = 0; this.claspAngle = 0; this.claspPart = 0;
++      }
++      this.zoom = this.zoomTarget = 1;
++      this.poseClasp();
++      this.lastInput = t;
++      // (review) eerst een wachtende keuze starten (duik), dan pas melden
++      this.claspDone();
++      this.emitClasp();
++    }
++  }
++
+   /**
+    * Actuele tijd in seconden, op dezelfde klok als de rAF-tijdstempels. Een
+    * slapende scene onthoudt de tijd van haar laatste beeld; wie daarop een
+@@ -1088,8 +1469,7 @@ export class AurelisScene {
+         if (q.size !== this.size) this.applySize(q.size);
+         if (q.colour !== this.colour) this.applyColour(q.colour);
+         this.snapTint();
+-        this.q.identity();
+-        this.zoom = this.zoomTarget = 1;
++        if (!this.claspOpen) { this.q.identity(); this.zoom = this.zoomTarget = 1; }
+         if (this.cfg.onState) this.cfg.onState({ colour: this.colour, size: this.size });
+       }
+       if (e >= 0.125 && e < 0.25) exposure *= 0.2 + 0.8 * ((e - 0.125) / 0.125);
+@@ -1097,8 +1477,11 @@ export class AurelisScene {
+     }
+     this.renderer.toneMappingExposure = exposure;
+ 
+-    // -- rotatie: entree, sleep, traagheid, terugkeer
+-    if (this.entranceState) {
++    // -- rotatie: sluiting, entree, sleep, traagheid, terugkeer
++    if (this.claspAnim) {
++      this.stepClasp(t);
++      busy = true;
++    } else if (this.entranceState && !this.claspOpen) {
+       const e = t - this.entranceState.t0;
+       this.q.setFromAxisAngle(AY, entranceYaw(e) * DEG);
+       busy = true;
+@@ -1113,18 +1496,21 @@ export class AurelisScene {
+       } else {
+         this.av.x = this.av.y = 0;
+         const idle = t - this.lastInput;
++        // (v21) met open sluiting is de sluitingsblik de ruststand
++        const rust = this.claspOpen ? (this.claspRest ??= this.claspPose()) : ID;
+         if (this.returning || (!this.focused && !this.cfg.reducedMotion && idle > IDLE_RETURN)) {
+-          const a = this.q.angleTo(ID);
++          const a = this.q.angleTo(rust);
+           if (a > 0.05 * DEG || Math.abs(this.zoomTarget - 1) > 0.002) {
+-            this.q.slerp(ID, 1 - Math.exp(-dt * 2.6));
++            this.q.slerp(rust, 1 - Math.exp(-dt * 2.6));
+             this.zoomTarget += (1 - this.zoomTarget) * (1 - Math.exp(-dt * 2.6));
+             busy = true;
+           } else {
+-            this.q.identity();
++            this.q.copy(rust);
+             this.zoomTarget = 1;
+             this.returning = false;
+           }
+-        } else if (!this.atRest() && idle <= IDLE_RETURN && !this.focused && !this.cfg.reducedMotion) {
++        } else if ((this.claspOpen ? Math.abs(this.q.angleTo(rust)) > 0.3 * DEG || Math.abs(this.zoom - 1) > 0.01 : !this.atRest())
++          && idle <= IDLE_RETURN && !this.focused && !this.cfg.reducedMotion) {
+           busy = true; // wacht op de terugkeer
+         }
+       }
+@@ -1303,13 +1689,13 @@ export class AurelisScene {
+         const e = t - this.glintT0;
+         if (e < 0.18) a = easeInOutSine(e / 0.18);
+         else if (e < 0.58) a = 1 - easeInOutSine((e - 0.18) / 0.4);
+-        else { a = 0; this.glintT0 = null; }
++        else { a = 0; this.glintT0 = null; this.glintAtLocal = null; }
+       }
+     }
+     const s = this.glintSprite;
+     s.visible = a > 0.001;
+     s.material.opacity = 0.8 * a;
+-    if (s.visible) s.position.copy(this.glintLocal).applyQuaternion(this.q).add(this.center);
++    if (s.visible) s.position.copy(this.glintAtLocal || this.glintLocal).applyQuaternion(this.q).add(this.center);
+   }
+ 
+   render() {
+@@ -1341,6 +1727,12 @@ export class AurelisScene {
+     this.snapTint();
+     this.q.identity(); this.zoom = this.zoomTarget = 1;
+     this.swap = null; this.pre = null;
++    if (this.claspOpen || this.claspAnim || this.claspAngle || this.claspPart) {
++      this.claspOpen = false; this.claspAnim = null; this.claspAfter = null; this.claspMoving = false;
++      this.claspView = 0; this.claspAngle = 0; this.claspPart = 0;
++      this.poseClasp();
++      this.emitClasp();
++    }
+     this.renderOnce();
+   }
+ 
+diff --git a/obsidian brain/assets/visuals/aurelis-3d/web/src/sky.js b/obsidian brain/assets/visuals/aurelis-3d/web/src/sky.js
+index 8f54b03..df2ef4b 100644
+--- a/obsidian brain/assets/visuals/aurelis-3d/web/src/sky.js	
++++ b/obsidian brain/assets/visuals/aurelis-3d/web/src/sky.js	
+@@ -19,8 +19,9 @@
+  * horizon, zodat het water op elevatie 0 haar gloed maar niet haar schijf krijgt.
+  */
+ import {
+-  BackSide, Color, LinearFilter, Mesh, OrthographicCamera, PlaneGeometry, RGFormat, Scene, ShaderMaterial,
+-  SphereGeometry, UnsignedByteType, Vector2, Vector3, Vector4, WebGLRenderTarget,
++  BackSide, ClampToEdgeWrapping, Color, LinearFilter, LinearMipmapLinearFilter, Mesh, MirroredRepeatWrapping,
++  OrthographicCamera, PlaneGeometry, RGFormat, Scene, ShaderMaterial, SphereGeometry, SRGBColorSpace, Texture,
++  UnsignedByteType, Vector2, Vector3, Vector4, WebGLRenderTarget,
+ } from 'three';
+ 
+ // Lichtrichting voor metaal en water (ongewijzigd): zon links boven.
+@@ -73,7 +74,60 @@ export const SKY_GLSL = /* glsl */`
+   uniform float uSunBloom;
+   uniform sampler2D uCloudTex; // (v7) gebakken wolken: r = dichtheid, g = licht naar de zon
+   uniform vec4 uCloudWin;      // (v7) azimut van..tot, hoogste elevatie, 1 = gebakken
++  // (v21, 16-12) Serhat: "plaats die als achtergrondfoto". Zijn foto (rode maan,
++  // melkweg, bosranden) hangt als lucht in de wereld, met de maan midden achter
++  // de lus. Hoek-op-hoek: u volgt de azimut, v de elevatie; voorbij de randen
++  // gespiegeld (bos loopt door), onder de horizon de onderste rij (mist, water).
++  uniform sampler2D uPhoto;
++  uniform float uPhotoOn;      // 1 zodra de foto binnen is
++  uniform float uPhotoRefl;    // 1: ook het water spiegelt de foto (0: de lucht van v5)
++  uniform vec4 uPhotoWin;      // azimut van de maan, u per rad, v per rad (onderin), v op de horizon
++  uniform vec4 uPhotoTop;      // elevatie waar de hemel begint te comprimeren, v per rad daarboven, overgang (rad)
++  uniform float uPhotoU;       // u van het maanmidden in de foto
+   float gSkyCov;
++  bool skyPhoto() { return uPhotoOn > 0.5 && (uRefl < 0.5 || uPhotoRefl > 0.5); }
++  uniform float uExpo;          // belichting van de renderer (toneMappingExposure)
++  // Omgekeerde van three's NeutralToneMapping: de foto is al af, dus wat de
++  // tonemapping er straks mee doet, draaien we hier vooraf terug. Zo staat ze
++  // in lucht, spiegeling, watermist en rotsnevel met dezelfde pixelwaarden en
++  // ligt er geen naad op de horizon.
++  vec3 invNeutral(vec3 y) {
++    float np = max(y.r, max(y.g, y.b));
++    if (np > 0.76) {
++      np = min(np, 0.985);
++      float pk = 0.0576 / (1.0 - np) + 0.52;
++      float g = 1.0 - 1.0 / (0.15 * (pk - np) + 1.0);
++      y = (min(y, vec3(np)) - g * np) / (1.0 - g) * (pk / np);
++    }
++    float m = min(y.r, min(y.g, y.b));
++    float off = m < 0.04 ? 0.4 * sqrt(max(m, 0.0)) - m : 0.04;
++    return (y + off) / max(uExpo, 1e-3);
++  }
++  // Het zichtbare stuk hemel is maar ~7,5 graden hoog en (desktop) ~40 breed.
++  // Onderin is de afbeelding hoekgetrouw (de maan blijft rond, midden achter
++  // de lus); boven de maan wordt de hemel geleidelijk samengedrukt zodat de
++  // melkweg toch in de band past. Opzij buiten de foto: spiegelen binnen de
++  // buitenste 30 % (bos en wolken), nooit tot aan de maan. Boven de foto:
++  // gespiegeld sterrenveld.
++  vec2 photoUV(vec3 d) {
++    d = normalize(d);
++    float az = atan(d.x, -d.z) - uPhotoWin.x;
++    float el = asin(clamp(d.y, -1.0, 1.0));
++    float x = el - uPhotoTop.x;
++    float w = uPhotoTop.z;
++    float extra = x <= 0.0 ? 0.0 : (x < w ? x * x / (2.0 * w) : x - 0.5 * w);
++    float v = uPhotoWin.w + el * uPhotoWin.z + (uPhotoTop.y - uPhotoWin.z) * extra;
++    float u = uPhotoU + az * uPhotoWin.y;
++    if (u < 0.0) { float t = mod(-u, 0.6); u = t < 0.3 ? t : 0.6 - t; }
++    else if (u > 1.0) { float t = mod(u - 1.0, 0.6); u = 1.0 - (t < 0.3 ? t : 0.6 - t); }
++    // boven de foto: alleen het sterrenveld van de bovenste 30 % spiegelen (de
++    // nabije spiegeling kijkt tot ~15 graden omhoog; nooit terug tot de maan)
++    if (v > 1.0) { float t = mod(v - 1.0, 0.6); v = 1.0 - (t < 0.3 ? t : 0.6 - t); }
++    return vec2(u, clamp(v, 0.002, 0.998));
++  }
++  vec3 photoCol(vec3 d) {
++    return invNeutral(texture2D(uPhoto, photoUV(d)).rgb);
++  }
+   // (v11) 0 = zonder zonneschijf (de mist over het verre water draagt wel de
+   // gloed rond de zon, maar niet de schijf zelf)
+   float gSkyDisc = 1.0;
+@@ -122,6 +176,7 @@ export const SKY_GLSL = /* glsl */`
+   // tekent de zonneschijf een verticale balk in het verre water)
+   vec3 skyColZ(vec3 d, float zon) {
+     d = normalize(d);
++    if (skyPhoto()) { gSkyCov = 0.0; return photoCol(d); }
+     vec3 S = normalize(uSkySunDir);
+     float el = max(d.y, 0.0);
+     float a = 1.0 - skyAz(d);
+@@ -275,9 +330,16 @@ const FRAG = /* glsl */`
+   void main() {
+     vec3 c = skyCol(vDir);
+     float el = vDir.y;
+-    float nacht = smoothstep(0.012, 0.04, el) * (1.0 - gSkyCov) * (1.0 - uRefl);
+     vec3 koel = vec3(0.78, 0.86, 1.0);
+-    c += koel * (sterren(vDir) * 2.6 * uStars + meteoor(vDir) * 3.0 * uMeteor) * nacht;
++    if (skyPhoto()) {
++      // (v21) de foto draagt haar eigen sterren; de vallende sterren van v14
++      // blijven, alleen in het donker (niet over maan, wolken of melkweg)
++      float donker = 1.0 - smoothstep(0.015, 0.09, dot(c, vec3(0.3, 0.55, 0.15)));
++      c += koel * meteoor(vDir) * 3.0 * uMeteor * donker * smoothstep(0.012, 0.04, el) * (1.0 - uRefl);
++    } else {
++      float nacht = smoothstep(0.012, 0.04, el) * (1.0 - gSkyCov) * (1.0 - uRefl);
++      c += koel * (sterren(vDir) * 2.6 * uStars + meteoor(vDir) * 3.0 * uMeteor) * nacht;
++    }
+     gl_FragColor = vec4(c, 1.0);
+     #include <tonemapping_fragment>
+     #include <colorspace_fragment>
+@@ -319,6 +381,35 @@ export function skyUniforms(cfg) {
+     uSunBloom: { value: cfg.sunBloom ?? 0.5 },
+     uCloudTex: { value: null },
+     uCloudWin: { value: new Vector4(-1, 1, 0.5, 0) },
++    uPhoto: { value: null },
++    uPhotoOn: { value: 0 },
++    uPhotoRefl: { value: cfg.photoRefl ?? 1 },
++    uPhotoWin: { value: new Vector4() },
++    uPhotoTop: { value: new Vector4() },
++    uPhotoU: { value: PHOTO.maanU },
++    uExpo: { value: 1 },
++  };
++}
++
++// (v21) Serhats lucht (16-12): 1672 x 941, maanmidden op u 0,495 / v 0,24,
++// straal 0,119 van de hoogte. In de wereld: maanstraal `straal` (graden), het
++// midden op `hoogte` graden boven de horizon, zodat de onderrand net op de zee
++// rust en de schijf binnen de opening van de lus staat. Vanaf `knik` graden
++// wordt de hemel samengedrukt tot v `vTop` op `top` graden (bovenrand beeld).
++export const PHOTO = {
++  aspect: 1672 / 941, maanU: 0.495, maanV: 0.24, maanR: 0.119,
++  straal: 1.6, hoogte: 1.5, knik: 3.7, top: 7.5, vTop: 0.95, overgang: 1.0,
++};
++export function photoMapping(P = PHOTO) {
++  const R = Math.PI / 180;
++  const s1 = P.maanR / (P.straal * R);                    // v per rad, hoekgetrouw
++  const v0 = P.maanV - P.hoogte * R * s1;                 // v op de horizon
++  const v1 = v0 + P.knik * R * s1;
++  const span = (P.top - P.knik - 0.5 * P.overgang) * R;
++  const s2 = (P.vTop - v1) / Math.max(span, 1e-4);
++  return {
++    win: [0, s1 / P.aspect, s1, v0],
++    top: [P.knik * R, s2, P.overgang * R, 0],
+   };
+ }
+ 
+@@ -414,3 +505,48 @@ export function disposeSkyBake(sky) {
+   if (b.rt) b.rt.dispose();
+   sky.bake = null;
+ }
++
++/**
++ * (v21) De luchtfoto laden: decoderen buiten de hoofdthread waar het kan, dan
++ * één textuur (sRGB, mipmaps: de foto staat ~2x verkleind in beeld, en de
++ * sterren mogen niet flikkeren). Geeft null bij een netwerkfout: dan blijft
++ * de getekende lucht van v18 staan.
++ */
++export function loadSkyPhoto(url) {
++  return new Promise((ok) => {
++    const img = new Image();
++    img.crossOrigin = 'anonymous';
++    img.decoding = 'async';
++    img.onload = () => {
++      const klaar = () => {
++        const t = new Texture(img);
++        t.colorSpace = SRGBColorSpace;
++        t.wrapS = MirroredRepeatWrapping;
++        t.wrapT = ClampToEdgeWrapping;
++        t.minFilter = LinearMipmapLinearFilter;
++        t.magFilter = LinearFilter;
++        t.anisotropy = 4;
++        t.needsUpdate = true;
++        ok(t);
++      };
++      if (typeof img.decode === 'function') img.decode().then(klaar, klaar);
++      else klaar();
++    };
++    img.onerror = () => ok(null);
++    img.src = url;
++  });
++}
++
++/** Foto aanzetten in de lucht (en, via de gedeelde uniforms, in water en rotsen). */
++export function setSkyPhoto(sky, tex) {
++  const u = sky.uniforms;
++  // (v21 review) de verhouding komt uit het beeld zelf; maan-u/v/straal en de
++  // lucht-indeling zijn afgesteld op veyr-aurelis-lucht-maan-v1 (PHOTO)
++  const im = tex && tex.image;
++  const asp = im && im.naturalWidth > 0 ? im.naturalWidth / im.naturalHeight : PHOTO.aspect;
++  const m = photoMapping({ ...PHOTO, aspect: asp });
++  u.uPhotoWin.value.set(...m.win);
++  u.uPhotoTop.value.set(...m.top);
++  u.uPhoto.value = tex;
++  u.uPhotoOn.value = tex ? 1 : 0;
++}
+diff --git a/obsidian brain/assets/visuals/aurelis-3d/web/src/water.js b/obsidian brain/assets/visuals/aurelis-3d/web/src/water.js
+index 872132f..ecc57cf 100644
+--- a/obsidian brain/assets/visuals/aurelis-3d/web/src/water.js	
++++ b/obsidian brain/assets/visuals/aurelis-3d/web/src/water.js	
+@@ -95,6 +95,7 @@ const WATER_FRAG = /* glsl */`
+   uniform float uDepth;
+   uniform sampler2D uRockTex;
+   uniform float uRockOn;
++  uniform vec2 uRockFx;    // (v21) schuim en rif aan de rotsvoet (decor v7, foto 1: schoon water)
+   uniform vec4 uRockA;     // x links (m), z (m), breedte (m), v op de waterlijn
+   uniform vec4 uRockB;
+   uniform vec4 uRectA;     // atlasrechthoek u0, v0, du, dv
+@@ -399,13 +400,13 @@ const WATER_FRAG = /* glsl */`
+       // Een rif: knobbelig licht koraal (perzik tot roze) onder een kant van wit schuim.
+       float cvr = max(c1, c2);
+       float knb = fbm(p * vec2(260.0, 60.0));
+-      float koraal = smoothstep(0.42, 0.62, knb + 0.25 * fbm(p * vec2(900.0, 160.0))) * smoothstep(0.15, 0.6, cvr);
++      float koraal = smoothstep(0.42, 0.62, knb + 0.25 * fbm(p * vec2(900.0, 160.0))) * smoothstep(0.15, 0.6, cvr) * uRockFx.y;
+       vec3 korC = mix(vec3(0.85, 0.42, 0.36), vec3(1.0, 0.78, 0.62), smoothstep(0.5, 0.8, knb));
+       col = mix(col, korC * (0.55 + 0.45 * zonkant), koraal * 0.7);
+       vec3 fc = mix(uFoamCol, uSkySun * 1.2 + uSunCore * 0.08, 0.2) * (0.8 + 0.25 * zonkant);
+-      col = mix(col, fc, fo * 0.68);
++      col = mix(col, fc, fo * 0.68 * uRockFx.x);
+       // lichte turkooise gloed in het water rond de voet (opgewerveld, ondiep)
+-      col += uNear * 0.12 * max(c1, c2) * (1.0 - fo);
++      col += uNear * 0.12 * max(c1, c2) * (1.0 - fo) * uRockFx.y;
+     }
+ 
+     // (v4) mist over het verre water: de horizonkleur van de lucht (met haar
+@@ -492,6 +493,7 @@ export class WaterA {
+           uDepth: { value: 0.018 },
+           uRockTex: { value: null },
+           uRockOn: { value: 0 },
++          uRockFx: { value: new Vector2(1, 1) },
+           uRockA: { value: new Vector4(-1, -1, 0.1, 0.05) },
+           uRockB: { value: new Vector4(-1, -1, 0.1, 0.05) },
+           uRectA: { value: new Vector4(0, 0, 1, 1) },

@@ -7,11 +7,11 @@ knowledge_id: core-current-state
 type: current-state
 status: current
 confidence: confirmed
-updated: 2026-12-16
-verified_at: 2026-12-16T14:31:11+01:00
+updated: 2026-12-17
+verified_at: 2026-12-17T22:41:00+01:00
 verified_scopes:
   git_remote: 2026-08-24T08:40:47+02:00
-  target_theme: 2026-12-16T13:31:11Z
+  target_theme: 2026-12-17T21:40:16Z
   installed_apps: 2026-08-22
   shopify_admin: 2026-08-26T23:24:02Z
   public_storefront: 2026-08-24
@@ -80,9 +80,10 @@ authority_for:
 | Gewijzigd op 14-12 (Serhats opdracht) | Intro: “You found us!” en “It’s time!” staan in de lucht bovenaan (top 21% en 15,5% in plaats van 68% en 73%); AURELIS: “L’Original” ruim anderhalf keer zo groot. `sections/veyr-scroll-intro.liquid` (`45109b6c…`) en `assets/veyr-aurelis-3d.css` (`15cb3d39…`) byte-exact teruggelezen; vooraf waren beide ongewijzigd sinds de kopie. Headless QA op 393×680 en 1440×900 | `in-draft` |
 | Gewijzigd op 16-12 (Serhats opdracht) | `/pages/ambassadors` toont in deze draft de ambassadeurssectie in plaats van de paginabody: 13 % marge, doorverwijsuitleg (30 % · 10 %), veld “Referred by an ambassador?” dat zich via `?ref=CODE` invult, dashboardlink na aanmelden. `sections/veyr-ambassador.liquid` (`e414e477…`), `templates/page.json` (`93bb85e7…`), `sections/main-page.liquid` (`2fd35ab7…`) byte-exact teruggelezen 12:05Z; vooraf gelijk aan de kopie. Preview 393 en 1440 px: sectie zichtbaar, oude body weg, geen horizontale overloop; verzending met onderschept netwerk stuurt `sponsor_code`; `/pages/ambassador-dashboard` ongewijzigd. MAIN `updatedAt` blijft 2026-12-13 23:56:15Z | `in-draft` |
 | Gewijzigd op 16-12 (Serhats opdracht, AURELIS-sluiting) | De 3D-sluiting is opnieuw gebouwd naar Serhats foto's en video van 16-12. Nieuw: twee kastjes, een gepolijste klep met scharnierrol, een naad met knokkels, en pennen. Stenen en zettingen zijn byte-identiek aan v5. In de draft: GLB `veyr-aurelis-link-v6.glb`, bundel `veyr-aurelis-3d-bundle-v17.js` en 40 posters `…-v17.webp`, alle READY; GLB en bundel zijn op de CDN byte-gelijk aan de build. `templates/index.json` ging van `58df3660…` naar `d9bbbc73…` (alleen GLB, bundel en posters) en is teruggelezen om 13:31Z. Preview op 393 en 1280 px: tier A, live, nieuwe bestanden geladen, geen consolefouten. MAIN `updatedAt` blijft 2026-12-13 23:56:15Z | `in-draft` |
+| Gewijzigd op 17-12 (Serhats opdracht: “die sluiting is fout, het is 1 kant die de andere omringt”; palmen en rotsen mooier) | Sluiting v9: twee open ramen; de klep ligt dicht verzonken tussen de rails van beide ramen, met klinknagel aan de ene en lip aan de andere kant, en een U-draad naar de dwarsbalk van raam B. Openen: klep ~100° omhoog, dan gaat B met draad en klep weg en blijft raam A leeg; sluiten omgekeerd met klik. Nieuwe knop “Open clasp / Close clasp”. Decor: palmen en rotsen met echte kleur en textuur (atlas v7), lucht met maanfoto. Stenen en zettingen byte-identiek aan v5. In Files, alle READY: GLB `veyr-aurelis-link-v9.glb` (`52f7ae46…`), bundel `veyr-aurelis-3d-bundle-v18.js` (`df9a42c7…`), rotsen `…-v7.webp`, `veyr-aurelis-lucht-maan-v1.webp`, 40 posters `…-v18.webp`; GLB en bundel op de CDN byte-gelijk aan de build. Vlak voor de push hermeten: de vier draftbestanden ongewijzigd sinds 16-12. Teruggelezen 21:40Z: `templates/index.json` `59eff71f…`, `sections/veyr-aurelis-3d.liquid` `36646181…`, `assets/veyr-aurelis-3d-boot.js` `fe5fb467…`, `assets/veyr-aurelis-3d.css` `fb9b19ea…`. Headless Chrome op 393 en 1280 px (intro-overlay alleen in de testbrowser verborgen): tier A, nieuwe bestanden geladen, knop opent en sluit, geen consolefouten. MAIN `updatedAt` blijft 2026-12-13 23:56:15Z | `in-draft` |
 | Open bewijs | Serhats blik op een echte telefoon; publicatiekeuze; de draft pas publiceren nadat de teambonus-backend live is → [[veyr-ambassadeurs]] | open |
 
-Bron: `assets/visuals/veyr-category-rail/theme/patches/2026-12-14-draft-212485275982.patch`, `…/2026-12-16-draft-212485275982-ambassadors.patch` en `assets/visuals/aurelis-3d/theme/patches/2026-12-16-draft-212485275982-sluiting-v6.patch`. Niets gepubliceerd.
+Bron: `assets/visuals/veyr-category-rail/theme/patches/2026-12-14-draft-212485275982.patch`, `…/2026-12-16-draft-212485275982-ambassadors.patch` `assets/visuals/aurelis-3d/theme/patches/2026-12-16-draft-212485275982-sluiting-v6.patch` en `…/2026-12-17-draft-212485275982-sluiting-v9.patch`. Niets gepubliceerd.
 
 ### Historisch — werkdraft van 2026-12-13, inmiddels MAIN
 
