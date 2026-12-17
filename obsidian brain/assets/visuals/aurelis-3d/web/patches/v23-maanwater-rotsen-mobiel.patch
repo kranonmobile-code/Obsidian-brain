@@ -1,0 +1,98 @@
+diff --git a/obsidian brain/assets/visuals/aurelis-3d/web/src/scene.js b/obsidian brain/assets/visuals/aurelis-3d/web/src/scene.js
+index 49a3a38..cc28fa1 100644
+--- a/obsidian brain/assets/visuals/aurelis-3d/web/src/scene.js	
++++ b/obsidian brain/assets/visuals/aurelis-3d/web/src/scene.js	
+@@ -195,7 +195,9 @@ export const ROCK_PLACE_KRISTAL = {
+ // vult de breedte, dus kleiner en naar de randen: kruin linksboven, rotsen
+ // laag aan de randen achter de lus.
+ export const ROCK_PLACE = {
+-  M: { asp: 375 / 442, gloed: 0.0, items: [[-0.88, -0.35, 0.26, 0, 1], [0.8, -0.4, 0.26, 0, 1], null, null] },
++// (v23) Serhat 18-12: "breng de palmbomen en rotsen op mobiel iets meer naar
++// het midden": beide partijen ~0,14 naar binnen (was -0,88 en 0,8)
++  M: { asp: 375 / 442, gloed: 0.0, items: [[-0.74, -0.35, 0.26, 0, 1], [0.66, -0.4, 0.26, 0, 1], null, null] },
+   D: { asp: 16 / 9, gloed: 0.0, items: [[-0.8, -1.0, 0.6, 0, 1], [0.82, -1.15, 0.6, 0, 1], [-0.36, -3.0, 0.9, 0, 1], [0.38, -3.4, 1.0, 0, 1]] },
+ };
+ // (v9) Serhat: "het water mag nooit stilstaan, zo'n grote plas is altijd in
+diff --git a/obsidian brain/assets/visuals/aurelis-3d/web/src/water.js b/obsidian brain/assets/visuals/aurelis-3d/web/src/water.js
+index 34a370c..fcb36f2 100644
+--- a/obsidian brain/assets/visuals/aurelis-3d/web/src/water.js	
++++ b/obsidian brain/assets/visuals/aurelis-3d/web/src/water.js	
+@@ -119,6 +119,12 @@ const WATER_FRAG = /* glsl */`
+   uniform vec4 uHzn;
+   uniform vec4 uHznO;      // (v22) voorwerpen in de spiegeling: x..y m achter de lus waar ze gaan tellen, z: helderheid, w: sterkte
+   uniform vec2 uHznR;      // (v22) x: s waar de luchtkleur onder de rand is uitgedoofd, y: hoeveel luchtkleur op de rand
++  // (v23) Serhat 18-12: "het water vanachter realistischer, als de reflectie
++  // van die maanondergang: dat gele moet passend donkerrood zijn, zoals de
++  // kleuren van de achtergrondfoto; behoud die blauwachtige kleur vanvoor".
++  // x: 1 = met de foto het maanverloop i.p.v. het zonsverloop; y: sterkte van
++  // het glinsterspoor onder de maan; z: scherpte (exponent); w: spiegelgewicht
++  uniform vec4 uMaan;
+   varying vec4 vUv;
+   varying vec3 vW;
+ 
+@@ -139,6 +145,22 @@ const WATER_FRAG = /* glsl */`
+     c = mix(c, vec3(0.278, 0.271, 0.365), smoothstep(0.75, 1.00, s));          // #47455d
+     return pow(c, vec3(2.2));
+   }
++  // (v23) hetzelfde water onder Serhats maanfoto. Ver water spiegelt de lucht
++  // vlak boven de horizon: op de foto de lage wolken in karmijn en kastanje,
++  // erboven pruim en nachtviolet. Dichterbij spiegelt het hogere lucht en
++  // komt de eigen kleur van het water erdoor: vanaf s 0,55 precies het
++  // lila-grijs en leisteen van v18 (de blauwachtige voorkant blijft).
++  vec3 maanVerloop(float s) {
++    vec3 c = vec3(0.420, 0.090, 0.133);                                        // #6b1722 karmijn (lage wolken)
++    c = mix(c, vec3(0.333, 0.071, 0.122), smoothstep(0.00, 0.10, s));          // #55121f
++    c = mix(c, vec3(0.243, 0.067, 0.137), smoothstep(0.08, 0.22, s));          // #3e1123 kastanje
++    c = mix(c, vec3(0.231, 0.110, 0.204), smoothstep(0.20, 0.36, s));          // #3b1c34 pruim
++    c = mix(c, vec3(0.396, 0.318, 0.396), smoothstep(0.34, 0.47, s));          // #655165 mauve
++    c = mix(c, vec3(0.643, 0.600, 0.592), smoothstep(0.44, 0.58, s));          // #a49997 (v18)
++    c = mix(c, vec3(0.463, 0.447, 0.506), smoothstep(0.58, 0.75, s));          // #767281 (v18)
++    c = mix(c, vec3(0.278, 0.271, 0.365), smoothstep(0.75, 1.00, s));          // #47455d (v18)
++    return pow(c, vec3(2.2));
++  }
+ 
+   // ---- ruis (eigen, deterministisch)
+   vec2 h22(vec2 p) {
+@@ -371,8 +393,9 @@ const WATER_FRAG = /* glsl */`
+       // de spiegeling volgt de golfjes: het verloop glinstert mee in de rimpels
+       vec3 Rf = reflect(-V, n);
+       float sr = clamp(s + clamp((Rf.y - V.y) / span, -0.25, 0.25) * 0.5, 0.0, 1.0);
+-      vec3 lucht = zonsVerloop(sr);
+-      vec3 licht = zonsVerloop(s);
++      float km = uMaan.x * hzn;
++      vec3 lucht = mix(zonsVerloop(sr), maanVerloop(sr), km);
++      vec3 licht = mix(zonsVerloop(s), maanVerloop(s), km);
+       // helder water: de bodem ligt in hetzelfde licht, en een net van caustics
+       // danst erover in de tint van de lucht. Dat net is wat helder water leest.
+       vec3 bed = licht * 0.5 * (0.82 + 0.3 * fbm(b * 26.0));
+@@ -390,7 +413,7 @@ const WATER_FRAG = /* glsl */`
+       float schuim = (1.0 - smoothstep(0.02, 0.075, se)) * smoothstep(0.48, 0.74, fbm(p * 6.0 + vec2(uTime * 0.02, 0.0)));
+       bed = mix(bed, mix(uFoamCol, licht * 1.5, 0.6), schuim * 0.28 * (1.0 - diep));
+       // spiegeling: het verloop, plus wat er echt spiegelt (de armband, sterren)
+-      vec3 spiegel = lucht + refl * 0.85;
++      vec3 spiegel = lucht + refl * mix(0.85, uMaan.w, km);
+       // (v22) achter de lus spiegelen de rotsen weer echt. De lucht schrijft in
+       // de spiegeling alfa 0 (sky.js), een voorwerp alfa 1: onder de twee
+       // rotsen (en hun palm) neemt de spiegeling daar de plaats van het verloop
+@@ -416,6 +439,13 @@ const WATER_FRAG = /* glsl */`
+     vec3 Rv = reflect(-V, n);
+     float sg = max(dot(Rv, normalize(uSkySunDir)), 0.0);
+     col += uSunCore * (pow(sg, 3000.0) * 4.0 + pow(sg, 500.0) * 0.07) * uSunPath * (1.0 - 0.9 * dicht);
++    // (v23) onder de maan: een glinsterspoor in haar oranjerood, gebroken door
++    // de rimpels, naar de kijker toe zwakker (zoals op elke maanzee)
++    if (uMaan.x * hzn > 0.5) {
++      vec3 maanC = pow(vec3(0.878, 0.420, 0.235), vec3(2.2));                  // #e06b3c
++      float gl = pow(sg, uMaan.z) * uMaan.y * (1.0 - smoothstep(0.15, 0.6, sH));
++      col += maanC * gl;
++    }
+     // (v4) kringen onder de armband: kammen lichten op in de gloed van de lucht
+     col += (uSkySun * 0.7 + uNear * 0.25 + vec3(0.08)) * rcr * 1.1;
+ 
+@@ -544,6 +574,7 @@ export class WaterA {
+           uRing: { value: new Vector4(0, 0.02, L.ring ?? 0.05, 0.008) },
+           uMistWisp: { value: 0.5 },
+           uSunPath: { value: 1.0 },
++          uMaan: { value: new Vector4(L.maan ?? 1, 1.6, 1600.0, 0.85) },
+           uHeightGain: { value: 1.0 },
+           uSwell: { value: L.swell ?? 1.0 },
+           uSwellDistort: { value: 0.22 },
