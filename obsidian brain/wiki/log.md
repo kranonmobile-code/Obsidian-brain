@@ -522,3 +522,18 @@ Serhat (10:30, met vijf foto's van de echte sluiting, dezelfde set als `bron/202
 - **Controle:** headless Chrome op 393 en 1280 px: bundel v21 en GLB v10 geladen, openen en sluiten werken, geen consolefouten.
 - **Status:** `in-draft`, niet gepubliceerd. Niet getest op een echte telefoon.
 - **Bewijs:** `theme/patches/2026-12-18-draft-212485275982-maan-sluiting-v21.patch`, `web/patches/v24-maan-donker-sluiting-v10.patch`, `beelden/v24-draft-maan-sluiting.jpg`.
+
+## [2026-12-18] build | AURELIS: lange stuk van de sluiting als dun plaatje, realistische palmen en rotsen, in draft `212485275982`
+
+Serhat (rond 12:00, met een foto van de echte sluiting en een screenshot van de draft, beide groen omcirkeld): “kan je die palmbomen en Rotsen cooler maken? Realistischer, kwni deze zien er te poly uit” en “Dat eerste lengtestuk van de clasp is gevuld. Een dun plaatje, niet zo 2 koordjes”. De animatie noemde hij perfect; die is niet veranderd.
+
+- **Sluiting v11** (`blender/sluiting_v11.py`, GLB `af7bf0ce…`): de U-draad van v10 is een dun, gevuld plaatje met hetzelfde pad. Het is 0,05 d dik en ±0,26 w breed, binnen de raamopening van ±0,30. Het heeft twee knokkels aan de klinknagel, een uitsparing waar het oor van de klep doorheen draait en een lus om de dwarsbalk van B. Het gesloten net heeft 0 open randen. Alleen `VEYR_ClaspLink` verschilt van v10. Stenen, zettingen, kastjes en klep zijn byte-identiek. Het plaatje is over de volle breedte tegen de klep nagerekend (`check/kin_plaat_v25.py`, 0 botsingen in de lift en 401 standen). De controle vangt wel botsingen als de uitsparing ontbreekt (452). De bestaande baancontrole blijft ook 0.
+- **Decor, atlas v9** (`blender/decor_render_v9.py`): dezelfde camera, passen, partijen en plaatsing als atlas v7.
+  - Keien: afgerond, fijn onderverdeeld en verweerd (builen, breuklijnen, reliëf). Graniet-achtig gespikkeld, met korstmos, koele spleten, een natte voet en een algenband.
+  - Palmen: gladde, tapse en geringde stam met voetverbreding. Kop met bladvoeten en kokosnoten. Per palm 15 veren met 2 × 36-38 afhangende blaadjes en twee dode bladen. Doorschijnend in het maanlicht.
+  - Op mobiel kwam een eerste, dichtere kruin over als een bol; de veren zijn daarom opener en langer gemaakt. Alleen `ATLAS_DECOR` in `rocks.js` veranderde (bundel v22).
+  - Uitgeknipte foto's waren niet nodig: het decor wordt vooraf gerenderd, dus detail kost op de site niets.
+- **Shopify:** 45 bestanden staan READY: GLB v11, bundel v22, drie rotsatlassen `-v9` en 40 posters `-v22`. GLB en bundel zijn byte-gelijk op de CDN. De webp's codeert de CDN opnieuw: ze zijn even groot, het alfakanaal is identiek en de opgeslagen basisatlas is als PNG pixel-gelijk. Vlak voor de push was de draft nog ongewijzigd (`41e9ef7c…`). Alleen `templates/index.json` is gepusht (→ `b1f61571…`, 45 velden) en teruggelezen. MAIN `211644678478` blijft 2026-12-13 23:56:15Z; de kopie `212763050318` is onaangeroerd.
+- **Controle:** headless Chrome op 393 en 1280 px: tier A, bundel v22, GLB v11 en atlas v9 geladen, de knop opent en sluit, geen consolefouten. Op 393 px toont de open sluiting een gevuld plaatje waar v21 twee draadjes had.
+- **Status:** `in-draft`, niet gepubliceerd. Niet getest op een echte telefoon. Terugzetten kan: v21 (bundel, GLB v10, atlas v7, posters `-v21`) staat nog in Files.
+- **Bewijs:** `theme/patches/2026-12-18-draft-212485275982-plaat-decor-v22.patch`, `web/patches/v25-plaat-decor-v9.patch`, `model/bouwrapport-v11.json`, `beelden/v25-draft-plaat-decor.jpg`.
