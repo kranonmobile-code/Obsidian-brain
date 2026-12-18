@@ -560,3 +560,12 @@ Serhat (avond, met twee screenshots van de draft op zijn telefoon): “Zorg dat 
 - **Controle:** twee reviewers (logica, layout) vonden vier kleine punten (geanimeerde `box-shadow`, verspringen bij Open/Close, balk in het draaivlak onder 341 px, indrukeffect met een muis); alle vier verholpen. Headless Chrome op 320/360/393/1024/1280 px: tier A, geen aftelklok, alle tien kleurnamen passen, geen overlap, geen consolefouten; open en dicht werken; een gouden kleur kiezen werkt naam en steentje bij.
 - **Status:** `in-draft`, niet gepubliceerd, niet getest op een echte telefoon.
 - **Bewijs:** `theme/patches/2026-12-18-draft-212485275982-kleurvak-clasp-v24.patch`, `beelden/v27-kleurvak-clasp.jpg`.
+
+## [2026-12-18] change | AURELIS: doorstreepte €89,99 op alle 20 varianten (live productdata, eigenaarsbeslissing)
+
+Serhat, na de drie opties (laten, overal uitzetten, toch invullen): “Ja kwil het bij alle varianten”.
+
+- **Voorgelegd vóór de wijziging:** productdata geldt meteen in de live winkel, en art. VI.18 WER eist als referentie de laagste prijs van de 30 dagen ervoor; AURELIS is nooit voor €89,99 verkocht. Beslissing en risico → [[decisions]].
+- **Uitgevoerd:** vlak ervoor hermeten (zelfde 8 varianten zonder `compareAtPrice`). `productVariantsBulkUpdate` op 8 varianten (Silver-tone / Royal Blue; Gold-tone / Black, Red, Green; 17 en 19 CM), alleen `compareAtPrice` → 89.99, geen userErrors. Teruggelezen: 20/20 varianten €39,99 met €89,99. Prijs ongewijzigd.
+- **Controle in de draft:** headless 393 px, alle tien kleuren aangeklikt: het kaartje toont telkens DEAL, €89,99 doorgestreept en €39,99; geen consolefouten.
+- **Terugzetten:** `compareAtPrice` op die 8 varianten weer leeg maken.

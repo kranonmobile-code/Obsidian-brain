@@ -8,7 +8,7 @@ type: current-state
 status: current
 confidence: confirmed
 updated: 2026-12-18
-verified_at: 2026-12-18T20:36:22+01:00
+verified_at: 2026-12-18T21:13:54+01:00
 verified_scopes:
   git_remote: 2026-08-24T08:40:47+02:00
   target_theme: 2026-12-18T19:33:25Z
@@ -156,7 +156,7 @@ Deze meting dekt storefront, policies, kortingen en kanaalpublicatie op 24-08. Z
 
 **AURELIS Tennis Bracelet — 4 MM:** 12 varianten, SKU overal `null`, `taxable: true`; koppeling tussen het BACL-rapport en deze SKU bleef onbevestigd. Risico geaccepteerd betekent niet opgelost.
 
-**Deelmeting 2026-12-18, rond 19:10Z (alleen AURELIS, Admin GraphQL):** 20 varianten (10 kleuren × 17/19 CM), alle €39,99. `compareAtPrice` €89,99 op 12 varianten, leeg op 8: Silver-tone / Royal Blue en Gold-tone / Black, Red en Green, telkens beide maten. Daarom toont het AURELIS-kaartje op die vier kleuren geen doorstreepte prijs. Voor dit product is de 94/94-meting van 24-08 dus achterhaald; de rest van de catalogus is niet hermeten. Serhat vroeg op 18-12 om €89,99 doorstreept op alle kleuren; niet uitgevoerd, de keuze ligt bij hem → [[veyr-prijsarchitectuur]].
+**Deelmeting 2026-12-18 (alleen AURELIS, Admin GraphQL):** 20 varianten (10 kleuren × 17/19 CM), alle €39,99. Rond 19:10Z had `compareAtPrice` €89,99 op 12 varianten en was leeg op 8 (Silver-tone / Royal Blue; Gold-tone / Black, Red, Green; telkens beide maten). Op Serhats beslissing kregen die 8 om 20:12:52Z ook €89,99 (`productVariantsBulkUpdate`, geen userErrors; teruggelezen: **20/20 varianten €39,99 met `compareAtPrice` €89,99**). Dit is productdata en geldt meteen in de live winkel. In de draft toont het kaartje nu bij alle tien kleuren €89,99 doorgestreept (headless 393 px, elke kleur aangeklikt). Juridisch risico (art. VI.18 WER) bewust aanvaard → [[decisions]] · [[veyr-prijsarchitectuur]]. De productstempel `updatedAt` stond vlak ervoor al op 19:58:57Z, door een wijziging die niet van deze sessie komt; de varianten waren toen ongewijzigd. De rest van de catalogus is niet hermeten.
 
 **Deelmeting 2026-08-23 (kanaalpublicatie):** 9 van 28 actieve producten hebben `publishedAt: null` op het Online Store-kanaal en zijn dus storefront-onzichtbaar met dode PDP's: Round Box Chain 2.5, Paperclip Chain 2, Bar Pendant Chain 58, Curb Bracelet 10, Franco Bracelet 8, Rope Bracelet 6, Gunmetal Box Bracelet 7, Paperclip Bracelet 2 en Hammered Cuff 6. De overige catalogusregels hierboven blijven de 18-08-snapshot.
 
