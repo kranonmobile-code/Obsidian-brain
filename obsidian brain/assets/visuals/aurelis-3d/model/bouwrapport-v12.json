@@ -1,0 +1,119 @@
+{
+ "tris": {
+  "VEYR_Stone": 110,
+  "VEYR_Setting": 6324,
+  "VEYR_Clasp": 976,
+  "VEYR_ClaspLatch": 1300,
+  "VEYR_ClaspB": 976,
+  "VEYR_ClaspLink": 2836
+ },
+ "overlap_steen_met_pootjes": 88,
+ "overlap_steen_wanden": 0,
+ "min_afstand_paviljoen_wand_d": 0.1674,
+ "R_38_mm": 27.019,
+ "hoek_per_schakel_38": 8.66,
+ "R_43_mm": 30.257,
+ "hoek_per_schakel_43": 7.732,
+ "voorste_spleet_d": 0.101,
+ "omtrek_scharnierlijn_19_mm": 190.11,
+ "glb_bytes": 253640,
+ "raam_a_bbox_d": [
+  [
+   -1.8,
+   -0.08
+  ],
+  [
+   -0.5,
+   0.5
+  ],
+  [
+   0.0,
+   0.6
+  ]
+ ],
+ "raam_b_bbox_d": [
+  [
+   0.2,
+   1.8
+  ],
+  [
+   -0.5,
+   0.5
+  ],
+  [
+   0.0,
+   0.6
+  ]
+ ],
+ "plaat_bbox_d": [
+  [
+   -1.095,
+   0.525
+  ],
+  [
+   -0.26,
+   0.26
+  ],
+  [
+   -0.115,
+   0.375
+  ]
+ ],
+ "klep_bbox_d": [
+  [
+   -1.16,
+   1.0
+  ],
+  [
+   -0.285,
+   0.285
+  ],
+  [
+   0.12,
+   0.62
+  ]
+ ],
+ "plaat_open_randen": 0,
+ "nagel_d": {
+  "x": -1.02,
+  "z": 0.3
+ },
+ "ring_d": {
+  "x": 0.31,
+  "z": 0.1
+ },
+ "klep_d": {
+  "oor_x": [
+   -1.14,
+   -0.9
+  ],
+  "oor_z": [
+   0.3,
+   0.5
+  ],
+  "oor_r": 0.12,
+  "oor_b": 0.085,
+  "nagel_r": 0.042,
+  "nagel_b": 0.27,
+  "lip_x": [
+   0.86,
+   0.98
+  ],
+  "lip_z": [
+   0.12,
+   0.5
+  ],
+  "lip_b": 0.2
+ },
+ "plaat_d": {
+  "hb": 0.26,
+  "t": 0.05,
+  "gleuf_b": 0.105,
+  "gleuf_l": 0.3,
+  "knik_r": 0.08,
+  "knokkel_r": 0.075,
+  "rand": 0.012
+ },
+ "kruis_a_z0_d": 0.13,
+ "d_mm": 4.0
+}

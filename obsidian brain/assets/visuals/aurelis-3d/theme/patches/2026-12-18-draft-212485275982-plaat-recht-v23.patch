@@ -1,0 +1,163 @@
+diff --git a/templates/index.json b/templates/index.json
+index 40ee0ed..11cfee8 100644
+--- a/templates/index.json
++++ b/templates/index.json
+@@ -99,10 +99,10 @@
+             "metal_hex": "#ddbc83",
+             "stone_hex": "#e9ecef",
+             "stone_light": true,
+-            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-1-17-m-v22.webp?v=1797594081",
+-            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-1-19-m-v22.webp?v=1797594081",
+-            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-1-17-d-v22.webp?v=1797594082",
+-            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-1-19-d-v22.webp?v=1797594081"
++            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-1-17-m-v23.webp?v=1797596814",
++            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-1-19-m-v23.webp?v=1797596814",
++            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-1-17-d-v23.webp?v=1797596815",
++            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-1-19-d-v23.webp?v=1797596815"
+           }
+         },
+         "cw_goud_zwart": {
+@@ -114,10 +114,10 @@
+             "metal_hex": "#ddbc83",
+             "stone_hex": "#1c1c1b",
+             "stone_light": false,
+-            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-8-17-m-v22.webp?v=1797594081",
+-            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-8-19-m-v22.webp?v=1797594081",
+-            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-8-17-d-v22.webp?v=1797594081",
+-            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-8-19-d-v22.webp?v=1797594081"
++            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-8-17-m-v23.webp?v=1797596815",
++            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-8-19-m-v23.webp?v=1797596815",
++            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-8-17-d-v23.webp?v=1797596815",
++            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-8-19-d-v23.webp?v=1797596815"
+           }
+         },
+         "cw_goud_rood": {
+@@ -129,10 +129,10 @@
+             "metal_hex": "#ddbc83",
+             "stone_hex": "#62090d",
+             "stone_light": false,
+-            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-9-17-m-v22.webp?v=1797594081",
+-            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-9-19-m-v22.webp?v=1797594081",
+-            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-9-17-d-v22.webp?v=1797594081",
+-            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-9-19-d-v22.webp?v=1797594081"
++            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-9-17-m-v23.webp?v=1797596815",
++            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-9-19-m-v23.webp?v=1797596815",
++            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-9-17-d-v23.webp?v=1797596815",
++            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-9-19-d-v23.webp?v=1797596815"
+           }
+         },
+         "cw_goud_groen": {
+@@ -144,10 +144,10 @@
+             "metal_hex": "#ddbc83",
+             "stone_hex": "#085732",
+             "stone_light": false,
+-            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-10-17-m-v22.webp?v=1797594081",
+-            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-10-19-m-v22.webp?v=1797594081",
+-            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-10-17-d-v22.webp?v=1797594081",
+-            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-10-19-d-v22.webp?v=1797594081"
++            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-10-17-m-v23.webp?v=1797596815",
++            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-10-19-m-v23.webp?v=1797596814",
++            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-10-17-d-v23.webp?v=1797596815",
++            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-10-19-d-v23.webp?v=1797596815"
+           }
+         },
+         "cw_zwart": {
+@@ -159,10 +159,10 @@
+             "metal_hex": "#c1bcbb",
+             "stone_hex": "#1c1c1b",
+             "stone_light": false,
+-            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-2-17-m-v22.webp?v=1797594081",
+-            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-2-19-m-v22.webp?v=1797594081",
+-            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-2-17-d-v22.webp?v=1797594081",
+-            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-2-19-d-v22.webp?v=1797594081"
++            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-2-17-m-v23.webp?v=1797596815",
++            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-2-19-m-v23.webp?v=1797596814",
++            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-2-17-d-v23.webp?v=1797596815",
++            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-2-19-d-v23.webp?v=1797596815"
+           }
+         },
+         "cw_rood": {
+@@ -174,10 +174,10 @@
+             "metal_hex": "#c1bcbb",
+             "stone_hex": "#62090d",
+             "stone_light": false,
+-            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-3-17-m-v22.webp?v=1797594081",
+-            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-3-19-m-v22.webp?v=1797594081",
+-            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-3-17-d-v22.webp?v=1797594082",
+-            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-3-19-d-v22.webp?v=1797594081"
++            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-3-17-m-v23.webp?v=1797596815",
++            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-3-19-m-v23.webp?v=1797596814",
++            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-3-17-d-v23.webp?v=1797596815",
++            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-3-19-d-v23.webp?v=1797596814"
+           }
+         },
+         "cw_ijsblauw": {
+@@ -189,10 +189,10 @@
+             "metal_hex": "#c1bcbb",
+             "stone_hex": "#1c87a9",
+             "stone_light": false,
+-            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-4-17-m-v22.webp?v=1797594081",
+-            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-4-19-m-v22.webp?v=1797594081",
+-            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-4-17-d-v22.webp?v=1797594081",
+-            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-4-19-d-v22.webp?v=1797594081"
++            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-4-17-m-v23.webp?v=1797596815",
++            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-4-19-m-v23.webp?v=1797596815",
++            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-4-17-d-v23.webp?v=1797596815",
++            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-4-19-d-v23.webp?v=1797596815"
+           }
+         },
+         "cw_groen": {
+@@ -204,10 +204,10 @@
+             "metal_hex": "#c1bcbb",
+             "stone_hex": "#085732",
+             "stone_light": false,
+-            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-5-17-m-v22.webp?v=1797594081",
+-            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-5-19-m-v22.webp?v=1797594081",
+-            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-5-17-d-v22.webp?v=1797594081",
+-            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-5-19-d-v22.webp?v=1797594081"
++            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-5-17-m-v23.webp?v=1797596815",
++            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-5-19-m-v23.webp?v=1797596815",
++            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-5-17-d-v23.webp?v=1797596815",
++            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-5-19-d-v23.webp?v=1797596815"
+           }
+         },
+         "cw_helder": {
+@@ -219,10 +219,10 @@
+             "metal_hex": "#c1bcbb",
+             "stone_hex": "#e9ecef",
+             "stone_light": true,
+-            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-6-17-m-v22.webp?v=1797594081",
+-            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-6-19-m-v22.webp?v=1797594081",
+-            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-6-17-d-v22.webp?v=1797594081",
+-            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-6-19-d-v22.webp?v=1797594081"
++            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-6-17-m-v23.webp?v=1797596815",
++            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-6-19-m-v23.webp?v=1797596815",
++            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-6-17-d-v23.webp?v=1797596815",
++            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-6-19-d-v23.webp?v=1797596815"
+           }
+         },
+         "cw_koningsblauw": {
+@@ -234,10 +234,10 @@
+             "metal_hex": "#c1bcbb",
+             "stone_hex": "#0e2153",
+             "stone_light": false,
+-            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-7-17-m-v22.webp?v=1797594081",
+-            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-7-19-m-v22.webp?v=1797594081",
+-            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-7-17-d-v22.webp?v=1797594081",
+-            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-7-19-d-v22.webp?v=1797594081"
++            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-7-17-m-v23.webp?v=1797596815",
++            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-7-19-m-v23.webp?v=1797596814",
++            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-7-17-d-v23.webp?v=1797596815",
++            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-7-19-d-v23.webp?v=1797596815"
+           }
+         }
+       },
+@@ -266,7 +266,7 @@
+         "colour_option_position": 1,
+         "start_index": 9,
+         "above_fold": false,
+-        "glb_filename": "veyr-aurelis-link-v11.glb",
++        "glb_filename": "veyr-aurelis-link-v12.glb",
+         "bundle_filename": "veyr-aurelis-3d-bundle-v22.js",
+         "rocks_basis_filename": "veyr-aurelis-rotsen-basis-v9.webp",
+         "rocks_gloed_filename": "veyr-aurelis-rotsen-gloed-v9.webp",

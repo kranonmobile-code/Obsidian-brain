@@ -1,0 +1,154 @@
+AURELIS 3D v18 - zonsverloop in het voorwater (2026-12-13)
+
+Basis: claude/aurelis-metal-lookdev @ 6882948 (bundle v15). Toepassen vanuit de
+repo-root met `git apply` (gecontroleerd met --check). Build:
+npx esbuild src/mount.js --bundle --format=esm --minify --legal-comments=eof
+  --outfile=dist/veyr-aurelis-3d-bundle-v16.js
+Resultaat 655 088 B, md5 1b920c97ac3480ef73a12c3f8e30b8db = Shopify Files
+veyr-aurelis-3d-bundle-v16.js (CDN teruggelezen). Het rode deel achteraan is
+ongewijzigd; het heldere water ervoor loopt nu via 8 kleurstops gemeten op
+Serhats zonsondergangreferentie (#d03c00 > #f27a00 > #f39901 > #efac43 >
+#dbb98f > #a49997 > #767281 > #47455d), met caustics in die tint, en wordt
+naar de kijker toe donker. uFrontZ/uBottomZ komen uit de camera (scene.js).
+
+diff --git a/obsidian brain/assets/visuals/aurelis-3d/web/src/scene.js b/obsidian brain/assets/visuals/aurelis-3d/web/src/scene.js
+index 55af5b7..9353bd2 100644
+--- a/obsidian brain/assets/visuals/aurelis-3d/web/src/scene.js	
++++ b/obsidian brain/assets/visuals/aurelis-3d/web/src/scene.js	
+@@ -64,6 +64,11 @@ export const COLOURWAYS = {
+ // sectiehoogte breed; de waterlijn ligt op `water` van boven. Een bredere
+ // sectie toont alleen meer water en lucht, nooit een ander kader - daarom
+ // passen de posters op elke breedte.
++// (v18) hulpstraal voor uFrontZ, één keer aangemaakt
++const FRONT_RAY = new Vector3();
++// (v18) mobiel: het verloop bereikt zijn leisteen op deze hoogte (NDC, -1 = onderrand)
++const FRONT_NDC_M = -0.42;
++
+ export const FRAMES = {
+   M: { fov: 24, k: 0.46, elev: 4.5, water: 0.47 },
+   D: { fov: 24, k: 0.5, elev: 4.5, water: 0.5 },
+@@ -819,7 +824,20 @@ export class AurelisScene {
+     cam.position.lerp(C, 1 - 1 / z);
+     cam.setViewOffset(this.w, this.h, 0, (0.5 - f.water) * this.h, this.w, this.h);
+     cam.updateProjectionMatrix();
+-    if (this.water) this.water.uniforms.uCam.value.copy(cam.position);
++    if (this.water) {
++      this.water.uniforms.uCam.value.copy(cam.position);
++      // (v18) waar de onderrand van het beeld het water raakt: daar eindigt het
++      // zonsondergangverloop van het water vóór de lus (water.js)
++      // (mobiel: net boven de kleurbalk en de knoppen; desktop: de onderrand)
++      cam.updateMatrixWorld();
++      const opWater = (ndcY, u) => {
++        const ray = FRONT_RAY.set(0, ndcY, 0.5).unproject(cam).sub(cam.position).normalize();
++        if (ray.y < -1e-4) u.value = cam.position.z + ray.z * (-cam.position.y / ray.y);
++      };
++      const wu = this.water.uniforms;
++      opWater(this.frameKey() === 'M' ? FRONT_NDC_M : -0.92, wu.uFrontZ);
++      opWater(-1, wu.uBottomZ);
++    }
+     if (this.rocks) this.rocks.uniforms.uCamPos.value.copy(cam.position);
+   }
+ 
+diff --git a/obsidian brain/assets/visuals/aurelis-3d/web/src/water.js b/obsidian brain/assets/visuals/aurelis-3d/web/src/water.js
+index f5f6315..872132f 100644
+--- a/obsidian brain/assets/visuals/aurelis-3d/web/src/water.js	
++++ b/obsidian brain/assets/visuals/aurelis-3d/web/src/water.js	
+@@ -107,9 +107,30 @@ const WATER_FRAG = /* glsl */`
+   uniform float uSwellDistort;
+   uniform float uGust;
+   uniform vec2 uClear;     // (v16) m achter de lus: begin en einde van de overgang helder → spiegelend
++  uniform float uFrontZ;     // (v18) z (m) waar het verloop zijn leisteen bereikt (scene.js, net boven de knoppen)
++  uniform float uBottomZ;    // (v18) z (m) waar de onderrand van het beeld het water raakt (scene.js)
++  uniform float uFrontDark;  // (v18) hoe donker het water vlak voor de kijker wordt (0..1)
+   varying vec4 vUv;
+   varying vec3 vW;
+ 
++  // (v18) Serhat 13-12: "het water dichterbij moet specialer, nu te monotoon;
++  // laat de kleur overgaan zoals op afbeelding 2, nog steeds clear water maar
++  // donkerder". Afbeelding 2 is een zonsondergang; water spiegelt hem
++  // omgekeerd: aan de horizon rood-oranje, naar de kijker toe amber, crème,
++  // mauve en leisteen-violet. De stops zijn gemeten op zijn foto (sRGB).
++  vec3 zonsVerloop(float s) {
++    // posities zoals op de foto: het warme deel kort, crème tot leisteen lang
++    vec3 c = vec3(0.816, 0.235, 0.000);                                        // #d03c00
++    c = mix(c, vec3(0.949, 0.478, 0.000), smoothstep(0.00, 0.07, s));          // #f27a00
++    c = mix(c, vec3(0.953, 0.600, 0.004), smoothstep(0.07, 0.15, s));          // #f39901
++    c = mix(c, vec3(0.937, 0.675, 0.263), smoothstep(0.15, 0.25, s));          // #efac43
++    c = mix(c, vec3(0.859, 0.725, 0.561), smoothstep(0.25, 0.38, s));          // #dbb98f
++    c = mix(c, vec3(0.643, 0.600, 0.592), smoothstep(0.38, 0.55, s));          // #a49997
++    c = mix(c, vec3(0.463, 0.447, 0.506), smoothstep(0.55, 0.75, s));          // #767281
++    c = mix(c, vec3(0.278, 0.271, 0.365), smoothstep(0.75, 1.00, s));          // #47455d
++    return pow(c, vec3(2.2));
++  }
++
+   // ---- ruis (eigen, deterministisch)
+   vec2 h22(vec2 p) {
+     p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
+@@ -310,25 +331,44 @@ const WATER_FRAG = /* glsl */`
+     float achter = uRing.y - p.y;
+     float dicht = 1.0 - smoothstep(uClear.x, uClear.y, achter);
+     if (dicht > 0.001) {
+-      vec3 zandL = vec3(0.78, 0.66, 0.46);
+-      vec3 aqua = vec3(0.0, 0.42, 0.68);
+-      float diep = smoothstep(uClear.x - 0.5, uClear.y, achter);
+-      vec3 ondiep = mix(zandL * vec3(0.7, 0.92, 0.9), aqua, 0.22 + 0.7 * diep);
+-      ondiep *= 0.84 + 0.24 * fbm(b * 26.0);
++      // (v18) s: 0 waar het heldere water begint (uClear.y achter de lus), 1
++      // waar het verloop zijn leisteen bereikt, net boven de knoppen. Gemeten
++      // als kijkhoek, dus lineair over het scherm, zoals de foto. sb loopt door
++      // tot de onderrand van het beeld en stuurt alleen het donker worden.
++      float eS = normalize(uCam - vec3(vW.x, 0.0, uRing.y - uClear.y)).y;
++      float eE = normalize(uCam - vec3(vW.x, 0.0, uFrontZ)).y;
++      float eB = normalize(uCam - vec3(vW.x, 0.0, uBottomZ)).y;
++      float span = max(eE - eS, 1e-4);
++      float s = clamp((V.y - eS) / span, 0.0, 1.0);
++      float sb = clamp((V.y - eS) / max(eB - eS, 1e-4), 0.0, 1.0);
++      // de spiegeling volgt de golfjes: het verloop glinstert mee in de rimpels
++      vec3 Rf = reflect(-V, n);
++      float sr = clamp(s + clamp((Rf.y - V.y) / span, -0.25, 0.25) * 0.5, 0.0, 1.0);
++      vec3 lucht = zonsVerloop(sr);
++      vec3 licht = zonsVerloop(s);
++      // helder water: de bodem ligt in hetzelfde licht, en een net van caustics
++      // danst erover in de tint van de lucht. Dat net is wat helder water leest.
++      vec3 bed = licht * 0.5 * (0.82 + 0.3 * fbm(b * 26.0));
+       float zr = sin(dot(b, vec2(120.0, 190.0)) + fbm(b * 16.0) * 6.0);
+-      ondiep *= 0.95 + 0.07 * zr;
++      bed *= 0.94 + 0.1 * zr;
+       float cs2 = caustic(b * 62.0, uTime * 0.5, fw * 62.0);
+-      ondiep += vec3(0.9, 0.98, 1.0) * (cs * 0.55 + pow(cs2, 1.6) * 0.9) * (1.0 - 0.45 * diep);
+-      ondiep *= 0.92 + 0.22 * clamp(n.x * 5.0 + n.z * 4.0, -1.0, 1.0);
++      bed += (licht * 1.25 + vec3(0.05)) * (cs * 0.6 + pow(cs2, 1.6) * 1.0) * (1.0 - 0.6 * sb);
++      // dieper naar de kijker toe: de bodem zakt weg in nacht-violet
++      float diep = smoothstep(0.35, 1.0, sb);
++      bed = mix(bed, vec3(0.010, 0.009, 0.020), diep * 0.8);
++      bed *= 0.92 + 0.22 * clamp(n.x * 5.0 + n.z * 4.0, -1.0, 1.0);
+       vec2 sq = p * vec2(55.0, 18.0) + vec2(uTime * 0.03, -uTime * 0.05);
+       sq += 0.7 * vec2(fbm(sq * 0.4 + 1.3), fbm(sq * 0.4 - 4.1));
+       float se = cellEdge(sq, uTime * 0.2);
+       float schuim = (1.0 - smoothstep(0.02, 0.075, se)) * smoothstep(0.48, 0.74, fbm(p * 6.0 + vec2(uTime * 0.02, 0.0)));
+-      ondiep = mix(ondiep, uFoamCol * 1.05, schuim * 0.42);
+-      float rl = dot(refl, vec3(0.3, 0.55, 0.15));
+-      vec3 koel = mix(refl, vec3(rl) * vec3(0.8, 1.0, 1.06), 0.75 * (1.0 - smoothstep(0.25, 0.7, rl)));
+-      float Fd = min(F, mix(uReflMax, 0.34, dicht));
+-      col = mix(col, mix(ondiep, koel, Fd), dicht);
++      bed = mix(bed, mix(uFoamCol, licht * 1.5, 0.6), schuim * 0.28 * (1.0 - diep));
++      // spiegeling: het verloop, plus wat er echt spiegelt (de armband, sterren)
++      vec3 spiegel = lucht + refl * 0.85;
++      float Fr = clamp(0.64 + (F - 0.45) * 0.5, 0.45, 0.82);
++      vec3 voor = mix(bed, spiegel, Fr);
++      // donkerder naar de kijker: onder de knoppen is het water bijna nacht
++      voor *= mix(0.9, 1.0 - uFrontDark, smoothstep(0.4, 1.0, sb));
++      col = mix(col, voor, dicht);
+     }
+ 
+     // zon op golfflanken: zilveren haarlijnen in de kringen, stil water blijft glad
+@@ -464,6 +504,9 @@ export class WaterA {
+           uSwellDistort: { value: 0.22 },
+           uGust: { value: 0.8 },
+           uClear: { value: new Vector2(0.01, 0.2) },
++          uFrontZ: { value: 0.12 },
++          uBottomZ: { value: 0.25 },
++          uFrontDark: { value: L.frontDark ?? 0.8 },
+         },
+         vertexShader: WATER_VERT,
+         fragmentShader: WATER_FRAG,

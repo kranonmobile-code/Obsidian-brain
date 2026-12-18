@@ -230,6 +230,9 @@ PATHS = {
     # "launchaudit" while the store is publicly open with eight measured blockers.
     "trust": "wiki/projects/veyr/veyr-trust-remediation.md",
     "pricing": "wiki/projects/veyr/veyr-prijsarchitectuur.md",
+    # The ambassador programme ran in the themes and in Supabase from 2026-09-21
+    # without an owner note; "ambassadeur" or "commissie" routed to nothing.
+    "ambassadors": "wiki/projects/veyr/veyr-ambassadeurs.md",
     "launch_audit": "wiki/projects/veyr/veyr-launch-audit-2026-08-24.md",
     "trust_ladder": "wiki/projects/veyr/veyr-vertrouwensladder.md",
     "risk_ladder": "wiki/projects/veyr/veyr-risicoladder.md",
@@ -601,6 +604,12 @@ def route_for(query: str, project: str | None, intents: set[str]) -> tuple[list[
 
     qtokens = set(tokenize(query))
     qnorm = normalized(query)
+
+    if qtokens & {
+        "ambassadeur", "ambassadeurs", "ambassadeursprogramma", "ambassador", "ambassadors",
+        "affiliate", "commissie", "commissies", "teambonus", "sponsor",
+    }:
+        require(PATHS["ambassadors"], 3500, "ambassador programme owner")
 
     if project == "nachtwinkel":
         hub_weight = 2200 if intents & {"decision", "source", "history"} else 3300
@@ -1135,6 +1144,11 @@ GOLDEN_CASES = [
     },
     # Regression: the trust/compliance layer must be reachable at all. Before
     # 2026-08-24 these queries returned an empty pack without any warning.
+    {
+        "query": "Hoeveel commissie krijgen VEYR-ambassadeurs?",
+        "required": {PATHS["ambassadors"]},
+        "forbidden": {PATHS["log"]},
+    },
     {
         "query": "Wat is de VEYR prijsarchitectuur?",
         "required": {PATHS["pricing"]},

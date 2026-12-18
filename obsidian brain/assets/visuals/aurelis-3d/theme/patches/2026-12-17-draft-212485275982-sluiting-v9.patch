@@ -1,0 +1,496 @@
+diff --git a/assets/veyr-aurelis-3d-boot.js b/assets/veyr-aurelis-3d-boot.js
+index ab872a8..3898753 100644
+--- a/assets/veyr-aurelis-3d-boot.js
++++ b/assets/veyr-aurelis-3d-boot.js
+@@ -78,6 +78,8 @@ class VeyrAurelis3D extends HTMLElement {
+     this.#edgeColour();
+     this.picture = this.querySelector('[data-a3d-poster]');
+     this.stage = this.querySelector('[data-a3d-stage]');
++    this.claspBtn = this.querySelector('[data-a3d-clasp]');
++    this.claspLabel = this.claspBtn ? this.claspBtn.querySelector('[data-a3d-clasp-label]') : null;
+     this.hintEl = this.querySelector('[data-a3d-hint]');
+     this.swatches = [...this.querySelectorAll('[data-a3d-swatch]')];
+     this.sizes = [...this.querySelectorAll('[data-a3d-size]')];
+@@ -94,6 +96,7 @@ class VeyrAurelis3D extends HTMLElement {
+     this.#wireSwatches();
+     this.#wireSizes();
+     this.#wireCta();
++    this.#wireClasp();
+     this.#wireDeadline();
+     this.#syncUI(false);
+     this.#watchCart();
+@@ -196,6 +199,7 @@ class VeyrAurelis3D extends HTMLElement {
+     if (this.scene) this.scene.setVisible(on);
+     if (on) this.#hintArm(this.hintShown ? 1500 : 2600);
+     else this.#hintOff();
++    if (on) this.#claspRefresh();   // (v21) een duik die buiten beeld stillag: knop opnieuw nakijken
+   }
+ 
+   /* ------------------------------------------------------------ 3D laden */
+@@ -275,10 +279,14 @@ class VeyrAurelis3D extends HTMLElement {
+       reducedMotion: REDUCED.matches,
+       links: this.config.links,
+       rocks: this.config.rocks || null,
++      // (v21) Serhats luchtfoto (rode maan, melkweg); zonder: de getekende lucht
++      skyPhoto: this.config.sky || null,
+       colour: s.position || 6,
+       size: this.#sizeNum(this.size),
+       onState: () => this.#showPosterFor(this.index),
+       onQuality: (n) => { this.qLevel = n; this.dataset.quality = String(n); },
++      // (v21) begin en einde van elke sluitingbeweging, ook als de scene zelf sluit
++      onClasp: (st) => { if (this.canvas === canvas) this.#claspRefresh(st); },
+     });
+     if (gen !== this.gen || !this.isConnected || this.canvas !== canvas) {
+       // intussen afgebroken of vervangen
+@@ -324,6 +332,11 @@ class VeyrAurelis3D extends HTMLElement {
+       this.scene.entrance();
+     }
+     this.#hintArm(this.hintShown ? 1500 : 2600);
++    // (17-12, review) de sluitingknop pas nu: daarvoor is alleen de poster te zien
++    if (this.claspBtn) {
++      this.claspBtn.hidden = !this.#claspCan();
++      this.#claspRefresh();
++    }
+   }
+ 
+   /**
+@@ -362,6 +375,12 @@ class VeyrAurelis3D extends HTMLElement {
+     if (this.stage) this.stage.hidden = true;
+     const orbit = this.querySelector('[data-a3d-orbit]');
+     if (orbit) orbit.hidden = true;
++    // (v21) de sluitingknop volgt 360°; een nieuwe scene begint dicht
++    clearTimeout(this.claspT);
++    if (this.claspBtn) {
++      this.claspBtn.hidden = true;
++      this.#claspRefresh({ open: false, moving: false });
++    }
+     if (this.engaged) this.#engage(false);
+     this.#hintOff();
+     this.dataset.live = 'false';
+@@ -424,6 +443,13 @@ class VeyrAurelis3D extends HTMLElement {
+     if (!st) return;
+     st.hidden = false;
+     if (orbit) orbit.hidden = false;
++    // (v21) samen met 360° zichtbaar, maar alleen als deze bundel de sluiting kent
++    // en de canvas al over de poster staat (#enter); een herbouw na contextverlies
++    // komt hier met entered al waar
++    if (this.claspBtn) {
++      this.claspBtn.hidden = !(this.entered && this.#claspCan());
++      this.#claspRefresh();
++    }
+     if (st.dataset.wired) { this.#engage(this.engagePref !== false); return; }
+     st.dataset.wired = 'true';
+     if (orbit) orbit.addEventListener('click', () => { this.engagePref = !this.engaged; this.#engage(this.engagePref); });
+@@ -538,6 +564,70 @@ class VeyrAurelis3D extends HTMLElement {
+     if (orbit) orbit.setAttribute('aria-pressed', String(on));
+   }
+ 
++  /* ---------------------------------------------------------- sluiting */
++
++  /**
++   * (v21, 16-12) Sluiting open en dicht, naar de echte video van de sluiting.
++   * De scene speelt de beweging (scene.setClasp, ~3 s; met reduced motion
++   * meteen) en meldt begin en einde via cfg.onClasp. De knop toont het DOEL:
++   * na een klik op "Open clasp" staat er meteen "Close clasp" (data-state
++   * opening), uitgeschakeld tot de beweging klaar is. Geen aria-pressed: een
++   * schakelaar met een wisselende naam leest tegenstrijdig voor (WAI-ARIA APG). Ook uit tijdens een duik
++   * (scene.locked()); de scene sluit zelf voor een duik en bij resetView.
++   */
++  #wireClasp() {
++    const btn = this.claspBtn;
++    if (!btn) return;
++    this.#claspRefresh({ open: false, moving: false });
++    btn.addEventListener('click', () => {
++      if (btn.getAttribute('aria-disabled') === 'true' || !this.#claspCan()) return;
++      const sc = this.scene;
++      if (sc.claspMoving || this.#claspLocked()) { this.#claspRefresh(); return; }
++      this.#touched(false);
++      sc.setClasp(!sc.claspOpen);
++      this.#claspRefresh();
++    });
++  }
++
++  #claspCan() {
++    // (v21) een bundel met setClasp, en een model met een los raam B (GLB v9)
++    return Boolean(this.scene && typeof this.scene.setClasp === 'function' && this.scene.claspReady !== false);
++  }
++
++  #claspLocked() {
++    try {
++      return Boolean(this.scene && typeof this.scene.locked === 'function' && this.scene.locked());
++    } catch {
++      return false;
++    }
++  }
++
++  /**
++   * Tekst, data-state (closed|opening|open|closing) en
++   * aria-disabled. Zonder st leest hij de scene zelf. Zolang er iets loopt,
++   * kijkt hij elke 200 ms opnieuw (alleen in beeld): een duik heeft geen
++   * eind-callback, en zo maakt de volgorde van callback en vlag niet uit.
++   */
++  #claspRefresh(st) {
++    const btn = this.claspBtn;
++    if (!btn) return;
++    clearTimeout(this.claspT);
++    const kan = this.#claspCan();
++    const sc = this.scene;
++    const bron = st || (kan ? { open: sc.claspOpen, moving: sc.claspMoving } : null);
++    if (bron) {
++      const open = Boolean(bron.open);
++      const moving = Boolean(bron.moving);
++      const stand = moving ? (open ? 'opening' : 'closing') : (open ? 'open' : 'closed');
++      if (btn.dataset.state !== stand) btn.dataset.state = stand;
++      const tekst = open ? 'Close clasp' : 'Open clasp';
++      if (this.claspLabel && this.claspLabel.textContent !== tekst) this.claspLabel.textContent = tekst;
++    }
++    const bezig = kan && (Boolean(sc.claspMoving) || Boolean(st && st.moving) || this.#claspLocked());
++    btn.setAttribute('aria-disabled', String(!kan || bezig));
++    if (bezig && this.inView !== false) this.claspT = setTimeout(() => this.#claspRefresh(), 200);
++  }
++
+   /* ------------------------------------------------------------ poster */
+ 
+   #showPosterFor(i) {
+@@ -594,6 +684,7 @@ class VeyrAurelis3D extends HTMLElement {
+     const s = this.states[i];
+     if (this.scene) {
+       this.scene.select(s.position || 6, this.#sizeNum(this.size));
++      this.#claspRefresh();   // (v21) tijdens de duik staat de sluitingknop uit
+     } else if (!(sameColour && sameSize)) {
+       this.#crossfadePoster();
+     }
+diff --git a/assets/veyr-aurelis-3d.css b/assets/veyr-aurelis-3d.css
+index 5da01ee..96f8101 100644
+--- a/assets/veyr-aurelis-3d.css
++++ b/assets/veyr-aurelis-3d.css
+@@ -1533,3 +1533,89 @@
+ @media (min-width: 1024px) {
+   .veyr-a3d .veyr-a3d__t1 { font-size: clamp(30px, 2.5vw, 42px); }
+ }
++
++/* (v21, 16-12) Sluiting open/dicht naast 360°: dezelfde pil, letter, kleuren en
++   focusring. Het icoon is een vouwsluiting (twee helften en een plaatje): bij
++   openen komt eerst het plaatje omhoog en schuiven dan de helften uit elkaar,
++   bij sluiten omgekeerd - zoals de scene het speelt.
++   Mobiel: rechts, één rijafstand (8 px) boven de maatrij (die loopt van 128
++   tot 170 px boven de onderrand; 360° staat erop), zodat hij nooit de maten,
++   de verkoopklok, de kleurbalk of de knop raakt, en onder het draaivlak blijft.
++   Desktop: het paar staat gecentreerd onder de lus, de sluiting links en 360°
++   rechts van de as. De ~ werkt omdat de sluiting in de DOM vóór 360° staat;
++   zonder sluiting (oude bundel, poster) blijft 360° in het midden. */
++
++.veyr-a3d__clasp {
++  position: absolute;
++  z-index: 5;
++  top: auto;
++  bottom: 178px;
++  right: max(12px, calc(50% - 210px));
++  height: 28px;
++  margin: 0;
++  padding: 0 11px 0 8px;
++  display: inline-flex;
++  align-items: center;
++  gap: 6px;
++  border: 1px solid rgba(255, 255, 255, .2);
++  border-radius: 14px;
++  background: rgba(4, 10, 16, .5);
++  color: #c9d2da;
++  font: inherit;
++  font-size: 10px;
++  line-height: 1;
++  letter-spacing: .12em;
++  white-space: nowrap;
++  cursor: pointer;
++  pointer-events: auto;
++  -webkit-tap-highlight-color: transparent;
++  transition: border-color .2s ease, color .2s ease, background .2s ease, opacity .2s ease;
++}
++
++.veyr-a3d__clasp[hidden],
++.veyr-a3d[data-tier='P'] .veyr-a3d__clasp { display: none; }
++
++.veyr-a3d__clasp:is([data-state='open'], [data-state='opening']) {
++  border-color: var(--acc);
++  color: #fff;
++  background: rgba(24, 13, 11, .62);
++}
++
++.veyr-a3d__clasp:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
++.veyr-a3d__clasp[aria-disabled='true'] { cursor: default; opacity: .6; }
++
++.veyr-a3d__clasp-icon { flex: none; display: block; overflow: visible; }
++
++.veyr-a3d__clasp-l,
++.veyr-a3d__clasp-r,
++.veyr-a3d__clasp-plate { transition: transform .45s cubic-bezier(.3, .7, .2, 1); }
++
++/* sluiten: eerst de helften terug, dan het plaatje erop */
++.veyr-a3d__clasp-plate { transform-origin: 20.4px 10.2px; transition-delay: .3s; }
++
++/* openen (opening en open): eerst het plaatje omhoog, dan de helften uit elkaar */
++.veyr-a3d__clasp[data-state^='open'] .veyr-a3d__clasp-plate { transform: rotate(32deg); transition-delay: 0s; }
++.veyr-a3d__clasp[data-state^='open'] .veyr-a3d__clasp-l { transform: translateX(-1.6px); transition-delay: .3s; }
++.veyr-a3d__clasp[data-state^='open'] .veyr-a3d__clasp-r { transform: translateX(1.6px); transition-delay: .3s; }
++
++@media (hover: hover) {
++  .veyr-a3d__orbit:not([aria-pressed='true']):hover,
++  .veyr-a3d__clasp:not([data-state='open']):not([data-state='opening']):not([aria-disabled='true']):hover {
++    border-color: rgba(255, 255, 255, .45);
++    color: #fff;
++  }
++  .veyr-a3d__orbit[aria-pressed='true']:hover,
++  .veyr-a3d__clasp:is([data-state='open'], [data-state='opening']):not([aria-disabled='true']):hover { background: rgba(48, 18, 14, .72); }
++}
++
++@media (min-width: 1024px) {
++  .veyr-a3d__clasp { bottom: 22px; right: calc(50% + 4px); }
++  .veyr-a3d__clasp:not([hidden]) ~ .veyr-a3d__orbit { left: calc(50% + 4px); transform: none; }
++}
++
++@media (prefers-reduced-motion: reduce) {
++  .veyr-a3d__clasp,
++  .veyr-a3d__clasp-l,
++  .veyr-a3d__clasp-r,
++  .veyr-a3d__clasp-plate { transition: none; }
++}
+diff --git a/sections/veyr-aurelis-3d.liquid b/sections/veyr-aurelis-3d.liquid
+index f8d6e69..0b9a1e8 100644
+--- a/sections/veyr-aurelis-3d.liquid
++++ b/sections/veyr-aurelis-3d.liquid
+@@ -284,6 +284,7 @@
+     assign rocks_basis_name = section.settings.rocks_basis_filename | strip
+     assign rocks_gloed_name = section.settings.rocks_gloed_filename | strip
+     assign rocks_zon_name = section.settings.rocks_zon_filename | strip
++    assign sky_photo_name = section.settings.sky_photo_filename | strip
+     assign links_17 = section.settings.links_17 | default: 38
+     assign links_19 = section.settings.links_19 | default: 43
+     assign form_id = 'VeyrAurelis3D-' | append: section.id
+@@ -310,6 +311,7 @@
+           { "basis": {{ rocks_basis_name | file_url | json }}, "gloed": {{ rocks_gloed_name | file_url | json }}
+             {%- if rocks_zon_name != blank -%}, "zon": {{ rocks_zon_name | file_url | json }}{%- endif -%} }
+         {%- else -%} null {%- endif -%},
++        "sky": {%- if sky_photo_name != blank -%} {{ sky_photo_name | file_url | json }} {%- else -%} null {%- endif -%},
+         "links": { "17": {{ links_17 | json }}, "19": {{ links_19 | json }} },
+         "sale": { "on": {{ sale_on | json }} }
+       }
+@@ -348,7 +350,25 @@
+       <p class="visually-hidden" id="veyr-a3d-help-{{ section.id }}">
+         Drag on the bracelet to turn it in any direction. Pinch to zoom; with a mouse, click it first and then scroll.
+         With the keyboard: arrow keys turn, plus and minus zoom, Home returns to the start.
++        The clasp button shows the clasp up close and opens or closes it.
+       </p>
++      {%- comment -%}
++        (v21, 16-12) Sluiting open/dicht: de lus draait de sluiting naar je toe,
++        de klep komt omhoog en de ene helft gaat met draad en klep weg (en terug).
++        Verborgen tot de 3D draait, net als 360°, en alleen als de bundel
++        setClasp kent. De boot zet tekst en data-state
++        (closed|opening|open|closing); geen aria-pressed, want de tekst zegt
++        al wat de knop doet (17-12, review). Zichtbaar vanaf de entree. Staat bewust vóór 360°: de CSS schuift
++        360° opzij met de ~-combinator, en de tabvolgorde volgt het beeld.
++      {%- endcomment -%}
++      <button type="button" class="veyr-a3d__clasp" data-a3d-clasp data-state="closed" hidden>
++        <svg class="veyr-a3d__clasp-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
++          <rect class="veyr-a3d__clasp-l" x="3" y="12.6" width="8.6" height="6" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
++          <rect class="veyr-a3d__clasp-r" x="12.4" y="12.6" width="8.6" height="6" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
++          <path class="veyr-a3d__clasp-plate" d="M4.4 10.2H20.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
++        </svg>
++        <span data-a3d-clasp-label>Open clasp</span>
++      </button>
+       <button type="button" class="veyr-a3d__orbit" data-a3d-orbit aria-pressed="false" hidden>
+         <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
+           <path d="M20 12a8 3.5 0 1 1-4.2-3.08" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+@@ -742,7 +762,7 @@
+       "type": "text",
+       "id": "bundle_filename",
+       "label": "3D code file (Files)",
+-      "info": "The three.js bundle in Content > Files. Version in the name, like the model.",
++      "info": "The three.js bundle in Content > Files. Version in the name, like the model. Bundle v18 and later expect the palm scenery (rock files v7 and later) and the model v9 or later.",
+       "default": "veyr-aurelis-3d-bundle-v9.js"
+     },
+     {
+@@ -766,6 +786,12 @@
+       "info": "Warm backlight pass of the rock scenery (rock set v2 and later).",
+       "default": "veyr-aurelis-rotsen-zon-v2.webp"
+     },
++    {
++      "type": "text",
++      "id": "sky_photo_filename",
++      "label": "Sky photo (Files)",
++      "info": "Background photo of the 3D sky (bundle v18 and later). Calibrated for veyr-aurelis-lucht-maan-v1.webp: another photo needs its moon at the same place and size. Empty: the drawn sunset sky."
++    },
+     {
+       "type": "range",
+       "id": "links_17",
+diff --git a/templates/index.json b/templates/index.json
+index 4d443c5..3265b2d 100644
+--- a/templates/index.json
++++ b/templates/index.json
+@@ -99,10 +99,10 @@
+             "metal_hex": "#ddbc83",
+             "stone_hex": "#e9ecef",
+             "stone_light": true,
+-            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-1-17-m-v17.webp?v=1797427798",
+-            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-1-19-m-v17.webp?v=1797427798",
+-            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-1-17-d-v17.webp?v=1797427798",
+-            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-1-19-d-v17.webp?v=1797427799"
++            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-1-17-m-v18.webp?v=1797543528",
++            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-1-19-m-v18.webp?v=1797543528",
++            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-1-17-d-v18.webp?v=1797543528",
++            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-1-19-d-v18.webp?v=1797543529"
+           }
+         },
+         "cw_goud_zwart": {
+@@ -114,10 +114,10 @@
+             "metal_hex": "#ddbc83",
+             "stone_hex": "#1c1c1b",
+             "stone_light": false,
+-            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-8-17-m-v17.webp?v=1797427798",
+-            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-8-19-m-v17.webp?v=1797427798",
+-            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-8-17-d-v17.webp?v=1797427798",
+-            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-8-19-d-v17.webp?v=1797427798"
++            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-8-17-m-v18.webp?v=1797543528",
++            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-8-19-m-v18.webp?v=1797543528",
++            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-8-17-d-v18.webp?v=1797543529",
++            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-8-19-d-v18.webp?v=1797543528"
+           }
+         },
+         "cw_goud_rood": {
+@@ -129,10 +129,10 @@
+             "metal_hex": "#ddbc83",
+             "stone_hex": "#62090d",
+             "stone_light": false,
+-            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-9-17-m-v17.webp?v=1797427798",
+-            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-9-19-m-v17.webp?v=1797427799",
+-            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-9-17-d-v17.webp?v=1797427799",
+-            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-9-19-d-v17.webp?v=1797427798"
++            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-9-17-m-v18.webp?v=1797543528",
++            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-9-19-m-v18.webp?v=1797543528",
++            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-9-17-d-v18.webp?v=1797543529",
++            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-9-19-d-v18.webp?v=1797543528"
+           }
+         },
+         "cw_goud_groen": {
+@@ -144,10 +144,10 @@
+             "metal_hex": "#ddbc83",
+             "stone_hex": "#085732",
+             "stone_light": false,
+-            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-10-17-m-v17.webp?v=1797427798",
+-            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-10-19-m-v17.webp?v=1797427798",
+-            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-10-17-d-v17.webp?v=1797427798",
+-            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-10-19-d-v17.webp?v=1797427798"
++            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-10-17-m-v18.webp?v=1797543529",
++            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-10-19-m-v18.webp?v=1797543528",
++            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-10-17-d-v18.webp?v=1797543528",
++            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-10-19-d-v18.webp?v=1797543528"
+           }
+         },
+         "cw_zwart": {
+@@ -159,10 +159,10 @@
+             "metal_hex": "#c1bcbb",
+             "stone_hex": "#1c1c1b",
+             "stone_light": false,
+-            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-2-17-m-v17.webp?v=1797427798",
+-            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-2-19-m-v17.webp?v=1797427798",
+-            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-2-17-d-v17.webp?v=1797427798",
+-            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-2-19-d-v17.webp?v=1797427798"
++            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-2-17-m-v18.webp?v=1797543528",
++            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-2-19-m-v18.webp?v=1797543528",
++            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-2-17-d-v18.webp?v=1797543528",
++            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-2-19-d-v18.webp?v=1797543529"
+           }
+         },
+         "cw_rood": {
+@@ -174,10 +174,10 @@
+             "metal_hex": "#c1bcbb",
+             "stone_hex": "#62090d",
+             "stone_light": false,
+-            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-3-17-m-v17.webp?v=1797427798",
+-            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-3-19-m-v17.webp?v=1797427798",
+-            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-3-17-d-v17.webp?v=1797427798",
+-            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-3-19-d-v17.webp?v=1797427798"
++            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-3-17-m-v18.webp?v=1797543528",
++            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-3-19-m-v18.webp?v=1797543529",
++            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-3-17-d-v18.webp?v=1797543528",
++            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-3-19-d-v18.webp?v=1797543528"
+           }
+         },
+         "cw_ijsblauw": {
+@@ -189,10 +189,10 @@
+             "metal_hex": "#c1bcbb",
+             "stone_hex": "#1c87a9",
+             "stone_light": false,
+-            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-4-17-m-v17.webp?v=1797427798",
+-            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-4-19-m-v17.webp?v=1797427798",
+-            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-4-17-d-v17.webp?v=1797427798",
+-            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-4-19-d-v17.webp?v=1797427798"
++            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-4-17-m-v18.webp?v=1797543528",
++            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-4-19-m-v18.webp?v=1797543528",
++            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-4-17-d-v18.webp?v=1797543528",
++            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-4-19-d-v18.webp?v=1797543528"
+           }
+         },
+         "cw_groen": {
+@@ -204,10 +204,10 @@
+             "metal_hex": "#c1bcbb",
+             "stone_hex": "#085732",
+             "stone_light": false,
+-            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-5-17-m-v17.webp?v=1797427798",
+-            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-5-19-m-v17.webp?v=1797427798",
+-            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-5-17-d-v17.webp?v=1797427798",
+-            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-5-19-d-v17.webp?v=1797427798"
++            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-5-17-m-v18.webp?v=1797543528",
++            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-5-19-m-v18.webp?v=1797543528",
++            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-5-17-d-v18.webp?v=1797543528",
++            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-5-19-d-v18.webp?v=1797543528"
+           }
+         },
+         "cw_helder": {
+@@ -219,10 +219,10 @@
+             "metal_hex": "#c1bcbb",
+             "stone_hex": "#e9ecef",
+             "stone_light": true,
+-            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-6-17-m-v17.webp?v=1797427798",
+-            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-6-19-m-v17.webp?v=1797427798",
+-            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-6-17-d-v17.webp?v=1797427798",
+-            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-6-19-d-v17.webp?v=1797427798"
++            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-6-17-m-v18.webp?v=1797543528",
++            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-6-19-m-v18.webp?v=1797543528",
++            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-6-17-d-v18.webp?v=1797543528",
++            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-6-19-d-v18.webp?v=1797543528"
+           }
+         },
+         "cw_koningsblauw": {
+@@ -234,10 +234,10 @@
+             "metal_hex": "#c1bcbb",
+             "stone_hex": "#0e2153",
+             "stone_light": false,
+-            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-7-17-m-v17.webp?v=1797427798",
+-            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-7-19-m-v17.webp?v=1797427798",
+-            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-7-17-d-v17.webp?v=1797427798",
+-            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-7-19-d-v17.webp?v=1797427798"
++            "poster_m_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-7-17-m-v18.webp?v=1797543528",
++            "poster_m_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-7-19-m-v18.webp?v=1797543528",
++            "poster_d_17": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-7-17-d-v18.webp?v=1797543528",
++            "poster_d_19": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-aurelis-drempel-7-19-d-v18.webp?v=1797543528"
+           }
+         }
+       },
+@@ -266,11 +266,12 @@
+         "colour_option_position": 1,
+         "start_index": 9,
+         "above_fold": false,
+-        "glb_filename": "veyr-aurelis-link-v6.glb",
+-        "bundle_filename": "veyr-aurelis-3d-bundle-v17.js",
+-        "rocks_basis_filename": "veyr-aurelis-rotsen-basis-v6.webp",
+-        "rocks_gloed_filename": "veyr-aurelis-rotsen-gloed-v6.webp",
+-        "rocks_zon_filename": "veyr-aurelis-rotsen-zon-v6.webp",
++        "glb_filename": "veyr-aurelis-link-v9.glb",
++        "bundle_filename": "veyr-aurelis-3d-bundle-v18.js",
++        "rocks_basis_filename": "veyr-aurelis-rotsen-basis-v7.webp",
++        "rocks_gloed_filename": "veyr-aurelis-rotsen-gloed-v7.webp",
++        "rocks_zon_filename": "veyr-aurelis-rotsen-zon-v7.webp",
++        "sky_photo_filename": "veyr-aurelis-lucht-maan-v1.webp",
+         "links_17": 38,
+         "links_19": 43
+       }

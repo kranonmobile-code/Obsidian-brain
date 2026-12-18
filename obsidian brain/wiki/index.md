@@ -58,6 +58,7 @@ De volledige duurzame kaart staat in [[veyr]]. Iedere rij erft eerst de hoofdged
 | Verhaal, social, video, concept | [[veyr-content]] · [[creatieve-regie]] · [[veyr-concepten]] |
 | Shopify, policy, preview, publicatie | [[current-state]] · [[veyr-store]] · [[veyr-trust-remediation]] |
 | Product, catalogus, prijs | [[veyr-catalog]] · [[veyr-prijsarchitectuur]] · [[veyr-materiaalbewijs]] |
+| Ambassadeurs, commissie, teambonus | [[veyr-ambassadeurs]] |
 | Kanaal, bereik, tempo | [[veyr-growth]] · [[veyr-bereikplan]] · [[veyr-ambitie]] |
 
 ## Nachtwinkel — geparkeerd

@@ -1,0 +1,597 @@
+diff --git a/obsidian brain/assets/visuals/aurelis-3d/blender/sluiting_v10.py b/obsidian brain/assets/visuals/aurelis-3d/blender/sluiting_v10.py
+new file mode 100644
+index 0000000..2d0dfc8
+--- /dev/null
++++ b/obsidian brain/assets/visuals/aurelis-3d/blender/sluiting_v10.py	
+@@ -0,0 +1,126 @@
++"""sluiting_v10.py - AURELIS-sluiting v10 (18-12): de draad loopt ONDER raam A.
++
++Draai zo (zelfde Blender 5.2 als de schakel):
++  blender -b --factory-startup --python sluiting_v10.py -- <uitmap>
++
++Serhat 18-12, bij vijf nieuwe foto's van de echte sluiting: "Het is 1 lang
++stuk verbonden aan 1 kant, die gaat dan onderdoor de andere kant en langs
++boven weer verbinden met zijn eigen deel."
++
++Dat ene lange stuk is draad + klep, vast aan raam B. In v9 liep de draad van
++de dwarsbalk van B schuin BOVEN de dwarsbalk van A naar de klinknagel: zo
++houdt niets de twee helften bij elkaar. Nu, zoals Serhat het beschrijft:
++  - de draad hangt met een lus om de dwarsbalk van B (naadzijde);
++  - hij loopt ONDER de dwarsbalk van A door (polskant, net onder het raam) en
++    komt door de opening van raam A omhoog naar de klinknagel in het oor;
++  - de klep komt van daar BOVENLANGS over beide dwarsbalken terug en haakt met
++    haar lip in raam B, zijn eigen deel.
++Draad en klep vormen zo een gesloten lus om de dwarsbalk van A: dat is wat de
++armband dicht houdt. Openen = de lip uit B, de klep omhoog, en dan rijgt het
++lange stuk zich uit: klinknagel en klep zakken door raam A en glijden onder
++de dwarsbalk door weg (botsingsvrij nagerekend, v24/kin.py).
++
++Alles behalve het pad van de draad is v9: dezelfde ramen, klep, oor, nagel en
++lip; steen en zetting worden daarna byte-exact uit v5 overgenomen (splice.py).
++Wat we niet zien, tekenen we niet.
++
++Contract met three.js: ongewijzigd t.o.v. v9 (VEYR_Clasp, VEYR_ClaspB,
++VEYR_ClaspLink, VEYR_ClaspLatch; NAGEL en RING gelijk). Nieuw in het
++bouwrapport: draad_onder_z (hoogte van de draad onder raam A, in d).
++"""
++import bpy, math, os, json, importlib.util
++from mathutils import Vector
++
++HIER = os.path.dirname(os.path.abspath(__file__))
++
++
++def _laad(naam):
++    spec = importlib.util.spec_from_file_location(naam, os.path.join(HIER, naam + '.py'))
++    mod = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(mod)
++    return mod
++
++
++v9 = _laad('sluiting_v9')
++v6, build = v9.v6, v9.build
++NAGEL, RING, DRAAD = v9.NAGEL, v9.RING, v9.DRAAD
++# de draad onder raam A: net onder de polskant van het raam (z = 0), zodat hij
++# vrij onder de dwarsbalk door loopt; precies de onderkant van de bocht om B
++ONDER_Z = RING['z'] - DRAAD['bocht_r']          # -0,09 d
++KNIK_X = -0.42                                   # hier buigt het been naar de vlakke strook
++
++
++def draad_pad(d, w):
++    """Oog links -> been schuin omlaag door raam A -> vlak onder de dwarsbalk
++    van A door -> lus om de dwarsbalk van B (onder -> naadver -> boven ->
++    naadkant) -> dwars over de breedte -> terug, gespiegeld -> oog rechts."""
++    nx, nz = NAGEL['x'] * d, NAGEL['z'] * d
++    rx, rz = RING['x'] * d, RING['z'] * d
++    rb = DRAAD['bocht_r'] * d
++    zl = ONDER_Z * d
++    kx = KNIK_X * d
++    yl = DRAAD['y'] * w
++
++    def kant(y):
++        pts = []
++        for i in range(9):                     # been: nagel -> knik
++            t = i / 8
++            pts.append((nx + (kx - nx) * t, y, nz + (zl - nz) * t))
++        for i in range(1, 10):                 # vlak onder raam A door
++            t = i / 9
++            pts.append((kx + (rx - kx) * t, y, zl))
++        for i in range(1, 19):                 # 270 graden om de dwarsbalk van B
++            a = math.pi - 1.5 * math.pi * i / 18
++            pts.append((rx + rb * math.sin(a), y, rz + rb * math.cos(a)))
++        return pts
++
++    links = kant(-yl)
++    xe, ze = rx - rb, rz                       # einde van de lus: naadkant van B
++    dwars = [(xe, -yl + 2 * yl * i / 12, ze) for i in range(1, 12)]
++    rechts = kant(yl)[::-1]
++    return links + dwars + rechts
++
++
++v9.draad_pad = draad_pad
++
++
++def main():
++    a = build.argv()
++    uitmap = a[0]
++    os.makedirs(uitmap, exist_ok=True)
++    build.bouw_sluiting = v9.bouw_sluiting
++    build.bouw_beugel = v9.bouw_beugel
++    p = build.params(a)
++    steen, zetting, sluiting, beugel = build.bouw_alles(p)
++    b, lk = v9._DELEN['B'], v9._DELEN['L']
++    metal = sluiting.data.materials[0]
++    for ob in (b, lk):
++        ob.data.materials.clear()
++        ob.data.materials.append(metal)
++    rapport = build.valideer(p, steen, zetting, sluiting, beugel)
++    rapport['tris']['VEYR_ClaspB'] = build.tris(b)
++    rapport['tris']['VEYR_ClaspLink'] = build.tris(lk)
++    bpy.data.objects.remove(bpy.data.objects['_lijf'], do_unlink=True)
++    for o in list(bpy.data.objects):
++        if o.name.startswith('_'):
++            bpy.data.objects.remove(o, do_unlink=True)
++    glb = os.path.join(uitmap, 'veyr-aurelis-link-v10.glb')
++    build.exporteer(glb, [steen, zetting, sluiting, beugel, b, lk])
++    rapport['glb_bytes'] = os.path.getsize(glb)
++    for naam, ob in (('raam_a', sluiting), ('raam_b', b), ('draad', lk), ('klep', beugel)):
++        bb = [Vector(v) for v in ob.bound_box]
++        rapport[naam + '_bbox_d'] = [[round(min(v[i] for v in bb) / p.d, 3), round(max(v[i] for v in bb) / p.d, 3)] for i in range(3)]
++    rapport['nagel_d'] = NAGEL
++    rapport['ring_d'] = RING
++    rapport['klep_d'] = v9.KLEP
++    rapport['draad_d'] = DRAAD
++    rapport['draad_onder_z'] = round(ONDER_Z, 4)
++    rapport['d_mm'] = round(p.d * 1000, 4)
++    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(uitmap, 'veyr-aurelis-parts-v10.blend'))
++    with open(os.path.join(uitmap, 'bouwrapport-v10.json'), 'w') as fh:
++        json.dump(rapport, fh, indent=1)
++    print('BOUWRAPPORT', json.dumps(rapport))
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/obsidian brain/assets/visuals/aurelis-3d/check/kin_v24.py b/obsidian brain/assets/visuals/aurelis-3d/check/kin_v24.py
+new file mode 100644
+index 0000000..bad133e
+--- /dev/null
++++ b/obsidian brain/assets/visuals/aurelis-3d/check/kin_v24.py	
+@@ -0,0 +1,207 @@
++"""v24 kinematica-check (zijaanzicht XZ, in d; A staat stil).
++
++Topologie (Serhat 18-12): draad + klep vormen een lus om de dwarsbalk van A:
++de draad loopt van de dwarsbalk van B ONDER de dwarsbalk van A door naar de
++klinknagel in raam A, de klep komt BOVENLANGS terug en haakt in B.
++Openen = klep omhoog (claspAngle 0->100), dan uitrijgen: de klinknagel zakt
++door het raam van A en onder de dwarsbalk door naar de naad, de klep valt
++achterover en verlaat het raam langs onder; dan gaat B weg.
++Gebruik: python kin.py [plot.png]
++"""
++import math, sys, json
++
++D = math.radians
++N0 = (-1.02, 0.30)          # klinknagel dicht
++R0 = (0.31, 0.10)           # draadbocht om de dwarsbalk van B
++Q0 = (1.80, 0.30)           # B kantelt om zijn verre einde (scharnier met de schakel)
++OPEN = 100.0
++
++# --- klep (dicht, A-frame): plaat, oor, schijf, lip
++def rect(x0, x1, z0, z1, n=12):
++    pts = []
++    for i in range(n + 1):
++        t = i / n
++        pts += [(x0 + (x1 - x0) * t, z0), (x0 + (x1 - x0) * t, z1)]
++    m = max(3, n // 3)
++    for i in range(m + 1):
++        t = i / m
++        pts += [(x0, z0 + (z1 - z0) * t), (x1, z0 + (z1 - z0) * t)]
++    return pts
++LEVER = rect(-1.16, 1.00, 0.47, 0.62, 60) + rect(-1.14, -0.90, 0.30, 0.50, 6) + rect(0.86, 0.98, 0.12, 0.50, 8)
++LEVER += [(N0[0] + 0.12 * math.cos(D(a)), N0[1] + 0.12 * math.sin(D(a))) for a in range(0, 360, 15)]
++
++# --- draad (dicht): oog om de nagel, been schuin omlaag tot onder de
++# dwarsbalk van A, vlak onder de naad door, bocht om de dwarsbalk van B
++ZL = -0.09
++K1 = (-0.42, ZL)
++def wire_path():
++    pts = []
++    for i in range(10):
++        t = i / 9
++        pts.append((N0[0] + (K1[0] - N0[0]) * t, N0[1] + (K1[1] - N0[1]) * t))
++    for i in range(1, 12):
++        t = i / 11
++        pts.append((K1[0] + (R0[0] - K1[0]) * t, ZL))
++    rb = R0[1] - ZL
++    for i in range(1, 19):
++        a = math.pi - math.pi * 1.5 * i / 18          # onder -> +x -> boven -> -x
++        pts.append((R0[0] + rb * math.sin(a), R0[1] + rb * math.cos(a)))
++    return pts
++WIRE = wire_path()
++WR = 0.03
++
++A_BOX = [('A.kruis', -0.30, -0.08, 0.0, 0.20), ('A.eind', -1.80, -1.58, 0.0, 0.42),
++         ('A.buur', -2.85, -1.82, -0.05, 0.85)]
++B_BOX = [('B.kruis', 0.20, 0.42, 0.0, 0.20), ('B.eind', 1.58, 1.80, 0.0, 0.42)]
++
++def rot(p, c, a):              # ccw in XZ (x naar z)
++    dx, dz = p[0] - c[0], p[1] - c[1]
++    ca, sa = math.cos(a), math.sin(a)
++    return (c[0] + dx * ca - dz * sa, c[1] + dx * sa + dz * ca)
++
++def ease(t):
++    t = min(1, max(0, t))
++    return t * t * (3 - 2 * t)
++
++def interp(keys, p):
++    """keys: [(p, waarde)], monotone kubische Hermite (Fritsch-Carlson):
++    vloeiend door alle sleutels zonder stilstand ertussen en zonder
++    doorschieten. Zelfde code als pchip() in scene.js."""
++    xs = [k[0] for k in keys]; ys = [k[1] for k in keys]; n = len(xs)
++    if p <= xs[0]: return ys[0]
++    if p >= xs[-1]: return ys[-1]
++    h = [xs[i + 1] - xs[i] for i in range(n - 1)]
++    dl = [(ys[i + 1] - ys[i]) / h[i] for i in range(n - 1)]
++    m = [0.0] * n
++    m[0], m[-1] = dl[0], dl[-1]
++    for i in range(1, n - 1):
++        if dl[i - 1] * dl[i] <= 0: m[i] = 0.0
++        else:
++            w1, w2 = 2 * h[i] + h[i - 1], h[i] + 2 * h[i - 1]
++            m[i] = (w1 + w2) / (w1 / dl[i - 1] + w2 / dl[i])
++    for i in range(n - 1):
++        if p <= xs[i + 1]:
++            t = (p - xs[i]) / h[i]; t2 = t * t; t3 = t2 * t
++            return ((2 * t3 - 3 * t2 + 1) * ys[i] + (t3 - 2 * t2 + t) * h[i] * m[i]
++                    + (-2 * t3 + 3 * t2) * ys[i + 1] + (t3 - t2) * h[i] * m[i + 1])
++    return ys[-1]
++
++# sleutels van de tweede beweging (p 0..1); hoeken in graden
++KEYS = json.load(open(sys.argv[2])) if len(sys.argv) > 2 else {
++    's':    [(0, 0), (0.5, 0), (1, 2.2)],
++    'al':   [(0, 0), (0.45, 14), (1, 0)],
++    'th':   [(0, 0), (0.2, -18), (0.5, -62), (1, -95)],
++    'lean': [(0, 0), (0.25, 10), (0.5, 38), (1, 150)],
++}
++
++def pose(p, phi=OPEN):
++    p = -(math.cos(math.pi * p) - 1) / 2
++    s = interp(KEYS['s'], p); al = D(interp(KEYS['al'], p))
++    if 'nx' in KEYS:
++        # richting van de draad uit een doelpunt voor de nagel: th zo dat de
++        # nagel op de lijn R->doel ligt (de draadlengte ligt vast)
++        tx, tz = interp(KEYS['nx'], p), interp(KEYS['nz'], p)
++        Rw = rot(R0, Q0, al); Rw = (Rw[0] + s, Rw[1])
++        a_doel = math.atan2(tz - Rw[1], tx - Rw[0])
++        a0 = math.atan2(N0[1] - R0[1], N0[0] - R0[0])
++        # rivet = Bw(rot(N0,R0,-th)) -> wereldhoek = a0 - th + al
++        th = a0 + al - a_doel
++        while th > math.pi: th -= 2 * math.pi
++        while th < -math.pi: th += 2 * math.pi
++    else:
++        th = D(interp(KEYS['th'], p))
++    lean = D(interp(KEYS['psi'], p)) - D(phi) - al if 'psi' in KEYS else D(interp(KEYS['lean'], p))
++    if p <= 0: lean = 0.0
++    def Bw(pt):                # B-lokaal -> A-frame
++        q = rot(pt, Q0, al)
++        return (q[0] + s, q[1])
++    # draad: cw om R met th  == rot(-th)
++    W = [Bw(rot(pt, R0, -th)) for pt in WIRE]
++    Nw = Bw(rot(N0, R0, -th))
++    # klep: absolute hoek = phi + lean + al, om de nagel
++    L = []
++    for pt in LEVER:
++        q = rot(pt, N0, D(phi) + lean)          # in het (gedraaide) draadframe: phi+lean+th-th
++        q = rot(q, N0, 0)
++        # naar B-frame (draadrotatie) en dan A-frame
++        q = rot(q, N0, -th)                     # draad draait cw th, klep draait ccw th terug
++        L.append(q)
++    # klep hangt aan de nagel: verplaats zo dat N0 op Nw ligt, draai mee met B (al) en draad (th)
++    L2 = []
++    for pt in LEVER:
++        q = rot(pt, N0, D(phi) + lean + al)     # absolute hoek
++        L2.append((q[0] - N0[0] + Nw[0], q[1] - N0[1] + Nw[1]))
++    Bb = []
++    for nm, x0, x1, z0, z1 in B_BOX:
++        c = [Bw((x0, z0)), Bw((x1, z0)), Bw((x1, z1)), Bw((x0, z1))]
++        Bb.append((nm, c))
++    return L2, W, Nw, Bb, (s, al, th, lean)
++
++def in_rect(pt, x0, x1, z0, z1, m):
++    return x0 - m < pt[0] < x1 + m and z0 - m < pt[1] < z1 + m
++
++def in_poly(pt, c, m):
++    # bolle vierhoek: alle zijden links (ccw-volgorde)
++    for i in range(4):
++        a, b = c[i], c[(i + 1) % 4]
++        ex, ez = b[0] - a[0], b[1] - a[1]
++        ln = math.hypot(ex, ez)
++        nx, nz = ez / ln, -ex / ln              # naar buiten bij ccw
++        if (pt[0] - a[0]) * nx + (pt[1] - a[1]) * nz > -m:
++            return False
++    return True
++
++def check(p, phi=OPEN):
++    L, W, Nw, Bb, par = pose(p, phi)
++    hits = {}
++    for nm, pts, m in (('klep', L, 0.004), ('draad', W, WR + 0.004)):
++        for pt in pts:
++            for b in A_BOX:
++                if in_rect(pt, *b[1:], m - 0.008):
++                    hits[nm + '>' + b[0]] = hits.get(nm + '>' + b[0], 0) + 1
++            for bn, c in Bb:
++                if nm == 'draad' and bn == 'B.kruis':
++                    continue                     # de draad zit om de dwarsbalk van B
++                if in_poly(pt, c, m - 0.008):
++                    hits[nm + '>' + bn] = hits.get(nm + '>' + bn, 0) + 1
++    return hits, Nw, par, L, W
++
++def main():
++    bad = 0
++    for i in range(0, 101, 5):                  # eerste beweging: klep omhoog
++        h, *_ = check(0, OPEN * i / 100)
++        if h: print('LIFT', i, h); bad += 1
++    for i in range(0, 401):
++        p = i / 400
++        h, Nw, par, L, W = check(p)
++        low = min(q[1] for q in L)
++        if h or i % 40 == 0:
++            print('p=%.3f s=%.2f al=%.1f th=%.1f lean=%.1f N=(%.2f,%.2f) laag=%.2f' % (
++                p, par[0], math.degrees(par[1]), math.degrees(par[2]), math.degrees(par[3]), Nw[0], Nw[1], low), h or '')
++        if h: bad += 1
++    print('BAD', bad)
++    if len(sys.argv) > 1 and sys.argv[1].endswith('.png'):
++        from PIL import Image, ImageDraw
++        sc = 150; W0, H0 = 900, 760; ox, oz = 560, 260
++        frames = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.75, 1.0]
++        im = Image.new('RGB', (W0 * 3 // 1, H0 * 3 // 1), (20, 20, 24))
++        for k, p in enumerate(frames):
++            sub = Image.new('RGB', (W0, H0), (20, 20, 24)); d = ImageDraw.Draw(sub)
++            T = lambda q: (ox + q[0] * sc, oz - q[1] * sc)
++            h, Nw, par, L, W = check(p)
++            for nm, x0, x1, z0, z1 in A_BOX:
++                d.rectangle([T((x0, z1)), T((x1, z0))], outline=(120, 160, 255))
++            d.line([T((-1.8, 0.6)), T((-0.08, 0.6))], fill=(80, 110, 200))
++            _, _, _, Bb, _ = pose(p)
++            for bn, c in Bb:
++                d.polygon([T(q) for q in c], outline=(255, 170, 90))
++            for q in L: d.point(T(q), fill=(240, 240, 240))
++            d.line([T(q) for q in W], fill=(250, 220, 60), width=3)
++            d.ellipse([T((Nw[0] - 0.04, Nw[1] + 0.04)), T((Nw[0] + 0.04, Nw[1] - 0.04))], fill=(255, 60, 60))
++            d.text((10, 10), 'p=%.2f %s' % (p, ' '.join(h) if h else 'vrij'), fill=(255, 255, 0))
++            im.paste(sub, ((k % 3) * W0, (k // 3) * H0))
++        im = im.resize((im.size[0] // 2, im.size[1] // 2))
++        im.save(sys.argv[1]); print('plot', sys.argv[1])
++
++if __name__ == '__main__':
++    main()
+diff --git a/obsidian brain/assets/visuals/aurelis-3d/check/kin_v24_hoeken.py b/obsidian brain/assets/visuals/aurelis-3d/check/kin_v24_hoeken.py
+new file mode 100644
+index 0000000..2956f83
+--- /dev/null
++++ b/obsidian brain/assets/visuals/aurelis-3d/check/kin_v24_hoeken.py	
+@@ -0,0 +1,28 @@
++# extra: hoeken van de A- en B-blokken binnen de klepdelen (plaat, oor, lip)?
++import sys, json, math, importlib.util
++sys.argv = ['kin.py', 'x', sys.argv[1]]
++spec = importlib.util.spec_from_file_location('kin', 'kin.py'); kin = importlib.util.module_from_spec(spec); spec.loader.exec_module(kin)
++PARTS = [(-1.16, 1.00, 0.47, 0.62), (-1.14, -0.90, 0.30, 0.50), (0.86, 0.98, 0.12, 0.50)]
++def lever_polys(p):
++    L2, W, Nw, Bb, par = kin.pose(p)
++    s, al, th, lean = par
++    ang = math.radians(kin.OPEN) + lean + al
++    out = []
++    for x0, x1, z0, z1 in PARTS:
++        c = [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
++        out.append([(q[0] - kin.N0[0] + Nw[0], q[1] - kin.N0[1] + Nw[1]) for q in (kin.rot(pt, kin.N0, ang) for pt in c)])
++    return out, Bb
++bad = 0; mind = 9
++for i in range(401):
++    p = i / 400
++    polys, Bb = lever_polys(p)
++    corners = []
++    for nm, x0, x1, z0, z1 in kin.A_BOX:
++        corners += [(nm, (x0, z0)), (nm, (x1, z0)), (nm, (x1, z1)), (nm, (x0, z1))]
++    for nm, c in Bb:
++        corners += [(nm, q) for q in c]
++    for nm, q in corners:
++        for poly in polys:
++            if kin.in_poly(q, poly, 0.0):
++                bad += 1; print('hoek in klep', p, nm, q); break
++print('EXTRA BAD', bad)
+diff --git a/obsidian brain/assets/visuals/aurelis-3d/check/kin_v24_sleutels.json b/obsidian brain/assets/visuals/aurelis-3d/check/kin_v24_sleutels.json
+new file mode 100644
+index 0000000..f258f36
+--- /dev/null
++++ b/obsidian brain/assets/visuals/aurelis-3d/check/kin_v24_sleutels.json	
+@@ -0,0 +1,5 @@
++{"s":[[0,0],[0.62,0],[1,2.2]],
++ "al":[[0,0],[0.15,10],[0.35,26],[0.5,30],[0.62,30],[1,0]],
++ "nx":[[0,-1.02],[0.15,-0.95],[0.35,-0.62],[0.5,-0.35],[0.62,0.0],[0.8,1.4],[1,2.5]],
++ "nz":[[0,0.30],[0.15,-0.4],[0.35,-1.3],[0.5,-1.75],[0.62,-1.9],[0.8,-1.8],[1,-1.3]],
++ "psi":[[0,100],[0.12,90],[0.35,92],[0.5,122],[0.62,150],[0.8,200],[1,260]]}
+diff --git a/obsidian brain/assets/visuals/aurelis-3d/web/src/scene.js b/obsidian brain/assets/visuals/aurelis-3d/web/src/scene.js
+index cc28fa1..d1e0199 100644
+--- a/obsidian brain/assets/visuals/aurelis-3d/web/src/scene.js	
++++ b/obsidian brain/assets/visuals/aurelis-3d/web/src/scene.js	
+@@ -123,32 +123,88 @@ const D_OUT_19 = 2 * (0.030257 + 0.95 * D_MM / 1000);
+ // B weg en neemt draad en klep mee, raam A blijft leeg. `part` (0..1) is die
+ // tweede beweging: schuif, draadhoek en het achteroverleunen van de klep
+ // volgen er samen uit (botsingsvrij nagerekend, v22/check/coll.py).
++// (v24, 18-12) Serhat, bij vijf nieuwe foto's: "Het is 1 lang stuk verbonden
++// aan 1 kant, die gaat dan onderdoor de andere kant en langs boven weer
++// verbinden met zijn eigen deel." Model v10 (sluiting_v10.py): de draad loopt
++// van de dwarsbalk van B ONDER de dwarsbalk van A door en komt door raam A
++// omhoog naar de klinknagel; de klep gaat BOVENLANGS terug en haakt in B.
++// Draad en klep zijn zo een lus om de dwarsbalk van A. De tweede beweging
++// rijgt die lus uit: B kantelt om zijn verre einde (het scharnier met de
++// schakel), de klinknagel zakt door raam A en onder de dwarsbalk door, de klep
++// volgt rechtop door het raam en valt pas onder A achterover; dan gaat B weg.
++// Sluiten is dezelfde baan terug: onderdoor, door A omhoog, bovenlangs in B.
++// De sleutels staan in d en graden en zijn botsingsvrij nagerekend in 401
++// standen (v24/kin.py, zelfde pchip als hieronder).
+ // Maten in het schakelframe (X koorde, Z naar buiten), zelfde getallen als
+-// sluiting_v9.py.
++// sluiting_v10.py.
+ export const CLASP_RIG = {
+   pivot: [-1.02 * D_MM / 1000, 0.30 * D_MM / 1000],   // klinknagel (draait mee met de draad)
+   ring: [0.31 * D_MM / 1000, 0.10 * D_MM / 1000],     // draadbocht om de dwarsbalk van B
+   latchOpen: 100 * DEG,         // klep open (video 16-12, 16,1 s: ~90-110 graden)
+   press: -0.6 * DEG,            // eerst drukt de duim de punt iets in
+   overshoot: 3 * DEG,           // de klep zwaait iets door en veert terug
+-  lean: 50 * DEG,               // tijdens het uit elkaar gaan leunt de klep naar A
+-  slide: 2.2 * D_MM / 1000,     // B en de klep goed los van raam A
+-  wire: [0.3, 32 * DEG, 20 * DEG],   // draad eerst omhoog (klep uit raam A), dan iets terug
++  // (v24) uitrijgen, p 0..1 (na een zachte in- en uitloop): s schuif van B
++  // (d), al kanteling van B om zijn verre einde (graden, naadkant omlaag),
++  // nx/nz waar de draad de klinknagel heen wijst (d, frame van A), psi de
++  // absolute hoek van de klep (graden; 100 = open, 270 = recht omlaag)
++  part: {
++    s: [[0, 0], [0.62, 0], [1, 2.2]],
++    al: [[0, 0], [0.15, 10], [0.35, 26], [0.5, 30], [0.62, 30], [1, 0]],
++    nx: [[0, -1.02], [0.15, -0.95], [0.35, -0.62], [0.5, -0.35], [0.62, 0], [0.8, 1.4], [1, 2.5]],
++    nz: [[0, 0.30], [0.15, -0.4], [0.35, -1.3], [0.5, -1.75], [0.62, -1.9], [0.8, -1.8], [1, -1.3]],
++    psi: [[0, 100], [0.12, 90], [0.35, 92], [0.5, 122], [0.62, 150], [0.8, 200], [1, 260]],
++  },
++  hinge: [1.80 * D_MM / 1000, 0.30 * D_MM / 1000],   // B kantelt om zijn verre einde
+   poseX: 98, poseY: 28,         // lus rechtop, sluiting boven, schuin
+   zoom: { D: 3.0, M: 2.8 },     // camera naar de sluiting
+   ndcY: { D: 0.3, M: 0.22 },    // waar de sluiting dan in beeld staat
+   nose: [0.95 * D_MM / 1000, 0.64 * D_MM / 1000],   // punt van de klep (glint bij het dichtklikken)
+   dur: {
+     turn: 1.0, press: 0.12, unclick: 0.3, swing: 0.55, settle: 0.14,
+-    part: 1.15, unpart: 1.0, drop: 0.5, back: 1.1,
++    part: 1.9, unpart: 1.75, drop: 0.5, back: 1.1,
+   },
+ };
+-/** Stand van de tweede beweging bij part p (0..1): schuif, draadhoek, extra klephoek. */
++/** Monotone kubische Hermite (Fritsch-Carlson) door [x, y]-sleutels: vloeiend,
++ * zonder stilstand bij elke sleutel en zonder doorschieten (= kin.py). */
++const pchip = (K, x) => {
++  const n = K.length;
++  if (x <= K[0][0]) return K[0][1];
++  if (x >= K[n - 1][0]) return K[n - 1][1];
++  const h = [], dl = [], m = new Array(n).fill(0);
++  for (let i = 0; i < n - 1; i++) {
++    h.push(K[i + 1][0] - K[i][0]);
++    dl.push((K[i + 1][1] - K[i][1]) / h[i]);
++  }
++  m[0] = dl[0]; m[n - 1] = dl[n - 2];
++  for (let i = 1; i < n - 1; i++) {
++    if (dl[i - 1] * dl[i] <= 0) continue;
++    const w1 = 2 * h[i] + h[i - 1], w2 = h[i] + 2 * h[i - 1];
++    m[i] = (w1 + w2) / (w1 / dl[i - 1] + w2 / dl[i]);
++  }
++  let i = 0;
++  while (x > K[i + 1][0]) i++;
++  const t = (x - K[i][0]) / h[i], t2 = t * t, t3 = t2 * t;
++  return (2 * t3 - 3 * t2 + 1) * K[i][1] + (t3 - 2 * t2 + t) * h[i] * m[i]
++    + (-2 * t3 + 3 * t2) * K[i + 1][1] + (t3 - t2) * h[i] * m[i + 1];
++};
++/** Stand van de tweede beweging bij part p (0..1): schuif s (m), kanteling van
++ * B al, draadhoek th, extra klephoek lean (rad). th volgt uit waar de draad de
++ * klinknagel heen wijst (de draad is star), zodat de nagel de nagerekende baan
++ * door raam A en onder de dwarsbalk door volgt. */
+ const claspPartPose = (p) => {
+-  const R = CLASP_RIG;
+-  const [p1, up, end] = R.wire;
+-  const th = p < p1 ? up * easeOutCubic(p / p1) : up + (end - up) * easeInOutSine((p - p1) / (1 - p1));
+-  return { s: R.slide * easeInOutCubic(p), th: p > 0 ? th : 0, lean: R.lean * easeInOutSine(p) };
++  if (p <= 0) return { s: 0, al: 0, th: 0, lean: 0 };
++  const R = CLASP_RIG, K = R.part, u = easeInOutSine(Math.min(1, p));
++  const sd = pchip(K.s, u), al = pchip(K.al, u) * DEG;
++  // de draadbocht (RING) in het frame van A: om het scharnier gekanteld, dan geschoven
++  const [qx, qz] = [1.80, 0.30], [r0x, r0z] = [0.31, 0.10], [n0x, n0z] = [-1.02, 0.30];
++  const ca = Math.cos(al), sa = Math.sin(al);
++  const rx = qx + (r0x - qx) * ca - (r0z - qz) * sa + sd;
++  const rz = qz + (r0x - qx) * sa + (r0z - qz) * ca;
++  const doel = Math.atan2(pchip(K.nz, u) - rz, pchip(K.nx, u) - rx);
++  let th = Math.atan2(n0z - r0z, n0x - r0x) + al - doel;
++  while (th > Math.PI) th -= 2 * Math.PI;
++  while (th < -Math.PI) th += 2 * Math.PI;
++  return { s: sd * D_MM / 1000, al, th, lean: pchip(K.psi, u) * DEG - R.latchOpen - al };
+ };
+ const _T = new Matrix4();
+ const _R = new Matrix4();
+@@ -785,7 +841,9 @@ export class AurelisScene {
+     if (this.claspB) this.claspB.matrix.copy(clasp);
+     if (this.claspLink) this.claspLink.matrix.copy(clasp);
+     this.claspFrame = clasp;
++    this.claspFrameS = clasp;
+     this.claspSlidePosed = 0;
++    this.claspTiltPosed = 0;
+     this.measure();
+     if (this.claspAngle || this.claspPart) this.poseClasp();
+   }
+@@ -813,8 +871,18 @@ export class AurelisScene {
+       });
+       for (const m of [this.stones, this.settings, this.sparkles]) m.instanceMatrix.needsUpdate = true;
+       this.clasp.matrix.copy(clasp).multiply(_T.makeTranslation(-s / 2, 0, 0));
+-      this.claspB.matrix.copy(clasp).multiply(_T.makeTranslation(s / 2, 0, 0));
++      this.claspFrameS = clasp;
+       this.claspSlidePosed = s;
++      this.claspTiltPosed = NaN;
++    }
++    // (v24) B kantelt om zijn verre einde (naadkant omlaag) terwijl de lus uitrijgt
++    if (P.al !== this.claspTiltPosed) {
++      const [hx, hz] = CLASP_RIG.hinge;
++      this.claspB.matrix.copy(this.claspFrameS || this.claspFrame)
++        .multiply(_T.makeTranslation(s / 2 + hx, 0, hz))
++        .multiply(_R.makeRotationY(-P.al))
++        .multiply(_T.makeTranslation(-hx, 0, -hz));
++      this.claspTiltPosed = P.al;
+     }
+     const th = this.claspLinkAngle;
+     const [rx, rz] = CLASP_RIG.ring;
+@@ -829,7 +897,7 @@ export class AurelisScene {
+     const drager = this.claspLink ? this.claspLink.matrix : this.claspB.matrix;
+     this.latch.matrix.copy(drager)
+       .multiply(_T.makeTranslation(px, 0, pz))
+-      .multiply(_R.makeRotationY(-(this.claspAngle + P.lean + th)))
++      .multiply(_R.makeRotationY(-(this.claspAngle + P.lean + th)))   // absoluut: claspAngle + lean + al
+       .multiply(_T.makeTranslation(-px, 0, -pz));
+     // (review) open delen in de puntenwolk: de klep steekt ~9 mm uit en mag
+     // bij vrij draaien niet onder het water zakken
+diff --git a/obsidian brain/assets/visuals/aurelis-3d/web/src/water.js b/obsidian brain/assets/visuals/aurelis-3d/web/src/water.js
+index fcb36f2..95bee35 100644
+--- a/obsidian brain/assets/visuals/aurelis-3d/web/src/water.js	
++++ b/obsidian brain/assets/visuals/aurelis-3d/web/src/water.js	
+@@ -125,6 +125,11 @@ const WATER_FRAG = /* glsl */`
+   // x: 1 = met de foto het maanverloop i.p.v. het zonsverloop; y: sterkte van
+   // het glinsterspoor onder de maan; z: scherpte (exponent); w: spiegelgewicht
+   uniform vec4 uMaan;
++  // (v24) Serhat 18-12: "die maan weerkaatsing is iets te licht kleurig, mag
++  // wat donkerder". Water kaatst minder licht terug dan de lucht geeft: de
++  // maangloed onder de rand (rgb) en het glinsterspoor (w) gedempt, roder.
++  uniform vec4 uMaanDim;
++  uniform vec2 uMaanDim2;  // (v24) x: wat er van het zonnepad overblijft met de maanfoto
+   varying vec4 vUv;
+   varying vec3 vW;
+ 
+@@ -414,6 +419,10 @@ const WATER_FRAG = /* glsl */`
+       bed = mix(bed, mix(uFoamCol, licht * 1.5, 0.6), schuim * 0.28 * (1.0 - diep));
+       // spiegeling: het verloop, plus wat er echt spiegelt (de armband, sterren)
+       vec3 spiegel = lucht + refl * mix(0.85, uMaan.w, km);
++      // (v24) de gespiegelde maan en haar gloed in het verre water: water
++      // kaatst maar een deel terug, dus donkerder en dieper rood dan de lucht;
++      // naar voren (de armband en het blauw) ongemoeid
++      spiegel *= mix(vec3(1.0), mix(uMaanDim.rgb, vec3(1.0), smoothstep(0.08, 0.5, s)), km);
+       // (v22) achter de lus spiegelen de rotsen weer echt. De lucht schrijft in
+       // de spiegeling alfa 0 (sky.js), een voorwerp alfa 1: onder de twee
+       // rotsen (en hun palm) neemt de spiegeling daar de plaats van het verloop
+@@ -438,12 +447,15 @@ const WATER_FRAG = /* glsl */`
+     // van de horizon naar de kijker (zoals in Serhats referenties)
+     vec3 Rv = reflect(-V, n);
+     float sg = max(dot(Rv, normalize(uSkySunDir)), 0.0);
+-    col += uSunCore * (pow(sg, 3000.0) * 4.0 + pow(sg, 500.0) * 0.07) * uSunPath * (1.0 - 0.9 * dicht);
++    // (v24) met de maanfoto is dit zonnepad het gele licht dat Serhat te licht
++    // vond: daar neemt het glinsterspoor van de maan (hieronder) het over
++    col += uSunCore * (pow(sg, 3000.0) * 4.0 + pow(sg, 500.0) * 0.07) * uSunPath * (1.0 - 0.9 * dicht)
++         * mix(1.0, uMaanDim2.x, uMaan.x * hzn);
+     // (v23) onder de maan: een glinsterspoor in haar oranjerood, gebroken door
+     // de rimpels, naar de kijker toe zwakker (zoals op elke maanzee)
+     if (uMaan.x * hzn > 0.5) {
+-      vec3 maanC = pow(vec3(0.878, 0.420, 0.235), vec3(2.2));                  // #e06b3c
+-      float gl = pow(sg, uMaan.z) * uMaan.y * (1.0 - smoothstep(0.15, 0.6, sH));
++      vec3 maanC = pow(vec3(0.878, 0.420, 0.235), vec3(2.2)) * uMaanDim.rgb;     // #e06b3c, gedempt (v24)
++      float gl = pow(sg, uMaan.z) * uMaan.y * uMaanDim.w * (1.0 - smoothstep(0.15, 0.6, sH));
+       col += maanC * gl;
+     }
+     // (v4) kringen onder de armband: kammen lichten op in de gloed van de lucht
+@@ -499,6 +511,9 @@ const WATER_FRAG = /* glsl */`
+     float naad = 1.0 - smoothstep(0.0, uHzn.y * max(fwidth(V.y), 1e-6), V.y - eH);
+     float rampH = (1.0 - smoothstep(0.0, max(uHznR.x, 1e-4), sH)) * uHznR.y;
+     mistD = mix(mistD, max(max(mistD * uHzn.w, naad), rampH), hzn);
++    // (v24) de gespiegelde maangloed onder de rand: donkerder en dieper rood
++    // dan de lucht erboven (de naad zelf blijft de luchtkleur)
++    mistC *= mix(vec3(1.0), mix(uMaanDim.rgb, vec3(1.0), naad), hzn * uMaan.x);
+     col = mix(col, mistC, mistD);
+     gl_FragColor = vec4(col, 1.0);
+     #include <tonemapping_fragment>
+@@ -575,6 +590,8 @@ export class WaterA {
+           uMistWisp: { value: 0.5 },
+           uSunPath: { value: 1.0 },
+           uMaan: { value: new Vector4(L.maan ?? 1, 1.6, 1600.0, 0.85) },
++          uMaanDim: { value: new Vector4(0.62, 0.45, 0.5, 0.7) },
++          uMaanDim2: { value: new Vector2(0.25, 0.0) },
+           uHeightGain: { value: 1.0 },
+           uSwell: { value: L.swell ?? 1.0 },
+           uSwellDistort: { value: 0.22 },

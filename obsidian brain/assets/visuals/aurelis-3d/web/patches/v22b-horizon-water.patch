@@ -1,0 +1,135 @@
+diff --git a/obsidian brain/assets/visuals/aurelis-3d/web/src/sky.js b/obsidian brain/assets/visuals/aurelis-3d/web/src/sky.js
+index df2ef4b..22309ab 100644
+--- a/obsidian brain/assets/visuals/aurelis-3d/web/src/sky.js	
++++ b/obsidian brain/assets/visuals/aurelis-3d/web/src/sky.js	
+@@ -340,7 +340,9 @@ const FRAG = /* glsl */`
+       float nacht = smoothstep(0.012, 0.04, el) * (1.0 - gSkyCov) * (1.0 - uRefl);
+       c += koel * (sterren(vDir) * 2.6 * uStars + meteoor(vDir) * 3.0 * uMeteor) * nacht;
+     }
+-    gl_FragColor = vec4(c, 1.0);
++    // (v22) in de waterspiegeling alfa 0: zo weet het water welke pixels van
++    // de spiegeling lucht zijn en welke een voorwerp (rots, palm, armband)
++    gl_FragColor = vec4(c, 1.0 - uRefl);
+     #include <tonemapping_fragment>
+     #include <colorspace_fragment>
+   }`;
+diff --git a/obsidian brain/assets/visuals/aurelis-3d/web/src/water.js b/obsidian brain/assets/visuals/aurelis-3d/web/src/water.js
+index ecc57cf..34a370c 100644
+--- a/obsidian brain/assets/visuals/aurelis-3d/web/src/water.js	
++++ b/obsidian brain/assets/visuals/aurelis-3d/web/src/water.js	
+@@ -111,6 +111,14 @@ const WATER_FRAG = /* glsl */`
+   uniform float uFrontZ;     // (v18) z (m) waar het verloop zijn leisteen bereikt (scene.js, net boven de knoppen)
+   uniform float uBottomZ;    // (v18) z (m) waar de onderrand van het beeld het water raakt (scene.js)
+   uniform float uFrontDark;  // (v18) hoe donker het water vlak voor de kijker wordt (0..1)
++  // (v22) Serhat 17-12: "de onderkant van de achtergrondfoto komt niet overeen
++  // met waar het water begint". Met de foto als lucht liep er tussen haar
++  // onderrand (de verre rand van het water) en het heldere water een band van
++  // gespiegelde foto in mist. x: 1 = het heldere water loopt door tot die rand;
++  // y: naad in px; z: z (m) van de verre rand; w: hoeveel van de oude mist blijft
++  uniform vec4 uHzn;
++  uniform vec4 uHznO;      // (v22) voorwerpen in de spiegeling: x..y m achter de lus waar ze gaan tellen, z: helderheid, w: sterkte
++  uniform vec2 uHznR;      // (v22) x: s waar de luchtkleur onder de rand is uitgedoofd, y: hoeveel luchtkleur op de rand
+   varying vec4 vUv;
+   varying vec3 vW;
+ 
+@@ -267,6 +275,15 @@ const WATER_FRAG = /* glsl */`
+     return clamp(max(max(rim * 0.8, waas), max(lace * 0.6, vlok * dens * 1.1)), 0.0, 1.0);
+   }
+ 
++  // (v22) strook water vóór een rots, recht onder haar in beeld: x wordt
++  // vanuit de camera teruggerekend naar het vlak van de rots
++  float rotsStrook(vec4 R, vec2 p) {
++    float xr = uCam.x + (p.x - uCam.x) * (uCam.z - R.y) / max(uCam.z - p.y, 1e-3);
++    float m = 0.08 * R.z;
++    float ix = smoothstep(R.x - m, R.x, xr) * (1.0 - smoothstep(R.x + R.z, R.x + R.z + m, xr));
++    return ix * smoothstep(R.y - 0.05, R.y, p.y);
++  }
++
+   void main() {
+     vec2 huv = (vW.xz - uDom.xy) / uDom.zw;
+     float hx = 0.0, hz = 0.0, hc = 0.0;
+@@ -295,7 +312,8 @@ const WATER_FRAG = /* glsl */`
+     // het spiegelbeeld van de armband blijft leesbaar: de windrimpels laten
+     // het alleen licht trillen, de kringen van een duik breken het echt
+     vec2 ruv = vUv.xy / vUv.w + vec2(-hx, -hz) * uDistort - rg * uRipDistort - rr * 0.16 - sw * uSwellDistort;
+-    vec3 refl = texture(tDiffuse, ruv).rgb * uReflGain;
++    vec4 reflT = texture(tDiffuse, ruv);
++    vec3 refl = reflT.rgb * uReflGain;
+ 
+     // ---- bodem door het water: zand en koraalplekken, door de breking verschoven
+     vec3 rd = refract(-V, n, 1.0 / 1.33);
+@@ -331,17 +349,25 @@ const WATER_FRAG = /* glsl */`
+     // minder en koelere spiegeling. Felle delen (de armband) houden hun kleur.
+     float achter = uRing.y - p.y;
+     float dicht = 1.0 - smoothstep(uClear.x, uClear.y, achter);
++    // (v22) met de foto: het heldere water begint op de verre rand, dus
++    // precies op de onderrand van de foto
++    float hzn = uHzn.x * step(0.5, uPhotoOn) * step(0.5, uPhotoRefl);
++    float eH = normalize(uCam - vec3(vW.x, 0.0, uHzn.z)).y;
++    dicht = mix(dicht, 1.0, hzn);
++    float sH = 1.0;
+     if (dicht > 0.001) {
+       // (v18) s: 0 waar het heldere water begint (uClear.y achter de lus), 1
+       // waar het verloop zijn leisteen bereikt, net boven de knoppen. Gemeten
+       // als kijkhoek, dus lineair over het scherm, zoals de foto. sb loopt door
+       // tot de onderrand van het beeld en stuurt alleen het donker worden.
+       float eS = normalize(uCam - vec3(vW.x, 0.0, uRing.y - uClear.y)).y;
++      eS = mix(eS, eH, hzn);
+       float eE = normalize(uCam - vec3(vW.x, 0.0, uFrontZ)).y;
+       float eB = normalize(uCam - vec3(vW.x, 0.0, uBottomZ)).y;
+       float span = max(eE - eS, 1e-4);
+       float s = clamp((V.y - eS) / span, 0.0, 1.0);
+       float sb = clamp((V.y - eS) / max(eB - eS, 1e-4), 0.0, 1.0);
++      sH = s;
+       // de spiegeling volgt de golfjes: het verloop glinstert mee in de rimpels
+       vec3 Rf = reflect(-V, n);
+       float sr = clamp(s + clamp((Rf.y - V.y) / span, -0.25, 0.25) * 0.5, 0.0, 1.0);
+@@ -365,6 +391,15 @@ const WATER_FRAG = /* glsl */`
+       bed = mix(bed, mix(uFoamCol, licht * 1.5, 0.6), schuim * 0.28 * (1.0 - diep));
+       // spiegeling: het verloop, plus wat er echt spiegelt (de armband, sterren)
+       vec3 spiegel = lucht + refl * 0.85;
++      // (v22) achter de lus spiegelen de rotsen weer echt. De lucht schrijft in
++      // de spiegeling alfa 0 (sky.js), een voorwerp alfa 1: onder de twee
++      // rotsen (en hun palm) neemt de spiegeling daar de plaats van het verloop
++      // in, zoals water doet. Alleen onder de rotsen: het verre decor ertussen
++      // is in beeld bijna doorzichtig en zou als donker blok spiegelen. De
++      // armband (vlak bij de lus) blijft zoals ze was: opgeteld bij het verloop.
++      float onderRots = uRockOn > 0.5 ? max(rotsStrook(uRockA, p), rotsStrook(uRockB, p)) : 0.0;
++      float obj = hzn * reflT.a * onderRots * smoothstep(uHznO.x, uHznO.y, achter);
++      spiegel = mix(spiegel, refl * uHznO.z, obj * uHznO.w);
+       float Fr = clamp(0.64 + (F - 0.45) * 0.5, 0.45, 0.82);
+       vec3 voor = mix(bed, spiegel, Fr);
+       // donkerder naar de kijker: onder de knoppen is het water bijna nacht
+@@ -426,6 +461,14 @@ const WATER_FRAG = /* glsl */`
+     // rand van het water was lichter dan de lucht erboven op de horizon (221 tegen
+     // 197 in rood, 92 tegen 71 in groen); daar de mist iets dimmen zodat de naad weg is
+     mistC *= mix(vec3(0.76, 0.56, 0.7), vec3(1.0), smoothstep(0.004, 0.04, V.y));
++    // (v22) met de foto: alleen een naad van een paar pixels op de rand, zodat
++    // foto en water elkaar raken zonder trap; geen band gespiegelde foto meer
++    // Daaronder neemt het water de kleur van de lucht vlak boven de rand nog
++    // even mee (zoals ver water dat doet) en loopt dan zonder tweede rand in
++    // het verloop: geen band, geen vlakke oranje plaat tegen de wolken.
++    float naad = 1.0 - smoothstep(0.0, uHzn.y * max(fwidth(V.y), 1e-6), V.y - eH);
++    float rampH = (1.0 - smoothstep(0.0, max(uHznR.x, 1e-4), sH)) * uHznR.y;
++    mistD = mix(mistD, max(max(mistD * uHzn.w, naad), rampH), hzn);
+     col = mix(col, mistC, mistD);
+     gl_FragColor = vec4(col, 1.0);
+     #include <tonemapping_fragment>
+@@ -509,6 +552,9 @@ export class WaterA {
+           uFrontZ: { value: 0.12 },
+           uBottomZ: { value: 0.25 },
+           uFrontDark: { value: L.frontDark ?? 0.8 },
++          uHzn: { value: new Vector4(L.hzn ?? 1, 2.5, -4.0, 0.0) },
++          uHznR: { value: new Vector2(0.14, 0.9) },
++          uHznO: { value: new Vector4(0.2, 0.4, 1.0, 1.0) },
+         },
+         vertexShader: WATER_VERT,
+         fragmentShader: WATER_FRAG,
+@@ -520,6 +566,7 @@ export class WaterA {
+     if (sky) for (const k of Object.keys(sky)) this.mesh.material.uniforms[k] = sky[k];
+     this.mesh.rotation.x = -Math.PI / 2;
+     this.mesh.position.set(0, 0, -1.5);
++    this.mesh.material.uniforms.uHzn.value.z = this.mesh.position.z - 2.5;   // (v22) verre rand (vlak 5 x 5 m)
+     this.mesh.material.depthWrite = true;
+     this.mesh.renderOrder = -1;
+   }
