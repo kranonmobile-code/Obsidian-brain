@@ -1,0 +1,702 @@
+diff -ru --strip-trailing-cr pull/assets/veyr-aurelis-3d-boot.js push/assets/veyr-aurelis-3d-boot.js
+--- pull/assets/veyr-aurelis-3d-boot.js	2026-12-18 20:09:49.844538500 +0100
++++ push/assets/veyr-aurelis-3d-boot.js	2026-12-18 20:19:53.270333400 +0100
+@@ -59,10 +59,10 @@
+   connectedCallback() {
+     if (this.dataset.ready === 'true') {
+       // Opnieuw ingehangen (editor, morph): de UI is al bedraad, alleen 3D,
+-      // zicht, winkelwagen en aftelklok opnieuw.
++      // zicht, winkelwagen en de controle op de einddatum opnieuw.
+       this.#watchView();
+       this.#watchCart();
+-      if (this.countTick && !this.saleOver) { clearInterval(this.countT); this.countT = setInterval(this.countTick, 1000); }
++      if (this.countTick && !this.saleOver) { clearInterval(this.countT); this.countT = setInterval(this.countTick, 60000); }
+       if (!this.scene && this.tier && this.tier.tier !== 'P') this.#lazyBoot();
+       return;
+     }
+@@ -88,6 +88,7 @@
+     this.wasEls = [...this.querySelectorAll('[data-a3d-was-amount]')];
+     this.nowLabelEls = [...this.querySelectorAll('[data-a3d-now-label]')];
+     this.colourEls = [...this.querySelectorAll('[data-a3d-colour-name]')];
++    this.cbox = this.querySelector('[data-a3d-cbox]');
+     this.statusEl = this.querySelector('[data-a3d-status]');
+     this.variantInput = this.querySelector('[data-a3d-variant-input]');
+     this.form = this.querySelector('product-form-component');
+@@ -701,6 +702,14 @@
+       el.tabIndex = on ? 0 : -1;
+     });
+     this.colourEls.forEach((el) => { el.textContent = s.label || ''; });
++    // (v24, 18-12) kleurvak: het steentje krijgt de metaal- en steenkleur van de gekozen swatch
++    const sw = this.swatches[this.index];
++    if (this.cbox && sw) {
++      ['--metal', '--stone'].forEach((k) => {
++        const v = sw.style.getPropertyValue(k).trim();
++        if (v) this.cbox.style.setProperty(k, v);
++      });
++    }
+     if (variant) this.priceEls.forEach((el) => { el.textContent = variant.price; });
+     // (v9) doorstreepte prijs alleen uit Shopify (compare), alleen bij een
+     // aangezette verkoop die nog loopt; de Liquid geeft compare anders null
+@@ -708,12 +717,11 @@
+     if (this.tagEl) this.tagEl.toggleAttribute('data-sale', sale);
+     this.wasEls.forEach((el) => { el.textContent = sale ? variant.compare : ''; });
+     this.nowLabelEls.forEach((el) => { el.textContent = sale ? 'Sale price' : 'Price'; });
+-    // (v16) Serhat: "bij elke kleur die sale". De aftelklok en het DEAL-label
+-    // horen bij de verkoopperiode zelf en staan bij elke kleur; de doorstreepte
+-    // prijs blijft alleen waar Shopify een echte vergelijkprijs heeft.
++    // (v16) Serhat: "bij elke kleur die sale". Het DEAL-label hoort bij de
++    // verkoopperiode zelf en staat bij elke kleur; de doorstreepte prijs blijft
++    // alleen waar Shopify een echte vergelijkprijs heeft. (v24) Geen aftelklok meer.
+     const saleOn = Boolean(this.config.sale && this.config.sale.on && !this.saleOver);
+     if (this.tagEl) this.tagEl.toggleAttribute('data-deal', saleOn);
+-    if (this.deadline) this.deadline.hidden = !(saleOn && this.saleEnd);
+ 
+     this.sizes.forEach((el) => {
+       const v = this.#match(s.optionValue, el.dataset.value);
+@@ -904,44 +912,26 @@
+ 
+   /**
+    * (v9) Einddatum van een aangezette verkoop (instelling, JJJJ-MM-DD): het
+-   * einde is 23:59:59 lokale tijd op die dag. Toont "Sale ends 28 Feb" en een
+-   * aftelklok; na het einde verdwijnt de hele verkoopweergave vanzelf. Zonder
+-   * geldige datum geen aftelklok.
++   * einde is 23:59:59 lokale tijd op die dag; daarna verdwijnt de hele
++   * verkoopweergave (DEAL en doorstreepte prijs) vanzelf. Zonder geldige datum
++   * loopt de verkoop zolang de eigenaar hem aan laat.
++   * (v24, 18-12) Serhat: "die sale ends mag weg". Geen aftelklok en geen datum
++   * meer in beeld: de datum komt uit de config en wordt elke minuut nagekeken.
+    */
+   #wireDeadline() {
+-    const el = this.querySelector('[data-a3d-deadline]');
+-    if (!el) return;
+-    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(el.dataset.ends || '');
+-    if (!m) { el.remove(); return; }
+-    this.deadline = el;
++    const ends = this.config && this.config.sale ? this.config.sale.ends : '';
++    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ends || '').trim());
++    if (!m) return;
+     this.saleEnd = new Date(+m[1], +m[2] - 1, +m[3], 23, 59, 59).getTime();
+-    const lab = el.querySelector('[data-a3d-deadline-label]');
+-    try {
+-      const lang = document.documentElement.lang || 'en';
+-      const fmt = new Intl.DateTimeFormat(/^en(-|$)/i.test(lang) ? 'en-GB' : lang, { day: 'numeric', month: 'short' });
+-      if (lab) lab.textContent = `${el.dataset.label || 'Sale ends'} ${fmt.format(new Date(this.saleEnd))}`;
+-    } catch { /* oude browser: Liquid-tekst blijft staan */ }
+-    const count = el.querySelector('[data-a3d-count]');
+-    const p2 = (n) => String(n).padStart(2, '0');
+     const tick = () => {
+-      const left = this.saleEnd - Date.now();
+-      if (left <= 0) {
+-        clearInterval(this.countT);
+-        this.saleOver = true;
+-        this.#syncUI(false);
+-        return;
+-      }
+-      if (!count) return;
+-      const sec = Math.floor(left / 1000);
+-      const d = Math.floor(sec / 86400);
+-      const h = Math.floor((sec % 86400) / 3600);
+-      const mi = Math.floor((sec % 3600) / 60);
+-      const se = sec % 60;
+-      count.textContent = `${d > 0 ? d + 'D ' : ''}${p2(h)}:${p2(mi)}:${p2(se)}`;
++      if (Date.now() < this.saleEnd) return;
++      clearInterval(this.countT);
++      this.saleOver = true;
++      this.#syncUI(false);
+     };
+     this.countTick = tick;
+     tick();
+-    if (!this.saleOver) this.countT = setInterval(tick, 1000);
++    if (!this.saleOver) this.countT = setInterval(tick, 60000);
+   }
+ }
+ 
+diff -ru --strip-trailing-cr pull/assets/veyr-aurelis-3d.css push/assets/veyr-aurelis-3d.css
+--- pull/assets/veyr-aurelis-3d.css	2026-12-18 20:09:49.844538500 +0100
++++ push/assets/veyr-aurelis-3d.css	2026-12-18 20:32:51.600133200 +0100
+@@ -164,22 +164,21 @@
+ .veyr-a3d[data-engaged] .veyr-a3d__stage { touch-action: none; }
+ 
+ .veyr-a3d__orbit {
+-  position: absolute;
+-  z-index: 5;
+-  top: auto;
+-  bottom: 116px;
+-  right: 16px;
+-  height: 28px;
+-  padding: 0 10px 0 8px;
++  /* (v24) staat in de gecentreerde balk .veyr-a3d__viewbar, naast de sluiting */
++  position: relative;
++  flex: none;
++  height: 42px;
++  margin: 0;
++  padding: 0 15px 0 13px;
+   display: inline-flex;
+   align-items: center;
+-  gap: 5px;
+-  border: 1px solid rgba(255, 255, 255, .2);
+-  border-radius: 14px;
++  gap: 6px;
++  border: 1px solid rgba(255, 255, 255, .22);
++  border-radius: 21px;
+   background: rgba(4, 10, 16, .5);
+   color: #c9d2da;
+   font: inherit;
+-  font-size: 10px;
++  font-size: 11px;
+   letter-spacing: .12em;
+   cursor: pointer;
+   pointer-events: auto;
+@@ -528,53 +527,6 @@
+   -webkit-text-fill-color: transparent;
+ }
+ 
+-/* ---- einddatum van een aangezette verkoop */
+-
+-.veyr-a3d__deadline {
+-  grid-area: dl;
+-  justify-self: start;
+-  display: inline-flex;
+-  align-items: center;
+-  gap: 8px;
+-  height: 28px;
+-  margin: 0;
+-  padding: 0 12px 0 10px;
+-  border-radius: 14px;
+-  border: 1px solid rgba(255, 120, 100, .38);
+-  background: rgba(22, 3, 6, .66);
+-  font-family: 'Instrument Sans', var(--font-body--family, sans-serif);
+-  font-size: 9.5px;
+-  font-weight: 700;
+-  line-height: 1;
+-  letter-spacing: .2em;
+-  text-transform: uppercase;
+-  white-space: nowrap;
+-  color: #efe6e3;
+-}
+-
+-.veyr-a3d__deadline[hidden] { display: none; }
+-
+-.veyr-a3d__deadline-dot {
+-  width: 6px;
+-  height: 6px;
+-  border-radius: 50%;
+-  background: #ff5a48;
+-  box-shadow: 0 0 8px #ff5a48;
+-  animation: veyr-a3d-pulse 1.6s ease-in-out infinite;
+-}
+-
+-@keyframes veyr-a3d-pulse {
+-  0%, 100% { opacity: 1; transform: scale(1); }
+-  50% { opacity: .35; transform: scale(.7); }
+-}
+-
+-.veyr-a3d__count {
+-  color: #fff;
+-  letter-spacing: .12em;
+-  font-variant-numeric: tabular-nums;
+-}
+-
+-.veyr-a3d__count:empty { display: none; }
+ 
+ .veyr-a3d__desc,
+ .veyr-a3d__colour-line { display: none; }
+@@ -1114,14 +1066,6 @@
+   .veyr-a3d__hint-l2--mouse { display: block; }
+ }
+ 
+-/* ---- 360° */
+-
+-@media (max-width: 1023px) {
+-  /* (v11) op de maatrij, rechts: knoprij 56 + 12 onder, 8 tussenruimte, maatrij 42 hoog */
+-  /* (v15) maten en 360° staan nu boven de kleurbalk: knoprij 56 + 12 onder, 8, kleurbalk 44, 8, maatrij 42 */
+-  .veyr-a3d__orbit { bottom: 135px; right: max(12px, calc(50% - 210px)); }
+-}
+-
+ /* ---- desktop: titel boven, prijs links, keuze rechts van de lus */
+ 
+ @media (min-width: 1024px) {
+@@ -1190,8 +1134,6 @@
+   .veyr-a3d__was { font-size: 18px; }
+   .veyr-a3d__now { font-size: 58px; }
+ 
+-  .veyr-a3d__deadline { height: 32px; padding: 0 14px 0 12px; font-size: 10.5px; }
+-
+   .veyr-a3d__desc {
+     display: block;
+     margin: 0;
+@@ -1277,14 +1219,6 @@
+     color: #d7e1e8;
+   }
+ 
+-  .veyr-a3d__orbit {
+-    top: auto;
+-    bottom: 22px;
+-    right: auto;
+-    left: 50%;
+-    transform: translateX(-50%);
+-  }
+-
+   .veyr-a3d__hint { top: 36%; }
+ }
+ 
+@@ -1315,7 +1249,6 @@
+   .veyr-a3d__now { font-size: 26px; }
+   .veyr-a3d__cta { gap: 0; padding: 0 8px; font-size: 11px; --ls: .16em; }
+   .veyr-a3d__cta-icon { display: none; }
+-  .veyr-a3d__deadline { gap: 6px; padding: 0 9px 0 8px; letter-spacing: .12em; }
+ }
+ 
+ /* Smalle laptops: de vleugels zijn hier ±290px breed. Kaartje en kleurrij
+@@ -1353,7 +1286,6 @@
+   .veyr-a3d__tag,
+   .veyr-a3d__t2::after,
+   .veyr-a3d__tag-glint,
+-  .veyr-a3d__deadline-dot,
+   .veyr-a3d__cta::before,
+   .veyr-a3d__cta-shine,
+   .veyr-a3d__cta-bag { animation: none !important; }
+@@ -1461,35 +1393,6 @@
+ @media (max-width: 1023px) {
+   .veyr-a3d__gem { height: 56px; padding: 0 14px 0 25px; }
+   .veyr-a3d__ui { grid-template-areas: 'sz sz .' 'sw sw sw' 'tag cta cta'; }
+-  /* op de maatrij, tussen 19 CM (twee knoppen van 52 + 4) en de 360°-knop (66 breed) */
+-  .veyr-a3d__deadline {
+-    position: absolute;
+-    z-index: 5;
+-    bottom: 128px;
+-    left: calc(max(12px, 50% - 210px) + 116px);
+-    right: calc(max(12px, 50% - 210px) + 74px);
+-    height: 42px;
+-    justify-self: center;
+-    max-width: calc(100% - max(12px, 50% - 210px) * 2 - 190px);
+-    display: grid;
+-    grid-template-columns: auto minmax(0, 1fr);
+-    align-content: center;
+-    justify-content: center;
+-    column-gap: 7px;
+-    row-gap: 4px;
+-    padding: 0 10px;
+-    border-radius: 21px;
+-    letter-spacing: .14em;
+-  }
+-  .veyr-a3d__deadline-dot { grid-row: 1 / span 2; }
+-  .veyr-a3d__deadline > span:nth-child(2) {
+-    font-size: 7.5px;
+-    letter-spacing: .16em;
+-    color: rgba(255, 226, 220, .82);
+-    overflow: hidden;
+-    text-overflow: ellipsis;
+-  }
+-  .veyr-a3d__count { font-size: 12px; letter-spacing: .05em; }
+ }
+ 
+ @media (max-width: 389px) {
+@@ -1501,7 +1404,6 @@
+ 
+ @media (max-width: 359px) {
+   .veyr-a3d__now { font-size: 30px; }
+-  .veyr-a3d__deadline > span:nth-child(2) { display: none; }
+ }
+ 
+ @media (min-width: 1024px) {
+@@ -1534,53 +1436,103 @@
+   .veyr-a3d .veyr-a3d__t1 { font-size: clamp(30px, 2.5vw, 42px); }
+ }
+ 
+-/* (v21, 16-12) Sluiting open/dicht naast 360°: dezelfde pil, letter, kleuren en
+-   focusring. Het icoon is een vouwsluiting (twee helften en een plaatje): bij
+-   openen komt eerst het plaatje omhoog en schuiven dan de helften uit elkaar,
+-   bij sluiten omgekeerd - zoals de scene het speelt.
+-   Mobiel: rechts, één rijafstand (8 px) boven de maatrij (die loopt van 128
+-   tot 170 px boven de onderrand; 360° staat erop), zodat hij nooit de maten,
+-   de verkoopklok, de kleurbalk of de knop raakt, en onder het draaivlak blijft.
+-   Desktop: het paar staat gecentreerd onder de lus, de sluiting links en 360°
+-   rechts van de as. De ~ werkt omdat de sluiting in de DOM vóór 360° staat;
+-   zonder sluiting (oude bundel, poster) blijft 360° in het midden. */
++/* (v21, 16-12) Sluiting open/dicht. Het icoon is een vouwsluiting (twee
++   helften en een plaatje): bij openen komt eerst het plaatje omhoog en schuiven
++   dan de helften uit elkaar, bij sluiten omgekeerd - zoals de scene het speelt.
++   (v24, 18-12) Serhat: "die open clasp knop opvallender maken ... op een
++   betere plek". Sluiting en 360° staan samen in een gecentreerde balk onder de
++   lus: mobiel 12 px boven de maatrij (die loopt van 128 tot 170 px boven de
++   onderrand), desktop onderaan. De sluiting is de grote knop met een gouden
++   rand, een vaste gouden gloed en een lichtstreep die erover glijdt (alleen
++   transform, zoals v10 vraagt); open wordt hij karmijn zoals de gekozen maat.
++   Vaste minimumbreedte: "Close clasp" is een letter langer dan "Open clasp" en
++   de gecentreerde balk mag bij een tik niet verspringen. 360° blijft de kleine, rustige knop ernaast;
++   zonder sluiting (oude bundel, poster) staat 360° alleen in het midden. */
+ 
+-.veyr-a3d__clasp {
++.veyr-a3d__viewbar {
+   position: absolute;
+   z-index: 5;
++  left: 0;
++  right: 0;
+   top: auto;
+-  bottom: 178px;
+-  right: max(12px, calc(50% - 210px));
+-  height: 28px;
++  bottom: 182px;
++  display: flex;
++  justify-content: center;
++  align-items: center;
++  gap: 10px;
++  padding: 0 12px;
++  pointer-events: none;
++}
++
++.veyr-a3d__clasp {
++  --gold: linear-gradient(120deg, #fff3d6 0%, #dcb46f 26%, #8e6431 50%, #f3d9a2 72%, #b88a4b 100%);
++  position: relative;
++  isolation: isolate;
++  flex: none;
++  min-width: 178px;
++  height: 42px;
+   margin: 0;
+-  padding: 0 11px 0 8px;
++  padding: 0 20px 0 15px;
+   display: inline-flex;
+   align-items: center;
+-  gap: 6px;
+-  border: 1px solid rgba(255, 255, 255, .2);
+-  border-radius: 14px;
+-  background: rgba(4, 10, 16, .5);
+-  color: #c9d2da;
+-  font: inherit;
+-  font-size: 10px;
++  justify-content: center;
++  gap: 10px;
++  overflow: hidden;
++  border: 1.5px solid transparent;
++  border-radius: 21px;
++  background:
++    linear-gradient(180deg, rgba(64, 16, 19, .9), rgba(20, 4, 7, .92)) padding-box,
++    var(--gold) border-box;
++  color: #f8e8c6;
++  font-family: 'Instrument Sans', var(--font-body--family, sans-serif);
++  font-size: 12px;
++  font-weight: 700;
+   line-height: 1;
+-  letter-spacing: .12em;
++  letter-spacing: .2em;
++  text-transform: uppercase;
++  text-shadow: 0 1px 6px rgba(0, 0, 0, .55);
+   white-space: nowrap;
++  box-shadow: 0 8px 24px rgba(0, 0, 0, .5), 0 0 22px rgba(236, 196, 128, .36);
+   cursor: pointer;
+   pointer-events: auto;
+   -webkit-tap-highlight-color: transparent;
+-  transition: border-color .2s ease, color .2s ease, background .2s ease, opacity .2s ease;
++  transition: color .2s ease, opacity .2s ease, transform .2s ease;
++}
++
++/* lichtstreep: glijdt om de paar seconden over de knop, achter de tekst */
++.veyr-a3d__clasp::after {
++  content: '';
++  position: absolute;
++  z-index: -1;
++  top: -2px;
++  bottom: -2px;
++  left: -60%;
++  width: 45%;
++  background: linear-gradient(100deg, rgba(255, 236, 196, 0), rgba(255, 236, 196, .34), rgba(255, 236, 196, 0));
++  transform: translateX(0) skewX(-18deg);
++  animation: veyr-a3d-clasp-shine 4.5s ease-in-out 1.2s infinite;
++  pointer-events: none;
++}
++
++@keyframes veyr-a3d-clasp-shine {
++  0% { transform: translateX(0) skewX(-18deg); }
++  40%, 100% { transform: translateX(420%) skewX(-18deg); }
+ }
+ 
+ .veyr-a3d__clasp[hidden],
+ .veyr-a3d[data-tier='P'] .veyr-a3d__clasp { display: none; }
+ 
+ .veyr-a3d__clasp:is([data-state='open'], [data-state='opening']) {
+-  border-color: var(--acc);
++  background:
++    linear-gradient(160deg, #a51d22 0%, #6e0b12 55%, #3d0409 100%) padding-box,
++    var(--gold) border-box;
+   color: #fff;
+-  background: rgba(24, 13, 11, .62);
++  box-shadow: 0 8px 24px rgba(0, 0, 0, .5), 0 0 18px rgba(214, 85, 67, .45);
+ }
+ 
++.veyr-a3d__clasp:not([data-state='closed'])::after,
++.veyr-a3d__clasp[aria-disabled='true']::after { animation: none; opacity: 0; }
++
+ .veyr-a3d__clasp:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
+ .veyr-a3d__clasp[aria-disabled='true'] { cursor: default; opacity: .6; }
+ 
+@@ -1599,18 +1551,128 @@
+ .veyr-a3d__clasp[data-state^='open'] .veyr-a3d__clasp-r { transform: translateX(1.6px); transition-delay: .3s; }
+ 
+ @media (hover: hover) {
+-  .veyr-a3d__orbit:not([aria-pressed='true']):hover,
+-  .veyr-a3d__clasp:not([data-state='open']):not([data-state='opening']):not([aria-disabled='true']):hover {
++  .veyr-a3d__orbit:not([aria-pressed='true']):hover {
+     border-color: rgba(255, 255, 255, .45);
+     color: #fff;
+   }
+-  .veyr-a3d__orbit[aria-pressed='true']:hover,
+-  .veyr-a3d__clasp:is([data-state='open'], [data-state='opening']):not([aria-disabled='true']):hover { background: rgba(48, 18, 14, .72); }
++  .veyr-a3d__orbit[aria-pressed='true']:hover { background: rgba(48, 18, 14, .72); }
++  .veyr-a3d__clasp:not([aria-disabled='true']):hover { color: #fff; transform: translateY(-1px); }
++}
++
++.veyr-a3d__clasp:not([aria-disabled='true']):active { transform: scale(.97); }
++
++@media (min-width: 1024px) {
++  .veyr-a3d__viewbar { bottom: 28px; gap: 12px; }
++}
++
++/* Onder 341 px is het draaivlak (55% van --h, --h minstens 480) lager dan
++   224 px boven de onderrand: daar komt de balk op 174 px met knoppen van 36,
++   4 px boven de maatrij en precies onder het draaivlak (320 px: 210). */
++@media (max-width: 359px) {
++  .veyr-a3d__viewbar { bottom: 174px; gap: 8px; padding: 0 8px; }
++  .veyr-a3d__clasp { min-width: 156px; height: 36px; gap: 8px; padding: 0 15px 0 12px; border-radius: 18px; font-size: 11px; letter-spacing: .16em; }
++  .veyr-a3d__orbit { height: 36px; padding: 0 12px 0 10px; border-radius: 18px; }
++}
++
++@media (prefers-reduced-motion: reduce) {
++  .veyr-a3d__clasp,
++  .veyr-a3d__clasp-l,
++  .veyr-a3d__clasp-r,
++  .veyr-a3d__clasp-plate { transition: none; }
++  .veyr-a3d__clasp::after { animation: none !important; opacity: 0; }
++  .veyr-a3d__clasp:not([aria-disabled='true']):hover,
++  .veyr-a3d__clasp:not([aria-disabled='true']):active { transform: none; }
++}
++
++/* ---- (v24, 18-12) Kleurvak. Serhat: "die sale ends mag weg en op die plek
++   mag een mooie vak voor de kleur naam die is geselecteerd". Zelfde pil en
++   bordeaux als de maten, links een geslepen steentje in de metaal- en
++   steenkleur van de gekozen swatch (de boot zet --metal en --stone), rechts
++   de optienaam klein en de kleurnaam groot. Mobiel op de maatrij naast 19 CM,
++   tot de rechterrand (360° staat nu bij de sluiting); desktop onder het
++   prijskaartje, gecentreerd zoals het kaartje. Op desktop staat de kleurnaam niet meer ook boven de swatches. */
++
++.veyr-a3d__cbox {
++  grid-area: dl;
++  justify-self: start;
++  display: inline-flex;
++  align-items: center;
++  gap: 10px;
++  min-width: 0;
++  max-width: 100%;
++  height: 44px;
++  margin: 0;
++  padding: 0 20px 0 7px;
++  border: 1px solid rgba(255, 120, 100, .38);
++  border-radius: 22px;
++  background: linear-gradient(180deg, rgba(42, 7, 11, .8), rgba(16, 2, 5, .8));
++  box-shadow: inset 0 1px 0 rgba(255, 220, 210, .1), 0 6px 18px rgba(0, 0, 0, .35);
++  font-family: 'Instrument Sans', var(--font-body--family, sans-serif);
++  line-height: 1;
++  text-align: left;
++  text-transform: uppercase;
++  white-space: nowrap;
++  color: #efe6e3;
++}
++
++.veyr-a3d__cbox .veyr-a3d__cbox-chip { flex: none; width: 30px; height: 30px; }
++.veyr-a3d__cbox .veyr-a3d__cbox-chip::after { inset: 3.5px; }
++
++.veyr-a3d__cbox-text {
++  display: flex;
++  flex-direction: column;
++  gap: 5px;
++  min-width: 0;
++}
++
++.veyr-a3d__cbox-key {
++  font-size: 8px;
++  font-weight: 700;
++  letter-spacing: .26em;
++  color: rgba(255, 226, 220, .7);
++}
++
++.veyr-a3d__cbox-name {
++  overflow: hidden;
++  text-overflow: ellipsis;
++  font-size: 12px;
++  font-weight: 700;
++  letter-spacing: .1em;
++  color: #fff;
++}
++
++@media (max-width: 1023px) {
++  .veyr-a3d__cbox {
++    position: absolute;
++    z-index: 5;
++    justify-self: stretch;   /* vaste breedte tot de rechterrand: geen verspringen per kleur */
++    bottom: 128px;
++    left: calc(max(12px, 50% - 210px) + 116px);
++    right: max(12px, calc(50% - 210px));
++    height: 42px;
++    padding: 0 14px 0 6px;
++    border-radius: 21px;
++  }
++}
++
++@media (max-width: 389px) {
++  .veyr-a3d__cbox { gap: 8px; padding: 0 10px 0 5px; }
++  .veyr-a3d__cbox .veyr-a3d__cbox-chip { width: 28px; height: 28px; }
++  .veyr-a3d__cbox .veyr-a3d__cbox-chip::after { inset: 3px; }
++  .veyr-a3d__cbox-name { font-size: 11px; letter-spacing: .05em; }
++}
++
++@media (max-width: 359px) {
++  .veyr-a3d__cbox-key { display: none; }
++  .veyr-a3d__cbox-name { white-space: normal; line-height: 1.12; letter-spacing: .04em; }
+ }
+ 
+ @media (min-width: 1024px) {
+-  .veyr-a3d__clasp { bottom: 22px; right: calc(50% + 4px); }
+-  .veyr-a3d__clasp:not([hidden]) ~ .veyr-a3d__orbit { left: calc(50% + 4px); transform: none; }
++  .veyr-a3d__cbox { align-self: center; height: 48px; padding: 0 22px 0 8px; border-radius: 24px; }
++  .veyr-a3d__cbox .veyr-a3d__cbox-chip { width: 32px; height: 32px; }
++  .veyr-a3d__cbox-key { font-size: 9px; }
++  .veyr-a3d__cbox-name { font-size: 13px; }
++  .veyr-a3d__colour-line .veyr-a3d__colour { display: none; }
+ }
+ 
+ @media (prefers-reduced-motion: reduce) {
+diff -ru --strip-trailing-cr pull/sections/veyr-aurelis-3d.liquid push/sections/veyr-aurelis-3d.liquid
+--- pull/sections/veyr-aurelis-3d.liquid	2026-12-18 20:09:49.844538500 +0100
++++ push/sections/veyr-aurelis-3d.liquid	2026-12-18 20:19:20.399048100 +0100
+@@ -46,7 +46,8 @@
+ 
+   Geen materiaalwoord, geen watercopy: de UI toont alleen naam, prijs,
+   kleurnaam en maat (v9: plus, alleen bij een aangezette verkoop, de
+-  doorstreepte prijs en de einddatum die de eigenaar instelt).
++  doorstreepte prijs; v24, 18-12: geen aftelklok meer, de einddatum zet de
++  verkoop alleen nog stil uit).
+ 
+   Gedrag: assets/veyr-aurelis-3d-boot.js (klein, altijd) en de 3D-bundel
+           (three + scene, lazy) uit Content > Files, zie de instelling
+@@ -196,7 +197,6 @@
+   endcomment
+   assign sale_on = section.settings.sale_on
+   assign sale_ends = section.settings.sale_ends | strip
+-  assign sale_label = section.settings.sale_label | default: 'Sale ends' | strip
+   assign sale_live = true
+   if sale_ends != blank
+     assign today_n = 'now' | date: '%Y%m%d' | plus: 0
+@@ -313,7 +313,7 @@
+         {%- else -%} null {%- endif -%},
+         "sky": {%- if sky_photo_name != blank -%} {{ sky_photo_name | file_url | json }} {%- else -%} null {%- endif -%},
+         "links": { "17": {{ links_17 | json }}, "19": {{ links_19 | json }} },
+-        "sale": { "on": {{ sale_on | json }} }
++        "sale": { "on": {{ sale_on | json }}, "ends": {{ sale_ends | json }} }
+       }
+     </script>
+ 
+@@ -358,24 +358,30 @@
+         Verborgen tot de 3D draait, net als 360°, en alleen als de bundel
+         setClasp kent. De boot zet tekst en data-state
+         (closed|opening|open|closing); geen aria-pressed, want de tekst zegt
+-        al wat de knop doet (17-12, review). Zichtbaar vanaf de entree. Staat bewust vóór 360°: de CSS schuift
+-        360° opzij met de ~-combinator, en de tabvolgorde volgt het beeld.
++        al wat de knop doet (17-12, review).
++        (v24, 18-12) Serhat: "die open clasp knop opvallender maken ... op een
++        betere plek". Sluiting en 360° staan samen in een gecentreerde balk onder
++        de lus (mobiel boven de maatrij, desktop onderaan); de sluiting is de
++        grote, gouden knop, 360° de kleine ernaast. Zonder sluiting (oude
++        bundel) staat 360° alleen in het midden.
+       {%- endcomment -%}
+-      <button type="button" class="veyr-a3d__clasp" data-a3d-clasp data-state="closed" hidden>
+-        <svg class="veyr-a3d__clasp-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
+-          <rect class="veyr-a3d__clasp-l" x="3" y="12.6" width="8.6" height="6" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+-          <rect class="veyr-a3d__clasp-r" x="12.4" y="12.6" width="8.6" height="6" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+-          <path class="veyr-a3d__clasp-plate" d="M4.4 10.2H20.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+-        </svg>
+-        <span data-a3d-clasp-label>Open clasp</span>
+-      </button>
+-      <button type="button" class="veyr-a3d__orbit" data-a3d-orbit aria-pressed="false" hidden>
+-        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
+-          <path d="M20 12a8 3.5 0 1 1-4.2-3.08" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+-          <path d="M15 6.6l1.2 2.4-2.6.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+-        </svg>
+-        <span>360°</span>
+-      </button>
++      <div class="veyr-a3d__viewbar">
++        <button type="button" class="veyr-a3d__clasp" data-a3d-clasp data-state="closed" hidden>
++          <svg class="veyr-a3d__clasp-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
++            <rect class="veyr-a3d__clasp-l" x="3" y="12.6" width="8.6" height="6" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
++            <rect class="veyr-a3d__clasp-r" x="12.4" y="12.6" width="8.6" height="6" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
++            <path class="veyr-a3d__clasp-plate" d="M4.4 10.2H20.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
++          </svg>
++          <span data-a3d-clasp-label>Open clasp</span>
++        </button>
++        <button type="button" class="veyr-a3d__orbit" data-a3d-orbit aria-pressed="false" hidden>
++          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
++            <path d="M20 12a8 3.5 0 1 1-4.2-3.08" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
++            <path d="M15 6.6l1.2 2.4-2.6.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
++          </svg>
++          <span>360°</span>
++        </button>
++      </div>
+ 
+ 
+       {%- comment -%}
+@@ -446,13 +452,23 @@
+               </span>
+             </span>
+           </div>
+-          {%- if sale_on and sale_ends != blank -%}
+-            <p class="veyr-a3d__deadline" data-a3d-deadline data-ends="{{ sale_ends | escape }}" data-label="{{ sale_label | escape }}">
+-              <span class="veyr-a3d__deadline-dot" aria-hidden="true"></span>
+-              <span data-a3d-deadline-label>{{ sale_label }} {{ sale_ends | date: '%-d %b' }}</span>
+-              <span class="veyr-a3d__count" data-a3d-count aria-hidden="true"></span>
+-            </p>
+-          {%- endif -%}
++          {%- comment -%}
++            (v24, 18-12) Serhat: "die sale ends mag weg en op die plek mag een
++            mooie vak voor de kleur naam die is geselecteerd". Op de plek van de
++            aftelklok: een geslepen steentje in de kleur van de gekozen swatch
++            en de naam van dat swatch-blok. De boot werkt naam en kleuren bij.
++          {%- endcomment -%}
++          <p
++            class="veyr-a3d__cbox"
++            data-a3d-cbox
++            style="--metal: {{ active_block.settings.metal_hex | default: '#C1BCBB' }}; --stone: {{ active_block.settings.stone_hex | default: '#E9ECEF' }};"
++          >
++            <span class="veyr-a3d__chip veyr-a3d__cbox-chip" aria-hidden="true"></span>
++            <span class="veyr-a3d__cbox-text">
++              <span class="veyr-a3d__cbox-key">{{ colour_option_name | default: 'Colour' }}</span>
++              <span class="veyr-a3d__cbox-name" data-a3d-colour-name>{{ active_label }}</span>
++            </span>
++          </p>
+           {%- if section.settings.short_description != blank -%}
+             <p class="veyr-a3d__desc">{{ section.settings.short_description }}</p>
+           {%- endif -%}
+@@ -703,13 +719,7 @@
+       "type": "text",
+       "id": "sale_ends",
+       "label": "Sale ends (YYYY-MM-DD)",
+-      "info": "Last day of the sale. Shows a live countdown; after this date the sale display switches itself off. Use a real end date only."
+-    },
+-    {
+-      "type": "text",
+-      "id": "sale_label",
+-      "label": "Countdown label",
+-      "default": "Sale ends"
++      "info": "Last day of the sale. After this date the struck-through price and the Deal label switch themselves off. No countdown is shown. Use a real end date only."
+     },
+     {
+       "type": "header",
+diff -ru --strip-trailing-cr pull/templates/index.json push/templates/index.json
+--- pull/templates/index.json	2026-12-18 20:09:49.844538500 +0100
++++ push/templates/index.json	2026-12-18 20:22:22.778631900 +0100
+@@ -261,7 +261,6 @@
+         "show_hint": true,
+         "sale_on": true,
+         "sale_ends": "2027-06-21",
+-        "sale_label": "Sale ends",
+         "short_description": "",
+         "colour_option_position": 1,
+         "start_index": 9,
