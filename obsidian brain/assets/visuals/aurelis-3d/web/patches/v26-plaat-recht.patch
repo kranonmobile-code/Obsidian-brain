@@ -1,0 +1,200 @@
+diff --git a/obsidian brain/assets/visuals/aurelis-3d/blender/sluiting_v12.py b/obsidian brain/assets/visuals/aurelis-3d/blender/sluiting_v12.py
+new file mode 100644
+index 0000000..79979a1
+--- /dev/null
++++ b/obsidian brain/assets/visuals/aurelis-3d/blender/sluiting_v12.py	
+@@ -0,0 +1,132 @@
++"""sluiting_v12.py - AURELIS-sluiting v12 (18-12): het plaatje is RECHT.
++
++Draai zo (zelfde Blender 5.2 als de schakel):
++  blender -b --factory-startup --python sluiting_v12.py -- <uitmap>
++
++Serhat 18-12, bij een schermafdruk van de open sluiting: "Die begin lengte
++van die clasp ... is nu zo '<' en die moet eigenlijk ook recht zijn zoals het
++eind deel dus zo: '|'". Op de foto's van de echte sluiting (29-33) is het
++plaatje inderdaad een recht stuk van de lus om kastje B tot de klinknagel.
++
++v11 had een knik: been van de nagel schuin omlaag, dan vlak onder de
++dwarsbalk van A door. Nu loopt het plaatje in een rechte lijn van de nagel
++naar de onderste raaklijn van de lus om de dwarsbalk van B (16,7 graden).
++Zo'n rechte lijn past alleen onder de dwarsbalk (naadkant) van kastje A als
++die balk onderaan hoger begint: van 0..0,20 d naar 0,13..0,20 d (bovenkant,
++dus het bovenaanzicht, blijft gelijk). Nagerekend in 2D over de hele
++animatie: vanaf 0,11 d botsingsvrij, 0,13 d geeft ~0,02 d speling.
++Klinknagel, lus (RING), klep en sleutels zijn ongewijzigd: de animatie is
++dezelfde.
++"""
++import bpy, bmesh, math, os, json, importlib.util
++from mathutils import Vector
++
++HIER = os.path.dirname(os.path.abspath(__file__))
++
++
++def _laad(naam):
++    spec = importlib.util.spec_from_file_location(naam, os.path.join(HIER, naam + '.py'))
++    mod = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(mod)
++    return mod
++
++
++v11 = _laad('sluiting_v11')
++v10, v9 = v11.v10, v11.v9
++v6, v7, build = v9.v6, v9.v7, v9.build
++NAGEL, RING, DRAAD, KLEP, PLAAT = v11.NAGEL, v11.RING, v11.DRAAD, v11.KLEP, v11.PLAAT
++KRUIS_A_Z0 = 0.13        # onderkant van de dwarsbalk (naadkant) van kastje A, in d
++
++
++def hartlijn(d):
++    """Hartlijn (x, z): nagel -> rechte lijn -> onderste raakpunt aan de lus
++    om de dwarsbalk van B -> rond de balk (onder, naadver, boven, naadkant)."""
++    nx, nz = NAGEL['x'] * d, NAGEL['z'] * d
++    rx, rz = RING['x'] * d, RING['z'] * d
++    rb = DRAAD['bocht_r'] * d
++    dx, dz = rx - nx, rz - nz
++    ang = math.atan2(dz, dx) - math.asin(rb / math.hypot(dx, dz))
++    u = Vector((math.cos(ang), math.sin(ang)))
++    nrm = Vector((-u.y, u.x))
++    T = Vector((rx, rz)) - nrm * rb
++    pts = [Vector((nx, nz)).lerp(T, i / 24) for i in range(25)]
++    aT = math.atan2(T.x - rx, T.y - rz)
++    if aT < 0:
++        aT += 2 * math.pi
++    a_end = -math.pi / 2
++    for i in range(1, 41):
++        a = aT + (a_end - aT) * i / 40
++        pts.append(Vector((rx + rb * math.sin(a), rz + rb * math.cos(a))))
++    return pts
++
++
++v11.hartlijn = hartlijn
++
++
++def bouw_sluiting(p):
++    """Als v11, met de dwarsbalk van kastje A onderaan ingekort."""
++    sluiting_a = v11.bouw_sluiting(p)          # zet ook _DELEN['B'] en ['L']
++    d, w = p.d, p.w
++    S6 = v7.S6
++    x0, xa1, xb0, xb1 = v6.kast_x(d)
++    yi = w / 2 - S6['rail'] * w
++    # de oude balk zit in VEYR_Clasp; bouw kastje A opnieuw met de nieuwe balk
++    me = sluiting_a.data
++    bpy.data.objects.remove(sluiting_a, do_unlink=True)
++    bpy.data.meshes.remove(me)
++    A = v7.kastje(p, 0, x0, xa1, -1)
++    oud = A.pop()                               # laatste = de dwarsbalk
++    bpy.data.objects.remove(oud, do_unlink=True)
++    c0, c1 = xa1 - S6['kruis'] * d, xa1
++    c = v6.doos_ob('_kruis0b', c0, c1, -yi - 0.02 * d, yi + 0.02 * d, KRUIS_A_Z0 * d, S6['kruis_top'] * d)
++    build.rond_af(c, 0.03 * d, seg=3)
++    A.append(c)
++    a = v6.join(A[0], A[1:])
++    return v7.afwerk(a, 'VEYR_Clasp')
++
++
++def main():
++    a = build.argv()
++    uitmap = a[0]
++    os.makedirs(uitmap, exist_ok=True)
++    build.bouw_sluiting = bouw_sluiting
++    build.bouw_beugel = v9.bouw_beugel
++    p = build.params(a)
++    steen, zetting, sluiting, beugel = build.bouw_alles(p)
++    b, lk = v9._DELEN['B'], v9._DELEN['L']
++    metal = sluiting.data.materials[0]
++    for ob in (b, lk):
++        ob.data.materials.clear()
++        ob.data.materials.append(metal)
++    rapport = build.valideer(p, steen, zetting, sluiting, beugel)
++    rapport['tris']['VEYR_ClaspB'] = build.tris(b)
++    rapport['tris']['VEYR_ClaspLink'] = build.tris(lk)
++    if '_lijf' in bpy.data.objects:
++        bpy.data.objects.remove(bpy.data.objects['_lijf'], do_unlink=True)
++    for o in list(bpy.data.objects):
++        if o.name.startswith('_'):
++            bpy.data.objects.remove(o, do_unlink=True)
++    glb = os.path.join(uitmap, 'veyr-aurelis-link-v12.glb')
++    build.exporteer(glb, [steen, zetting, sluiting, beugel, b, lk])
++    rapport['glb_bytes'] = os.path.getsize(glb)
++    for naam, ob in (('raam_a', sluiting), ('raam_b', b), ('plaat', lk), ('klep', beugel)):
++        bb = [Vector(v) for v in ob.bound_box]
++        rapport[naam + '_bbox_d'] = [[round(min(v[i] for v in bb) / p.d, 3), round(max(v[i] for v in bb) / p.d, 3)] for i in range(3)]
++    bm = bmesh.new()
++    bm.from_mesh(lk.data)
++    rapport['plaat_open_randen'] = sum(1 for e in bm.edges if len(e.link_faces) != 2)
++    bm.free()
++    rapport['nagel_d'] = NAGEL
++    rapport['ring_d'] = RING
++    rapport['klep_d'] = KLEP
++    rapport['plaat_d'] = PLAAT
++    rapport['kruis_a_z0_d'] = KRUIS_A_Z0
++    rapport['d_mm'] = round(p.d * 1000, 4)
++    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(uitmap, 'veyr-aurelis-parts-v12.blend'))
++    with open(os.path.join(uitmap, 'bouwrapport-v12.json'), 'w') as fh:
++        json.dump(rapport, fh, indent=1)
++    print('BOUWRAPPORT', json.dumps(rapport))
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/obsidian brain/assets/visuals/aurelis-3d/check/kin_recht_v26.py b/obsidian brain/assets/visuals/aurelis-3d/check/kin_recht_v26.py
+new file mode 100644
+index 0000000..aa7959f
+--- /dev/null
++++ b/obsidian brain/assets/visuals/aurelis-3d/check/kin_recht_v26.py	
+@@ -0,0 +1,56 @@
++"""v26 (sluiting v12): recht plaatje (nagel -> raaklijn aan de lus om de dwarsbalk van B).
++Gebruik: python kin_recht_v26.py <onderkant dwarsbalk A in d, v12: 0.13> [plot.png]
++Laadt kin_v24.py, kin_v24_sleutels.json en kin_plaat_v25.py uit deze map.
++Uitkomst 18-12: 0.10 geeft 30 botsende standen, 0.11 en hoger 0; v12 gebruikt 0.13.
++Draait de v24-baancheck (draad/plaat tegen A en B) en de plaat-tegen-klep-check
++met hetzelfde plaatje; sleutels en klep ongewijzigd."""
++import sys, math, os, importlib.util
++HIER = os.path.dirname(os.path.abspath(__file__))
++z0 = float(sys.argv[1]); plot = sys.argv[2] if len(sys.argv) > 2 else None
++
++def straight_path(N0, R0, rb, n_line=24, n_arc=40):
++    P, C = N0, R0
++    dx, dz = C[0] - P[0], C[1] - P[1]
++    dist = math.hypot(dx, dz)
++    ang = math.atan2(dz, dx) - math.asin(rb / dist)        # onderste raaklijn
++    u = (math.cos(ang), math.sin(ang))
++    nrm = (-u[1], u[0])                                     # naar het middelpunt
++    T = (C[0] - rb * nrm[0], C[1] - rb * nrm[1])
++    pts = [(P[0] + (T[0] - P[0]) * i / n_line, P[1] + (T[1] - P[1]) * i / n_line) for i in range(n_line + 1)]
++    aT = math.atan2(T[0] - C[0], T[1] - C[1])               # punt(a) = C + rb (sin a, cos a)
++    if aT < 0: aT += 2 * math.pi
++    a_end = -math.pi / 2
++    for i in range(1, n_arc + 1):
++        a = aT + (a_end - aT) * i / n_arc
++        pts.append((C[0] + rb * math.sin(a), C[1] + rb * math.cos(a)))
++    return pts, T, math.degrees(ang), math.degrees(aT)
++
++def laad(naam, pad, argv):
++    sys.argv = argv
++    spec = importlib.util.spec_from_file_location(naam, pad)
++    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
++
++kin = laad('kin', os.path.join(HIER, 'kin_v24.py'), ['kin_v24.py', 'x', os.path.join(HIER, 'kin_v24_sleutels.json')])
++rb = kin.R0[1] - kin.ZL
++pts, T, hoek, aT = straight_path(kin.N0, kin.R0, rb)
++kin.WIRE[:] = pts
++kin.A_BOX[0] = ('A.kruis', -0.30, -0.08, z0, 0.20)
++for x in (-0.30, -0.19, -0.08, 0.20):
++    zc = kin.N0[1] + (x - kin.N0[0]) * math.tan(math.radians(hoek))
++    print('x=%.2f hartlijn z=%.4f bovenkant=%.4f' % (x, zc, zc + 0.025 / math.cos(math.radians(hoek))))
++print('raakpunt T=(%.4f, %.4f) hoek=%.2f graden, lus vanaf a=%.1f graden' % (T[0], T[1], hoek, aT))
++bad = 0
++for i in range(0, 101, 5):
++    h, *_ = kin.check(0, kin.OPEN * i / 100)
++    if h: print('LIFT', i, h); bad += 1
++for i in range(0, 401):
++    h, *_ = kin.check(i / 400)
++    if h: print('p=%.4f' % (i / 400), h); bad += 1
++print('BAAN BAD', bad)
++# plaat tegen klep: zelfde code als kin_plaat_v25, met dit kin-object
++kp_src = open(os.path.join(HIER, 'kin_plaat_v25.py'), encoding='utf-8').read()
++kp_src = 'import sys, math, importlib.util, os\n' + kp_src.split("kin = importlib.util.module_from_spec(spec); spec.loader.exec_module(kin)")[1]
++exec(compile(kp_src, 'kin_plaat', 'exec'), {'kin': kin, '__name__': 'kp'})
++if plot:
++    sys.argv = ['kin.py', plot]
++    kin.main()
