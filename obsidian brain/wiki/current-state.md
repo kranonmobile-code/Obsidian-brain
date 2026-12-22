@@ -7,11 +7,11 @@ knowledge_id: core-current-state
 type: current-state
 status: current
 confidence: confirmed
-updated: 2026-12-22
-verified_at: 2026-12-22T17:41:30+01:00
+updated: 2026-12-23
+verified_at: 2026-12-23T00:41:00+01:00
 verified_scopes:
   git_remote: 2026-08-24T08:40:47+02:00
-  target_theme: 2026-12-22T16:41:30Z
+  target_theme: 2026-12-22T23:41:00Z
   installed_apps: 2026-08-22
   shopify_admin: 2026-08-26T23:24:02Z
   public_storefront: 2026-08-24
@@ -107,9 +107,9 @@ Weerlegd door herverificatie (niet als probleem registreren): de **cookiebanner 
 
 Deze meting dekt storefront, policies, kortingen en kanaalpublicatie op 24-08. Zij zegt niets over betaal-/checkoutinstellingen of `shopify_admin`-tellingen; die blijven op hun oudere scope staan.
 
-## Snellere themeregels — `target_theme` · 2026-12-22 16:41Z
+## Snellere homepage — `target_theme` · 2026-12-22 23:41Z
 
-Nieuwste draft is **`213012382030`** (`UNPUBLISHED`); deze ronde wijzigde alleen `assets/base.css` (`334e1b6b…`) en `blocks/_blog-post-card.liquid` (`d3ff9753…`) → [[veyr-store]]. MAIN is `212485275982`, nog met de oude regels. De augustus-themes staan niet meer in de lijst.
+Nieuwste draft is **`213012382030`** (`UNPUBLISHED`), met de snellere homepage van 22 en 23-12 → [[veyr-store]]; checksums in [[log]]. MAIN is `212485275982`, nog zonder. De augustus-themes staan niet meer in de lijst.
 
 ## Apps — `installed_apps` · 2026-08-22
 

@@ -4,7 +4,7 @@ project_id: serhat-second-brain
 knowledge_id: veyr-store
 type: project-note
 status: active
-updated: 2026-12-22
+updated: 2026-12-23
 owner: Serhat
 fact_carrier: false
 lookup: true
@@ -120,8 +120,41 @@ Gemeten op de echte draft in Chrome, voor en na op dezelfde pc:
 - **Les voor elke volgende sectie:** geef het doel van een `:has()`-regel altijd een klasse, id of tag, nooit een kale `*`. Eén zo'n regel is genoeg om de hele pagina te laten herberekenen, ook als hij op die pagina niets raakt. Daarom moesten de drie samen worden aangepast: met alleen de headerregel versmald bleef het probleem even groot. Van de 284 `:has()`-selectors op de homepage waren dit de enige drie.
 - **Uiterlijk gelijk:** kop en eerste scherm zijn op 390 en 1440 breed pixelgelijk aan een opname van de ongewijzigde draft (drempel 8 van 255; op 1440 breed verschilden twee vooropnames onderling al 0,3 % door de bewegende hero). Van ongeveer 1.580 elementen zijn 480 stijleigenschappen vergeleken; de paar verschillen komen ook voor tussen twee opnames van de ongewijzigde draft. Op 10 pagina's (8 templates) raken de oude en de nieuwe selectors dezelfde elementen. De winkel heeft geen blogartikelen, dus de blogkaart is met nagebouwde markup getest.
 - **Let op bij een nieuwe draft:** MAIN heeft de oude regels nog. Een kopie van MAIN krijgt ze dus terug zolang deze draft niet is gepubliceerd.
-- **Nog traag, niet aangepast (`voorstel`):** de oude 3D-ticker in `sections/veyr-header_5.liquid` is verborgen (`.veyr-topbar {display: none}` in `sections/header-group.json`), maar zijn script `update()` draait nog bij elk schermbeeld. In de opnames na de wijziging kostte dat op 390 breed 4,4 van de 15,7 s (4× vertraagd) en 5,3 van de 16,0 s (2× vertraagd): vrijwel al het stijlwerk dat overblijft. MAIN heeft hetzelfde bestand. Voorstel: het script niet starten als de ticker verborgen is.
+- **Oude 3D-ticker:** op 23-12 uit de draft verwijderd, zie de volgende sectie. MAIN heeft hem nog.
 - **Open:** een echte, tragere telefoon. De tijden komen van een druk belaste pc; het aantal elementen en de zuivere rekentijd zijn de betrouwbaarste maat.
+
+## Homepage vloeiender en lichter — nieuwste draft 23-12 (`in-draft`)
+
+Opdracht van Serhat: de site vloeiender maken zonder dat er iets aan het uiterlijk verandert; de ticker en alles wat niet nodig is mogen eruit. Welke draft dit is, staat in [[current-state]]. MAIN is niet aangeraakt en er is niets gepubliceerd.
+
+| Bestand | Wat er veranderde |
+|---|---|
+| `sections/veyr-aurelis-3d.liquid` + nieuw `assets/veyr-aurelis-3d-bundle-v22b.js` | De 3D bereidt zich nu op de achtergrond voor in plaats van de pagina stil te zetten, en vraagt geen lege beelden meer op |
+| `assets/veyr-aurelis-3d-boot.js` | De proef of een toestel 3D aankan, loopt pas na het eerste beeld |
+| `sections/veyr-header_5.liquid` | Verborgen 3D-ticker met script en stijl verwijderd |
+| `sections/veyr-live-bar.liquid` | Onzichtbare berichten en een balk buiten beeld staan stil; inkt en wereldbol lopen op 30 stappen per seconde |
+| `snippets/veyr-trust-strip.liquid` | De wereldbol verschuift een laag in plaats van elk beeld opnieuw te tekenen |
+| `assets/veyr-category-rail.css` + `.js`, `sections/veyr-hero.liquid` | Effecten en herofilm pauzeren als ze ruim buiten beeld zijn |
+| `snippets/scripts.liquid`, `snippets/stylesheets.liquid` | De homepage laadt themascripts zonder werk pas als hun onderdeel op de pagina verschijnt; andere pagina's laden hetzelfde, zonder de dubbele `fly-to-cart.js` |
+| Verwijderd, nergens gebruikt | `veyr-store-intro` (`.js`, `.css`, `.liquid`), `veyr-page-transition` (`.js`, `.css`), `veyr-thinking-orb.js`, `veyr-abc-probe.txt` |
+
+Gemeten in Chrome op dezelfde pc. De nametingen komen van de echte draft:
+
+| Meting | Voor | Na |
+|---|---|---|
+| Beelden per seconde bij scrollen, 390 breed, processor 4× vertraagd | 11 · 15 · 17 | 53 tot 65 (vijf metingen) |
+| Beelden per seconde bij scrollen, 1440 breed, 2× vertraagd | 33 · 43 · 49 | 82 tot 86 (vier metingen) |
+| Langste hapering bij scrollen, 390 breed | 0,9 tot 3,9 s | 0,5 tot 1,2 s |
+| Langste stilstand bij een allereerste bezoek, 390 / 1440 breed (één meting per versie) | 10,8 / 11,0 s | 2,7 / 2,7 s |
+| Scriptbestanden op de homepage, 390 breed | 79 | 56 |
+
+- **Uiterlijk:** bij ongeveer 1.550 elementen zijn 480 stijleigenschappen vergeleken, en de pagina op 390 en 1440 breed per pixel. Het 3D-sieraad, de kop en de onderkant zijn gelijk; de rook in de categoriestrook beweegt willekeurig en verschilt ook tussen twee opnames van dezelfde versie. **Enige blijvende verschil:** de kustlijntjes op de wereldbol in de trust strip zijn een fractie zachter.
+- **Werking:** menu, zoeklink, toevoegen aan de winkelwagen, 3D, berichtwissel en pauzeren getest op beide breedtes; ook een product-, collectie- en winkelwagenpagina, zonder scriptfouten.
+- **Niet sneller geworden:** het moment waarop de 3D verschijnt bij een eerste bezoek (rond 22 s in een lege testbrowser; tot dan staat de foto er) en het eerste beeld in een gewone browser (rond 0,8 s, voor en na).
+- **Let op bij een nieuwe 3D-bundel:** de sectie vervangt alleen de naam `veyr-aurelis-3d-bundle-v22.js` door v22b. Een nieuwere bundel uit de broncode mist deze verbeteringen, tenzij ze worden meegenomen. De exacte ingrepen staan in `assets/visuals/aurelis-3d/web/patch-v22-naar-v22b.py`.
+- **Les:** elke animatie die de browser opnieuw laat tekenen, dwingt ook alle andere animaties op de pagina tot werk. Eén onderdeel weghalen (alleen de ticker) hielp daarom niet; pas samen gaf het winst.
+- **Kan nog, niet gedaan (`voorstel`):** boven aan de pagina blijft de processor druk met de bewegende titelletters van de 3D-sectie (51 animaties). Minder daarvan zou zichtbaar zijn.
+- **Open:** een echte telefoon en Safari. Alle cijfers komen van Chrome op een pc met een kunstmatig vertraagde processor.
 
 ## Homepage-blauwdruk (volgorde)
 Announcement bar → minimalistische header → **lifestyle hero** → trust strip → Best Sellers → Shop by category → social proof → signature lifestyle-sectie → UGC-carousel → Why VEYR → Complete the look → size guidance → reviews → final CTA → cleane footer. **Minder maar sterkere secties**; eerste twee scrolls beslissen.
