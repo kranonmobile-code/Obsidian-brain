@@ -109,7 +109,7 @@ Deze meting dekt storefront, policies, kortingen en kanaalpublicatie op 24-08. Z
 
 ## Snellere themeregels — `target_theme` · 2026-12-22 16:41Z
 
-Nieuwste draft is **`213012382030`** (`UNPUBLISHED`); daarin zijn alleen `assets/base.css` (`334e1b6b…`) en `blocks/_blog-post-card.liquid` (`d3ff9753…`) gewijzigd → [[veyr-store]]. MAIN is `212485275982`, nog met de oude regels. De augustus-themes staan niet meer in de lijst.
+Nieuwste draft is **`213012382030`** (`UNPUBLISHED`); deze ronde wijzigde alleen `assets/base.css` (`334e1b6b…`) en `blocks/_blog-post-card.liquid` (`d3ff9753…`) → [[veyr-store]]. MAIN is `212485275982`, nog met de oude regels. De augustus-themes staan niet meer in de lijst.
 
 ## Apps — `installed_apps` · 2026-08-22
 
