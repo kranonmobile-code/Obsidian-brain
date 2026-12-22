@@ -6,7 +6,7 @@ project_id: serhat-second-brain
 knowledge_id: core-open-questions
 type: open-questions
 status: current
-updated: 2026-08-22
+updated: 2026-12-22
 fact_carrier: false
 owner: Serhat
 review_after: 2026-08-25
@@ -65,11 +65,14 @@ review_after: 2026-08-25
 - Is source-ID `veyr-theme-workspace` synchroon met het huidige live theme, en welke richting is leidend?
 - Welke “Best sellers”-collectie blijft: `best-sellers` of `best-sellers-1`?
 - Welke retour- en verzendfeiten zijn operationeel nog onbevestigd: dekking, kosten/drempel, verwerkingstijd, tracking, retouradres en antwoordtermijn? Retourtermijn en levertijd horen hier niet meer thuis — die zijn vastgelegd → [[current-state]], [[veyr-trust-remediation]].
+- **Ambassadeurscode naast de gratis ketting (22-12):** de code combineert alleen met verzendkorting. Shopify kiest dan de beste korting voor de klant, dus de code wordt geweigerd zodra er een gratis ketting in de wagen zit, en nu al vanaf €60 door de automatische 10%. Mag de code met productkortingen samengaan, of accepteren we dat ambassadeurs op die bestellingen niets verdienen?
+- **Twee stacks krijgen ook de 10% vanaf €60 (22-12):** samen 40–52% korting. Bewust zo laten of de 10% niet laten combineren? Rekenregels: [[veyr-store]].
 
 ## VEYR — legal en compliance
 
 - Bestaat een KBO-/ondernemingsnummer en is VEYR btw-plichtig? Welke gegevens moeten en mogen publiek staan?
 - Zijn privacy policy, terms, herroepingsinformatie en wettelijke kennisgeving definitief en nagekeken?
+- **Gratis ketting bij retour (22-12):** wat gebeurt er als een klant alleen de pendant terugstuurt en de gratis ketting houdt? Het retourbeleid zegt er niets over. Regel en formulering vóór livegang kiezen en juridisch laten nakijken; niet geverifieerd wat het Belgische herroepingsrecht hier toelaat.
 - Welke cookie-/consentoplossing staat vóór Meta-, TikTok- of andere marketingpixels?
 - Voldoen sampleproducten aan de EU REACH-nikkellimiet?
 - Hoe lopen IOSS, btw en invoerrechten bij CN→EU-zendingen; wie betaalt en wat ziet de klant?
