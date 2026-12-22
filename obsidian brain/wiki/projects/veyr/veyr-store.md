@@ -4,7 +4,7 @@ project_id: serhat-second-brain
 knowledge_id: veyr-store
 type: project-note
 status: active
-updated: 2026-08-22
+updated: 2026-12-22
 owner: Serhat
 fact_carrier: false
 lookup: true
@@ -95,6 +95,33 @@ Implementatiestatus: **implemented op unpublished theme**, niet released. Doelth
 - **Hero:** alleen de overlay-inhoud is aangepast. Het aangeleverde chromen VEYR-woordmerk staat als H1 vóór de korte regel **“Jewelry with presence.”**; CTA's zijn **“Bracelets”** en **“Shop all”** met dezelfde bestaande links. De zwarte JPEG-achtergrond is op 13-08 vervangen door een **transparante, strak rond het originele woordmerk uitgesneden PNG**; de logoletters zelf zijn niet hertekend. Het merkblok staat linksboven binnen dezelfde hero, onder de headerbalk, op een gulden-snede-gebaseerde compositie (desktop 377 px; mobiel 183 px zodat het vóór de luipaardkop eindigt). De tagline gebruikt de bestaande editoriale heading-serif. Achtergrondvideo, poster, fallback-afbeelding, framing, overlay, knoppen, truststrip en alle andere secties zijn daarbij ongemoeid gebleven.
 - **Gewijzigde themabestanden:** `sections/veyr-reviews-v2.liquid`, `sections/veyr-hero.liquid`, `templates/index.json`. Shopify-readback bevestigde precies deze drie bestanden op theme `202048012622`.
 - **Verificatie:** echte conceptpreview op mobiel (390×844) en desktop (1440×1000); reviewpijlen getest (`01/06 → 02/06`), 4:5-beeldverhouding en next-card peek gecontroleerd, hero-knoppen blijven links van het hoofdbeeld, **0 console-errors**.
+
+## Homepagesnelheid — drie `:has()`-regels versmald — nieuwste draft 22-12 (`in-draft`)
+
+Op telefoonbreedte liet elke berichtwissel van de meldingenbalk (`sections/veyr-live-bar.liquid`, om de 5 s) Chrome de stijl van de hele homepage opnieuw berekenen. De oorzaak zat niet in de balk, maar in drie themeregels met een kale `*` als doel. Die regels wijzen nu een klasse aan. Welke draft dit is en de checksums staan in [[current-state]]; MAIN is niet aangeraakt en er is niets gepubliceerd.
+
+| Bestand | Was | Is |
+|---|---|---|
+| `assets/base.css:1006` | `… #header-group > *:not(.header-section)` | `… #header-group > .shopify-section:not(.header-section)` |
+| `blocks/_blog-post-card.liquid:41` | `& > *:first-child` | `& > .blog-post-card__image-container` |
+| `blocks/_blog-post-card.liquid:45` | `& > *:last-child` | `& > .blog-post-card__content` |
+
+Gemeten op de echte draft in Chrome, voor en na op dezelfde pc:
+
+| Meting (mediaan) | Voor | Na |
+|---|---|---|
+| Berichtwissel op 390 breed: herberekende elementen | 1.864 (de hele pagina) | 130 |
+| Duur per wissel, processor 4× vertraagd | 492 ms | 49 ms |
+| Duur per wissel, processor 2× vertraagd | 306 ms | 30 ms |
+| Zuivere rekentijd per wissel, 4× / 2× | 122 / 128 ms | 9 / 11 ms |
+| Eén element erbij of eraf, op 390 / 1440 breed: herberekende elementen | 2.063 / 2.098 (de hele pagina) | 115–119 / 111–114 |
+
+- **Op 1440 breed had de balk dit effect niet:** daar raakte een berichtwissel voor en na 18 tot 20 elementen.
+- **Les voor elke volgende sectie:** geef het doel van een `:has()`-regel altijd een klasse, id of tag, nooit een kale `*`. Eén zo'n regel is genoeg om de hele pagina te laten herberekenen, ook als hij op die pagina niets raakt. Daarom moesten de drie samen worden aangepast: met alleen de headerregel versmald bleef het probleem even groot. Van de 284 `:has()`-selectors op de homepage waren dit de enige drie.
+- **Uiterlijk gelijk:** kop en eerste scherm zijn op 390 en 1440 breed pixelgelijk aan een opname van de ongewijzigde draft (drempel 8 van 255; op 1440 breed verschilden twee vooropnames onderling al 0,3 % door de bewegende hero). Van ongeveer 1.580 elementen zijn 480 stijleigenschappen vergeleken; de paar verschillen komen ook voor tussen twee opnames van de ongewijzigde draft. Op 10 pagina's (8 templates) raken de oude en de nieuwe selectors dezelfde elementen. De winkel heeft geen blogartikelen, dus de blogkaart is met nagebouwde markup getest.
+- **Let op bij een nieuwe draft:** MAIN heeft de oude regels nog. Een kopie van MAIN krijgt ze dus terug zolang deze draft niet is gepubliceerd.
+- **Nog traag, niet aangepast (`voorstel`):** de oude 3D-ticker in `sections/veyr-header_5.liquid` is verborgen (`.veyr-topbar {display: none}` in `sections/header-group.json`), maar zijn script `update()` draait nog bij elk schermbeeld. In de opnames na de wijziging kostte dat op 390 breed 4,4 van de 15,7 s (4× vertraagd) en 5,3 van de 16,0 s (2× vertraagd): vrijwel al het stijlwerk dat overblijft. MAIN heeft hetzelfde bestand. Voorstel: het script niet starten als de ticker verborgen is.
+- **Open:** een echte, tragere telefoon. De tijden komen van een druk belaste pc; het aantal elementen en de zuivere rekentijd zijn de betrouwbaarste maat.
 
 ## Homepage-blauwdruk (volgorde)
 Announcement bar → minimalistische header → **lifestyle hero** → trust strip → Best Sellers → Shop by category → social proof → signature lifestyle-sectie → UGC-carousel → Why VEYR → Complete the look → size guidance → reviews → final CTA → cleane footer. **Minder maar sterkere secties**; eerste twee scrolls beslissen.

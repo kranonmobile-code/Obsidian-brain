@@ -7,11 +7,11 @@ knowledge_id: core-current-state
 type: current-state
 status: current
 confidence: confirmed
-updated: 2026-08-24
-verified_at: 2026-08-27T01:24:02+02:00
+updated: 2026-12-22
+verified_at: 2026-12-22T17:41:30+01:00
 verified_scopes:
   git_remote: 2026-08-24T08:40:47+02:00
-  target_theme: 2026-08-24
+  target_theme: 2026-12-22T16:41:30Z
   installed_apps: 2026-08-22
   shopify_admin: 2026-08-26T23:24:02Z
   public_storefront: 2026-08-24
@@ -106,6 +106,10 @@ Checksums en QA-detail: [[veyr-state-verificatie-2026-08-18-22]]. Er is door Cla
 Weerlegd door herverificatie (niet als probleem registreren): de **cookiebanner bestaat wél** en is voor de EER geconfigureerd; de btw-conclusie "int nul btw" hield geen stand (`taxesIncluded: true`) — de echte openstaande vraag is KBO-/btw-registratie zelf; `18K Gold` als variantnaam op 14 producten is `high`, geen blocker; dubbele SKU en zonesindeling zijn `medium`/`low`.
 
 Deze meting dekt storefront, policies, kortingen en kanaalpublicatie op 24-08. Zij zegt niets over betaal-/checkoutinstellingen of `shopify_admin`-tellingen; die blijven op hun oudere scope staan.
+
+## Snellere themeregels — `target_theme` · 2026-12-22 16:41Z
+
+Nieuwste draft is **`213012382030`** (`UNPUBLISHED`); daarin zijn alleen `assets/base.css` (`334e1b6b…`) en `blocks/_blog-post-card.liquid` (`d3ff9753…`) gewijzigd → [[veyr-store]]. MAIN is `212485275982`, nog met de oude regels. De augustus-themes staan niet meer in de lijst.
 
 ## Apps — `installed_apps` · 2026-08-22
 
