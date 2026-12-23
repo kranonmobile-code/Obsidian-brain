@@ -8,17 +8,17 @@ type: current-state
 status: current
 confidence: confirmed
 updated: 2026-12-23
-verified_at: 2026-12-23T03:21:00+01:00
+verified_at: 2026-12-23T21:40:00+01:00
 verified_scopes:
   git_remote: 2026-08-24T08:40:47+02:00
-  target_theme: 2026-12-23T02:19:13Z
+  target_theme: 2026-12-23T20:40:00Z
   installed_apps: 2026-08-22
-  shopify_admin: 2026-12-22T13:08:00Z
+  shopify_admin: 2026-12-23T19:49:00Z
   public_storefront: 2026-08-24
   catalog: 2026-08-24
   policies: 2026-08-24
-  discounts: 2026-12-22
-  channel_publication: 2026-12-22
+  discounts: 2026-12-23
+  channel_publication: 2026-12-23
 owner: Serhat
 review_after: 2026-12-29
 authority_for:
@@ -53,14 +53,14 @@ authority_for:
 | CI en herstel | `Brain health / validate` = `success` op PR-head én mergecommit; een schone remote clone las dezelfde tree en slaagde voor 40/40 routertests, 59 living notes en 437 privacy-geaudite Git-blobs | `live-geverifieerd` |
 | Branch protection | GitHub API gaf `403` met de melding dat deze functie voor de private repository een upgrade vereist; `main` is daarom niet technisch beschermd. PR + groene CI blijven een procedurele gate, geen platformafdwinging | `live-geverifieerd` op meetmoment |
 
-## Shopify Admin — `shopify_admin` · hermeten 2026-12-22 13:08Z
+## Shopify Admin — `shopify_admin` · hermeten 2026-12-23 19:49Z
 
 | Feit | Gemeten waarde | Status |
 |---|---|---|
-| Winkel / plan | **veyrjewelry.com** (`nbiae0-3d.myshopify.com`) · EUR · Europe/Brussels · **Basic** (`shopifyPlus: false`, `partnerDevelopment: false`) | `live-geverifieerd` 22-12 |
-| Orders / klanten | **1 / 7** | `live-geverifieerd` 22-12 |
-| **Actieve producten** | **34** | `live-geverifieerd` 22-12 |
-| Drafts / gearchiveerd | **2 / 0** — Rope Chain - 3 MM en Wheat Chain - 2.8 MM, in de nacht van 22-12 aangemaakt (niet door deze sessie) | `live-geverifieerd` 22-12 |
+| Winkel / plan | **veyrjewelry.com** (`nbiae0-3d.myshopify.com`) · EUR · Europe/Brussels · **Basic** (`shopifyPlus: false`, `partnerDevelopment: false`) | `live-geverifieerd` 23-12 |
+| Orders / klanten | **1 / 7** | `live-geverifieerd` 23-12 |
+| **Actieve producten** | **36** (13 armbanden, 16 kettingen, 5 ringen op de webshop; 2 armbanden niet) | `live-geverifieerd` 23-12 |
+| Voorraad kettingen | alle 16 kettingproducten actief, op de webshop, getrackt en **9999** per variant op de eigen locatie (Serhats opdracht 23-12) | `live-geverifieerd` 23-12 |
 | MAIN-theme | **`212485275982` “Kopie van VEYR main draft”** · laatst gewijzigd 2026-12-19 20:33:37Z. De augustus-themes staan niet meer in de themelijst; de publicatie gebeurde buiten deze sessie om | `gepubliceerd`; rol gemeten, live storefront op 22-12 niet visueel geverifieerd |
 
 > [!success] Het plan staat nu op Basic
@@ -69,30 +69,30 @@ authority_for:
 > [!warning] `installed_apps` is **niet** hermeten — geen toegang
 > `appInstallations` gaf `access denied` op de huidige MCP-token, dus de app-scope blijft bewust op de meting van 22-08 staan en het T2-alarm daarvoor blijft terecht rood. Dit is een toegangsgrens, geen meting. Alleen de Shopify Admin-UI of een token met de juiste scope kan dit sluiten.
 
-## Doeldraft — `target_theme` · gemeten 2026-12-23 01:01Z
+## Doeldraft — `target_theme` · gemeten 2026-12-23 20:40Z
 
 | Feit | Gemeten conclusie | Status |
 |---|---|---|
 | Actuele werkdraft | **`213012382030` “Kopie van Kopie van VEYR main draft”** · `UNPUBLISHED` · aangemaakt 2026-12-19 20:33:29Z · `processing: false` | `in-draft` |
-| Gewijzigd op 22-12 en 23-12 (Serhats opdracht) | Nieuwe homepagesectie **Build your stack.** direct na “Find your signature.”: `sections/veyr-stack-builder.liquid` (`47bc90ce…`), `assets/veyr-stack-builder.css` (`4dc480e5…`), `assets/veyr-stack-builder.js` (`3d6f2ebb…`) en één invoeging in `templates/index.json`. Sinds 23-12 met Serhats 1+1-beeld, dunne prijsbalk, meescrollende paspop en groene iconen in `snippets/veyr-trust-strip.liquid` (`3e2fe811…`). Themevergelijking 22-12: verder verschillen alleen `assets/base.css` en `blocks/_blog-post-card.liquid` (aparte snelheidssessie). Ontwerp en bediening: [[veyr-store]] | `in-draft` |
-| Open bewijs | Serhats oordeel op zijn telefoon over de versie van 23-12; de vier launchvoorwaarden in [[hot]]; expliciete publicatiekeuze; na publicatie een schone live controle | open |
+| Gewijzigd op 22-12 en 23-12 (Serhats opdracht) | Homepagesectie **Build your stack.**: `sections/veyr-stack-builder.liquid` (`47bc90ce…`), `assets/veyr-stack-builder.css` (`4dc480e5…`), `assets/veyr-stack-builder.js` (`3d6f2ebb…`). Daarna op 23-12 de **hele draft nagelopen en hersteld**: 55 bestanden, met als kern `assets/component-cart-items.js` (`632248c6…`), `assets/cart-discount.js` (`b3ddc2b3…`), `sections/veyr-product-main.liquid` (`6e284ea0…`) en `templates/index.json` (`76d1580e…`, met `offer_active: true`). Wat en waarom: [[veyr-store]] | `in-draft` |
+| Open bewijs | Serhats oordeel op zijn telefoon; de punten vóór publicatie in [[hot]]; zijn eigen publicatie; daarna een schone live controle | open |
 
-Bron: `assets/visuals/veyr-stack-builder/theme/patches/2026-12-22-draft-213012382030.patch`. MAIN is niet aangeraakt, niets gepubliceerd.
+Bron: `assets/visuals/veyr-stack-builder/theme/patches/2026-12-22-draft-213012382030.patch` en `…/2026-12-23-hele-draft-hersteld.patch`. MAIN is niet aangeraakt, niets gepubliceerd.
 
 > [!info] Tussenliggende sessies
 > Het werk aan MAIN en de drafts van september tot en met 19 december staat op taakbranches die nog niet in `main` zitten (nieuwste: `claude/aurelis-sluiting-v6`, 18-12). Deze notitie bevat daarvan alleen wat hier op 22-12 opnieuw is gemeten.
 
 **Vervangen:** MAIN en doeldraft van 23/24-08 bestaan niet meer. Hun hero, loader, quick-add en checksums staan in [[veyr-state-verificatie-2026-08-18-22]]; die publicatie gebeurde buiten de Claude-sessies om.
 
-## Kortingen en kanaalpublicatie — `discounts` · `channel_publication` · hermeten 2026-12-22 13:08Z
+## Kortingen en kanaalpublicatie — `discounts` · `channel_publication` · hermeten 2026-12-23 19:49Z
 
 | Feit | Gemeten waarde | Status |
 |---|---|---|
-| Automatische kortingen, actief | drie: twee van bundel-apps (“Section Store Discount (bundel)” en “bundel deal”) en “10% korting als 60€” (10 % op de hele bestelling vanaf €60) | `live-geverifieerd` 22-12 |
-| Kortingscodes, actief | één (10 %); `ZAEVR` staat er niet bij | `live-geverifieerd` 22-12 |
-| Koop X, krijg Y | **“Free chain with your pendant”** (`2332141814094`) staat klaar als `SCHEDULED`, **niet actief**: startdatum 1-1-2030 is een parkeerdatum. Tot de start wordt geen ketting gratis. Rekenregels: [[veyr-store]] | teruggelezen 22-12 16:42Z |
-| Niet op de webshop (`publishedAt: null`) | **9 van 34**: de zeven pendants (Frostline, Facet, Crosshatch, Arc Mag, Microline, Longview, Openframe), Rope Bracelet 6 en Paperclip Bracelet 2 | `live-geverifieerd` 22-12 |
-| Uitverkocht | Curb Chain 5 mm, goud én zilver | `live-geverifieerd` 22-12 |
+| Automatische kortingen, actief | vier: “Section Store Discount (bundel)” en “bundel deal” (bundel-apps), “10% korting als 60€” (10 % op de hele bestelling vanaf €60) en “Free chain with your pendant” | `live-geverifieerd` 23-12 |
+| Kortingscodes, actief | één (10 %); `ZAEVR` staat er niet bij | `live-geverifieerd` 23-12 |
+| Koop X, krijg Y | **“Free chain with your pendant”** (`2332141814094`) is `ACTIVE` sinds 2026-12-23 02:45Z, zonder einddatum. Werkt ook in de huidige live winkel. Rekenregels: [[veyr-store]] | `live-geverifieerd` 23-12; nog 0 keer gebruikt |
+| Niet op de webshop (`publishedAt: null`) | **2 van 36**: Rope Bracelet 6 en Paperclip Bracelet 2 | `live-geverifieerd` 23-12 |
+| Betaalmethoden | kaarten, Bancontact, PayPal, Klarna, Apple Pay, Google Pay en Shop Pay staan aan; **iDEAL niet** | gemeten 23-12 |
 
 Deze tabel vervangt rij 7 van de audit hieronder; van rij 3 is alleen de kortingscode opnieuw bekeken, niet de countdown. **Rij 1 is deels achterhaald** (Admin-tekst 22-12): sinds 02-09 zijn de placeholders weg; herroepingsrecht, modelformulier en retouradres ontbreken nog. Het verzendbeleid noemt 5–10 werkdagen, tegenover de verklaarde maximaal 7 dagen. `LEGAL_NOTICE` is nog een sjabloon.
 
