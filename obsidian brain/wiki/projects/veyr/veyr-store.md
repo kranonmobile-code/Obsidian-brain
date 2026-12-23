@@ -154,7 +154,8 @@ Gemeten in Chrome op dezelfde pc. De nametingen komen van de echte draft:
 - **Let op bij een nieuwe 3D-bundel:** de sectie vervangt alleen de naam `veyr-aurelis-3d-bundle-v22.js` door v22b. Een nieuwere bundel uit de broncode mist deze verbeteringen, tenzij ze worden meegenomen. De exacte ingrepen staan in `assets/visuals/aurelis-3d/web/patch-v22-naar-v22b.py`.
 - **Les:** elke animatie die de browser opnieuw laat tekenen, dwingt ook alle andere animaties op de pagina tot werk. Eén onderdeel weghalen (alleen de ticker) hielp daarom niet; pas samen gaf het winst.
 - **Kan nog, niet gedaan (`voorstel`):** boven aan de pagina blijft de processor druk met de bewegende titelletters van de 3D-sectie (51 animaties). Minder daarvan zou zichtbaar zijn.
-- **Open:** een echte telefoon en Safari. Alle cijfers komen van Chrome op een pc met een kunstmatig vertraagde processor.
+- **Echte telefoon:** Serhat bekeek de draft op 23-12 op zijn eigen telefoon en meldt dat hij vloeiend loopt. Toestel en browser zijn niet genoteerd.
+- **Open:** een gerichte test in Safari. Alle cijfers hierboven komen van Chrome op een pc met een kunstmatig vertraagde processor.
 
 ## Homepage-blauwdruk (volgorde)
 Announcement bar → minimalistische header → **lifestyle hero** → trust strip → Best Sellers → Shop by category → social proof → signature lifestyle-sectie → UGC-carousel → Why VEYR → Complete the look → size guidance → reviews → final CTA → cleane footer. **Minder maar sterkere secties**; eerste twee scrolls beslissen.
