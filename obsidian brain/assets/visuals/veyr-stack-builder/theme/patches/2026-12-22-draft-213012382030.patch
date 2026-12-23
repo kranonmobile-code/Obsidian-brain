@@ -1,9 +1,9 @@
 diff --git a/assets/veyr-stack-builder.css b/assets/veyr-stack-builder.css
 new file mode 100644
-index 0000000..83a5a1a
+index 0000000..9aef1c1
 --- /dev/null
 +++ b/assets/veyr-stack-builder.css
-@@ -0,0 +1,1119 @@
+@@ -0,0 +1,1196 @@
 +/* VEYR Stack Builder
 +   Back to front inside .vsb__stage: velvet · bust · shade · pendant layer ·
 +   second chain · captions and button. The shade sits under the jewellery, so
@@ -20,6 +20,7 @@ index 0000000..83a5a1a
 +  --vsb-edge: rgba(255, 246, 245, 0.18);
 +  --vsb-gold: #d9b98a;
 +  --vsb-silver: #d3d8df;
++  --vsb-free: #35ff86; /* only for what is free, the same light as the neon */
 +  --vsb-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 +  --vsb-body: var(--font-body--family, "Instrument Sans", Helvetica, Arial, sans-serif);
 +  --vsb-serif: var(--font-heading--family, "Instrument Serif", Georgia, serif);
@@ -36,7 +37,7 @@ index 0000000..83a5a1a
 +     the screen. Bust, both choices and price are then in view together.
 +     --crop starts just above the chain ends; 0.657 of the canvas is shown,
 +     down to just under the longest pendant. */
-+  --rows: calc(var(--vsb-tile) + var(--vsb-card-h) + 209px + env(safe-area-inset-bottom, 0px));
++  --rows: calc(var(--vsb-tile) + var(--vsb-card-h) + 219px + env(safe-area-inset-bottom, 0px));
 +  --stage-min: 284px;
 +  --stage-h: clamp(var(--stage-min), calc(100vh - var(--rows)), 720px);
 +  --crop: 0.175;
@@ -102,14 +103,44 @@ index 0000000..83a5a1a
 +  text-align: center;
 +}
 +
-+/* burgundy behind the words, gone before it reaches the section above */
++/* burgundy behind the numerals, gone before it reaches the section above */
 +.vsb__head::before {
 +  content: "";
 +  position: absolute;
 +  z-index: -1;
 +  inset: calc(var(--vsb-pt, 64px) * -0.5625) 0 0;
-+  background: radial-gradient(closest-side, rgba(125, 6, 29, 0.24), transparent);
++  background: radial-gradient(closest-side, rgba(150, 10, 38, 0.42), rgba(95, 4, 24, 0.2) 55%, transparent);
 +  pointer-events: none;
++}
++
++/* 1+1 FREE: two pictures of the same sign, one with the neon off and one with it
++   on, light on the metal included. The upper one only changes its opacity. */
++.vsb__promo {
++  position: relative;
++  width: min(86vw, 400px);
++  margin: 0 auto -4px;
++  aspect-ratio: var(--art);
++}
++
++.vsb .vsb__promo img {
++  position: absolute;
++  inset: 0;
++  display: block;
++  width: 100%;
++  height: 100%;
++  max-width: none;
++}
++.vsb__promo.is-dark .vsb__neon { opacity: 0; }
++
++.vsb__promo i {
++  position: absolute;
++  left: var(--x);
++  top: var(--y);
++  width: 9%;
++  aspect-ratio: 1;
++  background: #fff;
++  clip-path: polygon(50% 0, 53% 47%, 100% 50%, 53% 53%, 50% 100%, 47% 53%, 0 50%, 47% 47%);
++  opacity: 0;
 +}
 +
 +.vsb .vsb__eyebrow {
@@ -126,41 +157,31 @@ index 0000000..83a5a1a
 +  margin: 0;
 +  color: var(--vsb-ink);
 +  font-family: var(--vsb-serif);
-+  font-size: clamp(36px, 8.4vw, 72px);
++  font-size: clamp(44px, 12.6vw, 76px);
 +  font-weight: 400;
-+  line-height: 1.04;
-+  letter-spacing: -0.02em;
++  line-height: 1;
++  letter-spacing: -0.025em;
 +  text-transform: none;
 +  text-wrap: balance;
 +}
 +
 +.vsb .vsb__sub {
-+  margin-top: 12px;
-+  color: var(--vsb-muted);
-+  font-size: 15px;
-+  line-height: 1.45;
-+  letter-spacing: 0.025em;
++  margin-top: 10px;
++  color: var(--vsb-ink);
++  font-size: 16px;
++  font-weight: 500;
++  line-height: 1.4;
 +  text-wrap: balance;
 +}
 +
++.vsb .vsb__worth {
++  margin-top: 2px;
++  color: var(--vsb-muted);
++  font-size: 14px;
++  line-height: 1.4;
++}
++
 +/* ---------- stage ---------- */
-+
-+.vsb__pin {
-+  position: sticky;
-+  top: var(--vsb-top, 0px);
-+  z-index: 3;
-+}
-+
-+/* soft lower edge for the rows that slide under the pinned stage; no higher
-+   than the space above the first row, so nothing is dimmed at rest */
-+.vsb__pin::after {
-+  content: "";
-+  position: absolute;
-+  inset: 100% 0 auto;
-+  height: 6px;
-+  background: linear-gradient(var(--vsb-bg), transparent);
-+  pointer-events: none;
-+}
 +
 +.vsb__stage {
 +  position: relative;
@@ -405,6 +426,7 @@ index 0000000..83a5a1a
 +  z-index: 2;
 +}
 +
++.vsb__step--chain { --rail-top: 11px; } /* keeps the tick off the free label above it */
 +.vsb__step { padding-top: 6px; }
 +.vsb__step + .vsb__step { padding-top: 10px; }
 +
@@ -441,7 +463,39 @@ index 0000000..83a5a1a
 +}
 +.vsb__dot::before { content: "·"; margin: 0 0.45em; opacity: 0.6; }
 +.vsb__dot:empty { display: none; }
-+.vsb__stepnote em { color: var(--vsb-ink); font-style: normal; font-weight: 600; }
++.vsb .vsb__step--chain .vsb__stepnote { display: flex; flex-wrap: wrap; align-items: center; margin-top: 3px; }
++
++.vsb__deal { display: inline-flex; align-items: center; gap: 7px; margin-right: 8px; }
++.vsb__deal s {
++  color: var(--vsb-ink);
++  font-size: 14px;
++  font-weight: 500;
++  font-variant-numeric: tabular-nums;
++  text-decoration-thickness: 1.5px;
++}
++.vsb__deal em {
++  position: relative;
++  padding: 0 9px;
++  border-radius: 999px;
++  background: var(--vsb-free);
++  color: #03170b;
++  font-size: 13px;
++  font-style: normal;
++  font-weight: 700;
++  line-height: 20px;
++  letter-spacing: 0.06em;
++  text-transform: uppercase;
++}
++/* its glow breathes: a layer of its own, so only the opacity moves */
++.vsb__deal em::before {
++  content: "";
++  position: absolute;
++  z-index: -1;
++  inset: 0;
++  border-radius: inherit;
++  box-shadow: 0 0 6px var(--vsb-free), 0 0 18px color-mix(in srgb, var(--vsb-free) 75%, transparent);
++  opacity: 0.75;
++}
 +
 +/* metal switch */
 +.vsb__metal {
@@ -742,7 +796,7 @@ index 0000000..83a5a1a
 +
 +/* the cart charged both chains: prices stay, the promise goes */
 +.vsb.is-plain [data-vsb-offer] { display: none; }
-+.vsb.is-plain .vsb__stepnote s { text-decoration: none; }
++.vsb.is-plain .vsb__deal s { color: inherit; font-size: inherit; font-weight: inherit; text-decoration: none; }
 +.vsb__sub:empty { display: none; }
 +
 +.vsb .vsb__bundle {
@@ -838,6 +892,11 @@ index 0000000..83a5a1a
 +  20% { opacity: 0.85; }
 +}
 +
++@keyframes vsb-glitter {
++  0%, 26%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(0.2) rotate(0deg); }
++  12% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(40deg); }
++}
++
 +@keyframes vsb-sheen {
 +  0%, 84% { opacity: 0; transform: translateX(-120%) skewX(-16deg); }
 +  87% { opacity: 0.75; }
@@ -852,7 +911,11 @@ index 0000000..83a5a1a
 +  100% { opacity: 0; transform: rotate(140deg); }
 +}
 +
++@keyframes vsb-breathe { 50% { opacity: 1; } }
++
 +@media (prefers-reduced-motion: no-preference) {
++  .vsb.is-live .vsb__deal em::before { animation: vsb-breathe 2.6s ease-in-out infinite; }
++  .vsb__promo.is-seen i { animation: vsb-glitter 5.4s ease-in-out calc(var(--n) * 0.9s) infinite; }
 +  .vsb__step--pendant .vsb__radio:checked + .vsb__thumb--photo::before { animation: vsb-glint 0.95s cubic-bezier(0.3, 0, 0.25, 1); }
 +  .vsb.is-live .vsb__sheen i:first-child { animation: vsb-sheen 9s cubic-bezier(0.4, 0, 0.3, 1) infinite; }
 +  .vsb.is-live .vsb__layer--pendant .vsb__sheen i:first-child { animation-delay: 0.35s; }
@@ -936,25 +999,18 @@ index 0000000..83a5a1a
 +/* ---------- phones ---------- */
 +
 +@media (max-width: 767px) {
-+  .vsb .vsb__eyebrow { font-size: 10px; margin-bottom: 6px; }
-+  .vsb .vsb__heading { font-size: clamp(32px, 9.2vw, 40px); }
-+  .vsb .vsb__sub { margin-top: 6px; font-size: 13px; }
-+  .vsb__head { padding-bottom: 6px; }
++  .vsb__head { padding-bottom: 14px; }
 +}
 +
-+/* Keyboard focus never lands behind the pinned bust or the price bar. Only the
-+   keyboard gets this room: with a finger it would move the page on every tap. */
-+.vsb .vsb__radio:focus-visible { scroll-margin: calc(var(--stage-h) + 24px) 0 84px; }
-+.vsb__cta:focus-visible { scroll-margin: calc(var(--stage-h) + 64px) 0 96px; }
++/* Keyboard focus never lands behind the price bar. Only the keyboard gets this
++   room: with a finger it would move the page on every tap. */
++.vsb .vsb__radio:focus-visible,
++.vsb__cta:focus-visible { scroll-margin: 16px 0 84px; }
 +
-+/* zoomed in so far that bust and bar would fill the window: nothing is pinned */
++/* zoomed in so far that the bar would fill the window: it moves along */
 +@media (max-width: 639px) and (max-height: 440px) {
-+  .vsb__pin,
 +  .vsb__bar { position: static; }
-+  .vsb__pin::after,
 +  .vsb__bar::before { display: none; }
-+  .vsb .vsb__radio:focus-visible,
-+  .vsb__cta:focus-visible { scroll-margin: 16px 0; }
 +}
 +
 +/* the chosen name is already on the bust and under its picture */
@@ -971,7 +1027,7 @@ index 0000000..83a5a1a
 +
 +/* a very short window (iPhone SE, or a browser inside an app): the bust gives
 +   way a little, so the second row stays in view above the price bar */
-+@media (max-width: 639px) and (min-height: 441px) and (max-height: 600px) {
++@media (max-width: 639px) and (min-height: 441px) and (max-height: 640px) {
 +  .vsb { --stage-min: 256px; }
 +  .vsb .vsb__call--chain { left: var(--vsb-pad); }
 +  .vsb .vsb__call--pendant { right: var(--vsb-pad); }
@@ -979,10 +1035,13 @@ index 0000000..83a5a1a
 +}
 +
 +/* narrow column: title and metal switch stay next to each other */
-+@media (max-width: 359px), (min-width: 640px) and (max-width: 779px) and (max-height: 540px) {
++@media (max-width: 389px), (min-width: 640px) and (max-width: 779px) and (max-height: 540px) {
 +  .vsb .vsb__steptitle { font-size: 14px; letter-spacing: -0.01em; }
 +  .vsb .vsb__stepnote { font-size: 11.5px; letter-spacing: -0.01em; }
 +  .vsb__stephead { gap: 8px; }
++  .vsb__deal { gap: 5px; margin-right: 6px; }
++  .vsb__deal s { font-size: 13px; }
++  .vsb__deal em { padding: 0 7px; font-size: 12px; line-height: 19px; }
 +  .vsb__metalname { gap: 5px; padding: 0 8px 0 6px; font-size: 11.5px; }
 +}
 +
@@ -1017,8 +1076,7 @@ index 0000000..83a5a1a
 +    padding-right: 16px;
 +  }
 +
-+  .vsb__pin { grid-area: 1 / 1 / 3 / 2; align-self: start; }
-+  .vsb__pin::after { display: none; }
++  .vsb__stage { grid-area: 1 / 1 / 3 / 2; align-self: start; }
 +  .vsb__shade {
 +    background:
 +      linear-gradient(var(--vsb-bg) 0, transparent 16%),
@@ -1026,17 +1084,17 @@ index 0000000..83a5a1a
 +      linear-gradient(270deg, var(--vsb-bg) 0, transparent 16%);
 +  }
 +
-+  .vsb__head { grid-area: 1 / 2; margin: 0; padding: 12px 0 4px; text-align: left; }
++  .vsb__head { grid-area: 1 / 2; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; margin: 0; padding: 12px 0 4px; text-align: left; }
 +  .vsb__head::before { inset: 0 -16px; } /* never wider than the page */
++  .vsb__promo { grid-area: 1 / 2; width: 132px; margin: 0; }
 +  .vsb .vsb__eyebrow,
-+  .vsb .vsb__sub { display: none; } /* the rows say it too, and need the room */
++  .vsb .vsb__sub,
++  .vsb .vsb__worth { display: none; } /* the rows say it too, and need the room */
 +  .vsb .vsb__heading { font-size: 34px; }
 +  .vsb__controls { grid-area: 2 / 2; min-width: 0; }
 +  .vsb__stephead { width: auto; }
 +  .vsb__rail { justify-content: flex-start; margin-inline: -8px; padding-inline: 8px; scroll-padding-inline: 8px; }
 +  .vsb__bar { margin-inline: -8px; padding-inline: 8px; }
-+  .vsb .vsb__radio:focus-visible,
-+  .vsb__cta:focus-visible { scroll-margin: 16px 0 84px; }
 +  .vsb .vsb__trust { justify-content: flex-start; }
 +  .vsb .vsb__call { inset-inline-start: auto; }
 +  .vsb .vsb__call--chain { left: max(24px, calc(50% - var(--cw) * 0.5)); }
@@ -1063,6 +1121,7 @@ index 0000000..83a5a1a
 +    --bleed: max(24px, calc((100vw - 1280px) / 2));
 +    --rail-top: 16px;
 +  }
++  .vsb__step--chain { --rail-top: 16px; }
 +
 +  .vsb__layout {
 +    grid-template-columns: minmax(0, 1.16fr) minmax(420px, 1fr);
@@ -1073,12 +1132,18 @@ index 0000000..83a5a1a
 +    padding-right: 0;
 +  }
 +
-+  .vsb__pin { grid-area: 1 / 1 / 4 / 2; margin-left: calc(var(--bleed) * -1); }
++  .vsb__stage { grid-area: 1 / 1 / 4 / 2; margin-left: calc(var(--bleed) * -1); }
 +
-+  .vsb__head { align-self: end; padding: var(--vsb-pt, 64px) 0 12px; }
++  .vsb__head { display: block; align-self: end; padding: 28px 0 8px; }
++  .vsb__head::before {
++    inset: 0 0 0 -80px;
++    background: radial-gradient(290px 164px at 235px 164px, rgba(150, 10, 38, 0.42), rgba(95, 4, 24, 0.2) 55%, transparent);
++  }
++  .vsb__promo { width: min(330px, 100%); margin: 0 0 2px -10px; }
 +  .vsb .vsb__eyebrow { display: block; margin-bottom: 10px; font-size: 12px; }
 +  .vsb .vsb__heading { font-size: clamp(48px, 4.9vw, 72px); }
-+  .vsb .vsb__sub { display: block; margin-top: 12px; font-size: 15px; }
++  .vsb .vsb__sub,
++  .vsb .vsb__worth { display: block; }
 +
 +  .vsb .vsb__call { font-size: 13px; line-height: 17px; }
 +  .vsb__call span { font-size: 12px; }
@@ -1103,6 +1168,18 @@ index 0000000..83a5a1a
 +  .vsb .vsb__trust { padding-top: 12px; }
 +}
 +
++/* a low window: the sign stands beside the title, so both rows and the button fit under it */
++@media (min-width: 990px) and (max-height: 859px) {
++  .vsb__head { display: grid; align-items: start; column-gap: 20px; padding-top: 24px; }
++  .vsb__head::before {
++    inset: -16px -24px -24px auto;
++    width: 320px;
++    background: radial-gradient(closest-side, rgba(150, 10, 38, 0.42), rgba(95, 4, 24, 0.2) 55%, transparent);
++  }
++  .vsb__promo { grid-area: 1 / 2 / 4 / 3; align-self: center; width: 200px; margin: 0; }
++  .vsb .vsb__heading { font-size: clamp(40px, 3.9vw, 56px); }
++}
++
 +@media (min-width: 1200px) {
 +  .vsb {
 +    --vsb-tile: calc((var(--col) - 70px) / 5.5);
@@ -1125,10 +1202,10 @@ index 0000000..83a5a1a
 +}
 diff --git a/assets/veyr-stack-builder.js b/assets/veyr-stack-builder.js
 new file mode 100644
-index 0000000..4fb2366
+index 0000000..a1f8468
 --- /dev/null
 +++ b/assets/veyr-stack-builder.js
-@@ -0,0 +1,1050 @@
+@@ -0,0 +1,1087 @@
 +import { CartAddEvent, CartErrorEvent, ThemeEvents } from '@theme/events';
 +import { formatMoney } from '@theme/money-formatting';
 +
@@ -2091,6 +2168,25 @@ index 0000000..4fb2366
 +    );
 +    live.observe(this.querySelector('[data-vsb-stage]'));
 +
++    const promo = this.querySelector('[data-vsb-promo]');
++    if (promo) {
++      let waiting = !reducedMotion.matches;
++      const sign = new IntersectionObserver(
++        (entries) => {
++          const seen = entries.at(-1).isIntersecting;
++          promo.classList.toggle('is-seen', seen);
++          if (!waiting) return;
++          promo.classList.add('is-dark'); /* the neon goes on when someone is there to see it */
++          if (!seen) return;
++          waiting = false;
++          this.#lightUp(promo);
++        },
++        { threshold: 0.6 }
++      );
++      sign.observe(promo);
++      this.#observers.push(sign);
++    }
++
 +    /* A row of another width, on a phone that is turned, brings its chosen piece back into view. */
 +    const widths = new WeakMap();
 +    const sizes = new ResizeObserver((entries) => {
@@ -2104,6 +2200,27 @@ index 0000000..4fb2366
 +    });
 +    this.querySelectorAll('[data-vsb-rail]').forEach((rail) => sizes.observe(rail));
 +    this.#observers.push(live, sizes);
++  }
++
++  /** Neon that starts: two false flashes, then it stays on. */
++  async #lightUp(promo) {
++    const neon = promo.querySelector('.vsb__neon');
++    await loaded(neon);
++    promo.classList.remove('is-dark');
++    neon.animate(
++      [
++        { opacity: 0, offset: 0 },
++        { opacity: 0, offset: 0.22 },
++        { opacity: 0.9, offset: 0.25 },
++        { opacity: 0.1, offset: 0.32 },
++        { opacity: 0.15, offset: 0.46 },
++        { opacity: 1, offset: 0.49 },
++        { opacity: 0.35, offset: 0.57 },
++        { opacity: 1, offset: 0.66 },
++        { opacity: 1, offset: 1 },
++      ],
++      { duration: 1300 }
++    );
 +  }
 +
 +  /**
@@ -2167,9 +2284,6 @@ index 0000000..4fb2366
 +  }
 +
 +  #onResize = () => {
-+    /* A sticky header, if the theme ever gets one, pushes the stage down. */
-+    const header = document.querySelector('header-component[sticky]');
-+    this.style.setProperty('--vsb-top', header ? 'var(--header-height, 0px)' : '0px');
 +    /* Turned there and back within one frame, the rows never report another width. */
 +    for (const kind of KINDS) {
 +      const { clientWidth } = this.#step(kind).querySelector('[data-vsb-rail]');
@@ -2181,10 +2295,10 @@ index 0000000..4fb2366
 +if (!customElements.get('veyr-stack-builder')) customElements.define('veyr-stack-builder', VeyrStackBuilder);
 diff --git a/sections/veyr-stack-builder.liquid b/sections/veyr-stack-builder.liquid
 new file mode 100644
-index 0000000..7de53e2
+index 0000000..8561e37
 --- /dev/null
 +++ b/sections/veyr-stack-builder.liquid
-@@ -0,0 +1,684 @@
+@@ -0,0 +1,704 @@
 +{%- comment -%}
 +  VEYR Stack Builder — "Build your stack": one pendant on its box chain plus a
 +  second chain, worn together on one bust. The two pieces and their metals are
@@ -2245,6 +2359,7 @@ index 0000000..7de53e2
 +  assign tiles_chain = ''
 +  assign n_pendant = 0
 +  assign n_chain = 0
++  assign chain_top = 0
 +  assign metals_pendant = ''
 +  assign metals_chain = ''
 +  assign unlisted = ''
@@ -2387,6 +2502,12 @@ index 0000000..7de53e2
 +        assign n_chain = n_chain | plus: 1
 +        assign start_metal = cfg.chain_metal
 +        assign metals_chain = metals_chain | append: own_metals
++        if ok_gold and price_gold > chain_top
++          assign chain_top = price_gold
++        endif
++        if ok_silver and price_silver > chain_top
++          assign chain_top = price_silver
++        endif
 +      endif
 +
 +      comment
@@ -2553,52 +2674,63 @@ index 0000000..7de53e2
 +  >
 +    <div class="vsb__layout">
 +      <header class="vsb__head">
-+        {%- if cfg.eyebrow != blank -%}<p class="vsb__eyebrow">{{ cfg.eyebrow | escape }}</p>{%- endif -%}
++        {%- if offer -%}
++          {%- comment -%} The same sign twice, neon off and neon on. Where a stone glitters: --x and --y. {%- endcomment -%}
++          <div class="vsb__promo" style="--art: 920 / 561" role="img" aria-label="1+1 free" data-vsb-promo data-vsb-offer>
++            <img src="{{ 'veyr-stack-1plus1.webp' | asset_url }}" width="920" height="561" alt="" loading="lazy">
++            <img class="vsb__neon" src="{{ 'veyr-stack-1plus1-neon.webp' | asset_url }}" width="920" height="561" alt="" loading="lazy">
++            <i style="--x: 11.8%; --y: 21.3%; --n: 0"></i><i style="--x: 51.9%; --y: 3.6%; --n: 1"></i><i style="--x: 88.2%; --y: 16.7%; --n: 2"></i><i style="--x: 18.9%; --y: 31.2%; --n: 3"></i><i style="--x: 84.2%; --y: 36.0%; --n: 4"></i><i style="--x: 21.0%; --y: 16.7%; --n: 5"></i>
++          </div>
++        {%- elsif cfg.eyebrow != blank -%}
++          <p class="vsb__eyebrow">{{ cfg.eyebrow | escape }}</p>
++        {%- endif -%}
 +        {%- if cfg.heading != blank -%}<h2 class="vsb__heading">{{ cfg.heading | escape }}</h2>{%- endif -%}
 +        {%- if subheading != blank -%}<p class="vsb__sub"{% if offer %} data-vsb-plain="{{ cfg.subheading_plain | escape }}"{% endif %}>{{ subheading | escape }}</p>{%- endif -%}
++        {%- if offer and cfg.offer_worth != blank -%}
++          {%- assign worth = chain_top | money -%}
++          <p class="vsb__worth" data-vsb-offer>{{ cfg.offer_worth | escape | replace: '%s', worth }}</p>
++        {%- endif -%}
 +      </header>
 +
-+      <div class="vsb__pin">
-+        <div class="vsb__stage" data-vsb-stage>
-+          <div class="vsb__canvas vsb__canvas--bust">
-+            {%- if cfg.bust != blank -%}
-+              {{ cfg.bust | image_url: width: 1500 | image_tag: loading: 'lazy', widths: '480, 720, 960, 1200, 1500', sizes: '(min-width: 990px) 780px, 118vw', alt: '', class: 'vsb__bust', draggable: 'false' }}
-+            {%- endif -%}
-+          </div>
-+          <div class="vsb__shade" aria-hidden="true"></div>
-+
-+          <div
-+            class="vsb__canvas vsb__canvas--wear"
-+            role="img"
-+            aria-label="{{ pendant_name | escape }} and {{ chain_name | escape }} worn together"
-+            data-vsb-canvas
-+          >
-+            <div class="vsb__layer vsb__layer--pendant" data-vsb-layer="pendant" style="--nudge: {{ pendant_nudge | default: 0 }}%">
-+              <div class="vsb__swing" data-vsb-swing>
-+                {{ pendant_image | image_url: width: 1200 | image_tag: loading: 'lazy', widths: '360, 540, 720, 900, 1200', sizes: '(min-width: 990px) 490px, (max-height: 540px) 300px, (min-width: 640px) 520px, 300px', alt: '', class: 'vsb__img is-on', draggable: 'false' }}
-+                <span class="vsb__sheen" data-vsb-sheen><i></i><i></i></span>
-+                <span class="vsb__sparks" data-vsb-sparks></span>
-+              </div>
-+            </div>
-+            <div class="vsb__layer vsb__layer--chain" data-vsb-layer="chain" style="--nudge: {{ chain_nudge | default: 0 }}%">
-+              <div class="vsb__swing" data-vsb-swing>
-+                {{ chain_image | image_url: width: 800 | image_tag: loading: 'lazy', widths: '240, 360, 480, 640, 800', sizes: '(min-width: 990px) 318px, (max-height: 540px) 195px, (min-width: 640px) 340px, 195px', alt: '', class: 'vsb__img is-on', draggable: 'false' }}
-+                <span class="vsb__sheen" data-vsb-sheen><i></i><i></i></span>
-+              </div>
-+            </div>
-+          </div>
-+
-+          <p class="vsb__call vsb__call--chain" data-vsb-call="chain" data-metal="{{ chain_start }}" aria-hidden="true">
-+            <b>{{ chain_name | escape }}</b><i></i><span>{{ chain_start | capitalize }}</span>
-+          </p>
-+          <p class="vsb__call vsb__call--pendant" data-vsb-call="pendant" data-metal="{{ pendant_start }}" aria-hidden="true">
-+            <b>{{ pendant_name | escape }}</b><i></i><span>{{ pendant_start | capitalize }}</span>
-+          </p>
-+
-+          <button class="vsb__shuffle" type="button" data-vsb-shuffle aria-label="Shuffle the stack">
-+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3.2c1.5 0 2.8.7 3.7 1.9l4.2 6.2c.9 1.2 2.2 1.9 3.7 1.9H21M3 17h3.2c1.5 0 2.8-.7 3.7-1.9l.6-.9M21 7h-3.2c-1.5 0-2.8.7-3.7 1.9l-.6.9M18.5 4.5 21 7l-2.5 2.5M18.5 14.5 21 17l-2.5 2.5"/></svg>
-+          </button>
++      <div class="vsb__stage" data-vsb-stage>
++        <div class="vsb__canvas vsb__canvas--bust">
++          {%- if cfg.bust != blank -%}
++            {{ cfg.bust | image_url: width: 1500 | image_tag: loading: 'lazy', widths: '480, 720, 960, 1200, 1500', sizes: '(min-width: 990px) 780px, 118vw', alt: '', class: 'vsb__bust', draggable: 'false' }}
++          {%- endif -%}
 +        </div>
++        <div class="vsb__shade" aria-hidden="true"></div>
++
++        <div
++          class="vsb__canvas vsb__canvas--wear"
++          role="img"
++          aria-label="{{ pendant_name | escape }} and {{ chain_name | escape }} worn together"
++          data-vsb-canvas
++        >
++          <div class="vsb__layer vsb__layer--pendant" data-vsb-layer="pendant" style="--nudge: {{ pendant_nudge | default: 0 }}%">
++            <div class="vsb__swing" data-vsb-swing>
++              {{ pendant_image | image_url: width: 1200 | image_tag: loading: 'lazy', widths: '360, 540, 720, 900, 1200', sizes: '(min-width: 990px) 490px, (max-height: 540px) 300px, (min-width: 640px) 520px, 300px', alt: '', class: 'vsb__img is-on', draggable: 'false' }}
++              <span class="vsb__sheen" data-vsb-sheen><i></i><i></i></span>
++              <span class="vsb__sparks" data-vsb-sparks></span>
++            </div>
++          </div>
++          <div class="vsb__layer vsb__layer--chain" data-vsb-layer="chain" style="--nudge: {{ chain_nudge | default: 0 }}%">
++            <div class="vsb__swing" data-vsb-swing>
++              {{ chain_image | image_url: width: 800 | image_tag: loading: 'lazy', widths: '240, 360, 480, 640, 800', sizes: '(min-width: 990px) 318px, (max-height: 540px) 195px, (min-width: 640px) 340px, 195px', alt: '', class: 'vsb__img is-on', draggable: 'false' }}
++              <span class="vsb__sheen" data-vsb-sheen><i></i><i></i></span>
++            </div>
++          </div>
++        </div>
++
++        <p class="vsb__call vsb__call--chain" data-vsb-call="chain" data-metal="{{ chain_start }}" aria-hidden="true">
++          <b>{{ chain_name | escape }}</b><i></i><span>{{ chain_start | capitalize }}</span>
++        </p>
++        <p class="vsb__call vsb__call--pendant" data-vsb-call="pendant" data-metal="{{ pendant_start }}" aria-hidden="true">
++          <b>{{ pendant_name | escape }}</b><i></i><span>{{ pendant_start | capitalize }}</span>
++        </p>
++
++        <button class="vsb__shuffle" type="button" data-vsb-shuffle aria-label="Shuffle the stack">
++          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3.2c1.5 0 2.8.7 3.7 1.9l4.2 6.2c.9 1.2 2.2 1.9 3.7 1.9H21M3 17h3.2c1.5 0 2.8-.7 3.7-1.9l.6-.9M21 7h-3.2c-1.5 0-2.8.7-3.7 1.9l-.6.9M18.5 4.5 21 7l-2.5 2.5M18.5 14.5 21 17l-2.5 2.5"/></svg>
++        </button>
 +      </div>
 +
 +      <div class="vsb__controls">
@@ -2626,14 +2758,15 @@ index 0000000..7de53e2
 +              <div class="vsb__steptext">
 +                <h3 class="vsb__steptitle" id="vsb-{{ kind }}-title-{{ sid }}"{% if offer and kind == 'chain' %} data-vsb-plain="{{ cfg.step_chain_plain | escape }}"{% endif %}>{{ step_title | escape }}</h3>
 +                <p class="vsb__stepnote">
++                  {%- if kind == 'chain' and offer -%}
++                    <span class="vsb__deal"><span class="vsb__sr" data-vsb-offer>Regular price</span><s data-vsb-chain-price>{{ chain_price | money }}</s> <em data-vsb-offer>Free</em></span>
++                  {%- endif %}
 +                  <span data-vsb-name="{{ kind }}">{{ step_name | escape }}</span>
 +                  {%- comment -%} An empty size takes no room; the script fills it per piece. {%- endcomment -%}
 +                  <span class="vsb__dot" data-vsb-size="{{ kind }}">{{ step_size | escape }}</span>
 +                  {%- if kind == 'pendant' -%}
 +                    {%- if cfg.note_pendant != blank -%}<span class="vsb__dot">{{ cfg.note_pendant | escape }}</span>{%- endif -%}
-+                  {%- elsif offer -%}
-+                    <span class="vsb__dot"><span class="vsb__sr" data-vsb-offer>Regular price</span><s data-vsb-chain-price>{{ chain_price | money }}</s> <em data-vsb-offer>Free</em></span>
-+                  {%- else -%}
++                  {%- elsif offer == false -%}
 +                    <span class="vsb__dot" data-vsb-chain-price>{{ chain_price | money }}</span>
 +                  {%- endif -%}
 +                </p>
@@ -2770,9 +2903,10 @@ index 0000000..7de53e2
 +  "max_blocks": 40,
 +  "settings": [
 +    { "type": "header", "content": "Text" },
-+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Mix & match" },
++    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Mix & match", "info": "Only without the offer. With the offer, the 1+1 sign takes its place." },
 +    { "type": "text", "id": "heading", "label": "Heading", "default": "Build your stack." },
-+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "Choose a pendant on its box chain. The second chain is free." },
++    { "type": "text", "id": "subheading", "label": "Subheading", "default": "Buy a pendant, pick a second chain for free." },
++    { "type": "text", "id": "offer_worth", "label": "Line about the value", "default": "That chain is worth up to %s.", "info": "Only with the offer. %s becomes the price of the most expensive second chain in stock. Empty = no line." },
 +    { "type": "text", "id": "step_pendant", "label": "Pendant row title", "default": "Choose your pendant" },
 +    { "type": "text", "id": "note_pendant", "label": "Pendant row note", "default": "Box chain included" },
 +    { "type": "text", "id": "step_chain", "label": "Second chain row title", "default": "Choose your free chain" },
@@ -2869,11 +3003,50 @@ index 0000000..7de53e2
 +  ]
 +}
 +{% endschema %}
+diff --git a/snippets/veyr-trust-strip.liquid b/snippets/veyr-trust-strip.liquid
+index 63901e0..b0fa6e7 100644
+--- a/snippets/veyr-trust-strip.liquid
++++ b/snippets/veyr-trust-strip.liquid
+@@ -66,9 +66,11 @@
+       (rotateY(theta) translateZ(r)): front-facing and sharp beside the globe,
+       turned, compressed and faded towards the edges. The centre of the belt is
+       masked out, so moving text never crosses the globe.
+-    - Icons: the pack's rose-chrome line icons (one shared <defs>, so the second
++    - Icons: the pack's line icons (one shared <defs>, so the second
+       copy of the belt costs no extra gradients). Parcel and return arrow were
+       drawn in the same style for the two commerce items the pack has no icon for.
++    - (23-12) Owner request: the icons glow green, as neon. Same drawings and layers, only
++      other colours: a wide soft green light, a green tube and a near-white core.
+     - Copy is unchanged, item for item. The pack's own labels (316L, hypoallergenic,
+       water resistant, rust-free) are NOT used: they are product claims without
+       evidence (trust gate). The water-drop icon is therefore not used either.
+@@ -108,9 +110,9 @@
+ >
+   <svg class="veyr-strip__defs" width="0" height="0" aria-hidden="true" focusable="false">
+     <defs>
+-      <linearGradient id="vs-chrome{{ icon_uid }}" x1="0" y1="0" x2=".8" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#fff8ef"/><stop offset=".26" stop-color="#c3b4b5"/><stop offset=".47" stop-color="#6e434c"/><stop offset=".63" stop-color="#fce9e1"/><stop offset=".82" stop-color="#ba7882"/><stop offset="1" stop-color="#fff4ed"/></linearGradient>
+-      <linearGradient id="vs-enamel{{ icon_uid }}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3d0710"/><stop offset=".5" stop-color="#8e152b"/><stop offset="1" stop-color="#210209"/></linearGradient>
+-      <filter id="vs-glow{{ icon_uid }}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
++      <linearGradient id="vs-chrome{{ icon_uid }}" x1="0" y1="0" x2=".8" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#f2fff6"/><stop offset=".3" stop-color="#9dffc2"/><stop offset=".52" stop-color="#4dff93"/><stop offset=".72" stop-color="#d6ffe4"/><stop offset="1" stop-color="#7dffae"/></linearGradient>
++      <linearGradient id="vs-enamel{{ icon_uid }}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#12c95a"/><stop offset=".5" stop-color="#1fff7a"/><stop offset="1" stop-color="#0ea84a"/></linearGradient>
++      <filter id="vs-glow{{ icon_uid }}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.4"/></filter>
+       <g id="vs-bolt{{ icon_uid }}" stroke-linecap="round" stroke-linejoin="round"><path d="M36 5 11 36h19l-3 23 26-34H34Z"/></g>
+       <g id="vs-sparkle{{ icon_uid }}" stroke-linecap="round" stroke-linejoin="round"><path d="M28 9c1 14 5 20 19 23-14 3-18 9-19 23-2-14-6-20-20-23 14-3 18-9 20-23Z"/><path d="M47 5c1 7 3 10 10 11-7 1-9 4-10 11-1-7-3-10-10-11 7-1 9-4 10-11ZM48 39c1 5 3 7 8 8-5 1-7 3-8 8-1-5-3-7-8-8 5-1 7-3 8-8Z"/></g>
+       <g id="vs-infinity{{ icon_uid }}" stroke-linecap="round" stroke-linejoin="round"><path d="M32 32C25 23 21 19 15 19a13 13 0 1 0 0 26c6 0 10-4 17-13s11-13 17-13a13 13 0 1 1 0 26c-6 0-10-4-17-13Z"/></g>
+@@ -130,7 +132,7 @@
+           {%- assign k = forloop.index0 -%}
+           {%- assign slot = copy | times: 7 | plus: k -%}
+           <div class="veyr-strip__item"{% if copy == 0 %} role="listitem"{% else %} aria-hidden="true"{% endif %} style="--i: {{ slot }};">
+-            <span class="veyr-strip__icon" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false"><g fill="none"><use href="#vs-{{ icon }}{{ icon_uid }}" stroke="#f82c51" stroke-width="6" opacity=".5" filter="url(#vs-glow{{ icon_uid }})"/><use href="#vs-{{ icon }}{{ icon_uid }}" stroke="#22030b" stroke-width="5.8"/><use href="#vs-{{ icon }}{{ icon_uid }}" stroke="url(#vs-enamel{{ icon_uid }})" stroke-width="4.6"/><use href="#vs-{{ icon }}{{ icon_uid }}" stroke="url(#vs-chrome{{ icon_uid }})" stroke-width="2.6"/><use href="#vs-{{ icon }}{{ icon_uid }}" stroke="#fff2e9" stroke-width=".55" opacity=".55" transform="translate(-.35,-.55)"/></g></svg></span>
++            <span class="veyr-strip__icon" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false"><g fill="none"><use href="#vs-{{ icon }}{{ icon_uid }}" stroke="#1fff7a" stroke-width="8" opacity=".85" filter="url(#vs-glow{{ icon_uid }})"/><use href="#vs-{{ icon }}{{ icon_uid }}" stroke="#022b12" stroke-width="5.8"/><use href="#vs-{{ icon }}{{ icon_uid }}" stroke="url(#vs-enamel{{ icon_uid }})" stroke-width="4.6"/><use href="#vs-{{ icon }}{{ icon_uid }}" stroke="url(#vs-chrome{{ icon_uid }})" stroke-width="2.6"/><use href="#vs-{{ icon }}{{ icon_uid }}" stroke="#ffffff" stroke-width=".7" opacity=".8" transform="translate(-.35,-.55)"/></g></svg></span>
+             <span class="veyr-strip__copy"><strong>{{ usp_titles[k] }}</strong><small>{{ usp_subs[k] }}</small></span>
+           </div>
+         {%- endfor -%}
 diff --git a/templates/index.json b/templates/index.json
-index aa167ea..05e554a 100644
+index aa167ea..463d532 100644
 --- a/templates/index.json
 +++ b/templates/index.json
-@@ -634,6 +634,246 @@
+@@ -634,6 +634,247 @@
          "mist": false
        }
      },
@@ -3095,7 +3268,8 @@ index aa167ea..05e554a 100644
 +      "settings": {
 +        "eyebrow": "Mix & match",
 +        "heading": "Build your stack.",
-+        "subheading": "Choose a pendant on its box chain. The second chain is free.",
++        "subheading": "Buy a pendant, pick a second chain for free.",
++        "offer_worth": "That chain is worth up to %s.",
 +        "step_pendant": "Choose your pendant",
 +        "note_pendant": "Box chain included",
 +        "step_chain": "Choose your free chain",
@@ -3120,7 +3294,7 @@ index aa167ea..05e554a 100644
      "veyr_categories": {
        "type": "veyr-category-bento",
        "blocks": {
-@@ -819,6 +1059,7 @@
+@@ -819,6 +1060,7 @@
      "veyr_aurelis_3d",
      "veyr_aurelis_ravine",
      "veyr_category_rail",
