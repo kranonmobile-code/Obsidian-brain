@@ -2181,10 +2181,10 @@ index 0000000..4fb2366
 +if (!customElements.get('veyr-stack-builder')) customElements.define('veyr-stack-builder', VeyrStackBuilder);
 diff --git a/sections/veyr-stack-builder.liquid b/sections/veyr-stack-builder.liquid
 new file mode 100644
-index 0000000..07699da
+index 0000000..7de53e2
 --- /dev/null
 +++ b/sections/veyr-stack-builder.liquid
-@@ -0,0 +1,661 @@
+@@ -0,0 +1,684 @@
 +{%- comment -%}
 +  VEYR Stack Builder — "Build your stack": one pendant on its box chain plus a
 +  second chain, worn together on one bust. The two pieces and their metals are
@@ -2222,6 +2222,14 @@ index 0000000..07699da
 +  assign cfg = section.settings
 +  assign sid = section.id
 +  assign metals = 'gold,silver' | split: ','
++
++  comment
++    Shopify hands over variant names in the language of the page (18K goud,
++    Zilver). These words find the metal in every language of the store: English,
++    Dutch, German, French, Spanish, Italian. A space around a word: whole word only.
++  endcomment
++  assign words_gold = 'gold;goud;verguld;doré;dorad;dorat; oro ; or ' | split: ';'
++  assign words_silver = 'silver;zilver;silber;argent;plata;platead' | split: ';'
 +
 +  assign published = true
 +  if theme.role == 'unpublished' or theme.role == 'development'
@@ -2265,27 +2273,42 @@ index 0000000..07699da
 +
 +      comment
 +        One variant per metal; "Variant option" narrows it down (e.g. 5 mm).
-+        Capitals and spaces make no difference.
++        Capitals, spaces and a decimal comma make no difference.
 +      endcomment
 +      assign v_gold = nil
 +      assign v_silver = nil
-+      assign wanted = b.option_match | downcase | remove: ' ' | prepend: '|' | append: '|'
++      assign wanted = b.option_match | downcase | remove: ' ' | replace: ',', '.' | prepend: '|' | append: '|'
 +      if p != blank
 +        for v in p.variants
 +          if wanted != '||'
-+            assign options = v.options | join: '|' | downcase | remove: ' ' | prepend: '|' | append: '|'
++            assign options = v.options | join: '|' | downcase | remove: ' ' | replace: ',', '.' | prepend: '|' | append: '|'
 +            unless options contains wanted
 +              continue
 +            endunless
 +          endif
-+          assign words = v.title | downcase
-+          if words contains 'gold'
++          assign words = v.title | downcase | replace: '-', ' ' | prepend: ' ' | append: ' '
++          assign metal_found = ''
++          for word in words_gold
++            if words contains word
++              assign metal_found = 'gold'
++              break
++            endif
++          endfor
++          if metal_found == ''
++            for word in words_silver
++              if words contains word
++                assign metal_found = 'silver'
++                break
++              endif
++            endfor
++          endif
++          if metal_found == 'gold'
 +            if v_gold == nil
 +              assign v_gold = v
 +            elsif v_gold.available == false and v.available
 +              assign v_gold = v
 +            endif
-+          elsif words contains 'silver'
++          elsif metal_found == 'silver'
 +            if v_silver == nil
 +              assign v_silver = v
 +            elsif v_silver.available == false and v.available
@@ -2377,7 +2400,7 @@ index 0000000..07699da
 +        assign v = v_silver
 +      endif
 +      for option in v.options
-+        assign word = option | downcase
++        assign word = option | downcase | replace: ',', '.'
 +        assign unit = word | slice: -2, 2
 +        if unit == 'mm'
 +          assign thick = word
@@ -2386,7 +2409,7 @@ index 0000000..07699da
 +        endif
 +      endfor
 +      if thick == ''
-+        assign word = p.title | downcase | split: ' - ' | last
++        assign word = p.title | downcase | split: ' - ' | last | replace: ',', '.'
 +        assign unit = word | slice: -2, 2
 +        if unit == 'mm'
 +          assign thick = word

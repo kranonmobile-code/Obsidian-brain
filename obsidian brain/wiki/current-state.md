@@ -7,11 +7,11 @@ knowledge_id: core-current-state
 type: current-state
 status: current
 confidence: confirmed
-updated: 2026-12-22
-verified_at: 2026-12-22T23:07:00+01:00
+updated: 2026-12-23
+verified_at: 2026-12-23T01:10:00+01:00
 verified_scopes:
   git_remote: 2026-08-24T08:40:47+02:00
-  target_theme: 2026-12-22T22:07:00Z
+  target_theme: 2026-12-23T00:10:00Z
   installed_apps: 2026-08-22
   shopify_admin: 2026-12-22T13:08:00Z
   public_storefront: 2026-08-24
@@ -74,8 +74,8 @@ authority_for:
 | Feit | Gemeten conclusie | Status |
 |---|---|---|
 | Actuele werkdraft | **`213012382030` “Kopie van Kopie van VEYR main draft”** · `UNPUBLISHED` · aangemaakt 2026-12-19 20:33:29Z · `processing: false` | `in-draft` |
-| Gewijzigd op 22-12 (Serhats opdracht) | Nieuwe homepagesectie **Build your stack.** direct na “Find your signature.”: `sections/veyr-stack-builder.liquid` (`5ce6e7ed…`), `assets/veyr-stack-builder.css` (`1a657f0d…`), `assets/veyr-stack-builder.js` (`50a5af2a…`) en één invoeging in `templates/index.json`. Sinds 22:03Z met Serhats eigen keuzefoto's. Volledige themevergelijking om 22:07Z: 519 → 522 bestanden; buiten de sectie verschillen alleen `assets/base.css` en `blocks/_blog-post-card.liquid`, dezelfde dag aangepast in Serhats aparte snelheidssessie. Ontwerp en bediening: [[veyr-store]] | `in-draft` |
-| Open bewijs | Serhats beoordeling op een echte telefoon; de vier launchvoorwaarden in [[hot]]; expliciete publicatiekeuze; na publicatie een schone live controle | open |
+| Gewijzigd op 22-12 en 23-12 (Serhats opdracht) | Nieuwe homepagesectie **Build your stack.** direct na “Find your signature.”: `sections/veyr-stack-builder.liquid` (`b3ccbda7…`), `assets/veyr-stack-builder.css` (`1a657f0d…`), `assets/veyr-stack-builder.js` (`50a5af2a…`) en één invoeging in `templates/index.json`. Met Serhats eigen keuzefoto's; sinds 23-12 00:10Z ook volledig op vertaalde pagina's (`/nl`). Themevergelijking 22-12 22:07Z: 519 → 522 bestanden; buiten de sectie verschillen alleen `assets/base.css` en `blocks/_blog-post-card.liquid`, uit Serhats aparte snelheidssessie. Ontwerp en bediening: [[veyr-store]] | `in-draft` |
+| Open bewijs | Serhats herbeoordeling op zijn telefoon na de taalfix van 23-12; de vier launchvoorwaarden in [[hot]]; expliciete publicatiekeuze; na publicatie een schone live controle | open |
 
 Bron: `assets/visuals/veyr-stack-builder/theme/patches/2026-12-22-draft-213012382030.patch`. MAIN is in deze sessie niet aangeraakt en er is niets gepubliceerd.
 

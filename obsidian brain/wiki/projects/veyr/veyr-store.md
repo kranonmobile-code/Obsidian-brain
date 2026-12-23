@@ -4,7 +4,7 @@ project_id: serhat-second-brain
 knowledge_id: veyr-store
 type: project-note
 status: active
-updated: 2026-12-22
+updated: 2026-12-23
 owner: Serhat
 fact_carrier: false
 lookup: true
@@ -68,7 +68,8 @@ Op Serhats opdracht van 22-12 staat direct onder “Find your signature.” een 
 - **Rekenregels van de korting** (22-12 nagerekend op proefwagens en in een simulatie; nog niet gemeten met de korting actief): elke pendant uit de sectie maakt automatisch één basisketting gratis, zonder code, einddatum of maximum per bestelling. Eén stack kost de prijs van de pendant (€32,99–39,99) en blijft onder de €60 van de automatische 10%; twee stacks krijgen die 10% er wel bovenop, samen 40–52% korting. Ligt er al een andere basisketting in de wagen, dan maakt Shopify vermoedelijk de goedkoopste gratis (verschil hooguit €8,10). “Bar Pendant Chain – 58 CM”, Rope en Wheat zitten niet in de korting.
 - **Bijvangst, bestaande fout in het theme:** de winkelwagenbalk (`snippets/veyr-cart-conversion-stack.liquid`, regel 17 en 25, live en draft gelijk) vergelijkt met `cart.total_price`, dus ná korting. Bij €60,00–66,65 aan producten vraagt hij daardoor nog een bijbestelling voor de 10% die al is toegepast. Vergelijken met `cart.items_subtotal_price` lost het op; niet gewijzigd, want buiten de opdracht.
 - **Eerste tik (bekende grens):** in een pas geopende browser maakt de grafische kaart de effecten één keer klaar. Zonder opslag van eerder werk hapert de allereerste tik daardoor op een pc 0,7–1,4 s, met en zonder de nieuwe foto's. De eerste pendant-tik duurt met de nieuwe afwerking iets langer dan ervoor (ongeveer 0,25 tegen 0,13 s); vanaf de derde tik 0,01–0,04 s. Glans en kussenlijn zijn daarom getekende beeldjes: een verloop onder een masker kwam op ongeveer 0,5 s uit. Niet gemeten op een echte telefoon.
-- **Open:** een echte telefoon en de launchvoorwaarden in [[hot]].
+- **Talen, en een les voor elke volgende sectie (23-12):** Shopify geeft kleur- en maatnamen in de taal van de pagina (“Zilver”, “18K goud”). De sectie zocht eerst alleen naar “gold” en “silver”; op `/nl` vielen daardoor Curb 1.8 mm, Curb 5 mm, Round Box en Paperclip weg en zag Serhat op zijn telefoon maar twee basiskettingen. Nu herkent ze de metalen in de zes talen van de winkel (Engels, Nederlands, Duits, Frans, Spaans, Italiaans) en leest ze ook “1,8 mm” met een komma. Een nieuwe taal vraagt haar woorden voor goud en zilver in `words_gold` en `words_silver` bovenaan de sectie. Test een sectie dus altijd ook op `/nl`, niet alleen in het Engels. Op 23-12 gaf de live site op `/nl` en `/fr` nog een 404, dus dit speelde alleen in de voorvertoning.
+- **Open:** Serhats herbeoordeling op zijn telefoon en de launchvoorwaarden in [[hot]].
 
 ## Productovergang + TAP ME-beam — nieuwste draft 22-08 (`in-draft`)
 
