@@ -4,7 +4,7 @@ project_id: serhat-second-brain
 knowledge_id: core-decisions
 type: decision-log
 status: current
-updated: 2026-08-24
+updated: 2026-12-23
 owner: Serhat
 fact_carrier: false
 lookup: true
@@ -79,6 +79,8 @@ lookup: true
 | Hero voor publicatie | `2026-08-07 — geen fantasiedieren` en `2026-08-09 — hero met Serhats foto` staan naast de Zaevr-tijgerloop die Serhat op 19-08 zelf liet maken én in zijn opdracht op het draftthema liet zetten (`202048012622`, preview geverifieerd) | De nieuwe 15s-introbeslissing doorbreekt “geen fantasiedieren” alleen voor de intro en kiest dus nog steeds geen homepagehero. Serhat kiest de publicatiehero expliciet; tot dan niet publiceren → [[open-questions]] |
 | 2026-08-24 | **De breingezondheidspoort wordt platformonafhankelijk: `tools/brain-check.py` is de enige implementatie, `tools/brain-check.ps1` nog slechts een wrapper, de SessionStart-hook is Python en CI draait op `ubuntu-latest`** | De PowerShell-meting hardcodeerde Windows-padscheidingstekens in de drie R1-routepaden, waardoor `route_ok` buiten Windows altijd `false` werd en `brain-preflight` daar nooit kon slagen. Gevolg: de poort gold feitelijk alleen op Serhats eigen machine, webbeurten van Claude Code startten zonder vaultcontext en zonder meting, en CI moest op een dubbel getarifeerde runner. Geverifieerd: schone CI-checkout op ubuntu-latest geeft 40/40 routertests, 59 levende notities, `route_ok`, 438 privacy-geaudite blobs in 5 s (run 32705169115). Reikwijdtecorrectie: de filters `*\archief\*` en `*\.obsidian\*` waren latent, niet actief → [[brein-architectuur]]. |
 | 2026-08-25 | **De Git-werkregels verhuizen naar `AGENTS.md` en worden mechanisch afgedwongen** — `main` neemt wijzigingen uitsluitend via een pull request, `tools/brain-preflight.py` weigert op de default branch, en het contract verbiedt expliciet destructieve opruimcommando's | Een agent las de regel in [[hot]] en pushte op 25-08 alsnog rechtstreeks naar `main`. De regel stond nergens in het contract dat Codex, OpenCode en andere agents lezen: `AGENTS.md` had nul verwijzingen naar branch, PR, push of preflight. Een regel die alleen in een vluchtige plannotitie staat en nergens wordt afgedwongen, is geen poort. Rationale blijft bij [[github-ai-samenwerking]]; de bindende formulering staat nu in het contract. Geverifieerd in drie toestanden: staged wijziging op `main` faalt, ongepushte commit op `main` faalt, schone `main` zoals CI hem uitcheckt slaagt. |
+| 2026-12-22 | **1+1 Mix & Match: bij een pendant met Box Chain krijgt de klant een tweede basisketting naar keuze gratis**, gepresenteerd als “Build your stack.” direct onder “Find your signature.” | Serhats opdracht van 22-12. Op zijn akkoord van 22-12 (“Korting klaarzetten”) staat de korting ingepland in Shopify, niet actief → [[current-state]]; de pendants staan nog niet op de webshop; de sectie toont de belofte op een gepubliceerd theme daarom pas na een bewuste schakelaar. Status `in-draft` → [[veyr-store]] · [[hot]] |
+| 2026-12-23 | **De 1+1-actie start: alle kettingen actief en op de webshop, voorraad 9999 per variant, en de korting “Free chain with your pendant” loopt** | Serhats opdracht van 23-12 (“Zorg dat alle kettingen actief zijn … voorraad hebben van 9999 … voeg die kortingen toe van 1+1”). Uitgevoerd en teruggelezen → [[current-state]]. De korting en de pendants werken daardoor ook al in de huidige live winkel. De voorraad is zijn instelling, geen gemeten leveranciersvoorraad. **Publiceren van de draft doet Serhat zelf.** |
 
 ## Verplaatste open punten
 
