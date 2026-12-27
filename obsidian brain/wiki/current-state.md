@@ -8,7 +8,7 @@ type: current-state
 status: current
 confidence: confirmed
 updated: 2026-12-27
-verified_at: 2026-12-27T16:30:00+01:00
+verified_at: 2026-12-27T16:22:00+01:00
 verified_scopes:
   git_remote: 2026-08-24T08:40:47+02:00
   target_theme: 2026-12-27T12:55:00Z
