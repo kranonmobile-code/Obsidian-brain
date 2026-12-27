@@ -1,0 +1,1114 @@
+diff --git a/d61-0/assets/veyr-polish.css b/r61-gezet1/assets/veyr-polish.css
+index ff418d6..3659584 100644
+--- a/d61-0/assets/veyr-polish.css
++++ b/r61-gezet1/assets/veyr-polish.css
+@@ -883,15 +883,17 @@ main[data-template^="cart"] .veyr-cart-rewards__marker.is-unlocked {
+   box-shadow: 0 0 0 3px rgba(5, 5, 5, 0.86), 0 0 18px rgba(73, 255, 132, 0.32);
+ }
+ 
+-main[data-template^="cart"] .veyr-cart-rewards__marker--shipping {
+-  left: var(--veyr-cart-shipping-marker);
++/* The first half of the bar runs to the 10%, the second half to free shipping. */
++main[data-template^="cart"] .veyr-cart-rewards__marker--extra {
++  left: 50%;
+ }
+ 
+-main[data-template^="cart"] .veyr-cart-rewards__marker--extra {
++main[data-template^="cart"] .veyr-cart-rewards__marker--shipping {
+   left: 100%;
+ }
+ 
+ main[data-template^="cart"] .veyr-cart-rewards__milestones {
++  position: relative;
+   display: flex;
+   justify-content: space-between;
+   gap: 12px;
+@@ -908,7 +910,18 @@ main[data-template^="cart"] .veyr-cart-rewards__milestones span {
+   gap: 2px;
+ }
+ 
++/* Each label under its own marker: the 10% in the middle, free shipping at the end. */
++main[data-template^="cart"] .veyr-cart-rewards__milestones span:first-child {
++  position: absolute;
++  left: 50%;
++  transform: translateX(-50%);
++  text-align: center;
++  align-items: center;
++}
++
+ main[data-template^="cart"] .veyr-cart-rewards__milestones span:last-child {
++  max-width: calc(50% - 30px);
++  margin-left: auto;
+   text-align: right;
+   align-items: flex-end;
+ }
+diff --git a/d61-0/locales/en.default.json b/r61-gezet1/locales/en.default.json
+index 1c88cc0..aa0b4ca 100644
+--- a/d61-0/locales/en.default.json
++++ b/r61-gezet1/locales/en.default.json
+@@ -23,6 +23,8 @@
+     "cart": "Cart",
+     "privacy": "Privacy",
+     "terms": "Terms",
++    "legal_notice": "Legal notice",
++    "contact_information": "Contact information",
+     "payments": "Accepted payment methods"
+   },
+   "accessibility": {
+diff --git a/d61-0/locales/en.default.schema.json b/r61-gezet1/locales/en.default.schema.json
+index b52cc49..5c37981 100644
+--- a/d61-0/locales/en.default.schema.json
++++ b/r61-gezet1/locales/en.default.schema.json
+@@ -173,7 +173,7 @@
+     "featured_collection_h2": "<h2>Featured collection</h2>",
+     "first_to_know": "<p>Be the first to know about new collections and special offers. </p>",
+     "free_returns": "<p>Free 30-day returns</p>",
+-    "free_shipping_over": "<p>Free shipping over $50</p>",
++    "free_shipping_over": "<p>Free EU shipping from €60</p>",
+     "goal_for_every_customer": "<p>Our goal is for every customer to be totally satisfied with their purchase. If this isn't the case, let us know and we'll do our best to work with you to make it right.</p>",
+     "home_to_shirts": "<p>Home → Shirts</p>",
+     "intentional_design": "<h2>Intentional design</h2>",
+diff --git a/d61-0/sections/footer-group.json b/r61-gezet1/sections/footer-group.json
+index 10a21bc..2078bac 100644
+--- a/d61-0/sections/footer-group.json
++++ b/r61-gezet1/sections/footer-group.json
+@@ -39,7 +39,7 @@
+       "type": "custom-liquid",
+       "name": "t:names.custom_liquid",
+       "settings": {
+-        "custom_liquid": "{% unless request.page_type == 'index' %}{% assign veyr_logo_url = \"https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-logo-emblem-transparent.png?v=1785714462\" %}\n{% assign footer_shop_menu = linklists['footer-shop'] %}\n{% assign footer_help_menu = linklists['footer-help'] %}\n\n<footer class=\"veyr-footer-compact\">\n  <div class=\"veyr-footer-compact__topline\"></div>\n\n  <div class=\"veyr-footer-compact__inner page-width\">\n    <div class=\"veyr-footer-compact__brand\">\n      <a href=\"{{ routes.root_url }}\" class=\"veyr-footer-compact__brand-link\" aria-label=\"{{ shop.name }}\">\n        <img src=\"{{ veyr_logo_url }}\" alt=\"{{ shop.name }}\" class=\"veyr-footer-compact__img\" loading=\"lazy\">\n      </a>\n\n      <p class=\"veyr-footer-compact__text\">\n        Clean essentials for modern men, in silver-tone and 18K gold finish. Made for daily wear.\n      </p>\n\n      <div class=\"veyr-footer-compact__trust\">\n        <span>Stainless steel</span>\n        <span class=\"veyr-footer-compact__dot\"></span>\n        <span>14-day returns</span>\n        <span class=\"veyr-footer-compact__dot\"></span>\n        <span>Free EU shipping from &euro;30</span>\n      </div>\n    </div>\n\n    <div class=\"veyr-footer-compact__menus\">\n      <div class=\"veyr-footer-compact__col\">\n        <h3 class=\"veyr-footer-compact__heading\">Shop</h3>\n        <ul class=\"veyr-footer-compact__links\">\n          {% if footer_shop_menu.links != blank %}\n            {% for link in footer_shop_menu.links %}\n              <li><a href=\"{{ link.url }}\">{{ link.title }}</a></li>\n            {% endfor %}\n          {% else %}\n            <li><a href=\"/collections/chains\">Chains</a></li>\n            <li><a href=\"/collections/bracelets\">Bracelets</a></li>\n            <li><a href=\"/collections/rings\">Rings</a></li>\n            <li><a href=\"/collections/all\">All jewelry</a></li>\n          {% endif %}\n        </ul>\n      </div>\n\n      <div class=\"veyr-footer-compact__col\">\n        <h3 class=\"veyr-footer-compact__heading\">Help</h3>\n        <ul class=\"veyr-footer-compact__links\">\n          {% if footer_help_menu.links != blank %}\n            {% for link in footer_help_menu.links %}\n              <li><a href=\"{{ link.url }}\">{{ link.title }}</a></li>\n            {% endfor %}\n          {% else %}\n            <li><a href=\"/pages/contact\">Contact</a></li>\n            <li><a href=\"/pages/faq\">FAQ &amp; sizing</a></li>\n            <li><a href=\"/policies/shipping-policy\">Shipping</a></li>\n            <li><a href=\"/policies/refund-policy\">Returns</a></li>\n          {% endif %}\n        </ul>\n      </div>\n\n      <div class=\"veyr-footer-compact__col\">\n        <h3 class=\"veyr-footer-compact__heading\">Explore</h3>\n        <ul class=\"veyr-footer-compact__links\">\n          <li><a href=\"/collections/best-sellers-1\">Best sellers</a></li>\n          <li><a href=\"/pages/ambassadors\">Ambassadors</a></li>\n          <li><a href=\"/search\">Search</a></li>\n          {% if shop.customer_accounts_enabled %}\n            <li><a href=\"{{ routes.account_url }}\">Account</a></li>\n          {% endif %}\n          <li><a href=\"{{ routes.cart_url }}\">Cart</a></li>\n        </ul>\n      </div>\n\n      <div class=\"veyr-footer-compact__col veyr-footer-compact__col--nl\">\n        <h3 class=\"veyr-footer-compact__heading\">Stay sharp</h3>\n        <p class=\"veyr-footer-compact__nl-text\">First access to new drops, restocks and offers.</p>\n        {% form 'customer', class: 'veyr-footer-compact__nl-form' %}\n          <input type=\"hidden\" name=\"contact[tags]\" value=\"newsletter\">\n          {% if form.posted_successfully? %}\n            <p class=\"veyr-footer-compact__nl-msg\">Welcome to VEYR — you're on the list.</p>\n          {% else %}\n            <div class=\"veyr-footer-compact__nl-row\">\n              <input type=\"email\" name=\"contact[email]\" required placeholder=\"Your email\" class=\"veyr-footer-compact__nl-input\" aria-label=\"Email address\" autocomplete=\"email\">\n              <button type=\"submit\" class=\"veyr-footer-compact__nl-btn\">Join</button>\n            </div>\n            {% if form.errors %}\n              <p class=\"veyr-footer-compact__nl-msg veyr-footer-compact__nl-msg--error\">Please enter a valid email address.</p>\n            {% endif %}\n          {% endif %}\n        {% endform %}\n      </div>\n    </div>\n\n    <div class=\"veyr-footer-compact__bottom\">\n      <div class=\"veyr-footer-compact__bottom-left\">\n        &copy; {{ 'now' | date: '%Y' }} {{ shop.name }} — Herentals, Belgium. All rights reserved.\n      </div>\n\n      <div class=\"veyr-footer-compact__bottom-right\">\n        {% if shop.privacy_policy.url != blank %}\n          <a href=\"{{ shop.privacy_policy.url }}\">Privacy</a>\n        {% endif %}\n        {% if shop.refund_policy.url != blank %}\n          <a href=\"{{ shop.refund_policy.url }}\">Returns</a>\n        {% endif %}\n        {% if shop.shipping_policy.url != blank %}\n          <a href=\"{{ shop.shipping_policy.url }}\">Shipping</a>\n        {% endif %}\n        {% if shop.terms_of_service.url != blank %}\n          <a href=\"{{ shop.terms_of_service.url }}\">Terms</a>\n        {% endif %}\n      </div>\n    </div>\n\n    <div class=\"veyr-footer-compact__payments-row\">\n      {%- assign marks = 'ideal,klarna,apple_pay,bancontact,paypal,visa,master' | split: ',' -%}<span class=\"veyr-pay-marks\" role=\"img\" aria-label=\"Accepted payment methods\">{%- for type in marks -%}{%- if shop.enabled_payment_types contains type -%}{{ type | payment_type_svg_tag }}{%- endif -%}{%- endfor -%}</span>\n    </div>\n  </div>\n</footer>\n\n<style>\n  .veyr-footer-compact {\n    background:\n      radial-gradient(circle at 18% 16%, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0) 24%),\n      linear-gradient(180deg, #050505 0%, #070707 100%);\n    color: #f5f5f5;\n    border-top: 1px solid rgba(255,255,255,0.06);\n  }\n\n  .veyr-footer-compact__topline {\n    height: 1px;\n    background: linear-gradient(\n      90deg,\n      rgba(255,255,255,0) 0%,\n      rgba(217,221,226,0.55) 50%,\n      rgba(255,255,255,0) 100%\n    );\n    opacity: 0.75;\n  }\n\n  .veyr-footer-compact__inner {\n    max-width: 1400px;\n    margin: 0 auto;\n    padding: 28px 20px 16px;\n  }\n\n  .veyr-footer-compact__brand {\n    margin-bottom: 18px;\n  }\n\n  .veyr-footer-compact__brand-link {\n    display: inline-flex;\n    text-decoration: none;\n    margin-bottom: 10px;\n  }\n\n  .veyr-footer-compact__img {\n    display: block;\n    width: auto;\n    height: 54px;\n    object-fit: contain;\n    filter: drop-shadow(0 0 12px rgba(255,255,255,0.05));\n  }\n\n  .veyr-footer-compact__text {\n    margin: 0 0 10px;\n    max-width: 42ch;\n    color: rgba(255,255,255,0.72);\n    font-size: 13px;\n    line-height: 1.6;\n  }\n\n  .veyr-footer-compact__trust {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n    color: rgba(255,255,255,0.60);\n    font-size: 10px;\n    line-height: 1.4;\n    letter-spacing: 0.08em;\n    text-transform: uppercase;\n  }\n\n  .veyr-footer-compact__dot {\n    width: 4px;\n    height: 4px;\n    border-radius: 50%;\n    background: rgba(255,255,255,0.24);\n    flex: 0 0 auto;\n  }\n\n  .veyr-footer-compact__menus {\n    display: grid;\n    grid-template-columns: repeat(4, minmax(0, 1fr));\n    gap: 18px;\n    padding: 14px 0 16px;\n    border-top: 1px solid rgba(255,255,255,0.06);\n    border-bottom: 1px solid rgba(255,255,255,0.06);\n  }\n\n  .veyr-footer-compact__heading {\n    margin: 0 0 10px;\n    font-size: 11px;\n    line-height: 1;\n    letter-spacing: 0.16em;\n    text-transform: uppercase;\n    color: #bfc5cc;\n    font-weight: 700;\n  }\n\n  .veyr-footer-compact__links {\n    list-style: none;\n    padding: 0;\n    margin: 0;\n  }\n\n  .veyr-footer-compact__links li {\n    margin: 0 0 8px;\n  }\n\n  .veyr-footer-compact__links a,\n  .veyr-footer-compact__bottom-right a {\n    color: rgba(255,255,255,0.78);\n    text-decoration: none;\n    transition: color 0.2s ease;\n  }\n\n  .veyr-footer-compact__links a:hover,\n  .veyr-footer-compact__bottom-right a:hover {\n    color: #ffffff;\n  }\n\n  .veyr-footer-compact__links a {\n    font-size: 13px;\n    line-height: 1.45;\n  }\n\n  .veyr-footer-compact__nl-text {\n    margin: 0 0 10px;\n    color: rgba(255,255,255,0.62);\n    font-size: 12px;\n    line-height: 1.55;\n  }\n\n  .veyr-footer-compact__nl-row {\n    display: flex;\n    gap: 8px;\n  }\n\n  .veyr-footer-compact .veyr-footer-compact__nl-input {\n    flex: 1;\n    min-width: 0;\n    background: rgba(255,255,255,0.05);\n    border: 1px solid rgba(255,255,255,0.14);\n    border-radius: 8px;\n    padding: 9px 12px;\n    color: #f5f5f5;\n    font-size: 13px;\n  }\n\n  .veyr-footer-compact .veyr-footer-compact__nl-input:hover {\n    background: rgba(255,255,255,0.08);\n  }\n\n  .veyr-footer-compact .veyr-footer-compact__nl-input::placeholder {\n    color: rgba(255,255,255,0.55);\n  }\n\n  .veyr-footer-compact .veyr-footer-compact__nl-input:focus {\n    outline: none;\n    border-color: rgba(214,85,67,0.85);\n  }\n\n  .veyr-footer-compact__nl-btn {\n    background: linear-gradient(180deg, #b8443a 0%, #8c2820 100%);\n    color: #f4ece2;\n    border: none;\n    border-radius: 8px;\n    padding: 9px 16px;\n    font-size: 11px;\n    font-weight: 800;\n    letter-spacing: 0.08em;\n    text-transform: uppercase;\n    cursor: pointer;\n    transition: filter 0.2s ease;\n    flex: 0 0 auto;\n  }\n\n  .veyr-footer-compact__nl-btn:hover {\n    filter: brightness(1.18);\n  }\n\n  .veyr-footer-compact__nl-msg {\n    margin: 8px 0 0;\n    font-size: 11px;\n    color: #86e49b;\n  }\n\n  .veyr-footer-compact__nl-msg--error {\n    color: #ee7468;\n  }\n\n  .veyr-footer-compact__bottom {\n    display: flex;\n    justify-content: space-between;\n    align-items: center;\n    gap: 12px;\n    padding-top: 12px;\n  }\n\n  .veyr-footer-compact__bottom-left {\n    color: rgba(255,255,255,0.48);\n    font-size: 11px;\n    line-height: 1.5;\n  }\n\n  .veyr-footer-compact__bottom-right {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 12px;\n  }\n\n  .veyr-footer-compact__bottom-right a {\n    font-size: 11px;\n    line-height: 1.5;\n    color: rgba(255,255,255,0.55);\n  }\n\n  .veyr-footer-compact__payments-row {\n    display: flex;\n    justify-content: center;\n    padding: 14px 0 4px;\n  }\n\n  .veyr-footer-compact__payments {\n    height: 24px;\n    width: auto;\n    max-width: 100%;\n    object-fit: contain;\n    opacity: 0.92;\n  }\n\n  @media screen and (max-width: 989px) {\n    .veyr-footer-compact__inner {\n      padding: 24px 16px 14px;\n    }\n\n    .veyr-footer-compact__img {\n      height: 48px;\n    }\n\n    .veyr-footer-compact__menus {\n      grid-template-columns: repeat(3, minmax(0, 1fr));\n      gap: 14px;\n    }\n\n    .veyr-footer-compact__col--nl {\n      grid-column: 1 / -1;\n      max-width: 420px;\n    }\n\n    .veyr-footer-compact__bottom {\n      flex-direction: column;\n      align-items: flex-start;\n    }\n  }\n\n  @media screen and (max-width: 640px) {\n    .veyr-footer-compact__inner {\n      padding: 20px 12px 14px;\n    }\n\n    .veyr-footer-compact__img {\n      height: 42px;\n      margin-bottom: 2px;\n    }\n\n    .veyr-footer-compact__text {\n      font-size: 12px;\n      line-height: 1.5;\n      margin-bottom: 8px;\n    }\n\n    .veyr-footer-compact__trust {\n      font-size: 9px;\n      gap: 6px;\n    }\n\n    .veyr-footer-compact__menus {\n      grid-template-columns: repeat(3, minmax(0, 1fr));\n      gap: 10px;\n      padding: 12px 0 14px;\n    }\n\n    .veyr-footer-compact__heading {\n      font-size: 10px;\n      margin-bottom: 8px;\n    }\n\n    .veyr-footer-compact__links li {\n      margin-bottom: 6px;\n    }\n\n    .veyr-footer-compact__links a {\n      font-size: 12px;\n      line-height: 1.35;\n    }\n\n    .veyr-footer-compact__bottom-left,\n    .veyr-footer-compact__bottom-right a {\n      font-size: 10px;\n    }\n\n    .veyr-footer-compact__bottom-right {\n      gap: 10px;\n    }\n\n    .veyr-footer-compact__payments {\n      height: 20px;\n    }\n  }\n</style>{% endunless %}",
++        "custom_liquid": "{% unless request.page_type == 'index' %}{% assign veyr_logo_url = \"https://cdn.shopify.com/s/files/1/1017/4706/5166/files/veyr-logo-emblem-transparent.png?v=1785714462\" %}\n{% assign footer_shop_menu = linklists['footer-shop'] %}\n{% assign footer_help_menu = linklists['footer-help'] %}\n\n<footer class=\"veyr-footer-compact\">\n  <div class=\"veyr-footer-compact__topline\"></div>\n\n  <div class=\"veyr-footer-compact__inner page-width\">\n    <div class=\"veyr-footer-compact__brand\">\n      <a href=\"{{ routes.root_url }}\" class=\"veyr-footer-compact__brand-link\" aria-label=\"{{ shop.name }}\">\n        <img src=\"{{ veyr_logo_url }}\" alt=\"{{ shop.name }}\" class=\"veyr-footer-compact__img\" loading=\"lazy\">\n      </a>\n\n      <p class=\"veyr-footer-compact__text\">\n        Clean essentials for modern men, in silver-tone and 18K gold finish. Made for daily wear.\n      </p>\n\n      <div class=\"veyr-footer-compact__trust\">\n        <span>Stainless steel</span>\n        <span class=\"veyr-footer-compact__dot\"></span>\n        <span>14-day returns</span>\n        <span class=\"veyr-footer-compact__dot\"></span>\n        <span>Free EU shipping from &euro;60</span>\n      </div>\n    </div>\n\n    <div class=\"veyr-footer-compact__menus\">\n      <div class=\"veyr-footer-compact__col\">\n        <h3 class=\"veyr-footer-compact__heading\">Shop</h3>\n        <ul class=\"veyr-footer-compact__links\">\n          {% if footer_shop_menu.links != blank %}\n            {% for link in footer_shop_menu.links %}\n              <li><a href=\"{{ link.url }}\">{{ link.title }}</a></li>\n            {% endfor %}\n          {% else %}\n            <li><a href=\"/collections/chains\">Chains</a></li>\n            <li><a href=\"/collections/bracelets\">Bracelets</a></li>\n            <li><a href=\"/collections/rings\">Rings</a></li>\n            <li><a href=\"/collections/all\">All jewelry</a></li>\n          {% endif %}\n        </ul>\n      </div>\n\n      <div class=\"veyr-footer-compact__col\">\n        <h3 class=\"veyr-footer-compact__heading\">Help</h3>\n        <ul class=\"veyr-footer-compact__links\">\n          {% if footer_help_menu.links != blank %}\n            {% for link in footer_help_menu.links %}\n              <li><a href=\"{{ link.url }}\">{{ link.title }}</a></li>\n            {% endfor %}\n          {% else %}\n            <li><a href=\"/pages/contact\">Contact</a></li>\n            <li><a href=\"/pages/faq\">FAQ &amp; sizing</a></li>\n            <li><a href=\"/policies/shipping-policy\">Shipping</a></li>\n            <li><a href=\"/policies/refund-policy\">Returns</a></li>\n          {% endif %}\n        </ul>\n      </div>\n\n      <div class=\"veyr-footer-compact__col\">\n        <h3 class=\"veyr-footer-compact__heading\">Explore</h3>\n        <ul class=\"veyr-footer-compact__links\">\n          <li><a href=\"/collections/best-sellers-1\">Best sellers</a></li>\n          <li><a href=\"/pages/ambassadors\">Ambassadors</a></li>\n          <li><a href=\"/search\">Search</a></li>\n          {% if shop.customer_accounts_enabled %}\n            <li><a href=\"{{ routes.account_url }}\">Account</a></li>\n          {% endif %}\n          <li><a href=\"{{ routes.cart_url }}\">Cart</a></li>\n        </ul>\n      </div>\n\n      <div class=\"veyr-footer-compact__col veyr-footer-compact__col--nl\">\n        <h3 class=\"veyr-footer-compact__heading\">Stay sharp</h3>\n        <p class=\"veyr-footer-compact__nl-text\">First access to new drops, restocks and offers.</p>\n        {% form 'customer', class: 'veyr-footer-compact__nl-form' %}\n          <input type=\"hidden\" name=\"contact[tags]\" value=\"newsletter\">\n          {% if form.posted_successfully? %}\n            <p class=\"veyr-footer-compact__nl-msg\">Welcome to VEYR — you're on the list.</p>\n          {% else %}\n            <div class=\"veyr-footer-compact__nl-row\">\n              <input type=\"email\" name=\"contact[email]\" required placeholder=\"Your email\" class=\"veyr-footer-compact__nl-input\" aria-label=\"Email address\" autocomplete=\"email\">\n              <button type=\"submit\" class=\"veyr-footer-compact__nl-btn\">Join</button>\n            </div>\n            {% if form.errors %}\n              <p class=\"veyr-footer-compact__nl-msg veyr-footer-compact__nl-msg--error\">Please enter a valid email address.</p>\n            {% endif %}\n          {% endif %}\n        {% endform %}\n      </div>\n    </div>\n\n    <div class=\"veyr-footer-compact__bottom\">\n      <div class=\"veyr-footer-compact__bottom-left\">\n        &copy; {{ 'now' | date: '%Y' }} {{ shop.name }} — Herentals, Belgium. All rights reserved.\n      </div>\n\n      <div class=\"veyr-footer-compact__bottom-right\">\n        {% if shop.privacy_policy.url != blank %}\n          <a href=\"{{ shop.privacy_policy.url }}\">Privacy</a>\n        {% endif %}\n        {% if shop.refund_policy.url != blank %}\n          <a href=\"{{ shop.refund_policy.url }}\">Returns</a>\n        {% endif %}\n        {% if shop.shipping_policy.url != blank %}\n          <a href=\"{{ shop.shipping_policy.url }}\">Shipping</a>\n        {% endif %}\n        {% if shop.terms_of_service.url != blank %}\n          <a href=\"{{ shop.terms_of_service.url }}\">Terms</a>\n        {% endif %}\n        <a href=\"/policies/legal-notice\">Legal notice</a>\n        <a href=\"/policies/contact-information\">Contact information</a>\n      </div>\n    </div>\n\n    <div class=\"veyr-footer-compact__payments-row\">\n      {%- assign marks = 'ideal,klarna,apple_pay,bancontact,paypal,visa,master' | split: ',' -%}<span class=\"veyr-pay-marks\" role=\"img\" aria-label=\"Accepted payment methods\">{%- for type in marks -%}{%- if shop.enabled_payment_types contains type -%}{{ type | payment_type_svg_tag }}{%- endif -%}{%- endfor -%}</span>\n    </div>\n  </div>\n</footer>\n\n<style>\n  .veyr-footer-compact {\n    background:\n      radial-gradient(circle at 18% 16%, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0) 24%),\n      linear-gradient(180deg, #050505 0%, #070707 100%);\n    color: #f5f5f5;\n    border-top: 1px solid rgba(255,255,255,0.06);\n  }\n\n  .veyr-footer-compact__topline {\n    height: 1px;\n    background: linear-gradient(\n      90deg,\n      rgba(255,255,255,0) 0%,\n      rgba(217,221,226,0.55) 50%,\n      rgba(255,255,255,0) 100%\n    );\n    opacity: 0.75;\n  }\n\n  .veyr-footer-compact__inner {\n    max-width: 1400px;\n    margin: 0 auto;\n    padding: 28px 20px 16px;\n  }\n\n  .veyr-footer-compact__brand {\n    margin-bottom: 18px;\n  }\n\n  .veyr-footer-compact__brand-link {\n    display: inline-flex;\n    text-decoration: none;\n    margin-bottom: 10px;\n  }\n\n  .veyr-footer-compact__img {\n    display: block;\n    width: auto;\n    height: 54px;\n    object-fit: contain;\n    filter: drop-shadow(0 0 12px rgba(255,255,255,0.05));\n  }\n\n  .veyr-footer-compact__text {\n    margin: 0 0 10px;\n    max-width: 42ch;\n    color: rgba(255,255,255,0.72);\n    font-size: 13px;\n    line-height: 1.6;\n  }\n\n  .veyr-footer-compact__trust {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 8px;\n    color: rgba(255,255,255,0.60);\n    font-size: 10px;\n    line-height: 1.4;\n    letter-spacing: 0.08em;\n    text-transform: uppercase;\n  }\n\n  .veyr-footer-compact__dot {\n    width: 4px;\n    height: 4px;\n    border-radius: 50%;\n    background: rgba(255,255,255,0.24);\n    flex: 0 0 auto;\n  }\n\n  .veyr-footer-compact__menus {\n    display: grid;\n    grid-template-columns: repeat(4, minmax(0, 1fr));\n    gap: 18px;\n    padding: 14px 0 16px;\n    border-top: 1px solid rgba(255,255,255,0.06);\n    border-bottom: 1px solid rgba(255,255,255,0.06);\n  }\n\n  .veyr-footer-compact__heading {\n    margin: 0 0 10px;\n    font-size: 11px;\n    line-height: 1;\n    letter-spacing: 0.16em;\n    text-transform: uppercase;\n    color: #bfc5cc;\n    font-weight: 700;\n  }\n\n  .veyr-footer-compact__links {\n    list-style: none;\n    padding: 0;\n    margin: 0;\n  }\n\n  .veyr-footer-compact__links li {\n    margin: 0 0 8px;\n  }\n\n  .veyr-footer-compact__links a,\n  .veyr-footer-compact__bottom-right a {\n    color: rgba(255,255,255,0.78);\n    text-decoration: none;\n    transition: color 0.2s ease;\n  }\n\n  .veyr-footer-compact__links a:hover,\n  .veyr-footer-compact__bottom-right a:hover {\n    color: #ffffff;\n  }\n\n  .veyr-footer-compact__links a {\n    font-size: 13px;\n    line-height: 1.45;\n  }\n\n  .veyr-footer-compact__nl-text {\n    margin: 0 0 10px;\n    color: rgba(255,255,255,0.62);\n    font-size: 12px;\n    line-height: 1.55;\n  }\n\n  .veyr-footer-compact__nl-row {\n    display: flex;\n    gap: 8px;\n  }\n\n  .veyr-footer-compact .veyr-footer-compact__nl-input {\n    flex: 1;\n    min-width: 0;\n    background: rgba(255,255,255,0.05);\n    border: 1px solid rgba(255,255,255,0.14);\n    border-radius: 8px;\n    padding: 9px 12px;\n    color: #f5f5f5;\n    font-size: 13px;\n  }\n\n  .veyr-footer-compact .veyr-footer-compact__nl-input:hover {\n    background: rgba(255,255,255,0.08);\n  }\n\n  .veyr-footer-compact .veyr-footer-compact__nl-input::placeholder {\n    color: rgba(255,255,255,0.55);\n  }\n\n  .veyr-footer-compact .veyr-footer-compact__nl-input:focus {\n    outline: none;\n    border-color: rgba(214,85,67,0.85);\n  }\n\n  .veyr-footer-compact__nl-btn {\n    background: linear-gradient(180deg, #b8443a 0%, #8c2820 100%);\n    color: #f4ece2;\n    border: none;\n    border-radius: 8px;\n    padding: 9px 16px;\n    font-size: 11px;\n    font-weight: 800;\n    letter-spacing: 0.08em;\n    text-transform: uppercase;\n    cursor: pointer;\n    transition: filter 0.2s ease;\n    flex: 0 0 auto;\n  }\n\n  .veyr-footer-compact__nl-btn:hover {\n    filter: brightness(1.18);\n  }\n\n  .veyr-footer-compact__nl-msg {\n    margin: 8px 0 0;\n    font-size: 11px;\n    color: #86e49b;\n  }\n\n  .veyr-footer-compact__nl-msg--error {\n    color: #ee7468;\n  }\n\n  .veyr-footer-compact__bottom {\n    display: flex;\n    justify-content: space-between;\n    align-items: center;\n    gap: 12px;\n    padding-top: 12px;\n  }\n\n  .veyr-footer-compact__bottom-left {\n    color: rgba(255,255,255,0.48);\n    font-size: 11px;\n    line-height: 1.5;\n  }\n\n  .veyr-footer-compact__bottom-right {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 12px;\n  }\n\n  .veyr-footer-compact__bottom-right a {\n    font-size: 11px;\n    line-height: 1.5;\n    color: rgba(255,255,255,0.55);\n  }\n\n  .veyr-footer-compact__payments-row {\n    display: flex;\n    justify-content: center;\n    padding: 14px 0 4px;\n  }\n\n  .veyr-footer-compact__payments {\n    height: 24px;\n    width: auto;\n    max-width: 100%;\n    object-fit: contain;\n    opacity: 0.92;\n  }\n\n  @media screen and (max-width: 989px) {\n    .veyr-footer-compact__inner {\n      padding: 24px 16px 14px;\n    }\n\n    .veyr-footer-compact__img {\n      height: 48px;\n    }\n\n    .veyr-footer-compact__menus {\n      grid-template-columns: repeat(3, minmax(0, 1fr));\n      gap: 14px;\n    }\n\n    .veyr-footer-compact__col--nl {\n      grid-column: 1 / -1;\n      max-width: 420px;\n    }\n\n    .veyr-footer-compact__bottom {\n      flex-direction: column;\n      align-items: flex-start;\n    }\n  }\n\n  @media screen and (max-width: 640px) {\n    .veyr-footer-compact__inner {\n      padding: 20px 12px 14px;\n    }\n\n    .veyr-footer-compact__img {\n      height: 42px;\n      margin-bottom: 2px;\n    }\n\n    .veyr-footer-compact__text {\n      font-size: 12px;\n      line-height: 1.5;\n      margin-bottom: 8px;\n    }\n\n    .veyr-footer-compact__trust {\n      font-size: 9px;\n      gap: 6px;\n    }\n\n    .veyr-footer-compact__menus {\n      grid-template-columns: repeat(3, minmax(0, 1fr));\n      gap: 10px;\n      padding: 12px 0 14px;\n    }\n\n    .veyr-footer-compact__heading {\n      font-size: 10px;\n      margin-bottom: 8px;\n    }\n\n    .veyr-footer-compact__links li {\n      margin-bottom: 6px;\n    }\n\n    .veyr-footer-compact__links a {\n      font-size: 12px;\n      line-height: 1.35;\n    }\n\n    .veyr-footer-compact__bottom-left,\n    .veyr-footer-compact__bottom-right a {\n      font-size: 10px;\n    }\n\n    .veyr-footer-compact__bottom-right {\n      gap: 10px;\n    }\n\n    .veyr-footer-compact__payments {\n      height: 20px;\n    }\n  }\n</style>{% endunless %}",
+         "color_scheme": "scheme-2",
+         "section_width": "full-width",
+         "padding-block-start": 0,
+diff --git a/d61-0/sections/veyr-316l-science-compact.liquid b/r61-gezet1/sections/veyr-316l-science-compact.liquid
+index 23c2a25..a36cd4d 100644
+--- a/d61-0/sections/veyr-316l-science-compact.liquid
++++ b/r61-gezet1/sections/veyr-316l-science-compact.liquid
+@@ -42,8 +42,8 @@
+             <path d="M8.7 12l2.2 2.2 4.5-4.8" />
+           </svg>
+         </span>
+-        <h3>Skin-contact safe</h3>
+-        <p>Made for long-term skin contact.</p>
++        <h3>Daily wear</h3>
++        <p>Made for daily wear.</p>
+       </article>
+ 
+       <article class="veyr-316l-science__quality-card">
+@@ -61,20 +61,6 @@
+       </article>
+     </div>
+ 
+-    <div class="veyr-316l-science__proof">
+-      <div class="veyr-316l-science__proof-head">
+-        <span class="veyr-316l-science__proof-kicker">Reference tests</span>
+-        <h3>Tested across 5 material standards</h3>
+-      </div>
+-      <div class="veyr-316l-science__chips" aria-label="Material test categories">
+-        <span><strong>Corrosion resistance</strong><small>ASTM G48 / ISO 9227</small></span>
+-        <span><strong>Nickel release control</strong><small>REACH Annex XVII</small></span>
+-        <span><strong>Biocompatibility</strong><small>ISO 10993</small></span>
+-        <span><strong>Mechanical strength</strong><small>ASTM A240 / A276</small></span>
+-        <span><strong>Heat &amp; oxidation stability</strong><small>ISO 683-17</small></span>
+-      </div>
+-    </div>
+-
+     <div class="veyr-316l-science__facts">
+       <div class="veyr-316l-science__fact-card">
+         <div class="veyr-316l-science__fact-head">
+@@ -93,12 +79,12 @@
+       <div class="veyr-316l-science__claim-card">
+         <div class="veyr-316l-science__badges" aria-label="Material reference badges">
+           <span>316L Stainless Steel</span>
+-          <span>REACH Compliant</span>
+-          <span>RoHS Safe Materials</span>
+-          <span>ASTM Grade Reference</span>
++          <span>Waterproof</span>
++          <span>Tarnish-resistant</span>
++          <span>No green marks</span>
+         </div>
+         <p>
+-          Built with 316L stainless steel. Designed to align with EU skin-contact requirements. Supplier documentation required for formal certification claims.
++          Built with 316L stainless steel. Built to last.
+         </p>
+         <details class="veyr-316l-science__accordion">
+           <summary>Why does 316L not tarnish?</summary>
+diff --git a/d61-0/sections/veyr-ambassador-cta.liquid b/r61-gezet1/sections/veyr-ambassador-cta.liquid
+index 715f6c9..d0f39f3 100644
+--- a/d61-0/sections/veyr-ambassador-cta.liquid
++++ b/r61-gezet1/sections/veyr-ambassador-cta.liquid
+@@ -440,7 +440,7 @@
+     { "type": "header", "content": "Terms" },
+     { "type": "text", "id": "perk_1_title", "label": "Badge 1 title", "default": "10% off" },
+     { "type": "text", "id": "perk_1_text", "label": "Badge 1 text", "default": "For your community" },
+-    { "type": "text", "id": "perk_2_title", "label": "Badge 2 title", "default": "Revenue share" },
++    { "type": "text", "id": "perk_2_title", "label": "Badge 2 title", "default": "Your cut" },
+     { "type": "text", "id": "perk_2_text", "label": "Badge 2 text", "default": "Earn on every order" },
+     {
+       "type": "textarea",
+@@ -455,7 +455,7 @@
+       "type": "text",
+       "id": "fine_print",
+       "label": "Fine print",
+-      "default": "Belgian bank account, for now · paid out after the 14-day return window"
++      "default": "Belgian bank account, for now · payable 14 days after the order"
+     },
+     { "type": "header", "content": "Look" },
+     { "type": "color", "id": "bg_color", "label": "Background", "default": "#050505" },
+diff --git a/d61-0/sections/veyr-ambassador-dashboard.liquid b/r61-gezet1/sections/veyr-ambassador-dashboard.liquid
+index 5eae7eb..61ff3d0 100644
+--- a/d61-0/sections/veyr-ambassador-dashboard.liquid
++++ b/r61-gezet1/sections/veyr-ambassador-dashboard.liquid
+@@ -104,7 +104,7 @@
+             <tbody>
+             {%- for r in ad_stats.recent -%}
+               <tr>
+-                <td>{{ r.order | escape }}</td>
++                <td>{{ r.order | escape }}{% if r.kind == 'team' %} <small>referral bonus</small>{% endif %}</td>
+                 <td>{{ r.date | escape }}</td>
+                 <td class="num">{{ r.amount | times: 100 | round | money }}</td>
+                 <td>
+@@ -248,15 +248,15 @@
+     { "type": "text", "id": "code_label", "label": "Code label", "default": "Your code" },
+     { "type": "text", "id": "copy_code_label", "label": "Copy code button", "default": "Copy code" },
+     { "type": "text", "id": "copy_link_label", "label": "Copy link button", "default": "Copy share link" },
+-    { "type": "textarea", "id": "code_note", "label": "Code note", "default": "Gives [pct]% off at checkout. The share link applies it automatically." },
++    { "type": "textarea", "id": "code_note", "label": "Code note", "default": "Gives [pct]% off at checkout. It also works next to the free chain and the automatic 10% off from €60. The share link applies it automatically." },
+     { "type": "text", "id": "paused_label", "label": "Paused label", "default": "Paused" },
+     { "type": "text", "id": "tile_payable", "label": "Tile: payable now", "default": "Payable now" },
+     { "type": "text", "id": "tile_waiting", "label": "Tile: waiting", "default": "Waiting" },
+     { "type": "text", "id": "tile_paid", "label": "Tile: paid out", "default": "Paid out" },
+     { "type": "text", "id": "tile_orders", "label": "Tile: orders", "default": "Orders" },
+-    { "type": "textarea", "id": "payout_note", "label": "Payout note", "default": "A commission waits [days] days (the return window) and then becomes payable. We transfer payable balances of €[min] or more to your IBAN, at least once a month." },
++    { "type": "textarea", "id": "payout_note", "label": "Payout note", "default": "A commission becomes payable [days] days after the order. We transfer payable balances of €[min] or more to your IBAN, at least once a month." },
+     { "type": "text", "id": "review_note", "label": "Review note", "default": "One or more orders are under review; they count once we have checked them." },
+-    { "type": "text", "id": "orders_heading", "label": "Orders heading", "default": "Recent orders with your code" },
++    { "type": "text", "id": "orders_heading", "label": "Orders heading", "default": "Recent orders" },
+     { "type": "text", "id": "orders_empty", "label": "Orders empty", "default": "No orders with your code yet. Share it and check back." },
+     { "type": "text", "id": "payouts_heading", "label": "Payouts heading", "default": "Payouts" },
+     { "type": "text", "id": "payouts_empty", "label": "Payouts empty", "default": "Nothing paid out yet." },
+@@ -270,7 +270,7 @@
+     { "type": "text", "id": "status_paid", "label": "Status: paid", "default": "Paid" },
+     { "type": "text", "id": "status_review", "label": "Status: under review", "default": "Under review" },
+     { "type": "text", "id": "status_cancelled", "label": "Status: cancelled", "default": "Cancelled or refunded" },
+-    { "type": "textarea", "id": "rules_note", "label": "Rules note", "default": "You earn [pct]% of the margin on paid orders with your code; shipping, taxes, gift cards and your own orders do not count, and refunds reduce it." },
++    { "type": "textarea", "id": "rules_note", "label": "Rules note", "default": "You earn [pct]% of the margin (the price paid without VAT, minus what the piece costs us) on paid orders with your code; shipping, taxes, gift cards and your own orders do not count, and refunds reduce it." },
+     { "type": "text", "id": "logout_label", "label": "Log out label", "default": "Log out" },
+     { "type": "header", "content": "Spacing" },
+     { "type": "range", "id": "padding_top", "label": "Top spacing", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 72 },
+diff --git a/d61-0/sections/veyr-ambassador.liquid b/r61-gezet1/sections/veyr-ambassador.liquid
+index a9efeee..1f05513 100644
+--- a/d61-0/sections/veyr-ambassador.liquid
++++ b/r61-gezet1/sections/veyr-ambassador.liquid
+@@ -19,10 +19,9 @@
+   WHERE IT RENDERS (2026-12-16). /pages/ambassadors has no template of its own, so in this
+   theme templates/page.json carries this section with `only_on_handle: ambassadors`, and
+   main-page steps aside there (`hide_on_handles`). On every other page it renders nothing.
+-  The page body in the Shopify admin stays the fallback for other themes.
++  The page body in the Shopify admin stays the fallback for other themes: same texts, change both.
+ 
+-  ORDER OF RELEASE. On 2026-12-16 the live backend still pays 10 % of net revenue, has no
+-  referral bonus and ignores the referral field. Publish this theme only after the
++  ORDER OF RELEASE. Publish this theme only after the
+   team-bonus backend is deployed and amb_config says marge / 13 / 30 / 10, or the page
+   promises what is not paid and referral codes are lost.
+ 
+@@ -30,7 +29,7 @@
+   | element       | publication_authority                                  | evidence_status                    |
+   | header/steps  | owner program rules, declared 2026-12-14 (in-draft)     | describes the program, no claims   |
+   | commission    | amb_config in Supabase (target: marge, 13 %)            | must match the dashboard settings  |
+-  | referrals     | owner decision 2026-12-14 (30 % · 10 %, two steps)      | backend built, not deployed        |
++  | referrals     | owner decision 2026-12-14 (30 % · 10 %, two steps)      | must match the dashboard settings  |
+   | terms         | proposal for Serhat's sign-off; no legal review yet     | voorstel                           |
+ {%- endcomment -%}
+ 
+@@ -425,10 +424,10 @@
+     { "type": "text", "id": "step1_heading", "label": "Step 1 heading", "default": "Apply" },
+     { "type": "textarea", "id": "step1_body", "label": "Step 1 body", "default": "Fill in the form below. We read every application ourselves and your code appears on your dashboard once it is approved." },
+     { "type": "text", "id": "step2_heading", "label": "Step 2 heading", "default": "Share your code" },
+-    { "type": "textarea", "id": "step2_body", "label": "Step 2 body", "default": "Stories, bio, group chats: wherever your people are. Say it is your ambassador code, that is all the disclosure we ask for." },
++    { "type": "textarea", "id": "step2_body", "label": "Step 2 body", "default": "Stories, bio, group chats: wherever your people are. Say clearly that it is your ambassador code and that you earn from it." },
+     { "type": "text", "id": "step3_heading", "label": "Step 3 heading", "default": "Get paid" },
+-    { "type": "textarea", "id": "step3_body", "label": "Step 3 body", "default": "Commissions unlock once the 14-day return window has passed, and we transfer your balance to your IBAN." },
+-    { "type": "textarea", "id": "commission_text", "label": "Commission line", "default": "You earn 13% of our margin on every paid order that uses your code: the price paid without VAT, minus what the piece costs us. Shipping, taxes, gift cards and your own orders do not count." },
++    { "type": "textarea", "id": "step3_body", "label": "Step 3 body", "default": "Commissions unlock 14 days after the order, and we transfer your balance to your IBAN." },
++    { "type": "textarea", "id": "commission_text", "label": "Commission line", "default": "You earn 13% of our margin on every paid order that uses your code: the price paid without VAT, minus what the piece costs us. Shipping, taxes, gift cards and your own orders do not count. Your code also works next to the free chain and the automatic 10% off from €60." },
+     { "type": "header", "content": "Referrals" },
+     { "type": "text", "id": "team_heading", "label": "Heading", "default": "Refer other ambassadors" },
+     { "type": "textarea", "id": "team_body", "label": "Text", "default": "Share your referral link from your dashboard. Everyone who becomes an ambassador through you earns their own commission as usual, and on top of that you get 30% of what they earn, paid by us and never taken from them. If someone you referred refers someone too, you get 10% of what that person earns. It stops there: two steps, never deeper." },
+@@ -448,7 +447,7 @@
+     { "type": "text", "id": "dashboard_cta", "label": "Dashboard button", "default": "Open my dashboard" },
+     { "type": "header", "content": "Terms" },
+     { "type": "text", "id": "terms_heading", "label": "Terms heading", "default": "The terms, in plain words" },
+-    { "type": "richtext", "id": "terms", "label": "Terms", "default": "<p><strong>Your code.</strong> It is personal and gives 10% off to whoever enters it at checkout. We can pause or end a code at any time, for example when it turns up on coupon sites or in ads.</p><p><strong>Your commission.</strong> 13% of the margin on every paid order placed with your code: the price paid excluding VAT, minus our cost for the piece. Shipping, taxes, gift cards and your own orders do not count. Refunds and cancellations reduce it.</p><p><strong>Referrals.</strong> Whoever joins through your referral link, or enters your code when applying, is referred by you. On each of their paid orders you get 30% of the commission they earn on it, and 10% on orders of the people they refer in turn. It comes on top of their commission, not out of it, and it stops after those two steps. The same rules apply: the same wait, lower after a refund, nothing on a cancelled order, nothing on your own purchases and nothing while your code is paused. Referring alone pays nothing, and joining is always free.</p><p><strong>Payout.</strong> A commission or referral bonus becomes payable 14 days after the order. We pay out by bank transfer to the IBAN you gave us once your balance reaches the minimum shown in your dashboard, at least once a month. You are responsible for declaring what you earn; depending on the yearly amount we may have to report it to the tax authorities.</p><p><strong>How you share.</strong> Say that it is your ambassador code where you post it. No paid ads on the VEYR name, no coupon sites, no spam, no claims about the products we have not made ourselves, and never promise anyone an income to get them to join.</p><p><strong>Your data.</strong> We store your name, email, handle and IBAN only to run this program and pay you, and delete them when you leave. The ambassador who referred you sees how many people they referred and what they earn from it, never your name or your contact details. See our <a href=\"/policies/privacy-policy\">privacy policy</a>.</p>" },
++    { "type": "richtext", "id": "terms", "label": "Terms", "default": "<p><strong>Your code.</strong> It is personal and gives 10% off to whoever enters it at checkout, also next to the free chain and the automatic 10% off from €60. Free EU shipping starts at €60 left to pay for the pieces after all discounts. We can pause or end a code at any time, for example when it turns up on coupon sites or in ads.</p><p><strong>Your commission.</strong> 13% of the margin on every paid order placed with your code: the price paid excluding VAT, minus our cost for the piece. Shipping, taxes, gift cards and your own orders do not count, and an order counts for one ambassador only. Refunds and cancellations reduce it, also after a payout; we then settle it with the next one.</p><p><strong>Referrals.</strong> Whoever joins through your referral link, or enters your code when applying, is referred by you. On each of their paid orders you get 30% of the commission they earn on it, and 10% on orders of the people they refer in turn. It comes on top of their commission, not out of it, and it stops after those two steps. The same rules apply: the same wait, lower after a refund, nothing on a cancelled order, nothing on your own purchases and nothing on orders placed while your code is paused. Referring alone pays nothing, and joining is always free.</p><p><strong>Payout.</strong> A commission or referral bonus becomes payable 14 days after the order. We pay out by bank transfer to the IBAN you gave us, at least once a month, once your balance reaches the minimum shown in your dashboard. You are responsible for declaring what you earn; depending on the yearly amount we may have to report it to the tax authorities.</p><p><strong>How you share.</strong> Say clearly, where you post it, that it is your ambassador code and that you earn from it. No paid ads on the VEYR name, no coupon sites, no spam, no claims about the products we have not made ourselves, and never promise anyone an income to get them to join.</p><p><strong>Your data.</strong> We store your name, email, handle and IBAN only to run this program and pay you. When you leave we delete them, except what we must keep for our accounts. The ambassador who referred you sees how many people they referred and what they earn from it, never your name or your contact details. See our <a href=\"/policies/privacy-policy\">privacy policy</a>.</p>" },
+     { "type": "header", "content": "Spacing" },
+     { "type": "range", "id": "padding_top", "label": "Top spacing", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 72 },
+     { "type": "range", "id": "padding_bottom", "label": "Bottom spacing", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 72 }
+diff --git a/d61-0/sections/veyr-aurelis-3d.liquid b/r61-gezet1/sections/veyr-aurelis-3d.liquid
+index 163454d..a8c9216 100644
+--- a/d61-0/sections/veyr-aurelis-3d.liquid
++++ b/r61-gezet1/sections/veyr-aurelis-3d.liquid
+@@ -772,7 +772,7 @@
+       "default": 6
+     },
+     { "type": "checkbox", "id": "show_service", "label": "Show shipping and returns below", "default": false },
+-    { "type": "text", "id": "shipping_label", "label": "Shipping label", "default": "Free EU shipping from €30" },
++    { "type": "text", "id": "shipping_label", "label": "Shipping label", "default": "Free EU shipping from €60" },
+     { "type": "text", "id": "return_label", "label": "Returns label", "default": "14-day returns" },
+     {
+       "type": "checkbox",
+diff --git a/d61-0/sections/veyr-bestsellers.liquid b/r61-gezet1/sections/veyr-bestsellers.liquid
+index 86e7236..f33e040 100644
+--- a/d61-0/sections/veyr-bestsellers.liquid
++++ b/r61-gezet1/sections/veyr-bestsellers.liquid
+@@ -179,7 +179,7 @@
+                   {%- if option.values.size == 1 -%}
+                     {{- option.values.first -}}
+                   {%- else -%}
+-                    {{- option.values.size }} {% case option.name %}{% when 'Color' or 'Colour' %}TONES{% when 'Colorway' %}COLORWAYS{% when 'Size' %}SIZES{% when 'Length' %}LENGTHS{% else %}OPTIONS{% endcase %}
++                    {{- option.values.size }} {% case option.name %}{% when 'Color' or 'Colour' %}TONES{% when 'Colorway' %}COLORWAYS{% when 'Size' %}SIZES{% when 'Length' %}LENGTHS{% when 'Width' or 'Dikte' %}WIDTHS{% else %}OPTIONS{% endcase %}
+                   {%- endif -%}
+                   {%- unless forloop.last %} · {% endunless -%}
+                 {%- endfor -%}
+diff --git a/d61-0/sections/veyr-cart-trust.liquid b/r61-gezet1/sections/veyr-cart-trust.liquid
+index e26683c..fe82b1c 100644
+--- a/d61-0/sections/veyr-cart-trust.liquid
++++ b/r61-gezet1/sections/veyr-cart-trust.liquid
+@@ -1,5 +1,5 @@
+ {%- liquid
+-  assign threshold = section.settings.free_shipping_threshold | default: 3000
++  assign threshold = section.settings.free_shipping_threshold | default: 6000
+   assign progress = 0
+   if threshold > 0
+     assign progress = cart.total_price | times: 100 | divided_by: threshold
+@@ -226,7 +226,7 @@
+       "min": 0,
+       "max": 9900,
+       "step": 100,
+-      "default": 3000
++      "default": 6000
+     }
+   ],
+   "presets": [
+diff --git a/d61-0/sections/veyr-categories-carousel.liquid b/r61-gezet1/sections/veyr-categories-carousel.liquid
+index 47bfd4e..7cef861 100644
+--- a/d61-0/sections/veyr-categories-carousel.liquid
++++ b/r61-gezet1/sections/veyr-categories-carousel.liquid
+@@ -489,7 +489,7 @@
+       "type": "select",
+       "id": "center_slot",
+       "label": "Initial centered category",
+-      "info": "Welke kaart staat in het midden bij page load",
++      "info": "The card in the middle when the page loads",
+       "options": [
+         { "value": "1", "label": "Slot 1" },
+         { "value": "2", "label": "Slot 2 (middle)" },
+@@ -510,14 +510,14 @@
+     {
+       "type": "text",
+       "id": "pill_1",
+-      "label": "Badge tekst (optioneel)"
++      "label": "Badge text (optional)"
+     },
+     {
+       "type": "select",
+       "id": "pill_1_style",
+-      "label": "Badge stijl",
++      "label": "Badge style",
+       "options": [
+-        { "value": "stock", "label": "Stock (neutraal)" },
++        { "value": "stock", "label": "Stock (neutral)" },
+         { "value": "sale",  "label": "Sale (burgundy)" }
+       ],
+       "default": "stock"
+@@ -535,15 +535,15 @@
+     {
+       "type": "text",
+       "id": "pill_2",
+-      "label": "Badge tekst (optioneel)",
++      "label": "Badge text (optional)",
+       "default": "Sale"
+     },
+     {
+       "type": "select",
+       "id": "pill_2_style",
+-      "label": "Badge stijl",
++      "label": "Badge style",
+       "options": [
+-        { "value": "stock", "label": "Stock (neutraal)" },
++        { "value": "stock", "label": "Stock (neutral)" },
+         { "value": "sale",  "label": "Sale (burgundy)" }
+       ],
+       "default": "sale"
+@@ -561,15 +561,15 @@
+     {
+       "type": "text",
+       "id": "pill_3",
+-      "label": "Badge tekst (optioneel)",
++      "label": "Badge text (optional)",
+       "default": "Limited"
+     },
+     {
+       "type": "select",
+       "id": "pill_3_style",
+-      "label": "Badge stijl",
++      "label": "Badge style",
+       "options": [
+-        { "value": "stock", "label": "Stock (neutraal)" },
++        { "value": "stock", "label": "Stock (neutral)" },
+         { "value": "sale",  "label": "Sale (burgundy)" }
+       ],
+       "default": "stock"
+diff --git a/d61-0/sections/veyr-category-rail.liquid b/r61-gezet1/sections/veyr-category-rail.liquid
+index ae8f24a..20f26e6 100644
+--- a/d61-0/sections/veyr-category-rail.liquid
++++ b/r61-gezet1/sections/veyr-category-rail.liquid
+@@ -374,7 +374,7 @@
+             {%- when '14-day-returns' -%}
+               <li class="vcr-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h10.5a4 4 0 0 1 0 8H9M5 9l3.5-3.5M5 9l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>14-day returns</span></li>
+             {%- when 'free-eu-shipping' -%}
+-              <li class="vcr-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h10v8h-10zM13.5 10.5h4l3 3v2h-7z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="7" cy="17" r="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="17" cy="17" r="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span>Free EU shipping over €30</span></li>
++              <li class="vcr-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h10v8h-10zM13.5 10.5h4l3 3v2h-7z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="7" cy="17" r="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="17" cy="17" r="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span>Free EU shipping from €60</span></li>
+           {%- endcase -%}
+         {%- endfor -%}
+       </ul>
+@@ -390,7 +390,7 @@
+   "max_blocks": 24,
+   "settings": [
+     { "type":"checkbox", "id":"show_service", "label":"Show shipping and returns", "default":true },
+-    { "type":"text", "id":"shipping_label", "label":"Shipping label", "default":"Free EU shipping from €30" },
++    { "type":"text", "id":"shipping_label", "label":"Shipping label", "default":"Free EU shipping from €60" },
+     { "type":"text", "id":"return_label", "label":"Returns label", "default":"14-day returns" },
+     { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Shop by category" },
+     { "type": "text", "id": "heading", "label": "Heading", "default": "Find your signature." },
+@@ -426,7 +426,7 @@
+         { "value": "tarnish-resistant", "label": "Tarnish-resistant" },
+         { "value": "made-for-daily-wear", "label": "Made for daily wear" },
+         { "value": "14-day-returns", "label": "14-day returns" },
+-        { "value": "free-eu-shipping", "label": "Free EU shipping over €30" }
++        { "value": "free-eu-shipping", "label": "Free EU shipping from €60" }
+       ],
+       "default": "waterproof"
+     },
+@@ -442,7 +442,7 @@
+         { "value": "tarnish-resistant", "label": "Tarnish-resistant" },
+         { "value": "made-for-daily-wear", "label": "Made for daily wear" },
+         { "value": "14-day-returns", "label": "14-day returns" },
+-        { "value": "free-eu-shipping", "label": "Free EU shipping over €30" }
++        { "value": "free-eu-shipping", "label": "Free EU shipping from €60" }
+       ],
+       "default": "stainless-steel"
+     },
+@@ -458,7 +458,7 @@
+         { "value": "tarnish-resistant", "label": "Tarnish-resistant" },
+         { "value": "made-for-daily-wear", "label": "Made for daily wear" },
+         { "value": "14-day-returns", "label": "14-day returns" },
+-        { "value": "free-eu-shipping", "label": "Free EU shipping over €30" }
++        { "value": "free-eu-shipping", "label": "Free EU shipping from €60" }
+       ],
+       "default": "14-day-returns"
+     },
+diff --git a/d61-0/sections/veyr-collection-boost.liquid b/r61-gezet1/sections/veyr-collection-boost.liquid
+index 81c8f47..cb1ef6f 100644
+--- a/d61-0/sections/veyr-collection-boost.liquid
++++ b/r61-gezet1/sections/veyr-collection-boost.liquid
+@@ -19,7 +19,7 @@
+         <span>Silver-tone / gold</span>
+       </div>
+       <div class="veyr-collection-boost__proof-item">
+-        <strong>&euro;30+</strong>
++        <strong>From &euro;60</strong>
+         <span>Free EU shipping</span>
+       </div>
+       <div class="veyr-collection-boost__proof-item">
+diff --git a/d61-0/sections/veyr-daily-wear-test.liquid b/r61-gezet1/sections/veyr-daily-wear-test.liquid
+index 059a440..6c9445a 100644
+--- a/d61-0/sections/veyr-daily-wear-test.liquid
++++ b/r61-gezet1/sections/veyr-daily-wear-test.liquid
+@@ -29,7 +29,7 @@
+         <span>Waterproof 316L steel</span>
+         <span>No green marks</span>
+         <span>No plating panic</span>
+-        <span>60-day returns</span>
++        <span>14-day returns</span>
+       </div>
+ 
+       <div class="veyr-dwt__actions">
+diff --git a/d61-0/sections/veyr-finale.liquid b/r61-gezet1/sections/veyr-finale.liquid
+index 0ba5674..28cc8a0 100644
+--- a/d61-0/sections/veyr-finale.liquid
++++ b/r61-gezet1/sections/veyr-finale.liquid
+@@ -108,6 +108,8 @@
+         <div>
+           {% if shop.privacy_policy.url != blank %}<a href="{{ shop.privacy_policy.url }}">{{ 'veyr_finale.privacy' | t }}</a>{% endif %}
+           {% if shop.terms_of_service.url != blank %}<a href="{{ shop.terms_of_service.url }}">{{ 'veyr_finale.terms' | t }}</a>{% endif %}
++          <a href="/policies/legal-notice">{{ 'veyr_finale.legal_notice' | t }}</a>
++          <a href="/policies/contact-information">{{ 'veyr_finale.contact_information' | t }}</a>
+           {%- comment -%} only what is switched on in Shopify; a picture kept promising iDEAL {%- endcomment -%}
+           {%- assign marks = 'ideal,klarna,apple_pay,bancontact,paypal,visa,master' | split: ',' -%}
+           <span class="veyr-pay-marks" style="margin-left:auto" role="img" aria-label="{{ 'veyr_finale.payments' | t | escape }}">
+diff --git a/d61-0/sections/veyr-live-bar.liquid b/r61-gezet1/sections/veyr-live-bar.liquid
+index 4330357..c8a8b3b 100644
+--- a/d61-0/sections/veyr-live-bar.liquid
++++ b/r61-gezet1/sections/veyr-live-bar.liquid
+@@ -663,7 +663,7 @@
+       "type": "message",
+       "name": "Message",
+       "settings": [
+-        { "type": "text", "id": "text", "label": "Text", "default": "Free EU shipping over €30" },
++        { "type": "text", "id": "text", "label": "Text", "default": "Free EU shipping from €60" },
+         { "type": "text", "id": "subtext", "label": "Subtext (optional, hidden on mobile)" },
+         { "type": "url", "id": "link", "label": "Link" },
+         { "type": "image_picker", "id": "image", "label": "Thumbnail (optional)" },
+@@ -677,7 +677,7 @@
+     {
+       "name": "VEYR Live Bar",
+       "blocks": [
+-        { "type": "message", "settings": { "text": "Free EU shipping over €30", "subtext": "Tracked · 5–10 business days" } },
++        { "type": "message", "settings": { "text": "Free EU shipping from €60", "subtext": "Tracked · 5–10 working days" } },
+         { "type": "message", "settings": { "text": "14-day returns — try it at home", "subtext": "Quick & simple" } }
+       ]
+     }
+diff --git a/d61-0/sections/veyr-product-main.liquid b/r61-gezet1/sections/veyr-product-main.liquid
+index ee66851..f4f6c17 100644
+--- a/d61-0/sections/veyr-product-main.liquid
++++ b/r61-gezet1/sections/veyr-product-main.liquid
+@@ -388,7 +388,7 @@
+       {%- endif -%}
+ 
+       {%- comment -%} Trust line {%- endcomment -%}
+-      <p class="veyr-pdp__trust">{{ section.settings.trust_line | default: 'Free EU shipping from &euro;30 &middot; 14-day returns &middot; 316L steel' }}</p>
++      <p class="veyr-pdp__trust">{{ section.settings.trust_line | default: 'Free EU shipping from &euro;60 &middot; 14-day returns &middot; 316L steel' }}</p>
+ 
+     </div>
+   </div>
+@@ -565,7 +565,7 @@
+         <svg class="veyr-acc__chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 6L8 10L12 6"/></svg>
+       </summary>
+       <div class="veyr-acc__body">
+-        <p>{{ section.settings.acc_shipping | default: 'Free EU shipping from &euro;30. Delivery 5&ndash;10 working days. 14-day right of withdrawal, free return shipping.' }}</p>
++        <p>{{ section.settings.acc_shipping | default: 'Free EU shipping from &euro;60, counted after discounts. Delivery 5&ndash;10 working days. 14-day right of withdrawal, free return shipping.' }}</p>
+         <p class="veyr-acc__links">
+           {%- if shop.refund_policy.url != blank -%}<a href="{{ shop.refund_policy.url }}">Refund policy</a>{%- endif -%}
+           {%- if shop.shipping_policy.url != blank -%}<a href="{{ shop.shipping_policy.url }}">Shipping policy</a>{%- endif -%}
+@@ -1798,7 +1798,7 @@
+   "name": "VEYR Product Main",
+   "settings": [
+     { "type": "text", "id": "atc_label", "label": "Add to cart label", "default": "Add to cart" },
+-    { "type": "text", "id": "trust_line", "label": "Trust microcopy", "default": "Free EU shipping from €30 · Ships in 1–3 working days · Free 14-day returns" },
++    { "type": "text", "id": "trust_line", "label": "Trust microcopy", "default": "Free EU shipping from €60 · Ships in 1–3 working days · Free 14-day returns" },
+     { "type": "paragraph", "content": "Story section" },
+     { "type": "text", "id": "story_eyebrow", "label": "Eyebrow", "default": "THE PIECE" },
+     { "type": "text", "id": "story_heading", "label": "Heading", "default": "A sharper take on a classic." },
+@@ -1813,7 +1813,7 @@
+     { "type": "text", "id": "spec_weight",   "label": "Weight",   "default": "Approx. 8-12 g" },
+     { "type": "text", "id": "spec_badges",   "label": "Badges (comma-separated)", "default": "Waterproof, Tarnish resistant, No green marks" },
+     { "type": "paragraph", "content": "Accordion" },
+-    { "type": "textarea", "id": "acc_shipping", "label": "Shipping and returns text", "default": "Free EU shipping from €30. Delivery 5–10 working days. 14-day right of withdrawal, free return shipping." },
++    { "type": "textarea", "id": "acc_shipping", "label": "Shipping and returns text", "default": "Free EU shipping from €60, counted after discounts. Delivery 5–10 working days. 14-day right of withdrawal, free return shipping." },
+     { "type": "paragraph", "content": "Cross-sell" },
+     { "type": "collection", "id": "crosssell_collection", "label": "Complete the look — collection", "info": "Leave empty or pick \"all\" to pair bracelets with chains and the rest with bracelets." }
+   ],
+diff --git a/d61-0/sections/veyr-product-page.liquid b/r61-gezet1/sections/veyr-product-page.liquid
+index 77bf9d1..a51044a 100644
+--- a/d61-0/sections/veyr-product-page.liquid
++++ b/r61-gezet1/sections/veyr-product-page.liquid
+@@ -21,8 +21,8 @@
+     <div class="veyr-story__text">
+       <p class="veyr-story__eyebrow">THE PIECE</p>
+       <h2 class="veyr-story__heading">{{ section.settings.story_heading | default: 'A sharper take on a classic.' }}</h2>
+-      <p class="veyr-story__body">{{ section.settings.story_body_1 | default: 'Every VEYR piece is crafted from 316L surgical-grade stainless steel — the same material used in medical implants. It does not rust, tarnish, or react to skin. You put it on and forget about it.' }}</p>
+-      <p class="veyr-story__body">{{ section.settings.story_body_2 | default: 'Machine-polished to a mirror edge, hand-inspected before it ships. The clasp holds without digging. The geometry is deliberate — nothing decorative that does not serve.' }}</p>
++      <p class="veyr-story__body">{{ section.settings.story_body_1 | default: 'Stainless steel. Waterproof, tarnish-resistant, no green marks. Made for daily wear: you put it on and forget about it.' }}</p>
++      <p class="veyr-story__body">{{ section.settings.story_body_2 | default: 'Polished to a mirror edge, built to last. The clasp holds without digging. The geometry is deliberate — nothing decorative that does not serve.' }}</p>
+     </div>
+     <div class="veyr-story__visual">
+       {%- if section.settings.story_image != blank -%}
+@@ -364,13 +364,13 @@
+       "type": "textarea",
+       "id": "story_body_1",
+       "label": "Story paragraph 1",
+-      "default": "Every VEYR piece is crafted from 316L surgical-grade stainless steel — the same material used in medical implants. It does not rust, tarnish, or react to skin. You put it on and forget about it."
++      "default": "Stainless steel. Waterproof, tarnish-resistant, no green marks. Made for daily wear: you put it on and forget about it."
+     },
+     {
+       "type": "textarea",
+       "id": "story_body_2",
+       "label": "Story paragraph 2",
+-      "default": "Machine-polished to a mirror edge, hand-inspected before it ships. The geometry is deliberate — nothing decorative that does not serve."
++      "default": "Polished to a mirror edge, built to last. The geometry is deliberate — nothing decorative that does not serve."
+     },
+     {
+       "type": "image_picker",
+diff --git a/d61-0/sections/veyr-quality-page.liquid b/r61-gezet1/sections/veyr-quality-page.liquid
+index e142567..9fc458d 100644
+--- a/d61-0/sections/veyr-quality-page.liquid
++++ b/r61-gezet1/sections/veyr-quality-page.liquid
+@@ -14,7 +14,7 @@
+ 
+   CLAIM REGISTER — never rendered. publication_authority / evidence_status.
+   | block  | chapter                          | publication_authority                                                                 | evidence_status                                                                                     |
+-  | header | eyebrow / H1 / intro             | brand voice, director spec 2026-09-05; "€30" = free-shipping threshold (owner-declared)                | no product claim; owner sign-off pending                                                            |
++  | header | eyebrow / H1 / intro             | brand voice, director spec 2026-09-05                                                                   | no product claim; owner sign-off pending                                                            |
+   | c1     | 01 The metal, in plain words     | material-class facts (Sandmeyer, Metalcor, worldstainless, Santa Fe Symposium, Xometry) sourced 2026-09-04 | class knowledge, not a per-piece certificate; owner sign-off pending                                |
+   | c2     | 02 Day to day                    | care guidance derived from class facts (source 5) sourced 2026-09-04                                   | class knowledge; narrows, never widens, the WATERPROOF string; owner sign-off pending               |
+   | c3     | 03 What has been tested          | VEYR supplier-sample evidence: BACL test report 2602R48448E (30 March 2026), on file                  | one sample of one product family; SKU link OPEN; alloy grade, water resistance, tarnish untested    |
+@@ -22,7 +22,7 @@
+   | c5     | 05 The alternatives, for context | derived analysis; prices observed 2026-09-04 at Belgian/Dutch retailers (sources 8–9)                  | mutable third-party prices — RE-CHECK BEFORE PUBLISH; class ranges only, no competitor names in copy |
+   | c6     | 06 Guarantee                     | statement of law: Directive (EU) 2019/771, Article 10 (two-year legal conformity guarantee)             | true statement of law; not a VEYR guarantee                                                         |
+   | c6b    | Our own guarantee                | none yet — block DISABLED in the template; enable only after a dated decision plus a guarantee statement (guarantor name/address, scope, exclusions, procedure) | placeholder text only; never enabled by the build |
+-  | c7     | 07 Returns and delivery          | owner-declared service facts (14 days; within 10 days; free shipping from €30; VAT included), declared 2026-09-02 | owner declaration = fact; the /policies/refund-policy link must resolve on the live store           |
++  | c7     | 07 Returns and delivery          | owner-declared service facts (14 days; 5–10 working days; free EU shipping from €60 after discounts; VAT included), declared 2026-09-02 and 2026-12-27 | owner declaration = fact; the /policies/refund-policy link must resolve on the live store           |
+   | src    | Sources                          | source registry, viewed 2026-09-04; domains only, full URLs in the vault                               | provenance list, no claims                                                                          |
+   | footer | CTA / back link                  | structural navigation                                                                                  | no claims                                                                                           |
+ {%- endcomment -%}
+@@ -736,7 +736,7 @@
+       "type": "textarea",
+       "id": "intro",
+       "label": "Intro",
+-      "default": "Most jewelry pages list adjectives. This one lists what we know, what has been tested, and what we're still finding out. Read it before you spend €30 with us."
++      "default": "Most jewelry pages list adjectives. This one lists what we know, what has been tested, and what we're still finding out. Read it before you buy from us."
+     },
+     {
+       "type": "text",
+diff --git a/d61-0/sections/veyr-reviews.liquid b/r61-gezet1/sections/veyr-reviews.liquid
+index 6797d59..3b0864f 100644
+--- a/d61-0/sections/veyr-reviews.liquid
++++ b/r61-gezet1/sections/veyr-reviews.liquid
+@@ -36,7 +36,7 @@
+       <div class="veyr-rv__trustbar" aria-label="Trust signals">
+         <span><strong>{{ rv_count | default: '1,200+' }}</strong> verified reviews</span>
+         <span>Waterproof 316L steel</span>
+-        <span>60-day returns</span>
++        <span>14-day returns</span>
+       </div>
+     </div>
+   {%- endif -%}
+diff --git a/d61-0/sections/veyr-scroll-intro.liquid b/r61-gezet1/sections/veyr-scroll-intro.liquid
+index bf006f6..0a46f7e 100644
+--- a/d61-0/sections/veyr-scroll-intro.liquid
++++ b/r61-gezet1/sections/veyr-scroll-intro.liquid
+@@ -110,25 +110,25 @@
+ {
+   "name": "VEYR Scroll Intro",
+   "settings": [
+-    { "type": "paragraph", "content": "Onboarding-laag boven de homepage. Een veeg brengt je naar de volgende tekstkaart; filmscenes zonder eigen tekst lopen in datzelfde gebaar door. De intro is niet over te slaan: de enige uitgang is de knop op de eindkaart." },
+-    { "type": "text", "id": "video_url", "label": "Video-URL (scrub-versie)" },
+-    { "type": "text", "id": "poster_url", "label": "Poster-URL" },
+-    { "type": "text", "id": "logo_url", "label": "Embleem-URL" },
+-    { "type": "text", "id": "wordmark_url", "label": "Woordmerk-URL (eindkaart)" },
+-    { "type": "header", "content": "Teksten" },
+-    { "type": "text", "id": "text_1", "label": "Tekst 1", "default": "You found us!" },
+-    { "type": "text", "id": "text_2", "label": "Tekst 2", "default": "It's time!" },
+-    { "type": "text", "id": "text_3", "label": "Tekst 3", "default": "Remember us!" },
+-    { "type": "text", "id": "swipe_hint", "label": "Veeg-hint (groot)", "default": "Swipe up!" },
+-    { "type": "text", "id": "swipe_sub", "label": "Veeg-hint (toelichting)", "default": "One swipe per scene" },
+-    { "type": "header", "content": "Veeggevoel" },
+-    { "type": "range", "id": "beat_swipe", "label": "Veeglengte per kaart", "min": 120, "max": 700, "step": 10, "unit": "px", "default": 300, "info": "Hoeveel vinger een kaart kost. Lager = lichter vegen. Een kaart die twee filmscenes overbrugt kost automatisch iets meer." },
+-    { "type": "range", "id": "opening_swipe", "label": "Veeglengte openingsscene", "min": 120, "max": 900, "step": 10, "unit": "px", "default": 480, "info": "Alleen de eerste scene, zodat de opening rustiger aanvoelt." },
+-    { "type": "range", "id": "scene_speed", "label": "Landingssnelheid", "min": 1.2, "max": 5.0, "step": 0.1, "unit": "x", "default": 2.4, "info": "Filmseconden per seconde nadat je loslaat. Lager = trager en beter te volgen. Een kaart die twee filmscenes overbrugt duurt hierdoor vanzelf langer." },
+-    { "type": "header", "content": "Eindkaart" },
+-    { "type": "text", "id": "fact_text", "label": "Regel boven de knop", "default": "Lifelong warranty on every piece" },
+-    { "type": "text", "id": "cta_label", "label": "Knoptekst", "default": "Enter" },
+-    { "type": "checkbox", "id": "once_per_visitor", "label": "Maximaal een keer per sessie", "default": true }
++    { "type": "paragraph", "content": "A layer over the home page. One swipe goes to the next text card; film scenes without text of their own play on in the same gesture. The intro cannot be skipped: the only way out is the button on the end card." },
++    { "type": "text", "id": "video_url", "label": "Video URL (scrub version)" },
++    { "type": "text", "id": "poster_url", "label": "Poster URL" },
++    { "type": "text", "id": "logo_url", "label": "Emblem URL" },
++    { "type": "text", "id": "wordmark_url", "label": "Wordmark URL (end card)" },
++    { "type": "header", "content": "Texts" },
++    { "type": "text", "id": "text_1", "label": "Text 1", "default": "You found us!" },
++    { "type": "text", "id": "text_2", "label": "Text 2", "default": "It's time!" },
++    { "type": "text", "id": "text_3", "label": "Text 3", "default": "Remember us!" },
++    { "type": "text", "id": "swipe_hint", "label": "Swipe hint (large)", "default": "Swipe up!" },
++    { "type": "text", "id": "swipe_sub", "label": "Swipe hint (explanation)", "default": "One swipe per scene" },
++    { "type": "header", "content": "Swipe feel" },
++    { "type": "range", "id": "beat_swipe", "label": "Swipe length per card", "min": 120, "max": 700, "step": 10, "unit": "px", "default": 300, "info": "How far the finger travels for one card. Lower = lighter swipe. A card that spans two film scenes takes a little more by itself." },
++    { "type": "range", "id": "opening_swipe", "label": "Swipe length of the opening scene", "min": 120, "max": 900, "step": 10, "unit": "px", "default": 480, "info": "Only the first scene, so the opening feels calmer." },
++    { "type": "range", "id": "scene_speed", "label": "Landing speed", "min": 1.2, "max": 5.0, "step": 0.1, "unit": "x", "default": 2.4, "info": "Film seconds per second after release. Lower = slower and easier to follow. A card that spans two film scenes takes longer by itself." },
++    { "type": "header", "content": "End card" },
++    { "type": "text", "id": "fact_text", "label": "Line above the button", "default": "Made for daily wear" },
++    { "type": "text", "id": "cta_label", "label": "Button text", "default": "Enter" },
++    { "type": "checkbox", "id": "once_per_visitor", "label": "At most once per session", "default": true }
+   ],
+   "presets": [ { "name": "VEYR Scroll Intro" } ]
+ }
+diff --git a/d61-0/sections/veyr-stack-builder.liquid b/r61-gezet1/sections/veyr-stack-builder.liquid
+index 94f2325..abce7c8 100644
+--- a/d61-0/sections/veyr-stack-builder.liquid
++++ b/r61-gezet1/sections/veyr-stack-builder.liquid
+@@ -616,7 +616,7 @@
+     { "type": "text", "id": "step_chain", "label": "Second chain row title", "default": "Choose your free chain" },
+     { "type": "text", "id": "bundle_note", "label": "Label next to the price", "default": "Save %s", "info": "Only with the offer. %s becomes the amount saved. Keep it short: old price, price, label and button share one line." },
+     { "type": "text", "id": "cta", "label": "Button label", "default": "Add stack" },
+-    { "type": "text", "id": "shipping_label", "label": "Shipping label", "default": "Free EU shipping over €30" },
++    { "type": "text", "id": "shipping_label", "label": "Shipping label", "default": "Free EU shipping from €60" },
+     { "type": "text", "id": "return_label", "label": "Returns label", "default": "14-day returns" },
+     {
+       "type": "header",
+diff --git a/d61-0/snippets/card-gallery.liquid b/r61-gezet1/snippets/card-gallery.liquid
+index 31de0c1..f99748c 100644
+--- a/d61-0/snippets/card-gallery.liquid
++++ b/r61-gezet1/snippets/card-gallery.liquid
+@@ -152,6 +152,11 @@
+         endfor
+       endcapture
+ 
++      # One visible photo leaves nothing to slide to, so no arrows.
++      if visible_slide_count < 2
++        assign show_arrows = false
++      endif
++
+       assign slideshow_attributes = 'data-generic-media-size="[generic_media_size]"' | replace: '[generic_media_size]', generic_media_size
+       if settings.product_card_carousel == false
+         assign slideshow_attributes = slideshow_attributes | append: ' disabled="true"'
+diff --git a/d61-0/snippets/meta-tags.liquid b/r61-gezet1/snippets/meta-tags.liquid
+index ea0d31c..ffbac56 100644
+--- a/d61-0/snippets/meta-tags.liquid
++++ b/r61-gezet1/snippets/meta-tags.liquid
+@@ -27,7 +27,7 @@
+   endif
+   if seo_description == blank
+     if request.page_type == 'index' or collection.handle == 'all'
+-      assign seo_description = "Men's jewelry for daily rotation: chains, bracelets and rings in stainless steel. Free EU shipping from €30. 14-day returns."
++      assign seo_description = "Men's jewelry for daily rotation: chains, bracelets and rings in stainless steel. Free EU shipping from €60. 14-day returns."
+     endif
+   endif
+ 
+diff --git a/d61-0/snippets/quick-add.liquid b/r61-gezet1/snippets/quick-add.liquid
+index 2543ce5..82a2b3d 100644
+--- a/d61-0/snippets/quick-add.liquid
++++ b/r61-gezet1/snippets/quick-add.liquid
+@@ -22,8 +22,17 @@
+     assign can_add_to_cart = false
+   endif
+ 
++  # An option with one value leaves nothing to choose (a pendant with one length), so it does not count.
++  assign options_to_choose = 0
++  for option in product.options_with_values
++    if option.values.size > 1
++      assign options_to_choose = options_to_choose | plus: 1
++    endif
++  endfor
++  assign options_to_choose = options_to_choose | at_least: 1
++
+   assign quick_add_button = 'choose'
+-  if product.variants_count == 1 or product.options.size == 1 and product.selected_variant
++  if product.variants_count == 1 or options_to_choose == 1 and product.selected_variant
+     assign quick_add_button = 'add'
+   endif
+ %}
+@@ -33,7 +42,7 @@
+   ref="quickAdd"
+   data-product-title="{{ product.title }}"
+   data-quick-add-button="{{ quick_add_button }}"
+-  data-product-options-count="{{ product.options.size }}"
++  data-product-options-count="{{ options_to_choose }}"
+ >
+   <product-form-component
+     data-section-id="{{ section_id }}"
+diff --git a/d61-0/snippets/veyr-cart-conversion-stack.liquid b/r61-gezet1/snippets/veyr-cart-conversion-stack.liquid
+index bd796ad..fb3112f 100644
+--- a/d61-0/snippets/veyr-cart-conversion-stack.liquid
++++ b/r61-gezet1/snippets/veyr-cart-conversion-stack.liquid
+@@ -1,16 +1,20 @@
+ {%- doc -%}
+   Under the totals in the cart: what the shop gives by itself, and what the visitor can count on.
+ 
+-  The amounts follow Shopify, measured on 23 December 2026:
+-  - free shipping from 29.99 euro, counted on what is really paid, to the countries in the list;
+-  - 10% off the whole order from 60 euro, counted after the other discounts (a free chain, 30% off
+-    two of the same bracelet). A discount code takes its place, the two do not add up.
++  The amounts follow Shopify, since 27 December 2026. Both rewards start at 60 euro, measured differently:
++  - 10% off the whole order: counted on the subtotal after line discounts (a free chain, 30% off two
++    of the same bracelet), before the 10% itself;
++  - free shipping, to the countries in the list: counted on what is really paid, so after the 10% and
++    after a code. Without a code that is 66.67 euro of jewelry, with a 10% code 75.00 euro.
++  A code of an ambassador adds up with the 10% and with the free chain. Shopify counts both percentages on
++  the same subtotal: 10% and 10% is 20%. A code that takes the place of the 10% shows itself from 60 euro.
+   Change them here when the shipping profile or the automatic discount changes.
+ {%- enddoc -%}
+ 
+ {%- liquid
+-  assign shipping_from = 2999
++  assign shipping_from = 6000
+   assign extra_from = 6000
++  assign extra_percent = 10
+   assign free_shipping_to = 'AT,BE,BG,CZ,DE,DK,EE,ES,FI,FR,GB,GR,HR,HU,IE,IT,LT,LU,LV,MK,MT,NL,NO,PL,PT,RO,SE,SI,SK' | split: ','
+ 
+   assign show_rewards = false
+@@ -27,18 +31,23 @@
+ 
+   assign extra_is_on = false
+   assign code_is_on = false
++  assign code_amount = 0
+   for discount in cart.cart_level_discount_applications
+     # An automatic discount has no type in the real cart, although the documentation says 'automatic'.
+     if discount.type == 'discount_code'
+       assign code_is_on = true
++      assign code_amount = code_amount | plus: discount.total_allocated_amount
+     else
+       assign extra_is_on = true
+     endif
+   endfor
++  # A code on single pieces: what it does with the next piece is not known, so no amounts are named.
++  assign code_on_lines = false
+   for item in cart.items
+     for allocation in item.line_level_discount_allocations
+       if allocation.discount_application.type == 'discount_code'
+         assign code_is_on = true
++        assign code_on_lines = true
+       endif
+     endfor
+   endfor
+@@ -51,14 +60,40 @@
+     endif
+   endfor
+ 
+-  assign remaining_shipping = shipping_from | minus: cart.total_price
++  # From 60 euro the 10% is always there, unless the code took its place.
++  assign code_replaces = false
++  if code_is_on and extra_is_on == false and goods >= extra_from
++    assign code_replaces = true
++  endif
++
+   assign remaining_extra = extra_from | minus: goods
+ 
+-  assign shipping_marker = shipping_from | times: 100 | divided_by: extra_from
+-  assign progress = goods | times: 100 | divided_by: extra_from | at_most: 100
+-  if shipping_is_free == false
+-    assign before_shipping = shipping_marker | minus: 2
+-    assign progress = progress | at_most: before_shipping
++  # The subtotal at which 60 euro is left to pay. The percentage of the code comes from the cart, in half
++  # percents (200 = everything), because its amount is rounded to a cent.
++  assign keep = 200
++  if goods > 0
++    assign code_half = code_amount | times: 400 | plus: goods | divided_by: goods | divided_by: 2
++    assign keep = keep | minus: code_half
++  endif
++  unless code_replaces
++    assign extra_half = extra_percent | times: 2
++    assign keep = keep | minus: extra_half
++  endunless
++  assign keep = keep | at_least: 20
++  assign shipping_goal = shipping_from | times: 200 | plus: keep | minus: 1 | divided_by: keep
++  assign remaining_shipping = shipping_goal | minus: goods
++  if remaining_shipping < 1
++    assign remaining_shipping = shipping_from | minus: cart.total_price
++  endif
++
++  # The bar has two halves: up to the 10%, and from there up to free shipping.
++  if shipping_is_free
++    assign progress = 100
++  elsif remaining_extra > 0
++    assign progress = goods | times: 50 | divided_by: extra_from | at_most: 48
++  else
++    assign second_half = shipping_goal | minus: extra_from | at_least: 1
++    assign progress = goods | minus: extra_from | times: 50 | divided_by: second_half | plus: 50 | at_most: 97
+   endif
+ -%}
+ 
+@@ -68,7 +103,7 @@
+     <section
+       class="veyr-cart-rewards{% if extra_is_on and shipping_is_free %} is-complete{% elsif shipping_is_free %} is-shipping-unlocked{% endif %}"
+       aria-labelledby="veyr-cart-rewards-title"
+-      style="--veyr-cart-progress: {{ progress }}%; --veyr-cart-shipping-marker: {{ shipping_marker }}%;"
++      style="--veyr-cart-progress: {{ progress }}%;"
+     >
+       <div class="veyr-cart-rewards__copy">
+         <p class="veyr-cart-rewards__eyebrow">
+@@ -76,54 +111,70 @@
+             All rewards unlocked
+           {%- elsif shipping_is_free -%}
+             Free shipping unlocked
++          {%- elsif extra_is_on -%}
++            10% off unlocked
+           {%- else -%}
+             Checkout rewards
+           {%- endif -%}
+         </p>
+         <h2 id="veyr-cart-rewards-title" class="veyr-cart-rewards__title">
+-          {%- if shipping_is_free == false -%}
+-            Add {{ remaining_shipping | money }} more for free shipping
+-          {%- elsif extra_is_on -%}
+-            10% off your whole order
+-          {%- elsif code_is_on -%}
+-            Your code is in the total
++          {%- if shipping_is_free -%}
++            {%- if extra_is_on -%}
++              10% off your whole order
++            {%- else -%}
++              Your order ships free
++            {%- endif -%}
++          {%- elsif code_on_lines -%}
++            Free shipping from €60
+           {%- elsif remaining_extra > 0 -%}
+-            Add {{ remaining_extra | money }} more for 10% off
++            Add {{ remaining_extra | money }} more for {% if code_is_on %}an extra {% endif %}10% off
+           {%- else -%}
+-            Your order ships free
++            Add {{ remaining_shipping | money }} more for free shipping
+           {%- endif -%}
+         </h2>
+         <p class="veyr-cart-rewards__sub">
+-          {%- if code_is_on and shipping_is_free -%}
+-            The 10% from €60 does not add up with a code.
++          {%- if shipping_is_free -%}
++            {%- if extra_is_on and code_is_on -%}
++              It is already in your total, together with your code. Free shipping is active too.
++            {%- elsif extra_is_on -%}
++              It is already in your total. Free shipping is active too.
++            {%- elsif code_is_on -%}
++              Your code is in the total.
++            {%- else -%}
++              You pay €60 or more, after discounts.
++            {%- endif -%}
++          {%- elsif code_on_lines -%}
++            Your code is in the total. Shipping is free when €60 or more is left to pay.
++          {%- elsif remaining_extra > 0 -%}
++            Add {{ remaining_shipping | money }} instead and your order ships free too.
++          {%- elsif extra_is_on and code_is_on -%}
++            The 10% and your code are in your total. Shipping is free when €60 or more is left to pay.
++          {%- elsif extra_is_on -%}
++            The 10% is in your total. Shipping is free when €60 or more is left to pay.
+           {%- elsif code_is_on -%}
+-            Free shipping starts at €30.
+-          {%- elsif extra_is_on and shipping_is_free -%}
+-            It is already in your total. Free shipping is active too.
+-          {%- elsif shipping_is_free -%}
+-            From €60 the 10% goes off your whole order by itself.
++            Your code is in the total. Shipping is free when €60 or more is left to pay.
+           {%- else -%}
+-            Free shipping from €30, then 10% off your order from €60.
++            Shipping is free when €60 or more is left to pay.
+           {%- endif -%}
+         </p>
+       </div>
+ 
+-      {%- unless code_is_on -%}
++      {%- unless code_replaces or code_on_lines -%}
+         <div class="veyr-cart-rewards__bar" aria-hidden="true">
+           <span class="veyr-cart-rewards__fill"></span>
+-          <span class="veyr-cart-rewards__marker veyr-cart-rewards__marker--shipping{% if shipping_is_free %} is-unlocked{% endif %}"></span>
+           <span class="veyr-cart-rewards__marker veyr-cart-rewards__marker--extra{% if extra_is_on %} is-unlocked{% endif %}"></span>
++          <span class="veyr-cart-rewards__marker veyr-cart-rewards__marker--shipping{% if shipping_is_free %} is-unlocked{% endif %}"></span>
+         </div>
+ 
+         <div class="veyr-cart-rewards__milestones">
+-          <span class="{% if shipping_is_free %}is-unlocked{% endif %}">
+-            <strong>€30</strong>
+-            Free shipping
+-          </span>
+           <span class="{% if extra_is_on %}is-unlocked{% endif %}">
+             <strong>€60</strong>
+             10% off
+           </span>
++          <span class="{% if shipping_is_free %}is-unlocked{% endif %}">
++            <strong>€60 after discounts</strong>
++            Free shipping
++          </span>
+         </div>
+       {%- endunless -%}
+     </section>
+diff --git a/d61-0/snippets/veyr-category-rail-item.liquid b/r61-gezet1/snippets/veyr-category-rail-item.liquid
+index edc24f6..3e13c75 100644
+--- a/d61-0/snippets/veyr-category-rail-item.liquid
++++ b/r61-gezet1/snippets/veyr-category-rail-item.liquid
+@@ -21,5 +21,5 @@
+ {"id":{{ p.id }},"handle":{{ p.handle | json }},"title":{{ p.title | json }},"url":{{ p.url | json }},"single":{{ p.has_only_default_variant }},
+ "photo":{%- if p.featured_media != blank -%}{"s":{{ p.featured_media | image_url: width: 450 | json }},"m":{{ p.featured_media | image_url: width: 700 | json }},"l":{{ p.featured_media | image_url: width: 900 | json }},"t":{{ p.featured_media | image_url: width: 200, height: 200, crop: 'center' | json }}}{%- else -%}null{%- endif -%},
+ "cut":{%- if cut != nil -%}{"s":{{ cut.settings.image | image_url: width: 600 | json }},"m":{{ cut.settings.image | image_url: width: 900 | json }},"l":{{ cut.settings.image | image_url: width: 1300 | json }},"t":{{ cut.settings.image | image_url: width: 220 | json }},"mode":{{ cut.settings.mode | json }},"scale":{{ cut.settings.scale }},"lift":{{ cut.settings.lift }}}{%- else -%}null{%- endif -%},
+-"options":{{ p.options | json }},"v0":{{ p.selected_or_first_available_variant.id | default: 0 }},
++"options":{{ p.options | json | replace: '"Dikte"', '"Width"' }},"v0":{{ p.selected_or_first_available_variant.id | default: 0 }},
+ "variants":[{%- for v in p.variants -%}{"id":{{ v.id }},"a":{{ v.available }},"p":{{ v.price | money | strip_html | json }},"o":{{ v.options | json }}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]}
+diff --git a/d61-0/snippets/veyr-discount-name.liquid b/r61-gezet1/snippets/veyr-discount-name.liquid
+index 9851c59..ff1062e 100644
+--- a/d61-0/snippets/veyr-discount-name.liquid
++++ b/r61-gezet1/snippets/veyr-discount-name.liquid
+@@ -1,21 +1,20 @@
+ {%- doc -%}
+   The name of a discount as the visitor reads it in the cart.
+ 
+-  Two automatic discounts have a Dutch name in Shopify, while the shop is in English. They are
+-  written out here; every other name, also a new name for one of these two, is shown as it is.
++  The shop is in English. Shopify can still send an old Dutch name: of a cart from before the discount
++  was renamed, and of the bracelet deal, whose text lives in its app. Those are written out here. Every
++  other name, such as "10% off your order", "Free chain with your pendant" or a code, is shown as it is.
+ 
+   @param {string} title - The name in Shopify
+ {%- enddoc -%}
+ 
+-{%- case title -%}
+-  {%- when '10% korting als 60€' -%}
+-    {%- if cart.currency.iso_code == 'EUR' -%}
+-      10% off from €60
+-    {%- else -%}
+-      10% off your order
+-    {%- endif -%}
+-  {%- when '30% korting bij aankoop van 2 bracelets' -%}
+-    30% off 2 of the same bracelet
+-  {%- else -%}
+-    {{- title | escape -}}
+-{%- endcase -%}
++{%- liquid
++  assign name = title | strip
++  assign name_low = name | downcase
++  if name_low contains '10% korting'
++    assign name = '10% off your order'
++  elsif name_low contains 'aankoop van 2 bracelets' or name_low == 'bundel deal'
++    assign name = '30% off 2 of the same bracelet'
++  endif
++  echo name | escape
++-%}
+diff --git a/d61-0/snippets/veyr-json-ld.liquid b/r61-gezet1/snippets/veyr-json-ld.liquid
+index 96b7b46..545dbcb 100644
+--- a/d61-0/snippets/veyr-json-ld.liquid
++++ b/r61-gezet1/snippets/veyr-json-ld.liquid
+@@ -21,7 +21,7 @@
+   "name": {{ org_name | json }},
+   "url": {{ org_url | json }},
+   "email": "support@veyrjewelry.com",
+-  "description": "Men's jewelry for daily rotation — chains, bracelets, and rings. Free EU shipping from €30."
++  "description": "Men's jewelry for daily rotation — chains, bracelets, and rings. Free EU shipping from €60."
+   {%- if settings.logo != blank -%}
+   ,"logo": {{ settings.logo | image_url: width: 512 | prepend: 'https:' | json }}
+   {%- elsif shop.brand.logo != blank -%}
+diff --git a/d61-0/snippets/veyr-trust-strip.liquid b/r61-gezet1/snippets/veyr-trust-strip.liquid
+index 91d9156..c71c999 100644
+--- a/d61-0/snippets/veyr-trust-strip.liquid
++++ b/r61-gezet1/snippets/veyr-trust-strip.liquid
+@@ -94,7 +94,7 @@
+   assign icon_uid = variant | prepend: '-'
+   assign usp_icons = 'bolt,sparkle,infinity,shield,parcel,return,pin' | split: ','
+   assign usp_titles = 'Full voltage|Where it lands, it stays|Worn, not displayed|STAINLESS STEEL|Free EU shipping|14-day returns|Tracked delivery' | split: '|'
+-  assign usp_subs = 'the current collection|jewelry with presence|made for daily rotation|MADE FOR DAILY WEAR|over &euro;30|try it at home|across Europe' | split: '|'
++  assign usp_subs = 'the current collection|jewelry with presence|made for daily rotation|MADE FOR DAILY WEAR|from &euro;60|try it at home|across Europe' | split: '|'
+ -%}
+ 
+ <div
+diff --git a/d61-0/templates/collection.json b/r61-gezet1/templates/collection.json
+index 98339d3..112cfcc 100644
+--- a/d61-0/templates/collection.json
++++ b/r61-gezet1/templates/collection.json
+@@ -18,7 +18,7 @@
+       "type": "custom-liquid",
+       "name": "t:names.custom_liquid",
+       "settings": {
+-        "custom_liquid": "{% comment %} VEYR collection SEO hero \u2014 H1 + description for every collection {% endcomment %}\n{% if collection %}\n  {% assign veyr_collection_title = collection.title | default: 'Collection' %}\n  {% if collection.handle == 'all' %}{% assign veyr_collection_title = 'All jewelry' %}{% endif %}\n  {% assign veyr_collection_desc = collection.description | split: '<ul' | first | replace: '</', ' </' | strip_html | strip %}\n  {% if veyr_collection_desc == blank %}\n    {% case collection.handle %}\n      {% when 'bracelets' %}\n        {% assign veyr_collection_desc = \"Men's bracelets for daily rotation \u2014 clean shine, real weight, silver-tone or 18K gold finish.\" %}\n      {% when 'chains' %}\n        {% assign veyr_collection_desc = \"Men's chains for daily wear \u2014 clean finishes, layering-ready widths, silver-tone or 18K gold finish.\" %}\n      {% when 'rings' %}\n        {% assign veyr_collection_desc = \"Men's rings made to stay on \u2014 clean silver-tone and 18K gold finish for everyday metal.\" %}\n      {% when 'best-sellers' or 'best-sellers-1' %}\n        {% assign veyr_collection_desc = \"A VEYR selection of men's jewelry for daily rotation.\" %}\n      {% else %}\n        {% assign veyr_collection_desc = \"Men's jewelry by VEYR \u2014 chains, bracelets, and rings for daily rotation. Free EU shipping from \u20ac30.\" %}\n    {% endcase %}\n  {% endif %}\n  {% assign veyr_subline = 'Clean essentials for modern men.' %}\n  {% case collection.handle %}\n    {% when 'bracelets' %}\n      {% assign veyr_subline = \"Men's bracelets \u00b7 everyday & statement\" %}\n    {% when 'chains' %}\n      {% assign veyr_subline = \"Men's chains \u00b7 silver-tone & gold finish\" %}\n    {% when 'rings' %}\n      {% assign veyr_subline = \"Men's rings \u00b7 daily metal\" %}\n    {% when 'best-sellers' or 'best-sellers-1' %}\n      {% assign veyr_subline = 'Selected by VEYR' %}\n  {% endcase %}\n<section class=\"veyr-collection-hero veyr-collection-hero--{{ collection.handle | handleize }}\">\n  <div class=\"veyr-collection-hero__ambient\"></div>\n  <div class=\"veyr-collection-hero__inner page-width\">\n    <div class=\"veyr-collection-hero__content\">\n      <div class=\"veyr-collection-hero__badge\">VEYR COLLECTION</div>\n      <h1 class=\"veyr-collection-hero__title\">{{ veyr_collection_title }}</h1>\n      <p class=\"veyr-collection-hero__text\">{{ veyr_collection_desc }}</p>\n      <div class=\"veyr-collection-hero__meta\">\n        <span>Premium finish</span>\n        <span class=\"veyr-collection-hero__dot\"></span>\n        <span>Built for daily wear</span>\n        <span class=\"veyr-collection-hero__dot\"></span>\n        <span>Free EU shipping from \u20ac30</span>\n      </div>\n      <div class=\"veyr-collection-hero__subline\">{{ veyr_subline }}</div>\n    </div>\n  </div>\n</section>\n<style>\n  .veyr-collection-hero { position: relative; overflow: hidden; color: #f5f5f5; background: #050505; padding: 36px 0 28px; border-bottom: 1px solid rgba(255,255,255,0.07); }\n  .veyr-collection-hero__ambient { position: absolute; inset: 0; background: radial-gradient(ellipse at 20% 20%, rgba(120,120,120,0.18), transparent 55%), radial-gradient(ellipse at 80% 0%, rgba(80,80,80,0.12), transparent 50%); pointer-events: none; }\n  .veyr-collection-hero__inner { position: relative; max-width: 1400px; margin: 0 auto; padding: 0 20px; }\n  .veyr-collection-hero__badge { display: inline-block; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255,255,255,0.55); margin-bottom: 10px; font-weight: 700; }\n  .veyr-collection-hero__title { margin: 0 0 12px; font-size: clamp(28px, 4vw, 44px); line-height: 1.1; font-weight: 800; color: #fff; }\n  .veyr-collection-hero__text { margin: 0 0 16px; max-width: 52rem; font-size: 15px; line-height: 1.55; color: rgba(255,255,255,0.78); }\n  .veyr-collection-hero__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255,255,255,0.55); margin-bottom: 10px; }\n  .veyr-collection-hero__dot { width: 3px; height: 3px; border-radius: 50%; background: rgba(255,255,255,0.35); display: inline-block; }\n  .veyr-collection-hero__subline { font-size: 12px; color: rgba(255,255,255,0.45); }\n  @media (max-width: 749px) {\n    .veyr-collection-hero { padding: 28px 0 22px; }\n    .veyr-collection-hero__title { font-size: 26px; }\n    .veyr-collection-hero__text { font-size: 14px; }\n  }\n</style>\n{% endif %}\n",
++        "custom_liquid": "{% comment %} VEYR collection SEO hero \u2014 H1 + description for every collection {% endcomment %}\n{% if collection %}\n  {% assign veyr_collection_title = collection.title | default: 'Collection' %}\n  {% if collection.handle == 'all' %}{% assign veyr_collection_title = 'All jewelry' %}{% endif %}\n  {% assign veyr_collection_desc = collection.description | split: '<ul' | first | replace: '</', ' </' | strip_html | strip %}\n  {% if veyr_collection_desc == blank %}\n    {% case collection.handle %}\n      {% when 'bracelets' %}\n        {% assign veyr_collection_desc = \"Men's bracelets for daily rotation \u2014 clean shine, real weight, silver-tone or 18K gold finish.\" %}\n      {% when 'chains' %}\n        {% assign veyr_collection_desc = \"Men's chains for daily wear \u2014 clean finishes, layering-ready widths, silver-tone or 18K gold finish.\" %}\n      {% when 'rings' %}\n        {% assign veyr_collection_desc = \"Men's rings made to stay on \u2014 clean silver-tone and 18K gold finish for everyday metal.\" %}\n      {% when 'best-sellers' or 'best-sellers-1' %}\n        {% assign veyr_collection_desc = \"A VEYR selection of men's jewelry for daily rotation.\" %}\n      {% else %}\n        {% assign veyr_collection_desc = \"Men's jewelry by VEYR \u2014 chains, bracelets, and rings for daily rotation. Free EU shipping from \u20ac60.\" %}\n    {% endcase %}\n  {% endif %}\n  {% assign veyr_subline = 'Clean essentials for modern men.' %}\n  {% case collection.handle %}\n    {% when 'bracelets' %}\n      {% assign veyr_subline = \"Men's bracelets \u00b7 everyday & statement\" %}\n    {% when 'chains' %}\n      {% assign veyr_subline = \"Men's chains \u00b7 silver-tone & gold finish\" %}\n    {% when 'rings' %}\n      {% assign veyr_subline = \"Men's rings \u00b7 daily metal\" %}\n    {% when 'best-sellers' or 'best-sellers-1' %}\n      {% assign veyr_subline = 'Selected by VEYR' %}\n  {% endcase %}\n<section class=\"veyr-collection-hero veyr-collection-hero--{{ collection.handle | handleize }}\">\n  <div class=\"veyr-collection-hero__ambient\"></div>\n  <div class=\"veyr-collection-hero__inner page-width\">\n    <div class=\"veyr-collection-hero__content\">\n      <div class=\"veyr-collection-hero__badge\">VEYR COLLECTION</div>\n      <h1 class=\"veyr-collection-hero__title\">{{ veyr_collection_title }}</h1>\n      <p class=\"veyr-collection-hero__text\">{{ veyr_collection_desc }}</p>\n      <div class=\"veyr-collection-hero__meta\">\n        <span>Premium finish</span>\n        <span class=\"veyr-collection-hero__dot\"></span>\n        <span>Built for daily wear</span>\n        <span class=\"veyr-collection-hero__dot\"></span>\n        <span>Free EU shipping from \u20ac60</span>\n      </div>\n      <div class=\"veyr-collection-hero__subline\">{{ veyr_subline }}</div>\n    </div>\n  </div>\n</section>\n<style>\n  .veyr-collection-hero { position: relative; overflow: hidden; color: #f5f5f5; background: #050505; padding: 36px 0 28px; border-bottom: 1px solid rgba(255,255,255,0.07); }\n  .veyr-collection-hero__ambient { position: absolute; inset: 0; background: radial-gradient(ellipse at 20% 20%, rgba(120,120,120,0.18), transparent 55%), radial-gradient(ellipse at 80% 0%, rgba(80,80,80,0.12), transparent 50%); pointer-events: none; }\n  .veyr-collection-hero__inner { position: relative; max-width: 1400px; margin: 0 auto; padding: 0 20px; }\n  .veyr-collection-hero__badge { display: inline-block; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255,255,255,0.55); margin-bottom: 10px; font-weight: 700; }\n  .veyr-collection-hero__title { margin: 0 0 12px; font-size: clamp(28px, 4vw, 44px); line-height: 1.1; font-weight: 800; color: #fff; }\n  .veyr-collection-hero__text { margin: 0 0 16px; max-width: 52rem; font-size: 15px; line-height: 1.55; color: rgba(255,255,255,0.78); }\n  .veyr-collection-hero__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255,255,255,0.55); margin-bottom: 10px; }\n  .veyr-collection-hero__dot { width: 3px; height: 3px; border-radius: 50%; background: rgba(255,255,255,0.35); display: inline-block; }\n  .veyr-collection-hero__subline { font-size: 12px; color: rgba(255,255,255,0.45); }\n  @media (max-width: 749px) {\n    .veyr-collection-hero { padding: 28px 0 22px; }\n    .veyr-collection-hero__title { font-size: 26px; }\n    .veyr-collection-hero__text { font-size: 14px; }\n  }\n</style>\n{% endif %}\n",
+         "color_scheme": "scheme-2",
+         "section_width": "full-width",
+         "padding-block-start": 0,
+diff --git a/d61-0/templates/index.json b/r61-gezet1/templates/index.json
+index 78a8bbe..9ce9f90 100644
+--- a/d61-0/templates/index.json
++++ b/r61-gezet1/templates/index.json
+@@ -59,7 +59,7 @@
+           "type": "message",
+           "settings": {
+             "text": "Shipping across Europe",
+-            "subtext": "Tracked · free in the EU over €30",
++            "subtext": "Tracked · free in the EU from €60",
+             "link": "/pages/faq",
+             "visual": "globe",
+             "accent": false,
+@@ -70,7 +70,7 @@
+           "type": "message",
+           "settings": {
+             "text": "14 days to change your mind — try it at home",
+-            "subtext": "Unworn? Send it back, easy",
++            "subtext": "Free returns, no reason needed",
+             "link": "/pages/faq",
+             "visual": "none",
+             "accent": false,
+@@ -295,7 +295,7 @@
+         "links_17": 38,
+         "links_19": 43,
+         "show_service": true,
+-        "shipping_label": "Free EU shipping from €30",
++        "shipping_label": "Free EU shipping from €60",
+         "return_label": "14-day returns"
+       }
+     },
+@@ -885,7 +885,7 @@
+         "step_chain": "Choose your free chain",
+         "bundle_note": "Save %s",
+         "cta": "Add stack",
+-        "shipping_label": "Free EU shipping over €30",
++        "shipping_label": "Free EU shipping from €60",
+         "return_label": "14-day returns",
+         "offer_active": true,
+         "subheading_plain": "Choose a pendant on its box chain. Add a second chain.",
+@@ -970,7 +970,7 @@
+         "body": "Your people get 10% off. You get a share of every order they place.",
+         "button_label": "Join ambassadors",
+         "button_link": "shopify://pages/ambassadors",
+-        "fine_print": "Belgian bank account, for now · paid out after the 14-day return window",
++        "fine_print": "Belgian bank account, for now · payable 14 days after the order",
+         "bg_color": "#050505",
+         "text_color": "#d9dde2",
+         "muted_color": "#8b9096",
+@@ -985,7 +985,7 @@
+           "type": "item",
+           "settings": {
+             "question": "Is shipping free in the EU?",
+-            "answer": "Yes, on orders of €30 or more, to every EU country except Cyprus. For smaller orders, shipping is calculated at checkout.",
++            "answer": "Yes, when your order comes to €60 or more after discounts, to every EU country except Cyprus. Below that, tracked shipping costs €4.99.",
+             "icon": "shipping",
+             "jewel": "shopify://shop_images/veyr-rail-two-tone-knot-ring.webp",
+             "label": "",
+@@ -996,7 +996,7 @@
+           "type": "item",
+           "settings": {
+             "question": "How do returns work?",
+-            "answer": "You have 14 days from delivery to return unworn pieces in their original packaging. Email us your order number and reason for the return.",
++            "answer": "You have 14 days from delivery to change your mind, without giving a reason. Returns are free. Email us your order number and we send you the return instructions.",
+             "icon": "returns",
+             "jewel": "shopify://shop_images/veyr-rail-pave-cuban-bracelet.webp",
+             "label": "Return policy",
+diff --git a/d61-0/templates/page.quality.json b/r61-gezet1/templates/page.quality.json
+index 8e2efaa..1d934ce 100644
+--- a/d61-0/templates/page.quality.json
++++ b/r61-gezet1/templates/page.quality.json
+@@ -14,7 +14,7 @@
+       "settings": {
+         "eyebrow": "Quality",
+         "title": "What you're buying — and what we can't promise yet.",
+-        "intro": "Most jewelry pages list adjectives. This one lists what we know, what has been tested, and what we're still finding out. Read it before you spend €30 with us.",
++        "intro": "Most jewelry pages list adjectives. This one lists what we know, what has been tested, and what we're still finding out. Read it before you buy from us.",
+         "image_url": "https://cdn.shopify.com/s/files/1/1017/4706/5166/files/hf_20260807_081530_77329395-0ba0-4c58-bba4-3aa5971e5509.png?v=1786090778",
+         "image_alt": "A man in an open black shirt, face out of frame, wearing a thin flat chain at the collar.",
+         "image_side": "right",
+@@ -91,7 +91,7 @@
+           "settings": {
+             "number": "07",
+             "heading": "Returns and delivery",
+-            "body": "<p>14 days to change your mind — see the <a href=\"/policies/refund-policy\">refund policy</a>. Delivered within 10 days, tracked. Free shipping from €30. Prices include VAT.</p>"
++            "body": "<p>14 days to change your mind — see the <a href=\"/policies/refund-policy\">refund policy</a>. Delivery takes 5–10 working days, tracked. Free EU shipping from €60, counted after discounts. Prices include VAT.</p>"
+           }
+         },
+         "src": {
+diff --git a/d61-0/templates/product.json b/r61-gezet1/templates/product.json
+index 6623168..a86897e 100644
+--- a/d61-0/templates/product.json
++++ b/r61-gezet1/templates/product.json
+@@ -13,7 +13,7 @@
+       "type": "veyr-product-main",
+       "settings": {
+         "atc_label": "Add to cart",
+-        "trust_line": "Free EU shipping from €30 · Ships in 1–3 working days · Free 14-day returns",
++        "trust_line": "Free EU shipping from €60 · Ships in 1–3 working days · Free 14-day returns",
+         "story_eyebrow": "THE PIECE",
+         "story_heading": "A sharper take on a classic.",
+         "story_body_1": "This piece is made of 316L stainless steel. Waterproof, tarnish-resistant, no green marks.",
+@@ -24,7 +24,7 @@
+         "spec_sizes": "",
+         "spec_weight": "",
+         "spec_badges": "Waterproof, Tarnish resistant, No green marks",
+-        "acc_shipping": "Free EU shipping from €30. Delivery 5–10 working days. 14-day right of withdrawal, free return shipping.",
++        "acc_shipping": "Free EU shipping from €60, counted after discounts. Delivery 5–10 working days. 14-day right of withdrawal, free return shipping.",
+         "crosssell_collection": "all"
+       }
+     },

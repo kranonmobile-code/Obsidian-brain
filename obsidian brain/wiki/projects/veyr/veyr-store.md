@@ -4,7 +4,7 @@ project_id: serhat-second-brain
 knowledge_id: veyr-store
 type: project-note
 status: active
-updated: 2026-12-23
+updated: 2026-12-27
 owner: Serhat
 fact_carrier: false
 lookup: true
@@ -82,10 +82,23 @@ Op Serhats opdracht (“zonder enige fouten er in”) is de hele nieuwste draft 
 - **Productpagina:** de foto volgt de gekozen kleur, de prijs op de knop volgt het aantal, dubbel tikken voegt één keer toe, en de vergrote foto past ook op een gedraaide telefoon. Zinnen buiten de toegestane claimlijst van 22-08 (schaarste, garantie, “surgical grade”) zijn vervangen door toegestane woorden.
 - **Collecties en zoeken:** doorscrollen herhaalde producten of stopte bij 24 van de 34 na filteren en wissen; dat klopt nu, ook na sorteren, na een mislukte aanvraag en met de terugknop. In het filter verdween een maximumprijs die iemand typte terwijl de minimumprijs nog verwerkt werd; die blijft nu staan.
 - **Home, menu en voettekst:** toetsen werken weer na de intro, een tik naast het open menu sluit alleen het menu, categoriekaarten melden “Adding…”, “Added” of “Not added”, en de voettekst toont alleen betaalmiddelen die in Shopify echt aanstaan (gemeten 23-12: geen iDEAL; het merkje verschijnt vanzelf zodra het aanstaat).
-- **Verzending zoals gemeten op 23-12:** in Europa gratis vanaf €29,99, daaronder €4,99; buiten Europa, en ook Cyprus, altijd €17. De teksten in de draft volgen dat. Drempels rekenen met het bedrag na korting.
+- **Verzending:** de drempel van 23-12 is op 27-12 `vervangen`; de geldende tarieven staan in [[current-state]]. Drempels rekenen met het bedrag na korting.
 - **Regelsleutels van Shopify zijn niet vast (gemeten 23-12):** de 1+1-korting splitst een regel in een gratis en een betaald deel en voegt ze weer samen, en ook een onaangeraakte regel kan dan een nieuwe `key` krijgen. Het mandje zoekt een regel daarom eerst op sleutel en anders op variant, en rekent met het verschil in aantal in plaats van met een regelnummer. Wie hieraan sleutelt, test splitsen en samenvoegen.
 - **Les voor een volgende ronde:** gescripte winkelwagens worden door de botbeveiliging geweigerd. Reken prijzen na via de Storefront API zonder sleutel, één oproep tegelijk, en loop het mandje met de hand door in een zichtbare browser. Na de terugknop pas meten als de pagina klaar is met laden.
-- **Niet aan te passen in het theme, wel zichtbaar:** optienaam “Dikte”, Nederlandse kortings- en verzendnamen in de checkout, foto's die niet aan een kleur gekoppeld zijn (checkout en mails tonen dan de eerste foto), en productteksten die niet meer kloppen. Lijst met keuzes: [[open-questions]].
+- **Buiten het theme, opgelost op 27-12:** de optienaam “Dikte”, Nederlandse kortings- en verzendnamen, foto's zonder kleur en productteksten die niet klopten. Zie de sectie hieronder.
+
+## Teambonus, €60, maten, foto's en Engels — 27-12 (`in-draft` en deels live)
+
+Serhats opdracht van 27-12. De draft is bijgewerkt, niet gepubliceerd. Wat in Shopify zelf staat, werkt meteen ook in de live winkel; de gemeten stand staat in [[current-state]].
+
+- **Direct live (Shopify zelf):** verzendtarieven, combineerbare ambassadeurscode, Engelse namen voor verzending en korting, maten en lengtes, een foto per kleur, 23 productteksten, 5 collecties, de FAQ en beide ambassadeurspagina's.
+- **Alleen in de draft:** alle themateksten met de nieuwe drempel, de voettekstlinks naar Legal notice en Contact information, retourteksten zonder voorwaarden als “unworn”, en geen pijlen meer op productkaarten met één foto. Tot de publicatie zegt de live site dus een ander bedrag dan de checkout.
+- **Zo rekent de drempel:** Shopify kijkt naar wat de klant na korting voor de stukken betaalt. Met de automatische 10 % is verzending gratis vanaf €66,67 aan stukken, met een ambassadeurscode erbij vanaf €75. De teksten zeggen daarom “after discounts” of leggen het uit.
+- **De twee ambassadeurspagina's hebben elk een andere bron:** `/pages/ambassadors` toont de themasectie en de paginatekst is alleen de terugval; `/pages/ambassador-dashboard` toont de paginatekst. Wijzig bij de eerste altijd beide.
+- **Voorwaarden van een verzendtarief krijgen bij elke wijziging een nieuw nummer.** Een klaargezette terugdraai-opdracht met oude nummers werkt daarna niet meer; lees ze eerst opnieuw uit.
+- **Wetteksten:** het koppelaccount mag policies alleen lezen. De Engelse teksten, een kopieerpagina, bronnen en wat er wettelijk nog ontbreekt staan in `assets/veyr-wetteksten/2026-12-27/`. Geen juridisch advies.
+- **Gecontroleerd:** 35 bestanden byte-gelijk teruggelezen; 87 pagina's op telefoon en 87 op desktop zonder nieuwe fouten; zeven proefwagens rond de drempel; mandje- en kortingstests in Chrome, en één mandje met de hand in de echte draft (ring, pendant, gratis ketting en ambassadeurscode, onder en boven de drempel). Van de mandjetests faalt één bekend geval van vóór deze ronde nog. **Niet getest:** een echte betaling, een fysieke iPhone en een echte ambassadeursbestelling tot en met uitbetaling.
+- **Restje:** op de oude draft van 19-12 staan 20 tijdelijke beelden `assets/tmpfoto-veyr-*.webp`. Onschadelijk; Serhat kan ze met dat oude theme verwijderen.
 
 ## Productovergang + TAP ME-beam — nieuwste draft 22-08 (`in-draft`)
 

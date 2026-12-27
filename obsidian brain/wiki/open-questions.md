@@ -65,11 +65,13 @@ review_after: 2026-08-25
 - Is source-ID `veyr-theme-workspace` synchroon met het huidige live theme, en welke richting is leidend?
 - Welke “Best sellers”-collectie blijft: `best-sellers` of `best-sellers-1`?
 - Welke retour- en verzendfeiten zijn operationeel nog onbevestigd: dekking, kosten/drempel, verwerkingstijd, tracking, retouradres en antwoordtermijn? Retourtermijn en levertijd horen hier niet meer thuis — die zijn vastgelegd → [[current-state]], [[veyr-trust-remediation]].
-- **Ambassadeurscode naast de gratis ketting (22-12, bevestigd 23-12):** de code combineert alleen met verzendkorting. In een echte wagen werd een code geweigerd naast de gratis ketting en vanaf €60 naast de automatische 10%, terwijl de ambassadeurspagina zegt dat iedereen die hem gebruikt 10% krijgt. Mag de code met productkortingen samengaan, of passen we de belofte aan en accepteren we dat ambassadeurs op die bestellingen niets verdienen?
-- **Teambonus van het ambassadeursprogramma (23-12):** de draft belooft 13% van de marge en een teambonus van 30%/10%, met een veld voor wie je uitnodigde. De draaiende backend kent die bonus niet (geen instellingen, geen kolommen) en de nieuwe versie staat alleen op branch `claude/ambassador-teambonus`. Eerst uitrollen, of de tekst uit de draft halen vóór publicatie?
+- ~~Ambassadeurscode naast de gratis ketting (22-12)~~ en ~~teambonus (23-12)~~: **beantwoord 27-12**, beide werken → [[decisions]] · [[current-state]].
+- **Teambonus, restpunten (27-12):** gaat de kostprijs van de gratis ketting van de marge af (nu niet)? Blijft uitbetalen na 14 dagen, of wachten tot de retourtermijn zeker voorbij is (bv. 30 dagen)? Wat gebeurt er met de drie wachtende aanvragen?
 - **iDEAL (23-12):** staat niet aan in Shopify. Aanzetten voor Nederlandse klanten?
-- **Maten (23-12):** Engraved Scroll Ring en Two-Tone Knot Ring hebben geen maatkeuze, en acht andere producten noemen geen lengte. Wat zijn de maten?
-- **Namen en foto's in Shopify (23-12):** mogen bestaande foto's aan de juiste kleur gekoppeld worden en mogen “Dikte” en de Nederlandse kortings- en verzendnamen Engels worden? Klanten zien ze in de checkout en in mails.
+- **Maten bevestigen (27-12):** 55 CM voor zeven pendantkettingen en US 7–9 voor twee ringen zijn aannames. Een leveranciersbron noemt 58 CM; ringen bestaan daar mogelijk ook in US 10 en 11. Klopt het echte product?
+- **Foto's (27-12):** Structured Serpentine 1.3 goud, Bold Open Band Ring 8 mm goud en de Layered Chain Set tonen de juiste kleur maar een ander ontwerp. AURELIS zwart, rood en groen in goud zijn 3D-beelden. Zijn er echte foto's?
+- **Doorstreepprijzen (27-12):** 96 van 124 varianten hadden bij de telling een hogere vergelijkprijs. Is dat echt de laagste prijs van de laatste 30 dagen? Zo niet: weghalen.
+- **“Faster shipping” (27-12):** de klant betaalt €7,25 of €2,99, maar er staat nergens een termijn. Hoe snel is het?
 - **Buiten Europa (23-12):** Cyprus betaalt €17 verzending terwijl het bij de EU hoort. Bewust of rechtzetten?
 - **Twee stacks krijgen ook de 10% vanaf €60 (22-12):** samen 40–52% korting. Bewust zo laten of de 10% niet laten combineren? Rekenregels: [[veyr-store]].
 

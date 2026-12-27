@@ -6,10 +6,10 @@ project_id: serhat-second-brain
 knowledge_id: core-hot
 type: active-plan
 status: current
-updated: 2026-12-23
+updated: 2026-12-27
 fact_carrier: false
 owner: Serhat
-review_after: 2026-12-29
+review_after: 2027-01-03
 ---
 
 # 🔥 HOT — wat nu speelt
@@ -21,7 +21,7 @@ review_after: 2026-12-29
 
 1. **Merkkern is beslecht (22-08).** `THE STRONGEST PRESENCE IN THE GAME.` blijft op Serhats keuze als scoped uitzondering in de huidige doeldrafthero; rest: publiek lexicon en uiteindelijke publicatiecopy bepalen → [[veyr-merkkern]] · [[veyr-brand]] · [[open-questions]].
 2. **Trust en operatie sluiten:** bewijs/bevoegdheid, prijsanker, retour/levering/support, leverancier/SKU/sample en bedrijf/betaling/belasting in die volgorde → [[veyr-trust-remediation]] · [[veyr-materiaalbewijs]] · [[veyr-prijsarchitectuur]].
-3. **De nieuwste draft live zetten — Serhat doet dat zelf.** De 1+1-korting loopt, de zeven pendants staan op de webshop, elke ketting heeft voorraad en de hele draft is op 23-12 nagelopen en hersteld → [[current-state]] · [[veyr-store]]. Vóór hij publiceert: (a) kijken op zijn eigen telefoon, (b) **de teambonus van het ambassadeursprogramma eerst uitrollen of van de pagina halen**, want de draft belooft wat het draaiende systeem nog niet kan, (c) wettelijke kennisgeving, herroeping en levertijd invullen, (d) de keuzes van 23-12 in [[open-questions]]. Rope en Wheat kunnen in de configurator zodra er een uitknipsel van is: theme editor → “Add block” → “Second chain”, én in de korting zelf.
+3. **De nieuwste draft live zetten — Serhat doet dat zelf, liefst snel:** tot dan zegt de live site “€30” terwijl de checkout €60 vraagt → [[current-state]]. De draft is op 27-12 bijgewerkt en getest → [[veyr-store]]. Eerst (a) de zes Engelse wetteksten in Shopify plakken via `assets/veyr-wetteksten/2026-12-27/wetteksten-kopieren.html` en de ontbrekende bedrijfsgegevens invullen (`ontbreekt-nog.md`), (b) kijken op zijn eigen telefoon. Daarna de teambonus afmaken in `/pages/veyr-beheer`: webhooks registreren, orders synchroniseren, kostprijzen invullen (`assets/veyr-ambassadors/kostprijs-werklijst-2026-12-27.csv`) en over drie aanvragen beslissen. Overige keuzes: [[open-questions]].
 4. **Nieuwe 15s site-intro naar film brengen:** het 12-keyframepakket (9:16, 1080×1920), de Seedance 2.5-prompt, timings en het zwarte aansluitframe zijn klaar. Volgende poort: Serhat beoordeelt eerst de stills; daarna pas genereren in CapCut, op het eerste volledig zwarte frame knippen en het bestaande `REMEMBER US → VEYR → juwelen omhoog`-slot terugplaatsen. Er is nog geen video, theme-inzet of publicatie → [[veyr-visuals]] · [[creatieve-regie]].
 5. **AURELIS “Ball Court” kleurselector beoordelen vóór motion:** zeven 4:5-keyframes, de 14s Seedance 2.5-masterprompt, uploadvolgorde, tijdmapping en overdrachtszip staan klaar in `assets/visuals/aurelis-carousel/`. Volgende poort: Serhat beoordeelt eerst productvorm, kleurvolgorde, theatergevoel en zichtbaarheid van de zijballen; daarna pas Seedance genereren. De officiële mark moet in de definitieve video als exact motion-tracked overlay worden vastgezet. Er is nog geen video, sectiecode, theme-inzet of publicatie → [[veyr-visuals]].
 

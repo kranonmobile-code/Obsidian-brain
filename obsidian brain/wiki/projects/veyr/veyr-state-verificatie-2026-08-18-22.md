@@ -127,3 +127,13 @@ Eigenaarsinstructie: alleen `WE'RE TAKING OVER.` + `THE STRONGEST PRESENCE IN TH
 - Bewijs- en claimstatus: [[veyr-materiaalbewijs]]
 - Herstel- en publicatieprocedure: [[veyr-trust-remediation]]
 - Open operationele feiten: [[open-questions]]
+
+## Verplaatst uit Current State op 27-12 (ongewijzigde tekst, historisch)
+
+**Deelmeting 2026-08-23 (kanaalpublicatie):** 9 van 28 actieve producten hebben `publishedAt: null` op het Online Store-kanaal en zijn dus storefront-onzichtbaar met dode PDP's: Round Box Chain 2.5, Paperclip Chain 2, Bar Pendant Chain 58, Curb Bracelet 10, Franco Bracelet 8, Rope Bracelet 6, Gunmetal Box Bracelet 7, Paperclip Bracelet 2 en Hammered Cuff 6. De overige catalogusregels hierboven blijven de 18-08-snapshot.
+
+> [!success] Het plan staat nu op Basic
+> [[decisions]] legde op 2026-08-09 vast dat het plan naar het goedkopere niveau moest. Alle metingen tot en met 26-08 gaven nog het dure niveau; de meting van 22-12 geeft **Basic**. Het besluit is dus uitgevoerd; op welke dag is niet gemeten.
+
+> [!info] Tussenliggende sessies
+> Het werk aan MAIN en de drafts van september tot en met 19 december staat op taakbranches die nog niet in `main` zitten (nieuwste: `claude/aurelis-sluiting-v6`, 18-12). Deze notitie bevat daarvan alleen wat hier op 22-12 opnieuw is gemeten.
