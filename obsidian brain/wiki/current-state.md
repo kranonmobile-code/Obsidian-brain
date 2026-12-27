@@ -7,20 +7,20 @@ knowledge_id: core-current-state
 type: current-state
 status: current
 confidence: confirmed
-updated: 2026-08-24
-verified_at: 2026-08-27T01:24:02+02:00
+updated: 2026-12-27
+verified_at: 2026-12-27T16:22:00+01:00
 verified_scopes:
   git_remote: 2026-08-24T08:40:47+02:00
-  target_theme: 2026-08-24
+  target_theme: 2026-12-27T12:55:00Z
   installed_apps: 2026-08-22
-  shopify_admin: 2026-08-26T23:24:02Z
+  shopify_admin: 2026-12-27T13:01:00Z
   public_storefront: 2026-08-24
   catalog: 2026-08-24
-  policies: 2026-08-24
-  discounts: 2026-08-24
-  channel_publication: 2026-08-24
+  policies: 2026-12-27T15:22:00Z
+  discounts: 2026-12-27
+  channel_publication: 2026-12-27
 owner: Serhat
-review_after: 2026-08-29
+review_after: 2027-01-03
 authority_for:
   - operational-snapshot
   - live-store-state
@@ -37,6 +37,7 @@ authority_for:
 |---|---|---|
 | **Retourtermijn** | **14 dagen** | 2026-08-18 |
 | **Levertijd** | **maximaal 7 dagen** | 2026-08-18 |
+| **Gratis verzending** | EU vanaf **€60** na korting (was €30); de automatische 10 % vanaf €60 blijft | 2026-12-27 |
 | **Prijsband** | **€20–40** reguliere collectie | 2026-08-18 |
 | **Doelgroep** | beslist; exacte definitie alleen in [[veyr-doelgroep]] | 2026-08-18 |
 | **Merkbesturing** | iedere VEYR-opdracht via [[veyr-merkkern]] en eerst *how should it feel?*; hoofdgedachte, volume-as en ongemarkeerd product zijn `beslist`; publiek lexicon blijft `voorstel` | 2026-08-22 |
@@ -53,41 +54,47 @@ authority_for:
 | CI en herstel | `Brain health / validate` = `success` op PR-head én mergecommit; een schone remote clone las dezelfde tree en slaagde voor 40/40 routertests, 59 living notes en 437 privacy-geaudite Git-blobs | `live-geverifieerd` |
 | Branch protection | GitHub API gaf `403` met de melding dat deze functie voor de private repository een upgrade vereist; `main` is daarom niet technisch beschermd. PR + groene CI blijven een procedurele gate, geen platformafdwinging | `live-geverifieerd` op meetmoment |
 
-## Shopify Admin — `shopify_admin` · hermeten 2026-08-26 23:24Z
+## Shopify Admin — `shopify_admin` · hermeten 2026-12-27 13:01Z
 
 | Feit | Gemeten waarde | Status |
 |---|---|---|
-| Winkel / plan | **veyrjewelry.com** (`nbiae0-3d.myshopify.com`) · EUR · Europe/Brussels · **Advanced** (`shopifyPlus: false`, `partnerDevelopment: false`) | `live-geverifieerd` 26-08 23:24Z |
-| Orders / klanten | **1 / 2** | `live-geverifieerd` 26-08 23:24Z |
-| **Actieve producten** | **28** | `live-geverifieerd` 26-08 23:24Z |
-| Drafts / gearchiveerd | **1 / 0** | `live-geverifieerd` 26-08 23:24Z |
-| MAIN-theme | **`202626138446` “Kopie van VEYR scroll-intro draft 21-08”** is sinds 2026-08-22 19:27:06Z MAIN; oud MAIN `202140418382` staat UNPUBLISHED (themelijst hermeten 23-08 19:59Z; publicatie niet door Claude-sessies uitgevoerd) | `gepubliceerd`; live bereikbaarheid en geselecteerde storefront-/policy-/PDP-blockers zijn op 24-08 hermeten, maar volledige visuele, cart- en checkout-live-QA ontbreekt |
-
-> [!success] Hermeting 2026-08-26 23:24Z — elke Admin-waarde ongewijzigd sinds 18-08
-> Eén `productsCount`/`ordersCount`/`customersCount`/`shop`-query tegen de Admin API. Plan, valuta, tijdzone, 28 actieve producten, 1 draft, 0 gearchiveerd, 1 order en 2 klanten zijn identiek aan de 18-08-snapshot. De cijfers zijn dus niet gedrift; ze dragen nu alleen een verse stempel.
-
-> [!danger] Het plan staat na 17 dagen nog steeds op Advanced
-> [[decisions]] legt op 2026-08-09 vast dat het plan naar het goedkopere niveau moest. De hermeting van 26-08 toont **Advanced**, net als op 12-08, 13-08 en 18-08. Dit is een besluit dat al vier metingen lang niet is uitgevoerd, op een maandbudget van circa €1.000. Alleen Serhat kan dit in Shopify Billing omzetten.
+| Winkel / plan | **veyrjewelry.com** (`nbiae0-3d.myshopify.com`) · EUR · Europe/Brussels · **Basic** (`shopifyPlus: false`, `partnerDevelopment: false`) | `live-geverifieerd` 23-12 |
+| Orders / klanten | **1 / 7** | `live-geverifieerd` 23-12 |
+| **Actieve producten** | **36** (13 armbanden, 16 kettingen, 5 ringen op de webshop; 2 armbanden niet) | `live-geverifieerd` 23-12 |
+| Voorraad kettingen | alle 16 kettingproducten actief, op de webshop, getrackt en **9999** per variant op de eigen locatie (Serhats opdracht 23-12) | `live-geverifieerd` 23-12 |
+| MAIN-theme | **`213452915022` “Kopie van Kopie van Kopie van VEYR main draft”** · aangemaakt 2026-12-25 03:25Z, buiten deze sessie gepubliceerd · **toont nog “€30”** (homepage, productpagina, voettekst, FAQ-blok) terwijl het systeem €60 rekent | `live-geverifieerd` 27-12 |
+| Verzendtarieven | Europa: gratis vanaf €60, daaronder €4,99; “Faster shipping” €7,25 / €2,99; buiten Europa en Cyprus €17. Nagerekend met 7 proefwagens | `live-geverifieerd` 27-12 |
+| Maten en foto's | alle 36 actieve producten noemen een maat of lengte; 122 van 132 varianten hebben hun eigen kleurfoto, de andere 10 hebben één kleur; productteksten, opties en FAQ zijn Engels | `live-geverifieerd` 27-12 |
 
 > [!warning] `installed_apps` is **niet** hermeten — geen toegang
 > `appInstallations` gaf `access denied` op de huidige MCP-token, dus de app-scope blijft bewust op de meting van 22-08 staan en het T2-alarm daarvoor blijft terecht rood. Dit is een toegangsgrens, geen meting. Alleen de Shopify Admin-UI of een token met de juiste scope kan dit sluiten.
 
-## Doeldraft — `target_theme` · quick-add 2026-08-23 19:59Z; statement-only hero 2026-08-24
-
-> [!warning] MAIN en doeldraft verschillen
-> MAIN `202626138446` bevat de oudere Market Takeover/lower-third-hero. Draft `202653794638` bevat inmiddels **zowel** de quick-add-bestsellersectie als de op 24-08 byte-exact teruggelezen statement-only hero. De eerdere fork “hero alleen in MAIN / quick-add alleen in `…638`” is daarmee voor deze twee doelwijzigingen vervangen. Open blijven een volledige remote diff, de expliciete publicatiekeuze en live QA na een eventuele publicatie → [[open-questions]].
+## Doeldraft — `target_theme` · gemeten 2026-12-27 12:55Z
 
 | Feit | Gemeten conclusie | Status |
 |---|---|---|
-| Actuele werkdraft | **`202653794638` “Kopie van Kopie van VEYR scroll-intro draft 21-08”** · `UNPUBLISHED` · `processing: false` · `processingFailed: false` | `in-draft` |
-| Bestsellers/quick-add | Vier curated kaarten (Curb Chain 1.8 · Bold Curb 5 · Polished Serpentine Bracelet 1.8 · Diamond Link Bracelet 11) met claimregels uit het owner-register, aparte variantcue, sectie-scoped bottom sheet op de theme-eigen cartflow; `SAVE %`/doorstreepprijs/roterende labels verwijderd; byte-exact teruggelezen, QA op 320/390/768/1280 zonder console-errors | `in-draft` |
-| Hero in deze draft | **statement-only (24-08)**: film + uitsluitend `WE'RE TAKING OVER.` (Instrument Serif) en `THE STRONGEST PRESENCE IN THE GAME.` (gespatieerd), onderaan verankerd. Overlay/scrim, eyebrow, SHOP VEYR-CTA, VEYR PROMISE-bar, wordmark en trust strip zijn verwijderd op eigenaarsinstructie | `in-draft` |
-| Hero/loader in MAIN `202626138446` | Desktop Market Takeover + Promise Pop-up Bar; mobiel uitsluitend lower-third-reveal; Voltage Bloom + Thinking Orb | `gepubliceerd`; MAIN en live bereikbaarheid zijn bevestigd, maar hero en loader zijn niet volledig visueel live-geverifieerd |
-| Open bewijs | volledige remote diff tussen MAIN en draft `202653794638`; fysieke iPhone-Safari-gevoelstest; screenshots van hero en quick-add; expliciete publicatiekeuze; na eventuele publicatie een schone homepage/PDP/cart/checkout-verificatie | open |
+| Actuele werkdraft | **`213561311566` “Kopie van Kopie van Kopie van Kopie van VEYR ma…”** · `UNPUBLISHED` · aangemaakt 2026-12-26 19:25:12Z · `processing: false` | `in-draft` |
+| Gewijzigd op 27-12 (Serhats opdracht) | 35 bestanden, byte-gelijk teruggelezen: €60, Engels, maten, ambassadeursteksten, foto per kleur, voettekst met Legal notice en Contact information. Kern: `sections/veyr-stack-builder.liquid` (`e56d021c…`), `sections/veyr-product-main.liquid` (`c9aae15c…`), `snippets/card-gallery.liquid` (`e0109924…`), `templates/index.json` (`3e7fbd3d…`). Het werk van 22 en 23-12 zit erin. Wat en waarom: [[veyr-store]] | `in-draft` |
+| Open bewijs | Serhats oordeel op zijn telefoon; de punten vóór publicatie in [[hot]]; zijn eigen publicatie; daarna een schone live controle | open |
 
-Checksums en QA-detail: [[veyr-state-verificatie-2026-08-18-22]]. Er is door Claude-sessies niets gepubliceerd; de publicatie van `202626138446` gebeurde buiten deze sessies om.
+Bron: `assets/visuals/veyr-stack-builder/theme/patches/2026-12-22-draft-213012382030.patch`, `…/2026-12-23-hele-draft-hersteld.patch` en `…/2026-12-27-teambonus-60-euro-maten-engels.patch`. MAIN is niet aangeraakt, niets gepubliceerd.
 
-## 🚨 Launch-audit — `public_storefront` · `policies` · `discounts` · `channel_publication` · 2026-08-24
+**Vervangen:** MAIN en doeldraft van 23/24-08 bestaan niet meer. Hun hero, loader, quick-add en checksums staan in [[veyr-state-verificatie-2026-08-18-22]]; die publicatie gebeurde buiten de Claude-sessies om.
+
+## Kortingen en kanaalpublicatie — `discounts` · `channel_publication` · hermeten 2026-12-27 13:01Z
+
+| Feit | Gemeten waarde | Status |
+|---|---|---|
+| Automatische kortingen, actief | vier: “10% off your order” (vanaf €60), “Free chain with your pendant”, en twee van bundel-apps (interne naam nog Nederlands; de klant ziet Engels) | `live-geverifieerd` 27-12 |
+| Kortingscodes, actief | één ambassadeurscode (10 %); werkt sinds 27-12 naast de gratis ketting, de automatische 10 % en gratis verzending | `live-geverifieerd` 27-12 |
+| Teambonus ambassadeurs | live met 13 / 30 / 10; 1 ambassadeur actief, 3 aanvragen wachten, 0 commissies, 0 webhooks ontvangen, 0 kostprijzen ingevuld | `live-geverifieerd` 27-12 |
+| Koop X, krijg Y | **“Free chain with your pendant”** (`2332141814094`) is `ACTIVE` sinds 2026-12-23 02:45Z, zonder einddatum. Werkt ook in de huidige live winkel. Rekenregels: [[veyr-store]] | `live-geverifieerd` 27-12 |
+| Niet op de webshop (`publishedAt: null`) | **2 van 36**: Rope Bracelet 6 en Paperclip Bracelet 2 | `live-geverifieerd` 27-12 |
+| Betaalmethoden | kaarten, Bancontact, PayPal, Klarna, Apple Pay, Google Pay en Shop Pay staan aan; **iDEAL niet** | gemeten 23-12 |
+
+Deze tabel vervangt rij 7 van de audit hieronder; van rij 3 is alleen de kortingscode opnieuw bekeken, niet de countdown. **Rij 1 en de `LEGAL_NOTICE`-sjabloon van rij 2 zijn opgelost** (27-12 15:22Z, `live-geverifieerd`): alle zes de policies zijn op Serhats opdracht vervangen door Engelse teksten met herroepingsrecht, modelformulier en €60; gelijk aan `assets/veyr-wetteksten/2026-12-27/`. Automatisch privacybeheer staat uit. **Nog open:** naam, straat, telefoon, KBO, btw en retouradres; Shopify's retourregel staat op 30 dagen. De verzendtekst noemt 5–10 werkdagen, tegenover de verklaarde maximaal 7 dagen.
+
+## 🚨 Launch-audit — `public_storefront` · `policies` · 2026-08-24
 
 > [!danger] De winkel is niet pre-launch, hij is publiek
 > `onlineStore.passwordProtection.enabled: false` en `GET https://veyrjewelry.com/` geeft HTTP 200 met de volledige storefront. Alles hieronder is **nu klantzichtbaar**. 35-agent audit met onafhankelijke herverificatie per bevinding; volledige bewijsketen in [[veyr-launch-audit-2026-08-24]].
@@ -132,8 +139,6 @@ Deze meting dekt storefront, policies, kortingen en kanaalpublicatie op 24-08. Z
 28/28 producten hadden op 18-08 een hogere `compareAtPrice` (hermeten 24-08: 28/28 producten, 94/94 varianten); 7 producten stonden `taxable: false`; voorraadtracking stond uit op 9; alle varianten waren verkoopbaar; alt-tekst ontbrak bij AURELIS en Curb Chain 1.8 MM — die alt-tekstregel is op 24-08 achterhaald door de bredere meting van 42 afbeeldingen op 6 gepubliceerde producten. De overige waarden in deze alinea zijn 18-08-meetmomentfeiten, geen actuele voorraad- of referentieprijsbewijzen.
 
 **AURELIS Tennis Bracelet — 4 MM:** 12 varianten, SKU overal `null`, `taxable: true`; koppeling tussen het BACL-rapport en deze SKU bleef onbevestigd. Risico geaccepteerd betekent niet opgelost.
-
-**Deelmeting 2026-08-23 (kanaalpublicatie):** 9 van 28 actieve producten hebben `publishedAt: null` op het Online Store-kanaal en zijn dus storefront-onzichtbaar met dode PDP's: Round Box Chain 2.5, Paperclip Chain 2, Bar Pendant Chain 58, Curb Bracelet 10, Franco Bracelet 8, Rope Bracelet 6, Gunmetal Box Bracelet 7, Paperclip Bracelet 2 en Hammered Cuff 6. De overige catalogusregels hierboven blijven de 18-08-snapshot.
 
 ## Routes
 

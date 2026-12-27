@@ -4,7 +4,7 @@ project_id: serhat-second-brain
 knowledge_id: core-sources
 type: source-register
 status: current
-updated: 2026-08-24
+updated: 2026-12-22
 fact_carrier: false
 lookup: true
 owner: Serhat
@@ -19,6 +19,9 @@ owner: Serhat
 |---|---|---|
 | [[github-sync-verification-2026-08-24]] | Gesaneerde immutable receipt van de eerste private-GitHubsync: remote rootinspectie, reconciliatiecommits, PR #1, CI-resultaten, bytegelijke remote tree, clean-clonepreflight en de GitHub-API-respons over branch protection. Geen credentialinhoud opgeslagen | [[current-state]] · [[hot]] · [[github-ai-samenwerking]] |
 | [[ai-brain-repository-audit-2026-08-24]] | Gedateerde receipt van Serhats GitHub/Brand Brain-opdracht, screenshots, Parker-audit, publieke starslijst en officiële Codex/Claude/OpenCode/Git-documentatie. Repositoryclaims blijven bronclaims; Parker is niet geïnstalleerd en er zijn geen Parker-code, prompts of templates overgenomen | [[github-ai-samenwerking]] · [[veyr-brand-brain-map]] · [[brein-architectuur]] |
+| `veyr_uitgeknipte_kettingen` (map + ZIP bij Serhat, niet in Git) · source-ID `veyr-uitgeknipte-kettingen-2026-12-22` | 26 door Serhat uitgeknipte transparante PNG's (7 pendants op Box Chain en 6 basiskettingen, elk in goud en zilver, 1728 × 2304), plus vijf chatbeelden: twee interface-mock-ups, twee aangeklede paspoppen en één lege paspop. De bronbestanden zijn niet gewijzigd | [[veyr-store]] · `assets/visuals/veyr-stack-builder/` |
+| `optiefotos` (map met `VEYR-26.zip` in Serhats Downloads, 40 MB, niet in Git) · source-ID `veyr-optiefotos-2026-12-22` | Serhats 26 definitieve keuzefoto's voor “Build your stack.”: 7 pendants in een glazen bol (1024 × 1024) en 6 basiskettingen op een fluwelen kussen (1024 × 660), elk in goud en zilver, transparant. De bronbestanden zijn niet gewijzigd | [[veyr-store]] · `assets/visuals/veyr-stack-builder/tools/stack-choice-photos.py` |
+| Kopbeeld “Mix & Match 1+1” (chatbijlage van Serhat, 23-12, transparante PNG 2496 × 1664) · strak bijgesneden in de repo: `assets/visuals/veyr-stack-builder/theme/files/veyr-stack-sign-1plus1.png` | Serhats eigen titelbeeld voor “Build your stack.”: roségouden letters met twee vlinders. Alleen bijgesneden, zichtbare punten ongewijzigd | [[veyr-store]] · `assets/visuals/veyr-stack-builder/tools/stack-sign.py` |
 | [[karpathy-llm-wiki]] | Karpathy's LLM Wiki-gist — methodologie van dit brein | CLAUDE.md, [[werkwijze]], [[log]], deze pagina |
 | [[zaevr-persona-2026-08-13]] | Personavoorstel “Zaevr” (13-08 door Serhat gedeeld, geschreven door een ander AI-model). **Voorstel, geen beslissing.** | [[veyr-zaevr]] · [[veyr-brand]] · [[veyr-visuals]] |
 | `sources/veyr/2026-03-30-bacl-reach-tennis-chain-2602R48448E.pdf` (origineel) · `sources/veyr-bacl-testreport-2602R48448E/` (9 afgeleide paginarenders) | **Geaccrediteerd labrapport BACL, 30-03-2026** — REACH Annex XVII op tennisketting-producten van Shenzhen Star Artcrafts: nikkelafgifte (EN 1811:2023), lood en cadmium. Gevonden 18-08 in `tmp/` van de projectroot, tot dan ongeregistreerd. De PDF is de canonieke immutable receipt; PNG's zijn alleen visuele renders | [[veyr-materiaalbewijs]] — het enige derdenbewijs dat we over materiaal bezitten |

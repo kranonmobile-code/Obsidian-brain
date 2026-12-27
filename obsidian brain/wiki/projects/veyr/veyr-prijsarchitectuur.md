@@ -96,7 +96,7 @@ De catalogus loopt nu van €17,99 tot €39,99, terwijl de verklaarde band **�
 
 | Element | Voorstel | Waarom |
 |---|---|---|
-| Gratis verzending vanaf | **€45** (nu €30) | dwingt naar twee stuks — precies wat de douanelogica beloont. Nu verhogen; later verhogen leest als wegnemen |
+| Gratis verzending vanaf | ~~€45~~ **vervangen:** Serhat koos op 27-12 een hogere drempel → [[current-state]] · [[decisions]] | dwingt naar twee stuks — precies wat de douanelogica beloont |
 | Onder €45 | **€3,95 vast** | een verzendkost die nergens geprijsd is, maakt elk drempeladvies circulair |
 | Totaalprijs | inclusief verzending **vroeg** tonen | onverwachte kosten is de belangrijkste reden voor winkelwagenverlaat, én het is een wettelijke plicht |
 | Duo-set | **€45–55** | het natuurlijke tweede aankooppunt, en waar de marge per stuk springt |

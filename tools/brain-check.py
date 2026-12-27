@@ -224,9 +224,9 @@ def measure_t1(notes: list[Note], by_name: dict[str, Note], report: Report) -> l
     # like the active-product count above, is also more precise than any digit
     # pattern: it guards the IDs Current State actually owns and leaves dated
     # records of other draft themes alone.
-    theme_rx = r"\b20\d{10}\b"
+    theme_rx = r"\b2\d{11}\b"
     if cs:
-        owned = sorted(set(re.findall(r"\b20\d{10}\b", cs.raw)))
+        owned = sorted(set(re.findall(r"\b2\d{11}\b", cs.raw)))
         if owned:
             theme_rx = r"\b(?:" + "|".join(re.escape(t) for t in owned) + r")\b"
 

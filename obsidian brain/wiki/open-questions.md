@@ -6,7 +6,7 @@ project_id: serhat-second-brain
 knowledge_id: core-open-questions
 type: open-questions
 status: current
-updated: 2026-08-22
+updated: 2026-12-23
 fact_carrier: false
 owner: Serhat
 review_after: 2026-08-25
@@ -65,11 +65,21 @@ review_after: 2026-08-25
 - Is source-ID `veyr-theme-workspace` synchroon met het huidige live theme, en welke richting is leidend?
 - Welke “Best sellers”-collectie blijft: `best-sellers` of `best-sellers-1`?
 - Welke retour- en verzendfeiten zijn operationeel nog onbevestigd: dekking, kosten/drempel, verwerkingstijd, tracking, retouradres en antwoordtermijn? Retourtermijn en levertijd horen hier niet meer thuis — die zijn vastgelegd → [[current-state]], [[veyr-trust-remediation]].
+- ~~Ambassadeurscode naast de gratis ketting (22-12)~~ en ~~teambonus (23-12)~~: **beantwoord 27-12**, beide werken → [[decisions]] · [[current-state]].
+- **Teambonus, restpunten (27-12):** gaat de kostprijs van de gratis ketting van de marge af (nu niet)? Blijft uitbetalen na 14 dagen, of wachten tot de retourtermijn zeker voorbij is (bv. 30 dagen)? Wat gebeurt er met de drie wachtende aanvragen?
+- **iDEAL (23-12):** staat niet aan in Shopify. Aanzetten voor Nederlandse klanten?
+- **Maten bevestigen (27-12):** 55 CM voor zeven pendantkettingen en US 7–9 voor twee ringen zijn aannames. Een leveranciersbron noemt 58 CM; ringen bestaan daar mogelijk ook in US 10 en 11. Klopt het echte product?
+- **Foto's (27-12):** Structured Serpentine 1.3 goud, Bold Open Band Ring 8 mm goud en de Layered Chain Set tonen de juiste kleur maar een ander ontwerp. AURELIS zwart, rood en groen in goud zijn 3D-beelden. Zijn er echte foto's?
+- **Doorstreepprijzen (27-12):** 96 van 124 varianten hadden bij de telling een hogere vergelijkprijs. Is dat echt de laagste prijs van de laatste 30 dagen? Zo niet: weghalen.
+- **“Faster shipping” (27-12):** de klant betaalt €7,25 of €2,99, maar er staat nergens een termijn. Hoe snel is het?
+- **Buiten Europa (23-12):** Cyprus betaalt €17 verzending terwijl het bij de EU hoort. Bewust of rechtzetten?
+- **Twee stacks krijgen ook de 10% vanaf €60 (22-12):** samen 40–52% korting. Bewust zo laten of de 10% niet laten combineren? Rekenregels: [[veyr-store]].
 
 ## VEYR — legal en compliance
 
 - Bestaat een KBO-/ondernemingsnummer en is VEYR btw-plichtig? Welke gegevens moeten en mogen publiek staan?
 - Zijn privacy policy, terms, herroepingsinformatie en wettelijke kennisgeving definitief en nagekeken?
+- **Gratis ketting bij retour (22-12):** wat gebeurt er als een klant alleen de pendant terugstuurt en de gratis ketting houdt? Het retourbeleid zegt er niets over. Regel en formulering vóór livegang kiezen en juridisch laten nakijken; niet geverifieerd wat het Belgische herroepingsrecht hier toelaat.
 - Welke cookie-/consentoplossing staat vóór Meta-, TikTok- of andere marketingpixels?
 - Voldoen sampleproducten aan de EU REACH-nikkellimiet?
 - Hoe lopen IOSS, btw en invoerrechten bij CN→EU-zendingen; wie betaalt en wat ziet de klant?
@@ -107,7 +117,7 @@ Serhat heeft deze punten op 2026-08-18 zelf verklaard. Ze zijn daarmee geen open
 |---|---|---|
 | Wordt draft `202653794638` — nu met quick-add én de statement-only hero — als geheel de publicatiekandidaat, of worden de gewenste onderdelen selectief naar MAIN `202626138446` overgebracht? Eerst ontbreekt nog een volledige remote diff tussen beide themes. | Serhat kiest; uitvoeringsdetail in [[veyr-state-verificatie-2026-08-18-22]] | open |
 | Is de publicatie van `202626138446` (22-08 19:27Z, buiten de sessies om) bedoeld, en wanneer volgen de nog ontbrekende cart-/checkout- en fysieke toestelcontroles? De launchaudit van 24-08 heeft de publieke staat en zichtbare inhoud al gedeeltelijk geverifieerd. | [[hot]] publicatiepoort | open |
-| Moeten de 9 actieve maar niet naar het Online Store-kanaal gepubliceerde producten (o.a. Rope Bracelet 6, Hammered Cuff 6, Paperclip-lijn) online komen of bewust offline blijven? | catalogusbeslissing Serhat; meting in [[current-state]] | open |
+| Moeten Rope Bracelet 6 en Paperclip Bracelet 2 online komen of bewust offline blijven? De andere zeven van de 23-08-lijst staan er inmiddels op. | catalogusbeslissing Serhat; meting in [[current-state]] | open |
 
 ## Launchaudit 24-08 - eigenaarsbeslissingen
 
@@ -118,4 +128,4 @@ Serhat heeft deze punten op 2026-08-18 zelf verklaard. Ze zijn daarmee geen open
 | Prijsanker: doorstreepprijzen op alle 94 varianten wissen, of een echte gedateerde promotie opzetten met 30 dagen voorgeschiedenis? | [[veyr-prijsarchitectuur]] | open |
 | Welke ene levertijd wordt overal getoond, gemeten aan echte Fulfiz-doorlooptijd (nu vier tegenstrijdige beloftes, echte order kwam uit China)? | [[veyr-trust-remediation]] | open |
 | Blijft de ZAEVR-promotie bestaan (dan een echte code met vaste einddatum) of verdwijnt de sectie? | [[veyr-launch-audit-2026-08-24]] | open |
-| Moeten de 9 niet-gepubliceerde producten op het Webshop-kanaal, en moeten drie ketens handmatig in de Chains-collectie? | [[current-state]] | open |
+| Moeten drie ketens handmatig in de Chains-collectie? (Op 23-12 telt Chains 16 producten.) | [[current-state]] | nakijken |
