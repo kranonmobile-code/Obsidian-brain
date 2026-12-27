@@ -1,6 +1,6 @@
 # Wat nog ontbreekt in de wettelijke teksten (27-12-2026)
 
-De teksten zijn klaar op wat hieronder staat na. Ik heb niets ingevuld dat ik niet zeker weet. Dit is geen juridisch advies: laat de teksten één keer nakijken, bijvoorbeeld door een ondernemersloket, UNIZO of een jurist.
+**Stand 27-12, 16:22 uur:** alle zes de teksten staan live in Shopify. Ze zijn klaar op wat hieronder staat na. Ik heb niets ingevuld dat ik niet zeker weet. Dit is geen juridisch advies: laat de teksten één keer nakijken, bijvoorbeeld door een ondernemersloket, UNIZO of een jurist.
 
 ## 1. Gegevens die de wet verplicht en die alleen jij kent
 
@@ -35,7 +35,7 @@ Zolang de koper niet juist over het herroepingsrecht is ingelicht, loopt zijn te
 ## 3. Instellingen die nu niet kloppen met de teksten
 
 - Retourtermijn in Shopify staat op **30 dagen**; je belofte is 14. Aan te passen in [Policies](https://admin.shopify.com/store/nbiae0-3d/settings/legal), Return and cancellation rules.
-- Je privé-Gmail is nog het winkeladres. Klanten zien het in mails, en Shopify zet het vanzelf in de automatische privacytekst. Aan te passen in [General](https://admin.shopify.com/store/nbiae0-3d/settings/general) en bij het afzenderadres in Settings > Notifications. Test eerst of een mail naar support@veyrjewelry.com echt aankomt.
+- Je privé-Gmail is nog het winkeladres. Klanten zien het in mails. Uit de wetteksten is het sinds 27-12 weg. Aan te passen in [General](https://admin.shopify.com/store/nbiae0-3d/settings/general) en bij het afzenderadres in Settings > Notifications. Test eerst of een mail naar support@veyrjewelry.com echt aankomt.
 - De footer van de draft linkt sinds 27-12 naar Legal notice en Contact information. Op de live site komt dat er pas bij als je de draft publiceert.
 - **Tien landen kunnen waarschijnlijk niet bestellen.** Er is een verzendtarief voor Australië, Canada, Hongkong, Israël, Japan, Maleisië, Nieuw-Zeeland, Singapore, Zuid-Korea en de Verenigde Arabische Emiraten, maar ze zitten in geen enkele actieve markt. Volgens Shopify kan zo'n bezoeker wel kijken, maar niet afrekenen. Wil je daar verkopen, voeg ze dan toe in Settings > Markets. De verzendtekst klopt in beide gevallen.
 - Opgelost op 27-12: de homepage van de draft vraagt niet meer om "unworn", originele verpakking of een reden.

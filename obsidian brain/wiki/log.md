@@ -490,3 +490,7 @@ Op Serhats opdracht: alle 16 kettingproducten staan op de webshop met 9999 stuks
 ## [2026-12-27] build | Teambonus live, gratis verzending vanaf €60, maten, foto's en Engels
 
 Op Serhats opdracht: de teambonus 13 / 30 / 10 draait, de ambassadeurscode werkt naast de gratis ketting en de automatische 10 %, gratis EU-verzending begint in Shopify en in elke tekst bij €60, ontbrekende maten zijn ingevuld, elke kleur heeft haar eigen foto en klantnamen zijn Engels. Bewijs: functies en 35 draftbestanden byte-gelijk teruggelezen, 68 backendtests, zeven proefwagens rond €60 en 174 paginabezoeken op de draft. **Niets gepubliceerd: de live site zegt nog €30 terwijl de checkout €60 vraagt.** De Shopify-policies zijn niet gewijzigd (alleen leesrecht); de Engelse teksten liggen klaar om te plakken. Niet getest: een echte betaling, een iPhone en een uitbetaling. Details in [[veyr-store]].
+
+## [2026-12-27] publish | Zes Engelse wetteksten live in Shopify
+
+Op Serhats uitdrukkelijke opdracht (“Plak die wetteksten zelf”) zijn alle zes de policies vervangen via zijn eigen aanmelding in Shopify Admin; automatisch privacybeheer staat uit. Dit vervangt de zin “policies zijn niet gewijzigd” in de vorige regel. Bewijs: controlesom vóór het opslaan, letterlijk gelijk teruggelezen via de Admin API, en zes pagina's live bekeken op telefoon en desktop met werkende links. De vorige teksten zijn lokaal bewaard. Open: wettelijk verplichte bedrijfsgegevens, herroepingsknop, garantiemelding en Shopify's retourregel van 30 dagen.

@@ -8,7 +8,7 @@ type: current-state
 status: current
 confidence: confirmed
 updated: 2026-12-27
-verified_at: 2026-12-27T14:02:00+01:00
+verified_at: 2026-12-27T16:30:00+01:00
 verified_scopes:
   git_remote: 2026-08-24T08:40:47+02:00
   target_theme: 2026-12-27T12:55:00Z
@@ -16,7 +16,7 @@ verified_scopes:
   shopify_admin: 2026-12-27T13:01:00Z
   public_storefront: 2026-08-24
   catalog: 2026-08-24
-  policies: 2026-08-24
+  policies: 2026-12-27T15:22:00Z
   discounts: 2026-12-27
   channel_publication: 2026-12-27
 owner: Serhat
@@ -92,7 +92,7 @@ Bron: `assets/visuals/veyr-stack-builder/theme/patches/2026-12-22-draft-21301238
 | Niet op de webshop (`publishedAt: null`) | **2 van 36**: Rope Bracelet 6 en Paperclip Bracelet 2 | `live-geverifieerd` 27-12 |
 | Betaalmethoden | kaarten, Bancontact, PayPal, Klarna, Apple Pay, Google Pay en Shop Pay staan aan; **iDEAL niet** | gemeten 23-12 |
 
-Deze tabel vervangt rij 7 van de audit hieronder; van rij 3 is alleen de kortingscode opnieuw bekeken, niet de countdown. **Rij 1 is deels achterhaald** (Admin-tekst 22-12): sinds 02-09 zijn de placeholders weg; herroepingsrecht, modelformulier en retouradres ontbreken nog. Het verzendbeleid noemt 5–10 werkdagen, tegenover de verklaarde maximaal 7 dagen. `LEGAL_NOTICE` is nog een sjabloon. **27-12:** de Shopify-policies zelf zijn niet gewijzigd (geen schrijfrecht); de nieuwe Engelse teksten staan klaar in `assets/veyr-wetteksten/2026-12-27/` en Serhat plakt ze zelf.
+Deze tabel vervangt rij 7 van de audit hieronder; van rij 3 is alleen de kortingscode opnieuw bekeken, niet de countdown. **Rij 1 en de `LEGAL_NOTICE`-sjabloon van rij 2 zijn opgelost** (27-12 15:22Z, `live-geverifieerd`): alle zes de policies zijn op Serhats opdracht vervangen door Engelse teksten met herroepingsrecht, modelformulier en €60; gelijk aan `assets/veyr-wetteksten/2026-12-27/`. Automatisch privacybeheer staat uit. **Nog open:** naam, straat, telefoon, KBO, btw en retouradres; Shopify's retourregel staat op 30 dagen. De verzendtekst noemt 5–10 werkdagen, tegenover de verklaarde maximaal 7 dagen.
 
 ## 🚨 Launch-audit — `public_storefront` · `policies` · 2026-08-24
 
