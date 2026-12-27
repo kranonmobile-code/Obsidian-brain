@@ -45,18 +45,20 @@
 <div class="w">
   <p class="eb">Ambassadors</p>
   <h2>Your people. Your code. Your cut.</h2>
-  <p>Get a personal code. Everyone who uses it at checkout gets 10% off, and every paid order earns you a commission, paid to your bank account. Bring in other ambassadors and you earn on their orders too.</p>
+  <p>Get a personal code. Everyone who uses it at checkout gets 10% off, and every paid order earns you a commission, paid to your bank account. Refer other ambassadors and you earn on their orders too.</p>
 
   <ol>
     <li><span class="n">1</span><div><h3>Apply</h3><p>Fill in the form below. We read every application ourselves and your code appears on your dashboard once it is approved.</p></div></li>
-    <li><span class="n">2</span><div><h3>Share your code</h3><p>Stories, bio, group chats: wherever your people are. Say it is your ambassador code, that is all the disclosure we ask for.</p></div></li>
-    <li><span class="n">3</span><div><h3>Get paid</h3><p>Commissions unlock once the 14-day return window has passed, and we transfer your balance to your IBAN.</p></div></li>
+    <li><span class="n">2</span><div><h3>Share your code</h3><p>Stories, bio, group chats: wherever your people are. Say clearly that it is your ambassador code and that you earn from it.</p></div></li>
+    <li><span class="n">3</span><div><h3>Get paid</h3><p>Commissions unlock 14 days after the order, and we transfer your balance to your IBAN.</p></div></li>
   </ol>
 
+  <p class="sm" style="margin-top:20px">You earn 13% of our margin on every paid order that uses your code: the price paid without VAT, minus what the piece costs us. Your code also works next to the free chain and the automatic 10% off from &euro;60.</p>
+
   <div class="tm" style="margin-top:36px;padding-top:28px">
-    <h3>Bring in others</h3>
-    <p>Invite someone with your own link from your dashboard. Once they are an ambassador, you get an extra 30% of whatever they earn on an order, paid by us and never taken from them. If they invite someone too, you get 10% of what that person earns. It stops there: two lines, never deeper.</p>
-    <p class="sm">Inviting people earns nothing by itself: only real, paid orders do. Joining is free and always will be. Nobody has to buy anything.</p>
+    <h3>Refer other ambassadors</h3>
+    <p>Share your referral link from your dashboard. Everyone who becomes an ambassador through you earns their own commission as usual, and on top of that you get 30% of what they earn, paid by us and never taken from them. If someone you referred refers someone too, you get 10% of what that person earns. It stops there: two steps, never deeper.</p>
+    <p class="sm">Referring people earns nothing by itself: only real, paid orders do. Joining is free and always will be. Nobody has to buy anything.</p>
   </div>
 
   <form id="veyr-amb-form" novalidate>
@@ -69,7 +71,7 @@
     <div class="f"><label for="va-hd">Instagram or TikTok <span class="opt">optional</span></label><input id="va-hd" name="handle" type="text" maxlength="60" placeholder="@yourname" autocomplete="off"><p class="err" hidden></p></div>
     <div class="f"><label for="va-cw">Your code word</label><input id="va-cw" name="code_word" type="text" maxlength="24" autocomplete="off" spellcheck="false" required><p class="hint">We add the discount to it, so SARAH becomes SARAH10. Letters and digits, 3 to 12.</p><p class="err" hidden></p></div>
     <div class="f"><label for="va-ib">IBAN (Belgian bank account)</label><input id="va-ib" name="iban" type="text" maxlength="40" placeholder="BE00 0000 0000 0000" autocomplete="off" spellcheck="false" required><p class="hint">Only used to pay you. Belgian accounts for now; the name on the account must be yours.</p><p class="err" hidden></p></div>
-    <div class="f"><label for="va-sp">Invited by an ambassador? <span class="opt">optional</span></label><input id="va-sp" name="sponsor_code" type="text" maxlength="24" placeholder="Their code" autocomplete="off" spellcheck="false"><p class="hint">The code of the ambassador who told you about this, so they get their team bonus. Leave it empty if nobody did.</p><p class="err" hidden></p></div>
+    <div class="f"><label for="va-sp">Referred by an ambassador? <span class="opt">optional</span></label><input id="va-sp" name="sponsor_code" type="text" maxlength="24" placeholder="Their code, e.g. SARAH10" autocomplete="off" spellcheck="false"><p class="hint">Enter the code of the ambassador who referred you. They get a bonus on your sales; you earn exactly the same. Leave it empty if nobody referred you.</p><p class="err" hidden></p></div>
     <div class="ck"><input id="va-cs" name="consent" type="checkbox"><label for="va-cs">I am 18 or older and I agree to the ambassador terms below.</label></div>
     <p class="err" id="va-cs-err" hidden></p>
     <div class="hp" aria-hidden="true"><label for="va-ws">Website</label><input id="va-ws" name="website" type="text" tabindex="-1" autocomplete="off"></div>
@@ -82,19 +84,19 @@
       <p class="code" id="va-done-code"></p>
       <span class="lb">Your dashboard, keep this link</span>
       <a class="link" id="va-done-link" href="#"></a>
-      <p class="sm" style="margin-top:14px">This link is personal and it is how you reach your numbers. Bookmark it now.</p>
+      <p class="sm" style="margin-top:14px">This link is personal and it is how you reach your numbers and your referral link. Bookmark it now.</p>
     </div>
     <p style="margin-top:28px"><a class="cta" id="va-done-cta" href="#">Open my dashboard</a></p>
   </div>
 
   <div class="tm">
     <h3>The terms, in plain words</h3>
-    <p><strong>Your code.</strong> It is personal and gives 10% off to whoever enters it at checkout. We can pause or end a code at any time, for example when it turns up on coupon sites or in ads.</p>
-    <p><strong>Your commission.</strong> 13% of the margin on every paid order placed with your code: the price paid excluding VAT, minus our cost for the piece. Shipping, taxes, gift cards and your own orders do not count. Refunds and cancellations reduce it.</p>
-    <p><strong>Your team bonus.</strong> Whoever joins with your invite link or code becomes part of your team. On each of their paid orders you get 30% of the commission they earn on it, and 10% on orders of the people they bring in. It comes on top of their commission, not out of it, and it stops at those two lines. It follows the same rules: the same wait, lower after a refund, nothing on a cancelled order, nothing on your own purchases and nothing while your code is paused. Inviting people pays nothing by itself, and joining is always free.</p>
-    <p><strong>Payout.</strong> A commission or team bonus becomes payable 14 days after the order. We pay out by bank transfer to the IBAN you gave us once your balance reaches the minimum shown in your dashboard, at least once a month. You are responsible for declaring what you earn; depending on the yearly amount we may have to report it to the tax authorities.</p>
-    <p><strong>How you share.</strong> Say that it is your ambassador code where you post it. No paid ads on the VEYR name, no coupon sites, no spam, no claims about the products we have not made ourselves, and never promise anyone an income to get them to join.</p>
-    <p><strong>Your data.</strong> We store your name, email, handle and IBAN only to run this program and pay you, and delete them when you leave. Your sponsor sees how many people are in their team and what they earn from it, never your name or your contact details. See our <a href="/policies/privacy-policy">privacy policy</a>.</p>
+    <p><strong>Your code.</strong> It is personal and gives 10% off to whoever enters it at checkout, also next to the free chain and the automatic 10% off from &euro;60. Free EU shipping starts at &euro;60 left to pay for the pieces after all discounts. We can pause or end a code at any time, for example when it turns up on coupon sites or in ads.</p>
+    <p><strong>Your commission.</strong> 13% of the margin on every paid order placed with your code: the price paid excluding VAT, minus our cost for the piece. Shipping, taxes, gift cards and your own orders do not count, and an order counts for one ambassador only. Refunds and cancellations reduce it, also after a payout; we then settle it with the next one.</p>
+    <p><strong>Referrals.</strong> Whoever joins through your referral link, or enters your code when applying, is referred by you. On each of their paid orders you get 30% of the commission they earn on it, and 10% on orders of the people they refer in turn. It comes on top of their commission, not out of it, and it stops after those two steps. The same rules apply: the same wait, lower after a refund, nothing on a cancelled order, nothing on your own purchases and nothing on orders placed while your code is paused. Referring alone pays nothing, and joining is always free.</p>
+    <p><strong>Payout.</strong> A commission or referral bonus becomes payable 14 days after the order. We pay out by bank transfer to the IBAN you gave us, at least once a month, once your balance reaches the minimum shown in your dashboard. You are responsible for declaring what you earn; depending on the yearly amount we may have to report it to the tax authorities.</p>
+    <p><strong>How you share.</strong> Say clearly, where you post it, that it is your ambassador code and that you earn from it. No paid ads on the VEYR name, no coupon sites, no spam, no claims about the products we have not made ourselves, and never promise anyone an income to get them to join.</p>
+    <p><strong>Your data.</strong> We store your name, email, handle and IBAN only to run this program and pay you. When you leave we delete them, except what we must keep for our accounts. The ambassador who referred you sees how many people they referred and what they earn from it, never your name or your contact details. See our <a href="/policies/privacy-policy">privacy policy</a>.</p>
   </div>
 </div>
 
@@ -112,7 +114,7 @@
     var p=w.querySelector('.err'); p.textContent=text||''; p.hidden=!text; w.classList.toggle('bad',!!text);
   }
   function clearErrs(){['first_name','last_name','email','handle','code_word','iban','sponsor_code','consent'].forEach(function(n){setErr(n,'');});msg.hidden=true;}
-  // An invite link (?ref=CODE) fills in who invited this person.
+  // A referral link (?ref=CODE) fills in who referred this person.
   var ref=(location.search.match(/[?&]ref=([A-Za-z0-9]{3,24})\b/)||[])[1];
   if(ref&&f.elements.sponsor_code&&!f.elements.sponsor_code.value) f.elements.sponsor_code.value=ref.toUpperCase();
   function showMsg(t){msg.textContent=t;msg.hidden=false;msg.scrollIntoView({block:'nearest',behavior:'smooth'});}

@@ -8,7 +8,7 @@ import {
 } from './core.ts';
 import { enc, type Row } from './db.ts';
 import { activateAmbassador, getConfigValue, loadConfig, portalUrl, setAmbassadorStatus, setConfigValue } from './program.ts';
-import { recalculate, syncOrders } from './webhook.ts';
+import { GEEN_MARGE, recalculate, syncOrders } from './webhook.ts';
 import { syncPortal } from './portal.ts';
 import { ShopifyAdmin, WEBHOOK_TOPICS } from './shopify.ts';
 import type { Ctx } from './context.ts';
@@ -338,7 +338,7 @@ async function dashboard(ctx: Ctx, msg: string | null): Promise<string> {
       <td class="num">${eur(Number(c.netto_omzet))}</td><td class="num">${c.kostprijs == null ? '—' : eur(Number(c.kostprijs))}</td><td class="num">${c.marge == null ? '—' : eur(Number(c.marge))}</td>
       <td class="num"><b>${eur(Number(c.bedrag))}</b>${Number(c.terugbetaald) > 0 ? `<br><small class="bad">−${eur(Number(c.terugbetaald))} verrekenen</small>` : ''}</td>
       <td>${tag(c.status)}${c.status === 'in_wacht' ? `<br><small>vrij op ${dt(c.vrijgave_op)}</small>` : ''}${c.reden ? `<br><small class="muted">${h(c.reden)}</small>` : ''}</td>
-      <td>${c.status !== 'uitbetaald' && c.status !== 'geannuleerd' ? btn('recalc', String(c.id), 'Herbereken') : ''}</td></tr>`;
+      <td>${c.status !== 'uitbetaald' && (c.status !== 'geannuleerd' || c.reden === GEEN_MARGE) ? btn('recalc', String(c.id), 'Herbereken') : ''}</td></tr>`;
   }).join('');
 
   const payRows = payouts.map((p) => {
@@ -501,7 +501,7 @@ async function runAction(action: string, form: FormData, ctx: Ctx): Promise<stri
       let cur: string | null = String(sponsor.id);
       for (let i = 0; cur && i < 50; i++) {
         if (cur === id) return 'Dat maakt een kring: deze sponsor zit zelf in het team eronder.';
-        const up = (await ctx.store.select('amb_ambassadors', `id=eq.${enc(cur)}&select=sponsor_id`))[0];
+        const up: Row | undefined = (await ctx.store.select('amb_ambassadors', `id=eq.${enc(cur)}&select=sponsor_id`))[0];
         cur = up?.sponsor_id ? String(up.sponsor_id) : null;
       }
       await ctx.store.update('amb_ambassadors', `id=eq.${enc(id)}`, { sponsor_id: sponsor.id });

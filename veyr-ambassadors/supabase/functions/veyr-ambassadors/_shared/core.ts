@@ -220,7 +220,7 @@ export type OrderPayload = {
   created_at?: string;
   email?: string | null;
   contact_email?: string | null;
-  customer?: { email?: string | null } | null;
+  customer?: { id?: number | null; email?: string | null } | null;
   discount_codes?: Array<{ code: string }>;
   taxes_included?: boolean;
   currency?: string;

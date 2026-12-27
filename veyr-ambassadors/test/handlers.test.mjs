@@ -501,10 +501,10 @@ test('ShopifyAdmin: order sync converts GraphQL orders to the webhook shape', as
     if (q.includes('AmbOrders')) {
       return new Response(JSON.stringify({ data: { orders: { pageInfo: { hasNextPage: false, endCursor: null }, nodes: [{
         id: 'gid://shopify/Order/9001', name: '#9001', createdAt: '2026-09-15T10:00:00Z', cancelledAt: null, displayFinancialStatus: 'PAID', email: 'k@example.com',
-        taxesIncluded: true, discountCodes: ['SARAH10'], customer: { email: 'k@example.com' },
+        taxesIncluded: true, discountCodes: ['SARAH10'], customer: { id: 'gid://shopify/Customer/3', defaultEmailAddress: { emailAddress: 'k@example.com' } },
         lineItems: { nodes: [{ id: 'gid://shopify/LineItem/1', title: 'Chain', quantity: 2, isGiftCard: false, variant: { id: 'gid://shopify/ProductVariant/111' },
           originalUnitPriceSet: { shopMoney: { amount: '24.99' } }, discountAllocations: [{ allocatedAmountSet: { shopMoney: { amount: '5.00' } } }], taxLines: [{ priceSet: { shopMoney: { amount: '7.81' } } }] }] },
-        refunds: [{ refundLineItems: { nodes: [{ lineItem: { id: 'gid://shopify/LineItem/1' }, quantity: 1 }] } }],
+        refunds: [{ id: 'gid://shopify/Refund/8', refundLineItems: { nodes: [{ lineItem: { id: 'gid://shopify/LineItem/1' }, quantity: 1 }] } }],
       }] } } }), { status: 200 });
     }
     return new Response('{}', { status: 200 });
@@ -821,4 +821,349 @@ test('admin: set a sponsor by code, refuse a loop, clear it again; settings save
   await say({ action: 'config', commissie_basis: 'marge', commissie_pct: '13', teambonus_1_pct: '30', teambonus_2_pct: '10' });
   const cfg = Object.fromEntries(ctx.store.tables.amb_config.map((r) => [r.key, r.value]));
   assert.deepEqual([cfg.commissie_pct, cfg.teambonus_1_pct, cfg.teambonus_2_pct], ['13', '30', '10']);
+});
+
+// ---------------------------------------------------------------- klaar voor uitrol (27-12)
+
+/** The real shop on 2026-12-27: pendant 49.99 + chain 24.99 that is free with it + ring 24.99.
+ *  Subtotal after the free chain 74.98, so the automatic 10 % applies; the ambassador code
+ *  takes another 10 %. Belgian prices, 21 % VAT included. Every amount is what the customer
+ *  really paid per line, the way Shopify writes it in `discount_allocations`. */
+const STAPEL = {
+  id: 6100, name: '#6100', created_at: '2026-09-20T10:00:00Z', email: 'koper@example.com', customer: { id: 900 }, taxes_included: true,
+  discount_codes: [{ code: 'SARAH10', amount: '7.50', type: 'percentage' }],
+  line_items: [
+    // 49.99 − 5.00 automatic − 5.00 code = 39.99 paid, VAT 6.94 → 33.05 net
+    { id: 61, variant_id: 111, title: 'Pendant', quantity: 1, price: '49.99', total_discount: '0.00', discount_allocations: [{ amount: '5.00' }, { amount: '5.00' }], tax_lines: [{ price: '6.94' }] },
+    // free chain: nothing paid
+    { id: 62, variant_id: 222, title: 'Chain', quantity: 1, price: '24.99', total_discount: '24.99', discount_allocations: [{ amount: '24.99' }], tax_lines: [{ price: '0.00' }] },
+    // 24.99 − 2.50 − 2.50 = 19.99 paid, VAT 3.47 → 16.52 net
+    { id: 63, variant_id: 444, title: 'Ring', quantity: 1, price: '24.99', total_discount: '0.00', discount_allocations: [{ amount: '2.50' }, { amount: '2.50' }], tax_lines: [{ price: '3.47' }] },
+  ],
+};
+const STAPEL_KOSTEN = { 111: 8, 222: 6, 444: 5 };
+const teamCtx = (extra = {}) => makeCtx({ config: TEAM_CFG, secrets: { shopify_webhook_secret: SECRET }, ...extra });
+const kort = (rows) => Object.fromEntries(Object.entries(rows).map(([n, r]) => [n, [r.bedrag, r.status]]));
+
+test('discount code: combines with product, order and shipping discounts; activating repairs an older code, pausing does not touch it', async () => {
+  const calls = [];
+  const fetchImpl = async (_url, init) => {
+    const body = JSON.parse(init.body);
+    calls.push(body);
+    const name = ['discountCodeBasicCreate', 'discountCodeBasicUpdate', 'discountCodeActivate', 'discountCodeDeactivate'].find((n) => body.query.includes(`${n}(`));
+    return new Response(JSON.stringify({ data: { [name]: { codeDiscountNode: { id: 'gid://shopify/DiscountCodeNode/55' }, userErrors: [] } } }), { status: 200 });
+  };
+  const s = new ShopifyAdmin(SHOP, 't', undefined, fetchImpl);
+  const alles = { orderDiscounts: true, productDiscounts: true, shippingDiscounts: true };
+  await s.createDiscountCode({ code: 'SARAH10', title: 'x', pct: 0.1, oncePerCustomer: false, startsAt: '2026-12-27T00:00:00Z' });
+  assert.deepEqual(calls[0].variables.basicCodeDiscount.combinesWith, alles);
+  calls.length = 0;
+  await s.setDiscountActive('gid://shopify/DiscountCodeNode/55', true);
+  assert.equal(calls.length, 2);
+  assert.match(calls[0].query, /discountCodeActivate/);
+  assert.match(calls[1].query, /discountCodeBasicUpdate/);
+  assert.deepEqual(calls[1].variables, { id: 'gid://shopify/DiscountCodeNode/55', basicCodeDiscount: { combinesWith: alles } }, 'only combinesWith is sent, the rest of the code stays');
+  calls.length = 0;
+  await s.setDiscountActive('gid://shopify/DiscountCodeNode/55', false);
+  assert.equal(calls.length, 1);
+  assert.match(calls[0].query, /discountCodeDeactivate/);
+});
+
+test('approve makes a code that combines, through the real client; a refused repair is written down', async () => {
+  const seen = [];
+  let weiger = false;
+  const ctx = makeCtx({ env: { ADMIN_KEY } });
+  const client = new ShopifyAdmin(SHOP, 't', undefined, async (_u, init) => {
+    const { query, variables } = JSON.parse(init.body);
+    seen.push(variables);
+    if (query.includes('discountCodeBasicUpdate')) return new Response(JSON.stringify({ data: { discountCodeBasicUpdate: { userErrors: weiger ? [{ message: 'nope' }] : [] } } }));
+    if (query.includes('discountCodeBasicCreate')) return new Response(JSON.stringify({ data: { discountCodeBasicCreate: { codeDiscountNode: { id: 'gid://shopify/DiscountCodeNode/1' }, userErrors: [] } } }));
+    if (query.includes('customers(')) return new Response(JSON.stringify({ data: { customers: { nodes: [{ id: 'gid://shopify/Customer/5', tags: ['veyr-ambassador'] }] } } }));
+    return new Response(JSON.stringify({ data: {} }));
+  });
+  ctx.shopify = async () => client;
+  await handleSignup(post(SIGNUP), ctx);
+  const cookie = await login(ctx);
+  const [amb] = ctx.store.tables.amb_ambassadors;
+  await handleAdmin(form({ action: 'approve', id: amb.id }, cookie), ctx);
+  assert.equal(ctx.store.tables.amb_ambassadors[0].status, 'actief');
+  const code = seen.find((v) => v.basicCodeDiscount);
+  assert.deepEqual(code.basicCodeDiscount.combinesWith, { orderDiscounts: true, productDiscounts: true, shippingDiscounts: true });
+  weiger = true;
+  await handleAdmin(form({ action: 'pause', id: amb.id }, cookie), ctx);
+  await handleAdmin(form({ action: 'resume', id: amb.id }, cookie), ctx);
+  assert.match(ctx.store.tables.amb_ambassadors[0].code_fout, /combineren met andere kortingen: nope/);
+});
+
+test('13 / 30 / 10 to the cent: free chain + automatic 10 % + code count only what was really paid per line', async () => {
+  const ctx = teamCtx({ shopify: fakeShopify({ costs: STAPEL_KOSTEN }) });
+  const { anna, bram, sarah } = await seedTeam(ctx);
+  await handleWebhook(webhook('orders/paid', STAPEL), ctx);
+  const r = byLevel(ctx, 6100);
+  // Net 33.05 + 0 + 16.52 = 49.57. Margin 25.05 + 11.52 = 36.57; the free chain does not lower it.
+  assert.equal(r[0].netto_omzet, 49.57);
+  assert.deepEqual(r[0].regels.map((x) => [x.netto, x.marge]), [[33.05, 25.05], [0, -6], [16.52, 11.52]]);
+  assert.equal(r[0].bedrag, 4.75, '36.57 × 13 % = 4.7541');
+  assert.equal(r[1].bedrag, 1.43, '4.75 × 30 % = 1.425, half a cent rounds up');
+  assert.equal(r[2].bedrag, 0.48, '4.75 × 10 % = 0.475');
+  assert.deepEqual([r[0].ambassador_id, r[1].ambassador_id, r[2].ambassador_id], [sarah.id, bram.id, anna.id]);
+  assert.deepEqual([r[0].pct, r[1].pct, r[2].pct], [13, 30, 10]);
+  assert.equal(ctx.store.tables.amb_commissions.length, 3);
+});
+
+test('two levels, never a third: with five people in a line only the seller and the two above him earn', async () => {
+  const ctx = teamCtx({ shopify: fakeShopify({ costs: STAPEL_KOSTEN }) });
+  const ids = [];
+  for (const n of ['A', 'B', 'C', 'D', 'E']) {
+    const row = await seedActive(ctx, { email: `${n}@example.com`, code: n === 'E' ? 'SARAH10' : `LIJN${n}10`, shopify_customer_id: null, sponsor_id: ids.at(-1) ?? null });
+    ids.push(row.id);
+  }
+  await handleWebhook(webhook('orders/paid', STAPEL), ctx);
+  const rows = ctx.store.tables.amb_commissions;
+  assert.deepEqual(rows.map((r) => r.ambassador_id), [ids[4], ids[3], ids[2]]);
+});
+
+test('refund and cancellation move all three rows, to the cent, and a repeated refund webhook counts once', async () => {
+  const ctx = teamCtx({ shopify: fakeShopify({ costs: STAPEL_KOSTEN }) });
+  await seedTeam(ctx);
+  await handleWebhook(webhook('orders/paid', STAPEL), ctx);
+  const ring = { id: 77, order_id: 6100, refund_line_items: [{ line_item_id: 63, quantity: 1 }] };
+  await handleWebhook(webhook('refunds/create', ring), ctx);
+  // Only the pendant is left: 25.05 × 13 % = 3.2565.
+  assert.deepEqual(kort(byLevel(ctx, 6100)), { 0: [3.26, 'in_wacht'], 1: [0.98, 'in_wacht'], 2: [0.33, 'in_wacht'] });
+  const again = await handleWebhook(webhook('refunds/create', ring), ctx);
+  assert.match((await again.json()).result, /was al geteld/);
+  assert.deepEqual(byLevel(ctx, 6100)[0].terugbetalingen, { 63: 1 });
+  assert.equal(byLevel(ctx, 6100)[0].bedrag, 3.26);
+  await handleWebhook(webhook('orders/cancelled', { id: 6100 }), ctx);
+  assert.deepEqual(kort(byLevel(ctx, 6100)), { 0: [0, 'geannuleerd'], 1: [0, 'geannuleerd'], 2: [0, 'geannuleerd'] });
+});
+
+test('refund already seen by the order sync is not counted again when its webhook arrives later', async () => {
+  const orders = [{ order: STAPEL, financial_status: 'PARTIALLY_REFUNDED', cancelled: false, refunded: { 63: 1 }, refund_ids: [77] }];
+  const ctx = teamCtx({ shopify: fakeShopify({ costs: STAPEL_KOSTEN, orders }) });
+  await seedTeam(ctx);
+  await syncOrders(ctx, '2026-08-01T00:00:00Z');
+  assert.equal(byLevel(ctx, 6100)[0].bedrag, 3.26);
+  await handleWebhook(webhook('refunds/create', { id: 77, order_id: 6100, refund_line_items: [{ line_item_id: 63, quantity: 1 }] }), ctx);
+  assert.deepEqual(byLevel(ctx, 6100)[0].terugbetalingen, { 63: 1 });
+});
+
+test('after payout: two refunds add up once, the open bonus follows, a cancellation settles the whole amount', async () => {
+  const ctx = teamCtx({ shopify: fakeShopify({ costs: STAPEL_KOSTEN }) });
+  await seedTeam(ctx);
+  await handleWebhook(webhook('orders/paid', STAPEL), ctx);
+  const seller = byLevel(ctx, 6100)[0];
+  await ctx.store.update('amb_commissions', `id=eq.${seller.id}`, { status: 'uitbetaald' });
+  // The rate in the settings changes after the payout; what was paid stays settled at 13 %.
+  await ctx.store.upsert('amb_config', [{ key: 'commissie_pct', value: '5' }], 'key');
+  await handleWebhook(webhook('refunds/create', { id: 1, order_id: 6100, refund_line_items: [{ line_item_id: 63, quantity: 1 }] }), ctx);
+  let r = byLevel(ctx, 6100);
+  assert.deepEqual([r[0].status, r[0].bedrag, r[0].terugbetaald], ['uitbetaald', 4.75, 1.49]);
+  assert.equal(r[1].bedrag, 0.98, 'the sponsor, not paid yet, gets 30 % of what is left (3.26)');
+  await handleWebhook(webhook('refunds/create', { id: 2, order_id: 6100, refund_line_items: [{ line_item_id: 61, quantity: 1 }] }), ctx);
+  r = byLevel(ctx, 6100);
+  assert.equal(r[0].terugbetaald, 4.75, 'never more than what was paid');
+  assert.deepEqual([r[1].status, r[1].bedrag], ['geannuleerd', 0]);
+  await handleWebhook(webhook('orders/paid', { ...STAPEL, id: 6101 }), ctx);
+  await ctx.store.update('amb_commissions', 'order_id=eq.6101&niveau=eq.0', { status: 'uitbetaald' });
+  await handleWebhook(webhook('orders/cancelled', { id: 6101 }), ctx);
+  const c = byLevel(ctx, 6101)[0];
+  assert.equal(c.terugbetaald, c.bedrag);
+});
+
+test('a sponsor paused before the sale earns nothing; paused after it he keeps that bonus, and so does the seller', async () => {
+  const orders = [{ order: STAPEL, financial_status: 'PAID', cancelled: false, refunded: {}, refund_ids: [] }];
+  const ctx = teamCtx({ shopify: fakeShopify({ costs: STAPEL_KOSTEN, orders }) });
+  const { bram, sarah } = await seedTeam(ctx);
+  await handleWebhook(webhook('orders/paid', STAPEL), ctx);
+  for (const p of [bram, sarah]) await ctx.store.update('amb_ambassadors', `id=eq.${p.id}`, { status: 'gepauzeerd' });
+  await syncOrders(ctx, '2026-08-01T00:00:00Z');
+  assert.deepEqual(kort(byLevel(ctx, 6100)), { 0: [4.75, 'in_wacht'], 1: [1.43, 'in_wacht'], 2: [0.48, 'in_wacht'] });
+  await ctx.store.update('amb_ambassadors', `id=eq.${sarah.id}`, { status: 'actief' });
+  await handleWebhook(webhook('orders/paid', { ...STAPEL, id: 6102 }), ctx);
+  const r = byLevel(ctx, 6102);
+  assert.equal(r[0].bedrag, 4.75);
+  assert.equal(r[1], undefined, 'paused at the sale: no row');
+  assert.equal(r[2].bedrag, 0.48, 'the level above him does not move up and does not lose anything');
+  await ctx.store.update('amb_ambassadors', `id=eq.${sarah.id}`, { status: 'gepauzeerd' });
+  await handleWebhook(webhook('orders/paid', { ...STAPEL, id: 6103 }), ctx);
+  assert.deepEqual(kort(byLevel(ctx, 6103)), { 0: [0, 'geannuleerd'] });
+});
+
+test('own purchase is recognised by the customer record too, when Shopify leaves the e-mail out', async () => {
+  const ctx = teamCtx({ shopify: fakeShopify({ costs: STAPEL_KOSTEN }) });
+  await seedTeam(ctx); // Anna = customer 1, Bram = 2, Sarah = 7
+  const zonderMail = { ...STAPEL, email: null };
+  await handleWebhook(webhook('orders/paid', { ...zonderMail, id: 6110, customer: { id: 7 } }), ctx);
+  assert.deepEqual(kort(byLevel(ctx, 6110)), { 0: [0, 'geannuleerd'] }, 'Sarah with her own code: nothing, for nobody');
+  assert.equal(byLevel(ctx, 6110)[0].reden, 'eigen aankoop');
+  await handleWebhook(webhook('orders/paid', { ...zonderMail, id: 6111, customer: { id: 2 } }), ctx);
+  assert.deepEqual(kort(byLevel(ctx, 6111)), { 0: [4.75, 'in_wacht'], 2: [0.48, 'in_wacht'] }, 'Bram buys with the code of his team: no bonus for Bram');
+  await handleWebhook(webhook('orders/paid', { ...zonderMail, id: 6112, customer: null }), ctx);
+  assert.equal(byLevel(ctx, 6112)[0].status, 'in_wacht', 'a guest without e-mail is an ordinary customer');
+  assert.equal(JSON.stringify(ctx.store.tables.amb_commissions).includes('koper@example.com'), false);
+});
+
+test('no cost price anywhere (the shop today): three rows on nazien for 0.00, nothing payable; Herbereken fixes all three', async () => {
+  const costs = {};
+  const ctx = teamCtx({ shopify: fakeShopify({ costs }), env: { ADMIN_KEY } });
+  await seedTeam(ctx);
+  await handleWebhook(webhook('orders/paid', { ...STAPEL, created_at: '2026-08-01T10:00:00Z' }), ctx);
+  assert.deepEqual(kort(byLevel(ctx, 6100)), { 0: [0, 'nazien'], 1: [0, 'nazien'], 2: [0, 'nazien'] });
+  assert.match(byLevel(ctx, 6100)[0].reden, /kostprijs ontbreekt/);
+  assert.match(byLevel(ctx, 6100)[1].reden, /wacht op de commissie/);
+  await ctx.store.rpc('amb_release');
+  assert.equal(byLevel(ctx, 6100)[0].status, 'nazien', 'the nightly release leaves it alone, also after 14 days');
+  // A cost on two of the three variants is not enough: the free chain needs one as well.
+  Object.assign(costs, { 111: 8, 444: 5 });
+  const cookie = await login(ctx);
+  const herbereken = () => handleAdmin(form({ action: 'recalc', id: byLevel(ctx, 6100)[0].id }, cookie), ctx);
+  await herbereken();
+  assert.equal(byLevel(ctx, 6100)[0].status, 'nazien');
+  costs[222] = 6;
+  await herbereken();
+  assert.deepEqual(kort(byLevel(ctx, 6100)), { 0: [4.75, 'uitbetaalbaar'], 1: [1.43, 'uitbetaalbaar'], 2: [0.48, 'uitbetaalbaar'] });
+});
+
+test('webhook: a failed delivery is processed on the next attempt with the same id; one that is still running is not', async () => {
+  const shopify = fakeShopify({ costs: STAPEL_KOSTEN });
+  const ctx = teamCtx({ shopify });
+  await seedTeam(ctx);
+  const goed = shopify.variantUnitCosts;
+  shopify.variantUnitCosts = async () => { throw new Error('Shopify HTTP 502'); };
+  const eerst = await handleWebhook(webhook('orders/paid', STAPEL, { id: 'wh-x' }), ctx);
+  assert.equal(eerst.status, 500);
+  assert.equal(ctx.store.tables.amb_commissions?.length ?? 0, 0);
+  shopify.variantUnitCosts = goed;
+  const opnieuw = await handleWebhook(webhook('orders/paid', STAPEL, { id: 'wh-x' }), ctx);
+  assert.equal(opnieuw.status, 200);
+  assert.equal(byLevel(ctx, 6100)[0].bedrag, 4.75);
+  const [ev] = ctx.store.tables.amb_webhook_events;
+  assert.deepEqual([ev.verwerkt, ev.fout], [true, null]);
+  assert.equal((await (await handleWebhook(webhook('orders/paid', STAPEL, { id: 'wh-x' }), ctx)).json()).result, 'duplicate');
+  await ctx.store.insert('amb_webhook_events', { webhook_id: 'wh-bezig', topic: 'orders/paid', order_id: 6100, verwerkt: false, received_at: '2026-09-22T11:59:50Z' });
+  assert.equal((await handleWebhook(webhook('orders/paid', STAPEL, { id: 'wh-bezig' }), ctx)).status, 409);
+});
+
+test('webhook: signed with the app secret or the older stored webhook secret, both are accepted', async () => {
+  const ctx = makeCtx({ secrets: { shopify_client_secret: 'app-geheim', shopify_webhook_secret: SECRET } });
+  assert.equal((await handleWebhook(webhook('orders/paid', ORDER, { secret: 'app-geheim' }), ctx)).status, 200);
+  assert.equal((await handleWebhook(webhook('orders/paid', ORDER), ctx)).status, 200);
+  assert.equal((await handleWebhook(webhook('orders/paid', ORDER, { secret: 'iets-anders' }), ctx)).status, 401);
+});
+
+test('two ambassador codes on one order: the first one entered counts, whatever order the database answers in', async () => {
+  const ctx = teamCtx({ shopify: fakeShopify({ costs: STAPEL_KOSTEN }) });
+  const { anna, sarah } = await seedTeam(ctx);
+  await handleWebhook(webhook('orders/paid', { ...STAPEL, discount_codes: [{ code: 'sarah10' }, { code: 'ANNA10' }] }), ctx);
+  await handleWebhook(webhook('orders/paid', { ...STAPEL, id: 6120, discount_codes: [{ code: 'ANNA10' }, { code: 'SARAH10' }] }), ctx);
+  assert.equal(byLevel(ctx, 6100)[0].ambassador_id, sarah.id);
+  assert.equal(byLevel(ctx, 6120)[0].ambassador_id, anna.id);
+});
+
+// Adversarial check of 2026-12-27: the promises in the terms that the first version did not keep.
+
+test('a sponsor linked after the sale earns nothing on it: not after Herbereken, a refund or an order sync', async () => {
+  const orders = [{ order: STAPEL, financial_status: 'PAID', cancelled: false, refunded: {}, refund_ids: [] }];
+  const ctx = teamCtx({ shopify: fakeShopify({ costs: STAPEL_KOSTEN, orders }), env: { ADMIN_KEY } });
+  const { bram, sarah } = await seedTeam(ctx);
+  await ctx.store.update('amb_ambassadors', `id=eq.${sarah.id}`, { sponsor_id: null });
+  await handleWebhook(webhook('orders/paid', STAPEL), ctx);
+  assert.deepEqual(kort(byLevel(ctx, 6100)), { 0: [4.75, 'in_wacht'] });
+  const cookie = await login(ctx);
+  await handleAdmin(form({ action: 'set_sponsor', id: sarah.id, sponsor_code: 'BRAM10' }, cookie), ctx);
+  await handleAdmin(form({ action: 'recalc', id: byLevel(ctx, 6100)[0].id }, cookie), ctx);
+  assert.deepEqual(kort(byLevel(ctx, 6100)), { 0: [4.75, 'in_wacht'] }, 'recalc');
+  await handleWebhook(webhook('refunds/create', { id: 77, order_id: 6100, refund_line_items: [{ line_item_id: 63, quantity: 1 }] }), ctx);
+  assert.deepEqual(kort(byLevel(ctx, 6100)), { 0: [3.26, 'in_wacht'] }, 'refund');
+  await syncOrders(ctx, '2026-08-01T00:00:00Z');
+  assert.equal(ctx.store.tables.amb_commissions.length, 1, 'sync');
+});
+
+test('a sponsor paused at the sale and active again later still earns nothing on that order', async () => {
+  const ctx = teamCtx({ shopify: fakeShopify({ costs: STAPEL_KOSTEN }), env: { ADMIN_KEY } });
+  const { bram } = await seedTeam(ctx);
+  await ctx.store.update('amb_ambassadors', `id=eq.${bram.id}`, { status: 'gepauzeerd' });
+  await handleWebhook(webhook('orders/paid', STAPEL), ctx);
+  await ctx.store.update('amb_ambassadors', `id=eq.${bram.id}`, { status: 'actief' });
+  const cookie = await login(ctx);
+  await handleAdmin(form({ action: 'recalc', id: byLevel(ctx, 6100)[0].id }, cookie), ctx);
+  assert.deepEqual(kort(byLevel(ctx, 6100)), { 0: [4.75, 'in_wacht'], 2: [0.48, 'in_wacht'] });
+});
+
+test('a cost typed too high: correcting it and Herbereken restores the seller and both bonuses, also for a sponsor paused since', async () => {
+  const costs = { 111: 800, 222: 6, 444: 500 };
+  const ctx = teamCtx({ shopify: fakeShopify({ costs }), env: { ADMIN_KEY } });
+  const { bram } = await seedTeam(ctx);
+  await handleWebhook(webhook('orders/paid', STAPEL), ctx);
+  assert.deepEqual(kort(byLevel(ctx, 6100)), { 0: [0, 'geannuleerd'] });
+  assert.match(byLevel(ctx, 6100)[0].reden, /geen marge/);
+  await ctx.store.update('amb_ambassadors', `id=eq.${bram.id}`, { status: 'gepauzeerd' });
+  Object.assign(costs, STAPEL_KOSTEN);
+  const cookie = await login(ctx);
+  const html = await (await handleAdmin(get(cookie), ctx)).text();
+  assert.match(html, /value="recalc"/, 'button');
+  await handleAdmin(form({ action: 'recalc', id: byLevel(ctx, 6100)[0].id }, cookie), ctx);
+  assert.deepEqual(kort(byLevel(ctx, 6100)), { 0: [4.75, 'in_wacht'], 1: [1.43, 'in_wacht'], 2: [0.48, 'in_wacht'] });
+});
+
+test('a bonus that could not be stored is written by the next attempt of the same webhook', async () => {
+  const ctx = teamCtx({ shopify: fakeShopify({ costs: STAPEL_KOSTEN }) });
+  await seedTeam(ctx);
+  const ins = ctx.store.insert.bind(ctx.store); let boom = true;
+  ctx.store.insert = async (t, r) => { if (boom && t === 'amb_commissions' && r.niveau === 1) throw new Error('db weg'); return ins(t, r); };
+  assert.equal((await handleWebhook(webhook('orders/paid', STAPEL, { id: 'h' }), ctx)).status, 500);
+  boom = false;
+  assert.equal((await handleWebhook(webhook('orders/paid', STAPEL, { id: 'h' }), ctx)).status, 200);
+  assert.deepEqual(kort(byLevel(ctx, 6100)), { 0: [4.75, 'in_wacht'], 1: [1.43, 'in_wacht'], 2: [0.48, 'in_wacht'] });
+});
+
+test('signup: the answer never tells who the sponsor is, and a caller cannot set sponsor_id or status himself', async () => {
+  const ctx = teamCtx({ shopify: fakeShopify({ costs: STAPEL_KOSTEN }) });
+  const { anna, bram, sarah } = await seedTeam(ctx);
+  for (const x of [{ sponsor_code: 'BRAM10' }, { sponsor_code: 'NOBODY1' }, { sponsor_code: 'BRAM10', sponsor_id: anna.id, status: 'actief', code: 'X' }]) {
+    const res = await handleSignup(post({ ...SIGNUP, first_name: 'Nora', last_name: 'Nieuw', email: `n${Math.random()}@example.com`, code_word: 'n' + String(Math.random()).slice(2, 8), ...x }), ctx);
+    const t = await res.text();
+    for (const w of ['Bram', 'Anna', 'bram@', 'BE68', bram.id, anna.id]) assert.equal(t.includes(w), false, t);
+  }
+  const nieuw = ctx.store.tables.amb_ambassadors.filter((a) => a.voornaam === 'Nora');
+  assert.equal(nieuw.length, 2);
+  assert.ok(nieuw.every((a) => a.sponsor_id === bram.id && a.status === 'aangevraagd'), 'client cannot set sponsor_id or status');
+  assert.equal(ctx.store.tables.amb_ambassadors.find((a) => a.id === sarah.id).sponsor_id, bram.id);
+});
+
+test('a refund that empties the order, and an order without a sponsor, offer no Herbereken and no bonus rows', async () => {
+  const ctx = teamCtx({ shopify: fakeShopify({ costs: STAPEL_KOSTEN }), env: { ADMIN_KEY } });
+  await seedActive(ctx);
+  await handleWebhook(webhook('orders/paid', STAPEL), ctx);
+  await handleWebhook(webhook('refunds/create', { id: 5, order_id: 6100, refund_line_items: [61, 62, 63].map((n) => ({ line_item_id: n, quantity: 1 })) }), ctx);
+  assert.deepEqual(kort(byLevel(ctx, 6100)), { 0: [0, 'geannuleerd'] });
+  assert.equal(byLevel(ctx, 6100)[0].reden, 'refund verwerkt');
+  const cookie = await login(ctx);
+  assert.doesNotMatch(await (await handleAdmin(get(cookie), ctx)).text(), /value="recalc"/);
+});
+
+test('ShopifyAdmin: webhooks use uri; the order sync goes on without the e-mail when the plan does not allow it', async () => {
+  const seen = [];
+  const fetchImpl = async (url, init) => {
+    const { query, variables } = JSON.parse(init.body);
+    seen.push({ url, query, variables });
+    if (query.includes('AmbHooks')) return new Response(JSON.stringify({ data: { webhookSubscriptions: { nodes: [{ id: 'gid://shopify/WebhookSubscription/1', topic: 'ORDERS_PAID', uri: `${FN}/webhook` }] } } }));
+    if (query.includes('AmbHook(')) return new Response(JSON.stringify({ data: { webhookSubscriptionCreate: { webhookSubscription: { id: 'gid://shopify/WebhookSubscription/2' }, userErrors: [] } } }));
+    if (query.includes('emailAddress')) return new Response(JSON.stringify({ data: null, errors: [{ message: 'This app is not approved to use the email field. See https://shopify.dev/docs/apps/launch/protected-customer-data for more details.', extensions: { code: 'ACCESS_DENIED' } }] }));
+    return new Response(JSON.stringify({ data: { orders: { pageInfo: { hasNextPage: false, endCursor: null }, nodes: [{
+      id: 'gid://shopify/Order/9', name: '#9', createdAt: '2026-12-20T10:00:00Z', cancelledAt: null, displayFinancialStatus: 'PAID', taxesIncluded: true, discountCodes: ['SARAH10'],
+      customer: { id: 'gid://shopify/Customer/7' }, lineItems: { nodes: [] }, refunds: [{ id: 'gid://shopify/Refund/77', refundLineItems: { nodes: [] } }],
+    }] } } }));
+  };
+  const s = new ShopifyAdmin(SHOP, 't', undefined, fetchImpl);
+  assert.deepEqual(await s.listWebhooks(), [{ id: 'gid://shopify/WebhookSubscription/1', topic: 'ORDERS_PAID', callbackUrl: `${FN}/webhook` }]);
+  await s.createWebhook('ORDERS_PAID', `${FN}/webhook`);
+  assert.deepEqual(seen.at(-1).variables, { topic: 'ORDERS_PAID', sub: { uri: `${FN}/webhook`, format: 'JSON' } });
+  assert.match(seen[0].url, /\/admin\/api\/2026-10\/graphql\.json$/);
+  const [o] = await s.ordersSince('2026-12-01T00:00:00Z');
+  assert.deepEqual([o.order.email, o.order.customer, o.refund_ids], [null, { id: 7, email: null }, [77]]);
+  const kapot = new ShopifyAdmin(SHOP, 't', undefined, async () => new Response('oops', { status: 502 }));
+  await assert.rejects(kapot.ordersSince('2026-12-01T00:00:00Z'), /HTTP 502/);
 });

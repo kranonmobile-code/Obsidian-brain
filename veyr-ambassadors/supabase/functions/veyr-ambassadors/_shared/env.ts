@@ -25,13 +25,17 @@ export type Env = {
 
 export const PROJECT_REF = 'wfjajusprumtfeepjzhy';
 
+/** Every Admin API query in shopify.ts was checked against the current schema on 2026-12-27.
+ *  Shopify supports a version for a year; 2025-07 had already dropped out of the list. */
+export const DEFAULT_API_VERSION = '2026-10';
+
 export function readEnv(raw: Record<string, string | undefined>): Env {
   const supabaseUrl = (raw.SUPABASE_URL ?? `https://${PROJECT_REF}.supabase.co`).replace(/\/+$/, '');
   return {
     SUPABASE_URL: supabaseUrl,
     SUPABASE_SERVICE_ROLE_KEY: raw.SUPABASE_SERVICE_ROLE_KEY ?? '',
     SHOPIFY_SHOP: raw.SHOPIFY_SHOP || 'nbiae0-3d.myshopify.com',
-    SHOPIFY_API_VERSION: raw.SHOPIFY_API_VERSION || '2025-07',
+    SHOPIFY_API_VERSION: raw.SHOPIFY_API_VERSION || DEFAULT_API_VERSION,
     SHOPIFY_ADMIN_TOKEN: raw.SHOPIFY_ADMIN_TOKEN || undefined,
     SHOPIFY_WEBHOOK_SECRET: raw.SHOPIFY_WEBHOOK_SECRET || undefined,
     ADMIN_KEY: raw.ADMIN_KEY || undefined,

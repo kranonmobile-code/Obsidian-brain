@@ -1,7 +1,7 @@
 <!--
-  Body van /pages/ambassador-dashboard (Shopify-pagina 749381615950).
-  Leest ?k=<token> uit de URL en haalt de cijfers als JSON bij de veyr-functie.
-  Toont nooit een IBAN of een klant-e-mail; de link zelf is de sleutel.
+  Body of /pages/ambassador-dashboard (Shopify page 749381615950).
+  Reads ?k=<token> from the address and gets the numbers as JSON from the veyr function.
+  Never shows an IBAN or a customer's email; the link itself is the key.
 -->
 <div id="veyr-dash">
 <style>
@@ -50,7 +50,7 @@
   var out=document.getElementById('vd-body');
   if(!out) return;
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-  function eur(n){var v=Number(n||0);return '€ '+v.toFixed(2).replace('.',',');}
+  function eur(n){var v=Number(n||0);return '€'+v.toFixed(2);}
   function token(){var m=location.search.match(/[?&]k=([a-f0-9]{24,64})\b/);return m?m[1]:'';}
   function dead(){
     out.innerHTML='<h2>This link does not work.</h2>'+
@@ -62,29 +62,30 @@
     return list.map(function(r){
       var s=STATUS[r.status]||r.status;
       if(r.status==='in_wacht'&&r.release) s+=' <small>'+esc(r.release)+'</small>';
-      var what=r.kind==='team'?esc(r.order)+' <small>team bonus</small>':esc(r.order);
-      return '<tr><td>'+what+'</td><td>'+esc(r.date)+'</td><td class="num">'+eur(r.amount)+'</td><td>'+s+'</td></tr>';
+      var what=r.kind==='team'?esc(r.order)+' <small>referral bonus</small>':esc(r.order);
+      var amount=(r.status==='nazien'&&!(r.amount>0))?'Not set yet':eur(r.amount);
+      return '<tr><td>'+what+'</td><td>'+esc(r.date)+'</td><td class="num">'+amount+'</td><td>'+s+'</td></tr>';
     }).join('');
   }
-  // Team bonus: only counts and amounts, never who is in the team. Hidden while it is off.
+  // Referral bonus: only counts and amounts, never who was referred. Hidden while it is off.
   function team(d){
     var tm=d.team, t=d.totals||{};
     if(!tm||!(tm.pct_direct>0)||!d.invite_url) return '';
-    return '<div class="sec"><h3>Your team</h3>'+
+    return '<div class="sec"><h3>Your referrals</h3>'+
       '<ul class="tiles">'+
-      '<li class="ac"><span class="lb">Team bonus</span><b>'+eur(t.teambonus)+'</b></li>'+
-      '<li><span class="lb">Invited by you</span><b>'+esc(tm.direct||0)+'</b></li>'+
-      '<li><span class="lb">Invited by them</span><b>'+esc(tm.second||0)+'</b></li>'+
+      '<li class="ac"><span class="lb">Referral bonus</span><b>'+eur(t.teambonus)+'</b></li>'+
+      '<li><span class="lb">Referred by you</span><b>'+esc(tm.direct||0)+'</b></li>'+
+      '<li><span class="lb">Referred by them</span><b>'+esc(tm.second||0)+'</b></li>'+
       '<li><span class="lb">Own sales</span><b>'+eur(t.eigen)+'</b></li></ul>'+
-      '<span class="lb" style="margin-top:20px">Your invite link</span><a class="link" href="'+esc(d.invite_url)+'">'+esc(d.invite_url)+'</a>'+
-      '<div><button class="btn" type="button" data-copy="'+esc(d.invite_url)+'">Copy invite link</button></div>'+
-      '<p class="sm" style="margin-top:14px">Whoever joins with this link is in your team. On their paid orders you get '+esc(tm.pct_direct)+'% of what they earn'+
-      (tm.pct_second>0?', and '+esc(tm.pct_second)+'% on orders of the people they bring in':'')+'. That is on top of their commission, never out of it. Inviting alone pays nothing; only real orders do.</p></div>';
+      '<span class="lb" style="margin-top:20px">Your referral link</span><a class="link" href="'+esc(d.invite_url)+'">'+esc(d.invite_url)+'</a>'+
+      '<div><button class="btn" type="button" data-copy="'+esc(d.invite_url)+'">Copy referral link</button></div>'+
+      '<p class="sm" style="margin-top:14px">Whoever becomes an ambassador through this link is referred by you. On their paid orders you get '+esc(tm.pct_direct)+'% of what they earn'+
+      (tm.pct_second>0?', and '+esc(tm.pct_second)+'% on orders of the people they refer':'')+'. That is on top of their commission, never out of it. Referring alone pays nothing; only real, paid orders do.</p></div>';
   }
   function render(d){
     var t=d.totals||{};
     if(d.status==='geweigerd'){
-      out.innerHTML='<h2>Not taken further.</h2><p>This application was not taken further. If you think that is a mistake, reply to the email you applied with.</p>';
+      out.innerHTML='<h2>Not taken further.</h2><p>This application was not taken further. If you think that is a mistake, email <a href="mailto:support@veyrjewelry.com">support@veyrjewelry.com</a> from the address you applied with.</p>';
       return;
     }
     if(d.status==='aangevraagd'){
@@ -100,20 +101,20 @@
       '<span class="lb">Your share link</span><a class="link" id="vd-share" href="'+esc(d.share_url)+'">'+esc(d.share_url)+'</a>'+
       '<div><button class="btn p" type="button" data-copy="'+esc(d.code)+'">Copy code</button>'+
       '<button class="btn" type="button" data-copy="'+esc(d.share_url)+'">Copy link</button><span class="ok" id="vd-copied"></span></div>'+
-      '<p class="sm" style="margin-top:14px">The code gives '+esc(d.discount_pct)+'% off at checkout. The share link applies it automatically.</p></div>'+
+      '<p class="sm" style="margin-top:14px">The code gives '+esc(d.discount_pct)+'% off at checkout, also next to the free chain and the automatic 10% off from €60. The share link applies it automatically.</p></div>'+
       '<ul class="tiles">'+
       '<li class="ac"><span class="lb">Payable now</span><b>'+eur(t.uitbetaalbaar)+'</b></li>'+
       '<li><span class="lb">Waiting</span><b>'+eur(t.in_wacht)+'</b></li>'+
       '<li><span class="lb">Paid out</span><b>'+eur(t.uitbetaald)+'</b></li>'+
       '<li><span class="lb">Orders</span><b>'+esc(t.orders||0)+'</b></li></ul>'+
-      '<p class="sm" style="margin-top:16px">A commission waits '+esc(d.hold_days)+' days (the return window) and then becomes payable. We transfer payable balances of '+eur(d.min_payout)+' or more to your IBAN, at least once a month.'+
-      ((t.nazien>0)?' One or more orders are under review; they count once we have checked them.':'')+'</p>'+
+      '<p class="sm" style="margin-top:16px">A commission becomes payable '+esc(d.hold_days)+' days after the order. We transfer payable balances of '+eur(d.min_payout)+' or more to your IBAN, at least once a month.'+
+      ((d.recent||[]).some(function(r){return r.status==='nazien';})?' One or more orders are under review; the amount follows once we have checked them.':'')+'</p>'+
       team(d)+
       '<div class="sec"><h3>Recent orders</h3>'+
       ((d.recent&&d.recent.length)?'<div class="wrap"><table><thead><tr><th>Order</th><th>Date</th><th class="num">Your commission</th><th>Status</th></tr></thead><tbody>'+rows(d.recent)+'</tbody></table></div>':'<p class="sm">No orders with your code yet. Share it and check back.</p>')+'</div>'+
       '<div class="sec"><h3>Payouts</h3>'+
       ((d.payouts&&d.payouts.length)?'<div class="wrap"><table><thead><tr><th>Date</th><th class="num">Amount</th><th>Reference</th></tr></thead><tbody>'+d.payouts.map(function(p){return '<tr><td>'+esc(p.date)+'</td><td class="num">'+eur(p.amount)+'</td><td>'+esc(p.reference)+'</td></tr>';}).join('')+'</tbody></table></div>':'<p class="sm">Nothing paid out yet.</p>')+'</div>'+
-      '<p class="sm" style="margin-top:36px">You earn '+esc(d.commission_pct)+'% of the '+(d.commission_basis==='marge'?'margin':'net revenue')+' on paid orders with your code; shipping, taxes, gift cards and your own orders do not count, and refunds reduce it.</p>';
+      '<p class="sm" style="margin-top:36px">You earn '+esc(d.commission_pct)+'% of the '+(d.commission_basis==='marge'?'margin (the price paid without VAT, minus what the piece costs us)':'net revenue')+' on paid orders with your code; shipping, taxes, gift cards and your own orders do not count, and refunds reduce it.</p>';
     out.innerHTML=html;
     var note=document.getElementById('vd-copied');
     out.querySelectorAll('[data-copy]').forEach(function(b){

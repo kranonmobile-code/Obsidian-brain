@@ -3,6 +3,7 @@
 
 import type { Row } from './db.ts';
 import type { OrderPayload } from './core.ts';
+import { DEFAULT_API_VERSION } from './env.ts';
 
 export class ShopifyError extends Error {
   kind: 'code_taken' | 'user_error' | 'http' | 'graphql' | 'auth';
@@ -11,6 +12,11 @@ export class ShopifyError extends Error {
     this.kind = kind;
   }
 }
+
+/** An ambassador code is accepted next to every other discount in the shop: the free chain
+ *  (product), the automatic 10 % from EUR 60 (order) and free shipping (Serhat, 2026-12-27).
+ *  Shopify refuses a code as soon as one of the two sides does not allow the combination. */
+export const CODE_COMBINES_WITH = { orderDiscounts: true, productDiscounts: true, shippingDiscounts: true } as const;
 
 export const WEBHOOK_TOPICS = ['ORDERS_PAID', 'REFUNDS_CREATE', 'ORDERS_CANCELLED'] as const;
 
@@ -65,6 +71,8 @@ export type SyncedOrder = {
   financial_status: string;
   cancelled: boolean;
   refunded: Record<string, number>;
+  /** Refunds already counted in `refunded`, so a late webhook for one of them adds nothing. */
+  refund_ids?: number[];
 };
 
 export class ShopifyAdmin {
@@ -74,7 +82,7 @@ export class ShopifyAdmin {
   private version: string;
   private fetchImpl: typeof fetch;
 
-  constructor(shop: string, token: string | (() => Promise<string>), version = '2025-07', fetchImpl: typeof fetch = fetch) {
+  constructor(shop: string, token: string | (() => Promise<string>), version = DEFAULT_API_VERSION, fetchImpl: typeof fetch = fetch) {
     this.shop = shop.replace(/^https?:\/\//, '').replace(/\/+$/, '');
     this.token = token;
     this.version = version;
@@ -82,7 +90,7 @@ export class ShopifyAdmin {
   }
 
   /** Builds a client for an app in the Dev Dashboard, which has no fixed token. */
-  static fromCredentials(shop: string, cred: Credentials, version = '2025-07', fetchImpl: typeof fetch = fetch): ShopifyAdmin {
+  static fromCredentials(shop: string, cred: Credentials, version = DEFAULT_API_VERSION, fetchImpl: typeof fetch = fetch): ShopifyAdmin {
     return new ShopifyAdmin(shop, () => clientCredentialsToken(shop, cred, fetchImpl), version, fetchImpl);
   }
 
@@ -137,7 +145,7 @@ export class ShopifyAdmin {
           value: { percentage: input.pct },
           items: { all: true },
         },
-        combinesWith: { orderDiscounts: false, productDiscounts: false, shippingDiscounts: true },
+        combinesWith: CODE_COMBINES_WITH,
       },
     };
     type R = { discountCodeBasicCreate: { codeDiscountNode: { id: string } | null; userErrors: Array<{ field?: string[]; code?: string; message: string }> } };
@@ -153,12 +161,28 @@ export class ShopifyAdmin {
     return { id };
   }
 
+  /** Pausing and activating leave `combinesWith` alone. Activating also sets it again, so a
+   *  code made before the combination rule changed is repaired the moment it goes live. */
   async setDiscountActive(id: string, active: boolean): Promise<void> {
     const name = active ? 'discountCodeActivate' : 'discountCodeDeactivate';
     const query = `mutation AmbToggle($id: ID!) { ${name}(id: $id) { userErrors { message } } }`;
     const data = await this.gql<Record<string, { userErrors: Array<{ message: string }> }>>(query, { id });
     const errs = data[name]?.userErrors ?? [];
     if (errs.length) throw new ShopifyError(errs.map((e) => e.message).join('; '), 'user_error');
+    if (active) await this.setDiscountCombines(id);
+  }
+
+  /** Lets an existing code combine with product, order and shipping discounts; changes nothing else. */
+  async setDiscountCombines(id: string): Promise<void> {
+    type R = { discountCodeBasicUpdate: { userErrors: Array<{ message: string }> } };
+    const data = await this.gql<R>(
+      `mutation AmbCombine($id: ID!, $basicCodeDiscount: DiscountCodeBasicInput!) {
+        discountCodeBasicUpdate(id: $id, basicCodeDiscount: $basicCodeDiscount) { userErrors { field message } }
+      }`,
+      { id, basicCodeDiscount: { combinesWith: CODE_COMBINES_WITH } },
+    );
+    const errs = data.discountCodeBasicUpdate?.userErrors ?? [];
+    if (errs.length) throw new ShopifyError(`combineren met andere kortingen: ${errs.map((e) => e.message).join('; ')}`, 'user_error');
   }
 
   /** Cost per item (inventoryItem.unitCost) for a list of numeric variant ids. Missing → null. */
@@ -230,9 +254,9 @@ export class ShopifyAdmin {
   // ---------------------------------------------------------------- webhooks
 
   async listWebhooks(): Promise<Array<{ id: string; topic: string; callbackUrl: string }>> {
-    type R = { webhookSubscriptions: { nodes: Array<{ id: string; topic: string; endpoint: { __typename: string; callbackUrl?: string } }> } };
-    const d = await this.gql<R>('query AmbHooks { webhookSubscriptions(first: 100) { nodes { id topic endpoint { __typename ... on WebhookHttpEndpoint { callbackUrl } } } } }');
-    return (d.webhookSubscriptions?.nodes ?? []).map((n) => ({ id: n.id, topic: n.topic, callbackUrl: n.endpoint?.callbackUrl ?? '' }));
+    type R = { webhookSubscriptions: { nodes: Array<{ id: string; topic: string; uri: string | null }> } };
+    const d = await this.gql<R>('query AmbHooks { webhookSubscriptions(first: 100) { nodes { id topic uri } } }');
+    return (d.webhookSubscriptions?.nodes ?? []).map((n) => ({ id: n.id, topic: n.topic, callbackUrl: n.uri ?? '' }));
   }
 
   async createWebhook(topic: string, callbackUrl: string): Promise<string> {
@@ -241,7 +265,7 @@ export class ShopifyAdmin {
       `mutation AmbHook($topic: WebhookSubscriptionTopic!, $sub: WebhookSubscriptionInput!) {
         webhookSubscriptionCreate(topic: $topic, webhookSubscription: $sub) { webhookSubscription { id } userErrors { field message } }
       }`,
-      { topic, sub: { callbackUrl, format: 'JSON' } },
+      { topic, sub: { uri: callbackUrl, format: 'JSON' } },
     );
     const errs = r.webhookSubscriptionCreate?.userErrors ?? [];
     if (errs.length) throw new ShopifyError(errs.map((e) => e.message).join('; '), 'user_error');
@@ -250,31 +274,46 @@ export class ShopifyAdmin {
 
   // ---------------------------------------------------------------- orders (sync of missed webhooks)
 
-  /** Orders created since `sinceIso`, converted to the webhook payload shape. Needs read_orders. */
+  /**
+   * Orders created since `sinceIso`, converted to the webhook payload shape. Needs read_orders.
+   * A shop on the Basic plan may refuse the buyer's e-mail to a custom app (protected customer
+   * data). The orders matter more than the address, so the sync then repeats without it; the
+   * customer id still recognises an ambassador's own purchase.
+   */
   async ordersSince(sinceIso: string, limit = 500): Promise<SyncedOrder[]> {
+    try {
+      return await this.readOrders(sinceIso, limit, true);
+    } catch (e) {
+      const err = e as ShopifyError;
+      if (!(err instanceof ShopifyError) || err.kind === 'http' || !/not approved|protected customer data|access denied/i.test(err.message)) throw e;
+      return await this.readOrders(sinceIso, limit, false);
+    }
+  }
+
+  private async readOrders(sinceIso: string, limit: number, withEmail: boolean): Promise<SyncedOrder[]> {
     const out: SyncedOrder[] = [];
     let after: string | null = null;
     const query = `query AmbOrders($q: String!, $after: String) {
       orders(first: 50, after: $after, query: $q, sortKey: CREATED_AT) {
         pageInfo { hasNextPage endCursor }
         nodes {
-          id name createdAt cancelledAt displayFinancialStatus email taxesIncluded discountCodes
-          customer { email }
+          id name createdAt cancelledAt displayFinancialStatus taxesIncluded discountCodes
+          ${withEmail ? 'email customer { id defaultEmailAddress { emailAddress } }' : 'customer { id }'}
           lineItems(first: 50) { nodes { id title quantity isGiftCard variant { id }
             originalUnitPriceSet { shopMoney { amount } }
             discountAllocations { allocatedAmountSet { shopMoney { amount } } }
             taxLines { priceSet { shopMoney { amount } } } } }
-          refunds { refundLineItems(first: 50) { nodes { lineItem { id } quantity } } }
+          refunds { id refundLineItems(first: 50) { nodes { lineItem { id } quantity } } }
         }
       }
     }`;
     type Node = {
-      id: string; name: string; createdAt: string; cancelledAt: string | null; displayFinancialStatus: string; email: string | null;
-      taxesIncluded: boolean; discountCodes: string[]; customer: { email: string | null } | null;
+      id: string; name: string; createdAt: string; cancelledAt: string | null; displayFinancialStatus: string; email?: string | null;
+      taxesIncluded: boolean; discountCodes: string[]; customer: { id: string; defaultEmailAddress?: { emailAddress: string | null } | null } | null;
       lineItems: { nodes: Array<{ id: string; title: string; quantity: number; isGiftCard: boolean; variant: { id: string } | null;
         originalUnitPriceSet: { shopMoney: { amount: string } }; discountAllocations: Array<{ allocatedAmountSet: { shopMoney: { amount: string } } }>;
         taxLines: Array<{ priceSet: { shopMoney: { amount: string } } }> }> };
-      refunds: Array<{ refundLineItems: { nodes: Array<{ lineItem: { id: string } | null; quantity: number }> } }>;
+      refunds: Array<{ id: string; refundLineItems: { nodes: Array<{ lineItem: { id: string } | null; quantity: number }> } }>;
     };
     type R = { orders: { pageInfo: { hasNextPage: boolean; endCursor: string | null }; nodes: Node[] } };
     while (out.length < limit) {
@@ -283,7 +322,10 @@ export class ShopifyAdmin {
         const orderId = gidToId(n.id);
         if (orderId == null) continue;
         const refunded: Record<string, number> = {};
+        const refund_ids: number[] = [];
         for (const rf of n.refunds ?? []) {
+          const rid = gidToId(rf.id);
+          if (rid) refund_ids.push(rid);
           for (const li of rf.refundLineItems?.nodes ?? []) {
             const lid = gidToId(li.lineItem?.id);
             if (lid == null) continue;
@@ -294,8 +336,8 @@ export class ShopifyAdmin {
           id: orderId,
           name: n.name,
           created_at: n.createdAt,
-          email: n.email,
-          customer: n.customer ? { email: n.customer.email } : null,
+          email: n.email ?? null,
+          customer: n.customer ? { id: gidToId(n.customer.id), email: n.customer.defaultEmailAddress?.emailAddress ?? null } : null,
           discount_codes: (n.discountCodes ?? []).map((code) => ({ code })),
           taxes_included: n.taxesIncluded !== false,
           line_items: (n.lineItems?.nodes ?? []).map((l) => ({
@@ -309,7 +351,7 @@ export class ShopifyAdmin {
             tax_lines: (l.taxLines ?? []).map((t) => ({ price: t.priceSet?.shopMoney?.amount ?? '0' })),
           })),
         };
-        out.push({ order, financial_status: n.displayFinancialStatus ?? '', cancelled: !!n.cancelledAt, refunded });
+        out.push({ order, financial_status: n.displayFinancialStatus ?? '', cancelled: !!n.cancelledAt, refunded, refund_ids });
       }
       if (!d.orders?.pageInfo?.hasNextPage) break;
       after = d.orders.pageInfo.endCursor;

@@ -2,6 +2,8 @@
 
 Een ambassadorprogramma voor veyrjewelry.com zonder maandelijkse app-kosten: inschrijven op de site, een persoonlijke kortingscode van 10 %, commissie per betaalde order, een eigen dashboard voor elke ambassador achter de Shopify-klantlogin, en een beheerpagina voor Serhat. Uitbetaling per overschrijving op een Belgisch IBAN.
 
+Status op 2026-12-27: teambonus en 13 % commissie live (`veyr-ambassadors` v7, `veyr` v3, config `marge / 13 / 30 / 10`).
+
 Status op 2026-09-22: **live en end-to-end getest in een echte browser.** Alle pagina's
 staan op veyrjewelry.com; er hoeft niets aan het thema gepubliceerd te worden.
 
@@ -61,7 +63,7 @@ GET /health = keepalive
 | `supabase/migrations/*.sql` | tabellen `amb_*` (RLS zonder policies), Vault-RPC's, pg_cron-jobs, citext naar `extensions` |
 | `theme/sections/veyr-ambassador.liquid` + `theme/templates/page.ambassador.json` | inschrijfpagina |
 | `theme/sections/veyr-ambassador-dashboard.liquid` + `theme/templates/page.ambassador-dashboard.json` | dashboard van de ambassador |
-| `test/*.test.mjs` + `test/memory-store.ts` | `node --test 'test/*.test.mjs'` (48 tests, Node 22+, geen Deno nodig). De in-memory store staat in `test/`, niet in de uitgerolde code |
+| `test/*.test.mjs` + `test/memory-store.ts` | `node --test 'test/*.test.mjs'` (68 tests, Node 22+, geen Deno nodig). De in-memory store staat in `test/`, niet in de uitgerolde code |
 | `.github/workflows/veyr-ambassadors-keepalive.yml` (repo-root) | tweede keepalive; draait alleen vanaf de standaardbranch |
 
 ## Regels van het programma (instelbaar in het beheer → Instellingen, tabel `amb_config`)
@@ -79,6 +81,22 @@ GET /health = keepalive
 | `notify_email` | leeg | jouw adres voor een melding per nieuwe aanvraag (alleen met Resend) |
 | `teambonus_1_pct` | `0` (uit) | teambonus voor de sponsor van de verkoper, als % van wat de verkoper verdient. Serhats keuze 14-12: `30` |
 | `teambonus_2_pct` | `0` (uit) | teambonus voor de sponsor daarboven, als % van wat de verkoper verdient. Serhats keuze 14-12: `10` |
+
+## Kortingscodes en andere kortingen (sinds 2026-12-27)
+
+Een ambassadorcode werkt samen met elke andere korting in de winkel: de gratis ketting (product),
+de automatische 10 % vanaf €60 (order) en gratis verzending. Shopify weigert een code zodra een
+van beide kanten de combinatie niet toelaat, dus `createDiscountCode` zet `combinesWith` voor
+product, order en verzending op `true`. Pauzeren verandert daar niets aan; activeren zet het
+opnieuw, zodat een oudere code zichzelf herstelt.
+
+De commissie rekent altijd met wat de klant per regel echt betaalde (`discount_allocations`):
+prijs − alle kortingen − btw. Een gratis ketting telt als €0 omzet; haar kostprijs wordt niet
+van de andere regels afgetrokken, maar moet wel ingevuld zijn, anders blijft de order op `nazien`.
+Kostprijzen worden een dag onthouden; **Herbereken** leest ze altijd vers uit Shopify. Is de marge
+nul door een te hoog ingetikte kostprijs, dan staat de commissie op `geannuleerd` met de reden
+"geen marge op deze order" en blijft de knop **Herbereken** staan.
+Staan er twee ambassadorcodes op één order, dan telt de eerste.
 
 ## Teambonus (sinds 2026-12-14)
 
@@ -98,9 +116,13 @@ uitnodigt, wordt diens sponsor.
   refund verlaagt hem, annulering zet hem op nul, een ontbrekende kostprijs houdt hem op
   `nazien`. Een al uitbetaalde teambonus wordt nooit herschreven, alleen als "te verrekenen"
   genoteerd.
-- Geen teambonus bij een gepauzeerde sponsor of als de sponsor zelf met de code van zijn
-  teamlid koopt.
-- Wie onder wie valt staat vast op het moment van de verkoop. Een sponsor wijzigen in het
+- Geen teambonus bij een sponsor die op het moment van de verkoop gepauzeerd is, of als de
+  sponsor zelf met de code van zijn teamlid koopt. Wie later gepauzeerd wordt, houdt wat er al
+  stond; bij `geweigerd` vervalt wat nog niet uitbetaald is.
+- Is de verkoper al uitbetaald en volgt er nog een refund, dan zakt een nog open teambonus mee.
+- Wie onder wie valt staat vast op het moment van de verkoop: de sponsors die dan actief zijn,
+  staan in `snapshot.team` van de rij van de verkoper. Herbereken, een refund of de order-sync
+  kijkt daarnaar en nooit naar de sponsor van vandaag. Een sponsor wijzigen in het
   beheer ("Sponsor instellen") geldt voor orders vanaf dan; een kring wordt geweigerd.
 - Het dashboard toont alleen aantallen (`team.direct`, `team.second`) en bedragen, nooit wie
   er in het team zit.
@@ -109,7 +131,7 @@ uitnodigt, wordt diens sponsor.
 (additief; zet beide percentages op 0), dan beide functies uitrollen, dan in het beheer de
 percentages zetten. Omgekeerd faalt de code, omdat ze de kolom `niveau` al gebruikt.
 
-Vaste regels: verzending, btw en giftcards tellen nooit mee; een order van de ambassador zelf (zelfde e-mailadres) levert niets op; een negatieve marge op één regel trekt niets af van de andere regels; refunds verlagen de commissie naar rato; een order zonder *Cost per item* komt op `nazien` tot je de kostprijs invult en op **Herbereken** klikt; een refund of annulering ná uitbetaling wordt alleen genoteerd als "te verrekenen".
+Vaste regels: verzending, btw en giftcards tellen nooit mee; een order van de ambassador zelf (zelfde e-mailadres of zelfde Shopify-klant) levert niets op; een negatieve marge op één regel trekt niets af van de andere regels; refunds verlagen de commissie naar rato; een order zonder *Cost per item* komt op `nazien` tot je de kostprijs invult en op **Herbereken** klikt; een refund of annulering ná uitbetaling wordt alleen genoteerd als "te verrekenen", nooit meer dan het uitbetaalde bedrag.
 
 Statussen: ambassador `aangevraagd → actief | geweigerd`, `actief ⇄ gepauzeerd` (pauzeren deactiveert de code in Shopify). Commissie `in_wacht → uitbetaalbaar → uitbetaald`, of `nazien`, of `geannuleerd`.
 
@@ -127,6 +149,8 @@ Statussen: ambassador `aangevraagd → actief | geweigerd`, `actief ⇄ gepauzee
 6. **Thema en pagina's (optioneel, publicatie is alleen Serhat).** Het programma draait zonder dit. Wil je de pagina's ook ín de winkel: sectie en sjablonen staan op draft **`204946178382` "Fable + Ambassadors 21-09"**, en de pagina's *Ambassadors* (`/pages/ambassadors`) en *Ambassador dashboard* (`/pages/ambassador-dashboard`) bestaan als **verborgen** pagina's. Live zetten = de draft publiceren of de vier bestanden via *Code bewerken* naar MAIN overzetten, beide pagina's zichtbaar maken en de inschrijfpagina in footer of menu linken. Die themapagina werkt met de klantlogin van de winkel; de losse pagina van de `veyr`-functie werkt met de persoonlijke link.
 7. **Testen.** Schrijf jezelf in op `…/functions/v1/veyr/join`, bewaar de persoonlijke link die je krijgt, keur jezelf goed in het beheer, controleer de code onder Shopify → Kortingen, open je dashboardlink, plaats een testorder met de code en kijk of de commissie verschijnt (met basis `marge` en zonder kostprijs: `nazien`); refund de order en kijk of het bedrag zakt.
 
+Mislukt de verwerking van een webhook, dan antwoordt de functie 500 en verwerkt ze Shopify's volgende poging opnieuw; een refund die al geteld is, telt geen tweede keer.
+
 Heb je ooit een webhook gemist (project gepauzeerd, storing), klik dan bij *Koppeling* op **Orders synchroniseren**: de functie leest de orders van de afgelopen 60 dagen (daarna: sinds de vorige sync) uit Shopify en vult ontbrekende commissies aan. Met **Alle ambassador-dashboards bijwerken** worden de metafields opnieuw geschreven.
 
 ## Beheer en dashboard in het kort
@@ -138,7 +162,7 @@ Heb je ooit een webhook gemist (project gepauzeerd, storing), klik dan bij *Kopp
 
 ## Secrets en omgeving
 
-Secrets staan in Supabase Vault (`amb_*`) achter twee RPC's die alleen de service role mag aanroepen; je zet ze via de installatie- of beheerpagina. Klant-ID en Geheim (`shopify_client_id`, `shopify_client_secret`) zet je alleen via het beheer; voor de oudere secrets wint een omgevingsvariabele in Supabase → Edge Functions → Secrets altijd: `SHOPIFY_ADMIN_TOKEN` (nog ondersteund als terugval zolang er geen Klant-ID/Geheim staat), `SHOPIFY_WEBHOOK_SECRET` (terugval voor de webhookhandtekening), `RESEND_API_KEY`, `ADMIN_KEY` (dan is de sleutel niet meer via het beheer te wijzigen). Optioneel: `SHOPIFY_SHOP` (standaard `nbiae0-3d.myshopify.com`), `SHOPIFY_API_VERSION` (`2025-07`), `SITE_URL`, `FUNCTION_URL`, `MAIL_FROM`, `EXTRA_ORIGINS` (extra CORS-origins, komma-gescheiden). `SUPABASE_URL` en `SUPABASE_SERVICE_ROLE_KEY` zet Supabase zelf.
+Secrets staan in Supabase Vault (`amb_*`) achter twee RPC's die alleen de service role mag aanroepen; je zet ze via de installatie- of beheerpagina. Klant-ID en Geheim (`shopify_client_id`, `shopify_client_secret`) zet je alleen via het beheer; voor de oudere secrets wint een omgevingsvariabele in Supabase → Edge Functions → Secrets altijd: `SHOPIFY_ADMIN_TOKEN` (nog ondersteund als terugval zolang er geen Klant-ID/Geheim staat), `SHOPIFY_WEBHOOK_SECRET` (terugval voor de webhookhandtekening), `RESEND_API_KEY`, `ADMIN_KEY` (dan is de sleutel niet meer via het beheer te wijzigen). Optioneel: `SHOPIFY_SHOP` (standaard `nbiae0-3d.myshopify.com`), `SHOPIFY_API_VERSION` (`2026-10`), `SITE_URL`, `FUNCTION_URL`, `MAIL_FROM`, `EXTRA_ORIGINS` (extra CORS-origins, komma-gescheiden). `SUPABASE_URL` en `SUPABASE_SERVICE_ROLE_KEY` zet Supabase zelf.
 
 ## Opnieuw uitrollen
 

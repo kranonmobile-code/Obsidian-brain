@@ -14,10 +14,10 @@ type: programma
 status: in-draft
 confidence: measured
 declared_at: 2026-09-21
-updated: 2026-09-25
-verified_at: 2026-09-25
+updated: 2026-12-27
+verified_at: 2026-12-27
 owner: Serhat
-review_after: 2026-10-06
+review_after: 2027-01-10
 fact_carrier: true
 authority_for:
   - ambassador-program-rules
@@ -33,8 +33,10 @@ source_refs:
 
 # 🤝 VEYR Ambassadors — programma, code en uitrolstand
 
-> [!important] 2026-12-14: nieuwe commissieregels beslist, teambonus gebouwd maar niet live
-> Serhat koos op 14-12 **13 % van de marge** voor de verkoper en een **teambonus van 30 % en 10 %** van wat de verkoper verdient voor de twee sponsors erboven, nooit dieper. De code staat op branch `claude/ambassador-teambonus` (`veyr-ambassadors/README.md` → "Teambonus"); de live functie en database zijn nog ongewijzigd. De regeltabel hieronder beschrijft de stand van 25-09. Bij het samenvoegen met `veyr-ambassadeurs.md` (branch `claude/aurelis-bracelet-shopify-8d1770`) blijft één eigenaar over.
+> [!success] 2026-12-27: teambonus en nieuwe commissie draaien live
+> Serhats opdracht van 27-12 (“Zorg dat die teambonus werkt”). De verkoper krijgt **13 % van de marge**, de twee sponsors erboven krijgen **30 % en 10 %** van wat de verkoper verdient, bovenop en nooit dieper (keuze van 14-12). Live gemeten 27-12: migratie `veyr_ambassadors_teambonus` toegepast, functies `veyr-ambassadors` v7 en `veyr` v3 (23 van 23 bestanden byte-gelijk aan deze branch), `amb_config` op `marge / 13 / 30 / 10`, zeven proefoproepen goed, 68 tests groen. De ambassadeurscode werkt sinds 27-12 naast de gratis ketting en de automatische 10 % → `veyr-ambassadors/README.md`.
+> **Nog door Serhat, anders wordt er niets uitbetaald:** (1) in `/pages/veyr-beheer`: Webhooks registreren, Orders synchroniseren, dashboards bijwerken; op 27-12 was er nog geen enkele webhook binnengekomen. (2) *Cost per item* invullen: 0 van 132 varianten had er een, en zonder kostprijs blijft een commissie op `nazien`. (3) Beslissen over drie wachtende aanvragen.
+> **Niet getest:** een echte betaalde bestelling van checkout tot uitbetaling. **Vraag:** de kostprijs van de gratis ketting gaat nu niet van de marge af. De tabel hieronder is op deze punten bijgewerkt; de rest is de stand van 25-09. Bij het samenvoegen met `veyr-ambassadeurs.md` (branch `claude/aurelis-bracelet-shopify-8d1770`) blijft één eigenaar over.
 
 > [!warning] Status 2026-09-22: draait live op veyrjewelry.com; alleen de Shopify-koppeling ontbreekt
 > Serhat vroeg op 21-09 een ambassadorsysteem en op 22-09 dat alles werkt. Onderweg bleek een harde beperking: **Supabase herschrijft `text/html` naar `text/plain` met `nosniff` op `*.supabase.co`**, dus een browser toont daar de broncode in plaats van de pagina. Alles wat een mens ziet staat nu als **paginabody** op de winkel zelf, met het standaard `page`-sjabloon, dus **zonder themapublicatie**: aanmelden op `/pages/ambassadors`, het dashboard van een ambassador op `/pages/ambassador-dashboard?k=<token>`, Serhats beheer op `/pages/veyr-beheer`. De twee edge functions leveren nog data en de beheer-HTML. Alles is in een echte browser doorlopen en de testdata is gewist. **Wat alleen Serhat kan:** (1) de app in het Dev Dashboard vrijgeven en op de winkel installeren, dan Klant-ID, Geheim en beheersleutel invullen op `/pages/veyr-beheer`, daarna "Webhooks registreren"; (2) kostprijzen invullen óf de basis op netto-omzet zetten; (3) de voorwaarden goedkeuren. De programmaregels blijven een **voorstel** tot hij ze bevestigt. Live-IDs, URL's en meetstand: [[current-state]].
@@ -49,8 +51,9 @@ source_refs:
 
 | Regel | Waarde nu (`amb_config`) | Opmerking |
 |---|---|---|
-| Klantkorting op de code | 10 % op alles, combineerbaar met verzendkorting, niet met andere codes | Serhats vraag |
-| Commissie | **10 % van de brutomarge** per betaalde order: prijs excl. btw − *Cost per item* uit Shopify | Serhats vraag ("10 % van de winstmarge"); brutomarge is het enige wat automatisch te berekenen is |
+| Klantkorting op de code | 10 % op alles, sinds 27-12 ook naast de gratis ketting, de automatische 10 % vanaf €60 en gratis verzending | Serhats vraag; samen met de automatische 10 % is dat 20 % van de oorspronkelijke prijs |
+| Commissie | **13 % van de brutomarge** per betaalde order (sinds 27-12; was 10 %): prijs excl. btw − *Cost per item* uit Shopify | Serhats vraag ("10 % van de winstmarge"); brutomarge is het enige wat automatisch te berekenen is |
+| Teambonus | **30 %** van wat de verkoper verdient voor wie hem aanbracht, **10 %** voor de sponsor daarboven | bovenop, nooit dieper dan twee stappen; aanbrengen alleen levert niets op |
 | Alternatief in één klik | 10 % (of bv. 5 %) van de netto-omzet excl. btw | eenvoudiger uit te leggen, geen kostprijzen nodig |
 | Wachttijd | gelijk aan de retourtermijn (eigenaar: [[current-state]]) | daarna `uitbetaalbaar`; nachtelijke job 03:05 UTC en bij elke beheerpagina-load |
 | Minimum uitbetaling | €10 | drempel voor de CSV |
