@@ -1,0 +1,20 @@
+{
+  "name": "veyr-launchfilm",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ENTER - 30s launch film as a deterministic three.js scene",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "still": "node tools/still.mjs",
+    "render": "node tools/render.mjs"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@fontsource/archivo": "6.0.1",
+    "@fontsource/archivo-black": "6.0.0",
+    "esbuild": "0.28.2"
+  }
+}

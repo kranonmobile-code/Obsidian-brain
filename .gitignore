@@ -39,3 +39,6 @@ obsidian brain/archief/*.bak
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Launch film: rebuildable renders and bundles
+veyr-launchfilm/out/
