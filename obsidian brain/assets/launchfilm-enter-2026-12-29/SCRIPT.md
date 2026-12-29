@@ -1,0 +1,55 @@
+# ENTER: launchfilm VEYR, 30 seconden
+
+Een reuzenpanter loopt door een stad en elke toren zakt weg als een toets. Dan blijkt de stad een toetsenbord, de panter 8 centimeter groot, en was hij een website aan het typen: **veyrjewelry.com**.
+
+De hele film is code: een 3D-scene in three.js, zonder videogeneratie en zonder credits. Ook het geluid is berekend, er zit geen bestaande muziek of sample in.
+
+## Script
+
+| Shot | Tijd | Wat je ziet | Camera | Geluid |
+|---|---|---|---|---|
+| 1 THOCK | 0,0 tot 2,2 | **Hook.** De zool van een gigantische zwarte poot komt op je af en landt op een wolkenkrabber. De toren zakt weg als een toets. Rode vlinders barsten uit de ramen. | Laag over de daken, klap en schok | Suizen, THOCK, diepe bas |
+| 2 HIM | 2,2 tot 4,7 | De panter in silhouet tegen de lage zon. In de lucht hangt een **V** met een knipperende cursor. Hij houdt zijn kop scheef. | Kraan achteruit en omhoog | Wind, tik, tik |
+| 3 UNDER | 4,7 tot 7,2 | Een muur met graffiti en een gat in de vorm van een panter. Duik de natte straat in, onder zijn buik door. Zijn poot raakt de **E**. | Vliegend, vlak boven het water | Plons, thock |
+| 4 WIGGLE | 7,2 tot 8,8 | Van achteren gezien: hij zakt door zijn poten en zijn kont wiebelt. | Stil | Bijna niets |
+| 5 YYYYY | 8,8 tot 14,0 | Hij springt recht op de camera af, landt op de **Y** en gaat erop liggen. De lucht loopt vol: VEYYYYYYYY. Een vlinder landt op zijn neus, hij kijkt scheel. | Trage push-in op zijn kop | Klap, spinnen, toets blijft herhalen |
+| 6 SNEEZE | 14,0 tot 15,8 | Ah, ah, nies. De extra Y's waaien weg en zijn kop bonkt op de **R**. | Schok achteruit | Nies, thock |
+| 7 ENTER | 15,8 tot 20,7 | De laatste toren draagt het VEYR-embleem. Zijn poot zweeft erboven. Hij kijkt jou aan, bedenkt zich, draait weg. Zijn staart valt erop. | Bijna stil | Alleen de cursor, dan een metalen klik |
+| 8 REVEAL | 20,7 tot 24,5 | Een golf door de hele stad en uit alle ramen barst de zwerm los. In één beweging achteruit: de stad is een toetsenbord op een bureau. De zwerm vormt even het embleem. | Eén doorlopende pull-back | Aanzwellen, dan het volle akkoord |
+| 9 HOME | 24,5 tot 27,0 | De zwerm typt de zoekbalk af: **veyrjewelry.com**. De panter springt terug in het gat en de graffiti is compleet. Zijn halsband past niet mee en tolt uit op de plank. | Remt af | Vleugels, ring op hout |
+| 10 MUG | 27,0 tot 30,0 | De URL blijft staan. De geschilderde panter sluipt naar de mok met het embleem, steekt één echte poot uit het scherm en duwt hem heel langzaam over de rand. Cut net vóór de klap. | Vast | Schurend keramiek, cut |
+
+**De loop.** De straten in shot 1 zijn nat: dat is de koffie van de vorige keer. Het vallen van de mok loopt in het geluid door over de start heen.
+
+**Tekst voor in TikTok zelf** (staat niet in beeld): `every. single. night.`
+
+## Waar en wanneer de juwelen te zien zijn
+
+De juwelen staan open en bloot in beeld, vermomd als stad. Je ziet dat pas als de camera achteruit gaat, of bij de tweede keer kijken. Het zijn simpele vormen op echte schaal, zonder logo. Ze houden alleen de plaats vrij voor jouw foto's.
+
+<!-- SLOTS -->
+
+## Waarom mensen blijven kijken
+
+| Wat onderzoek laat zien | Wat de film ermee doet | Hoe zeker |
+|---|---|---|
+| De meeste kijkers verlaten een TikTok-advertentie in het eerste kwart ([ACM 2024](https://doi.org/10.1145/3648188.3677048)). | De klap valt na een halve seconde, de eerste lach vóór seconde 8. | Middel |
+| Nieuwsgierigheid heeft een concrete vraag nodig. Te vaag of te duidelijk werkt minder ([Loewenstein 1994](https://doi.org/10.1037/0033-2909.116.1.75), [Scientific Reports 2025](https://doi.org/10.1038/s41598-024-81575-9)). | Eerste beeld, eerste vraag: waarom drukt een kat een wolkenkrabber in? | Middel |
+| Spanning houdt kijkers langer vast. Alleen verrassen doet weinig ([JMR 2023](https://doi.org/10.1177/00222437221108653)). | V, E, Y: je wilt het woord af zien. Bij ENTER laat hij je vier seconden wachten. | Middel |
+| Een patroon herhalen en dan breken boeit meer ([Journal of Marketing 2011](https://doi.org/10.1509/jmkg.75.5.105)). | Twee letters gaan goed. Bij de derde gaat hij liggen. | Middel |
+| Zichtbare branding jaagt kijkers weg, korte flitsen doen dat minder ([Teixeira 2010](https://doi.org/10.1287/mksc.1100.0567)). | De merknaam is het raadsel, geen logo in de hoek. De URL is het antwoord. | Middel |
+| Humor geeft meer aandacht en waardering, maar kost geloofwaardigheid ([Eisend 2009](https://doi.org/10.1007/s11747-008-0096-y)). | De grap zit altijd in de kat, nooit in het juweel. | Sterk |
+| Dieren, verrassing en emotie worden meer gedeeld. Vroeg en lang merk tonen remt dat af ([Tellis 2019](https://doi.org/10.1177/0022242919841034)). Ontzag helpt ook ([Berger & Milkman 2012](https://doi.org/10.1509/jmr.10.0353)). | Een kat, een onthulling en een zwerm van meer dan honderdduizend vlinders. | Middel |
+| TikTok-advertenties verkopen meer als het product in de boeiendste momenten zit ([Marketing Science 2025](https://doi.org/10.1287/mksc.2021.0107)). | De juwelen staan in de onthulling, het hoogtepunt van de film. | Sterk |
+| Het hoogtepunt en het einde bepalen het oordeel ([JMR 1997](https://doi.org/10.1177/002224379703400203)). | Hoogtepunt rond seconde 23, laatste grap in de laatste drie seconden. | Middel |
+
+**Wat hiertegen pleit.** Eén studie vond dat een merk dat meteen genoemd wordt, sterker aan de advertentie blijft plakken dan een merk aan het einde ([Journal of Advertising 2004](https://doi.org/10.1080/00913367.2004.10639170)). Daarom zie je jouw graffiti al even in shot 3 en wordt de naam letter voor letter gespeld.
+
+**Wat niemand hard kan maken.** Hoeveel mensen een video van 30 seconden uitkijken, of een loop helpt, wat het beste kniptempo is en hoe lang een URL moet blijven staan. Daar volg ik vakgewoonte: elke drie tot vijf seconden verandert er iets, en de URL krijgt eerst rust vóór de laatste grap begint.
+
+## Voor je hem post
+
+1. **Kijk eerst de site na.** Op 24 augustus stonden er acht zichtbare fouten op. Dat is sindsdien niet opnieuw gemeten, en deze film stuurt mensen erheen.
+2. **Zet in TikTok "Promotional content" aan.** Dat is verplicht voor je eigen merk. Volgens TikTok heeft het geen invloed op je bereik ([uitleg](https://support.tiktok.com/en/business-and-creator/creator-and-business-accounts/promoting-a-brand-product-or-service)).
+3. **AI-label.** TikTok vraagt dat voor realistische beelden die met AI gemaakt zijn ([uitleg](https://support.tiktok.com/en/using-tiktok/creating-videos/ai-generated-content)). Deze animatie is niet realistisch. Maak je er later met een videomodel een realistische versie van, zet het label dan wel aan.
+4. **Geluid.** Bedrijfsaccounts mogen alleen muziek uit de commerciële bibliotheek gebruiken, of geluid waar ze zelf de rechten op hebben. Dit geluid is vanaf nul berekend.

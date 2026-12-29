@@ -34,17 +34,18 @@ const roofPoint = (id, t, dy = 0) => { const k = KEY_BY_ID[id]; return [k.x, key
 const blinkAt = (t, times) => 1 - times.reduce((m, b) => Math.max(m, Math.max(0, 1 - Math.abs(t - b) / 0.09)), 0);
 
 const S = {
-  // paw on V: arrives out of the sky
+  // the hook: a giant paw comes down on a skyscraper, sole first. He stands over the camera (scale 1.7), facing east.
   S1(t) {
-    const k = KEY_BY_ID.V, down = PRESS.V.down, up = PRESS.V.up;
-    const roof = keyState('V', t).roof;
-    const y = t < down ? lerp(14, 46, 1 - ease.in(clamp(t / down))) * 1 : t < up ? roof : lerp(roof, 40, ease.io(inv(up, 2.2, t)));
-    const off = t < down ? (1 - ease.out(clamp(t / down))) * 6 : t < up ? 0 : ease.io(inv(up, 2.2, t)) * -12;
+    const k = KEY_BY_ID.V, { down, up } = PRESS.V, K = 1.7, roof = keyState('V', t).roof;
+    const u = clamp(t / down), lift = ease.io(inv(up, 2.2, t));
+    const y = t < down ? lerp(28.5, 14, ease.in(u)) : lerp(roof, 34, lift);
+    const x = k.x + (t < down ? 2.4 * (1 - ease.out(u)) : lift * 4);
+    const knead = t > 0.75 && t < up ? Math.sin((t - 0.75) * 9) * 0.06 : 0; // cats knead
     return {
-      pos: [-23, 27 - 1.6 * ss(down, down + 0.12, t) + 1.6 * ss(up, up + 0.4, t), 24 - ss(up, 2.2, t) * 4], yaw: NORTH,
-      head: { yaw: -0.25, pitch: -0.25, reach: 1 }, eyes: 1,
-      paws: { FR: [k.x, y, k.z + off], FL: [-31, 0, 5], HL: [-31, 0, 39], HR: [-15, 0, 35] },
-      pawPitch: { FR: t < down ? -0.35 * (1 - t / down) : 0 },
+      scale: K, pos: [k.x - 15 * K, 27 * K - 1.5 * ss(down, down + 0.12, t) + 1.5 * lift, k.z - 8 * K], yaw: EAST,
+      head: { pitch: -0.2, reach: 1 }, eyes: 1,
+      paws: { FR: [x, y, k.z + (t < down ? 0.8 * (1 - u) : 0)], FL: [-14, 0, -18], HL: [-68, 0, -17], HR: [-70, 0, 9] },
+      pawPitch: { FR: t < down ? 1.0 * (1 - ss(0.45, 1, u)) : knead + 0.7 * lift },
       tail: { yaw: 0.2, pitch: 0.3, curl: 0.9, wave: 0.3, phase: t * 2 },
     };
   },
@@ -148,7 +149,7 @@ const S = {
     return {
       pos: c, yaw, pitch: 0.05 * raise * (1 - back), spineBend: Math.sin(turn * PI) * 0.6,
       head: { yaw: -0.15 * raise, pitch: lerp(-0.45, -0.1, turn), reach: 1 - 1.5 * stare, roll: 0.12 * stare },
-      lookAt: [98, 28, 10.5], lookW: stare * 0.92, eyes: blinkAt(t, [16.75, 18.0]), ears: 0.5 * stare,
+      lookAt: [100, 38, 10.5], lookW: stare * 0.92, eyes: blinkAt(t, [16.75, 18.0]), ears: 0.5 * stare,
       paws: { FL: at(15, -8), FR: fr || at(15, 8), HL: at(-15, -8), HR: at(-15, 8) },
       pawPitch: { FR: -0.35 * raise * (1 - low) * (1 - back) },
       tail: { yaw: 0.2 * Math.sin(t * 1.7), pitch: lerp(0.25, 0.55, turn), curl: 1.2 * (1 - tailW), wave: 0.4, phase: t * 2.5, target: tip, w: tailW },

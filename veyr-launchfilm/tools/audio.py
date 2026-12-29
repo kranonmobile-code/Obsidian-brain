@@ -215,7 +215,7 @@ for k in range(22): put(wing(0.35, R.uniform(17, 27), R.uniform(1600, 3600)) * n
 up = EV['emblemForm'][1] - 20.9; t = tt(up); u = t / up # rise: the unfinished chord climbs
 ri = sum(np.sin(TAU * np.cumsum(note(s) * 2 ** (u * 1.0)) / SR * k) / k for s in (0, 3, 7, 10) for k in range(1, 7)); put(norm(filt(ri, 120, 3200) * u ** 2.2 * np.minimum(1, (1 - u) / 0.02)), 20.9, 0.26, 0, c=0.25)
 B = EV['emblemForm'][1] # the emblem: D major, open
-put2(pad(4.2, [-12, 0, 7, 12, 16, 19, 24], 2600, 0.007, 5) * np.interp(tt(4.2), [0, .03, .5, 1.3, 4.2], [0, 1, .85, .42, 0])[:, None], B, 0.38, c=0.35)
+put2(pad(4.2, [-12, 0, 7, 12, 16, 19, 24], 2600, 0.007, 5) * np.interp(tt(4.2), [0, .03, .5, 1.3, 4.2], [0, 1, .8, .30, 0])[:, None], B, 0.38, c=0.35)
 put(modes(2.6, [note(12), note(24), note(28), note(31), note(36), note(40)], [1.1, .9, .7, .6, .4, .3], [1, .7, .5, .45, .3, .16]), B, 0.2, 0, c=0.5)
 put(np.sin(TAU * note(-12) * tt(2.2)) * np.exp(-tt(2.2) / 0.8), B, 0.32, 0)
 f0, f1 = EV['emblemHold'], EV['urlFill'][0] + 0.2 # red river into the search field
@@ -223,17 +223,17 @@ put(sweep(f1 - f0, lambda u: 3600 * (1 - u) ** 1.2 + 420, lambda u: np.sin(np.pi
 put2(flutter(1.5, lambda u: np.sin(np.pi * u) ** 1.2, 48), f0, 0.13, r=0.2)
 a0, a1 = EV['urlFill']; scale = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24] # j e w e l r y . c o m
 for i in range(11):
-    x = a0 + (i + 0.5) / 11 * (a1 - a0); put(tap(980 + 40 * i, 0.07, 0.6), x, 0.26, -0.45 + 0.08 * i, r=0.25); put(modes(0.7, [note(24 + scale[i]), note(36 + scale[i])], [.16, .07], [1, .35]), x, 0.12, -0.45 + 0.08 * i, r=0.5)
+    x = a0 + (i + 0.5) / 11 * (a1 - a0); put(tap(980 + 40 * i, 0.07, 0.6), x, 0.44, -0.45 + 0.08 * i, r=0.25); put(modes(0.7, [note(24 + scale[i]), note(36 + scale[i])], [.16, .07], [1, .35]), x, 0.17, -0.45 + 0.08 * i, r=0.5)
 for i, s in enumerate((24, 28, 31, 36)): put(modes(1.8, [note(s), note(s + 12), note(s + 12) * 1.503], [.6, .3, .12], [1, .4, .12]), a1 + 0.05 + i * 0.055, 0.15, -0.2 + i * 0.14, r=0.5) # the finished word
 
 # ------------------------------------------------------------------ 9. S9: small paws, a jump, wet paint, a ring
 for i, x in enumerate(np.arange(23.5, 25.05, 0.082)): put(tap(1500 + 260 * (i % 4), 0.04, 0.4), x, 0.055 + 0.03 * smooth(23.6, 24.6, x), np.interp(x, [21.9, 25], [.4, -.45]), r=0.3)
 j0, j1 = EV['jump']; put(sweep(j1 - j0, lambda u: 700 + 2200 * u, lambda u: np.sin(np.pi * u) ** 1.3), j0, 0.17, -0.4, r=0.2)
-sp = filt(noise(0.35), 260, 2600) * np.exp(-tt(0.35) / 0.03) + 0.9 * modes(0.35, [118, 205, 330], [.05, .035, .02], [1, .7, .4]); put(norm(sp), j1, 0.5, -0.42, r=0.45); put(splash(0.45, 22), j1 + 0.02, 0.13, -0.42, r=0.4)
+sp = filt(noise(0.35), 260, 2600) * np.exp(-tt(0.35) / 0.03) + 0.9 * modes(0.35, [118, 205, 330], [.05, .035, .02], [1, .7, .4]); put(norm(sp), j1, 0.85, -0.42, r=0.45); put(splash(0.45, 22), j1 + 0.02, 0.2, -0.42, r=0.4)
 METAL = np.array([3140, 5230, 7890, 10400]); r0 = EV['ringSpin'][0]
-for dt, g in ((0.3, .42), (0.5, .26), (0.62, .2)): put(norm(modes(0.6, METAL, [.12, .09, .06, .03], [1, .8, .5, .3])), r0 + dt, g * 0.6, -0.12, r=0.45)
+for dt, g in ((0.3, .42), (0.5, .26), (0.62, .2)): put(norm(modes(0.6, METAL, [.12, .09, .06, .03], [1, .8, .5, .3])), r0 + dt, g * 0.95, -0.12, r=0.45)
 s0 = r0 + 0.62; d = EV['ringSpin'][1] - s0; t = tt(d); u = t / d; rate = 9 + 34 * u ** 2.2; ph = np.cumsum(rate) / SR; k = np.flatnonzero(np.diff(np.floor(ph)))
-for i in k: put(modes(0.12, METAL * (1 + 0.1 * (i / len(t))), [.03, .02, .014, .008], [1, .7, .4, .2]), s0 + i / SR, 0.13 * (1 - 0.6 * i / len(t)), -0.12 + 0.05 * np.sin(i), r=0.35)
+for i in k: put(modes(0.12, METAL * (1 + 0.1 * (i / len(t))), [.03, .02, .014, .008], [1, .7, .4, .2]), s0 + i / SR, 0.2 * (1 - 0.6 * i / len(t)), -0.12 + 0.05 * np.sin(i), r=0.35)
 
 # ------------------------------------------------------------------ 10. S10: a room, a mug, a cat
 h0, h1 = EV['hop']; put(sweep(h1 - h0, lambda u: 900 + 900 * np.sin(np.pi * u), lambda u: np.sin(np.pi * u) ** 1.5), h0, 0.10, np.linspace(-.4, .15, int((h1 - h0) * SR)), r=0.3)

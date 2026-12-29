@@ -36,6 +36,7 @@ Every factory is called as `createX(ctx)` with `ctx = { THREE, renderer, scene, 
 All fields optional except `pos`. Lengths in units, angles in radians.
 ```
 pos [x,y,z]   body centre between shoulders and hips, at spine height (standing: y = 26)
+scale         size of the whole animal, default 1 (S1 uses 1.7); pos, paws, lookAt, tail.target, floor stay in world units
 yaw           0 = facing +X (east), PI/2 = north (-Z), PI = west
 pitch (+ chest up), roll, floor (default sole height for paws without target)
 hipDrop, chestDrop, hipSway   units; lower rear / lower front / rear sideways

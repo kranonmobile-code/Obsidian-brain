@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ENTER · 3D-scene</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<main>
+  <section id="stage"><canvas id="film"></canvas><canvas id="marks"></canvas><p id="load">Scene opbouwen…</p></section>
+  <aside>
+    <header><h1>ENTER</h1><p id="shotname"></p></header>
+    <nav id="shots" aria-label="Shots"></nav>
+    <fieldset><legend>Camera</legend>
+      <label><input type="checkbox" id="free"> Vrije camera <small>slepen, scrollen</small></label>
+      <button id="reset" type="button">Terug naar de regie</button>
+    </fieldset>
+    <fieldset id="layers"><legend>Lagen</legend></fieldset>
+    <fieldset id="looks"><legend>Beeld</legend></fieldset>
+    <fieldset><legend>Scherpte</legend>
+      <label for="res">Hoogte <output id="resv"></output></label>
+      <input type="range" id="res" min="320" max="1920" step="160" value="960">
+      <button id="png" type="button">Dit beeld opslaan als PNG</button>
+    </fieldset>
+    <p class="keys">Spatie: afspelen. Pijltjes: beeld voor beeld. 1 tot 0: naar een shot.</p>
+  </aside>
+  <footer>
+    <button id="play" type="button" aria-label="Afspelen of pauzeren">▶</button>
+    <output id="time">00:00:00</output>
+    <div id="line"><div id="segs"></div><div id="slots"></div><input id="scrub" type="range" min="0" max="899" value="0" step="1" aria-label="Tijdlijn"></div>
+  </footer>
+</main>
+<script type="module">/*JS*/</script>
+</body>
+</html>

@@ -67,7 +67,9 @@ export function createDesk(ctx) {
     case: L.mat({ color: '#17181B', roughness: 0.55, metalness: 0.25 }),
     dark: L.mat({ color: '#0E0E10', roughness: 0.5 }),
     wood: L.mat({ color: '#2E1D15', roughness: 0.62 }),
-    metal: L.mat({ color: PAL.silver, metalness: 1, roughness: 0.24 }),
+    slotA: L.mat({ color: PAL.silver, metalness: 1, roughness: 0.24 }),
+    slotB: L.mat({ color: PAL.silver, metalness: 1, roughness: 0.24 }),
+    slotC: L.mat({ color: PAL.silver, metalness: 1, roughness: 0.24 }),
     glaze: L.mat({ color: '#101012', roughness: 0.22, metalness: 0.1 }),
     paint: L.mat({ color: '#0A0A0B', roughness: 0.38 }),
     ivory: L.mat({ color: PAL.ivory, roughness: 0.7 }),
@@ -173,7 +175,7 @@ export function createDesk(ctx) {
   const link = (o, a, c, over = 0.6) => { o.position.copy(a); o.lookAt(c); o.scale.set(1, 1, a.distanceTo(c) + over); };
 
   // ------------------------------------------------------------ SLOT A: cuff, reads as a city arch
-  const cuff = add(bandGeometry({ r: PLACES.cuff.r, t: 1.5, w: 7.5, a0: -Math.PI * 0.275, a1: Math.PI * 1.275, seg: 40 }), M.metal);
+  const cuff = add(bandGeometry({ r: PLACES.cuff.r, t: 1.5, w: 7.5, a0: -Math.PI * 0.275, a1: Math.PI * 1.275, seg: 40 }), M.slotA);
   // ------------------------------------------------------------ SLOT B: chain between two paint markers
   const marker = () => {
     const g = new THREE.Group(), cyl = (r0, r1, hh, y, m, n = 14) => add(new THREE.CylinderGeometry(r1, r0, hh, n), m, [0, y + hh / 2, 0], g);
@@ -183,12 +185,12 @@ export function createDesk(ctx) {
   };
   const pA = marker(), pB = marker();
   pA.position.set(PLACES.pylonA.x, 0, PLACES.pylonA.z); pB.position.set(PLACES.pylonB.x, 0, PLACES.pylonB.z); pB.rotation.y = 0.5;
-  const N = 46, chain = new THREE.InstancedMesh(new THREE.TorusGeometry(1.75, 0.46, 6, 12), M.metal, N);
+  const N = 46, chain = new THREE.InstancedMesh(new THREE.TorusGeometry(1.75, 0.46, 6, 12), M.slotB, N);
   chain.castShadow = chain.receiveShadow = true; chain.frustumCulled = false; group.add(chain);
   const m4 = new THREE.Matrix4(), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(), sc = new THREE.Vector3(1.45, 1, 1), AX = new THREE.Vector3(1, 0, 0);
   const chainAt = (u, t, out) => { const a = PLACES.pylonA, c = PLACES.pylonB, sway = Math.sin(t * 1.3 + u * 3) * 0.5 * Math.sin(u * Math.PI); return out.set(lerp(a.x, c.x, u) + sway, 69 - 39 * 4 * u * (1 - u), lerp(a.z, c.z, u) + sway); };
   // ------------------------------------------------------------ SLOT C: ring after S9 (before that he wears it)
-  const ring = add(bandGeometry({ r: 5.2, t: 1, w: 3.4, seg: 36 }), M.metal);
+  const ring = add(bandGeometry({ r: 5.2, t: 1, w: 3.4, seg: 36 }), M.slotC);
 
   // ------------------------------------------------------------ mouse
   const mouse = new THREE.Group(); group.add(mouse); mouse.position.set(PLACES.mouse.x, DESK_Y, PLACES.mouse.z); mouse.rotation.y = -0.12;
