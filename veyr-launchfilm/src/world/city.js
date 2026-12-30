@@ -9,13 +9,13 @@ import { KEYS, KEY, KEY_BY_ID, BOARD, DESK_Y, PAL, ROW_Z, cityHeight } from '../
 import { keyState, cityness, PRESS, SHOCKS, SHOCK_SPEED, SHOTS, takeOf, EV, rippleHeight, emblemHeat } from '../timeline.js';
 import { TAU, clamp, lerp, inv, ss, smooth, rng, hash1, noise1, ease } from '../util.js';
 import { poseAt } from '../acting.js';
-import { Hard, quadPatch, ngonProfile, rectProfile } from './hard.js';
+import { Hard, quadPatch, ngonProfile, rectProfile, glyph } from './hard.js';
 
 const { min, max, abs, sin, cos, round, floor, hypot, exp, PI } = Math;
 const HB = KEY.board.h, IDX = Object.fromEntries(KEYS.map((k, i) => [k.id, i]));
 
 // What a face is made of: second byte of aTag
-const BODY = 0, GLASS = 1, LEGEND = 2, LAMP = 3, BEACON = 4, PAINT = 5, SEAM = 6, WIRE = 7, VOID = 8, HEAD = 9, TAIL = 10;
+const BODY = 0, GLASS = 1, LEGEND = 2, LAMP = 3, BEACON = 4, PAINT = 5, SEAM = 6, WIRE = 7, VOID = 8, HEAD = 9, TAIL = 10, SIGN = 11;
 const STREET = 255, CAR = 254; // first byte of aTag when the part does not ride on a key
 
 // The look takes every colour with green/red below 0.24 (linear, after the orange sun) for scarlet and saves it from the
@@ -427,7 +427,7 @@ function buildEnter(g, T) {
   const S = (y, ins, y2, i2) => T.ring(y, ins, y2, i2), a = S(yb, 0.3, B - 0.95, 0), b = S(yb + 0.28, lip + 0.55, B - 0.9, 0), c = S(yb + 0.34, lip + 0.12, B - 0.8, 0), d = S(yb + 0.5, lip, B - 0.7, 0), e = S(h - 0.28, lip, B - 0.35, 0), f = S(h, lip + 0.26, B - 0.04, 0.24), r = S(h, lip + 0.62, B, 0.5), q = S(T.deck, lip + 0.74, B - 0.17, 0.95), v = S(T.deck, lip + 1.1, B - 0.4, 1.8);
   g.set({ color: base, tag: tag(BODY, 128, 120) }, () => g.loft([a, b, c, d, e, f, r]));
   const G = (ins, dy) => S(T.deck + dy, lip + ins, B - 0.4 + dy * 0.5, 1.8 + (ins - 1.1) * 0.3); // a groove runs round the emblem
-  g.set({ color: base, tag: tag(BODY, 100, 90) }, () => {
+  g.set({ color: base, tag: tag(BODY, 100, 205) }, () => { // dull: a glossy roof only mirrors the low sun
     g.loft([r, q, v, G(1.32, 0)]); g.set({ color: '#070606' }, () => g.loft([G(1.32, 0), G(1.36, -0.1), G(1.46, -0.1), G(1.5, 0)]));
     const [cx, cz] = [T.k.x + 1.25, T.k.z - 3]; g.fan(G(1.5, 0), [cx, T.deck, cz, cx, B - 0.4, cz]);
   });
@@ -439,6 +439,19 @@ function buildEnter(g, T) {
     g.set({ color: base, tone: 0.1, tag: tag(BODY, 128, 140) }, () => rows.forEach(([ya, yc], m) => { for (let u = 0; u < n; u++) g.plate(P, lerp(0, P.w, u / n) + 0.05, lerp(0, P.w, (u + 1) / n) - 0.05, ya + 0.04, yc - 0.04, -0.3, m ? 0 : 0.14, { bevel: 0.07 }); }));
   }
   g.set({ color: base, tag: tag(BODY, 128, 140) }, () => g.loft([T.ring(-2.4, -0.3), T.ring(0.34, -0.3), T.ring(0.5, -0.12), T.ring(0.5, 0.3)]));
+  sign(g, T, 2, 'ENTER', { size: 2.9, y: 7.9 });
+}
+// Lit letters in front of wall j, on two rails: warm when nothing happens, scarlet when something comes close to the roof
+function sign(g, T, j, word, { size, y, gap = 0.13, off = 0.34, depth = 0.42 }) {
+  const P = T.wall(j), w = [...word].map((ch) => { const q = glyph(ch); return (q.x1 - q.x0) * size; }), total = w.reduce((a, b) => a + b, 0) + gap * size * (word.length - 1), old = g.warp;
+  g.set({ color: '#161312', tag: [T.i, BODY, 128, 110] }, () => { for (const u of [0.24, 0.76]) g.plate(P, (P.w - total) / 2 - 0.3, (P.w + total) / 2 + 0.3, y + size * u - 0.09, y + size * u + 0.09, 0, off, { bevel: 0.03 }); });
+  let x = (P.w - total) / 2;
+  [...word].forEach((ch, i) => {
+    const x0 = x + w[i] / 2; x += w[i] + gap * size;
+    g.warp = (a, b, c) => { const q = P(x0 + a, y + size / 2 - c, off + b); return [q[0], q[1], q[2], q[3] + P.N[0] * (0.03 + b * 0.1), q[4], q[5] + P.N[1] * (0.03 + b * 0.1)]; };
+    g.set({ color: COL.cream, tag: [T.i, SIGN, 0, 0] }, () => g.letter(ch, size, depth, { bevel: 0.07 }));
+  });
+  g.warp = old;
 }
 function createEmblem(ctx, U) { // the official emblem: sampled as it is, laid on the roof as a chrome inlay
   const tex = new THREE.Texture(ctx.assets.emblem);
@@ -638,6 +651,7 @@ else if (kind == ${LAMP}) { diffuseColor.rgb = vec3(.02); cEmit = (vTag.z < .5 ?
 else if (kind == ${BEACON}) { diffuseColor.rgb = vec3(.05, .003, .004); cEmit = SCARLET * (.6 + 11. * pow(.5 + .5 * sin(uT * 3.4 + vTag.z * .0246), 6.)) * night; }
 else if (kind == ${PAINT}) { cRough = .14; }
 else if (kind == ${SEAM}) { diffuseColor.rgb = mix(vec3(.004), capColor(key & 63), desk); cEmit = SCARLET * (vKB.x * 14. + vKB.y * .7) * night; }
+else if (kind == ${SIGN}) { diffuseColor.rgb = mix(diffuseColor.rgb * .25, vec3(.012, .010, .010), desk); cRough = .5; }
 else if (kind == ${WIRE}) { cRough = .7; if (vTag.w > 0.) cEmit = vec3(1., .52, .17) * 2.4 * night; }
 else if (kind == ${VOID}) { diffuseColor.rgb = vec3(.002); cRough = 1.; }
 else if (kind == ${HEAD}) { diffuseColor.rgb = vec3(.1); cEmit = vec3(1., .80, .55) * 5. * vKB.x; }
@@ -646,6 +660,10 @@ const FEMIT = /* glsl */`
 if (kind == ${BODY}) { // street light on the lower walls, and the red light from the windows of the tower that has just been hit
   vec3 q = vec3(uHit.x, clamp(vW.y, 0., 9.), uHit.y) - vW; float d2 = dot(q, q), lam = max(dot(inverseTransformDirection(normal, viewMatrix), q) / sqrt(d2), 0.);
   cEmit += diffuseColor.rgb * (vec3(1., .47, .16) * 1.15 * exp(-max(vW.y, 0.) * .42) * uC + SCARLET * uHit.z * 26. * (.08 + .92 * lam) / (4. + d2));
+}
+if (kind == ${SIGN}) { // only the faces shine, the sides catch a little of it
+  float hot = smoothstep(.45, 1.1, vKB.y);
+  cEmit = mix(vec3(1., .72, .42) * .6, SCARLET * (3. + 5. * vKB.y), hot) * mix(.16, 1., smoothstep(.55, .9, inverseTransformDirection(normal, viewMatrix).x)) * night;
 }
 totalEmissiveRadiance += cEmit;`;
 const FAO = /* glsl */`
@@ -737,6 +755,7 @@ export function createCity(ctx) {
     const c = cityness(t), up = PRESS.ENTER.down;
     U.uC.value = c; U.uT.value = t;
     SHOCKS.forEach((s, i) => S.set([s.x, s.z, t - s.t0, s.amp], i * 4));
+    U.uPulse.value = ss(15.7, 16.0, t) * emblemHeat(t) * (0.9 + 0.1 * sin(t * 8.5)) * lerp(1, 0.75, 1 - c) + flash(t - up) * 2.5;
     let hit = [0, 0, 0];
     KEYS.forEach((k, i) => {
       const s = keyState(k.id, t), p = PRESS[k.id], hc = cityHeight(k.id), e = KEY_BY_ID.ENTER;
@@ -749,7 +768,6 @@ export function createCity(ctx) {
       B.set([f, k.id === 'ENTER' ? U.uPulse.value : glow, own > 0.02 ? 1 : 0, jolt], i * 4);
     });
     U.uHit.value.set(...hit, 0);
-    U.uPulse.value = ss(15.7, 16.0, t) * emblemHeat(t) * (0.9 + 0.1 * sin(t * 8.5)) * lerp(1, 0.75, 1 - c) + flash(t - up) * 2.5;
 
     const E = by.ENTER, sE = keyState('ENTER', t), k = E.k, a = lerp(0, 1.19, c), size = lerp(8.7, 10.8, c); // turns upright for the camera of S7
     emblem.position.set(k.x + 1.25, lerp(HB - 0.36, E.deck + 0.03, (sE.h - HB) / (E.h - HB)) + sE.y, k.z + lerp(-1.6, 0.5, c));

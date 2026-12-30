@@ -20,8 +20,8 @@ const setup = (page) => page.evaluate(([w, h]) => {
   window.__measure = (t) => {
     const base = shot(t), out = {};
     for (const k of Object.keys(mats)) {
-      const old = mats[k].map((m) => [m.emissive.clone(), m.emissiveIntensity]); mats[k].forEach((m) => { m.emissive.set('#00ff00'); m.emissiveIntensity = 30; });
-      const lit = shot(t); mats[k].forEach((m, i) => { m.emissive.copy(old[i][0]); m.emissiveIntensity = old[i][1]; });
+      const old = mats[k].map((m) => [m.emissive.clone(), m.emissiveIntensity]); mats[k].forEach((m) => { m.userData.lit = true; m.emissive.set('#00ff00'); m.emissiveIntensity = 30; });
+      const lit = shot(t); mats[k].forEach((m, i) => { m.userData.lit = false; m.emissive.copy(old[i][0]); m.emissiveIntensity = old[i][1]; });
       let n = 0, x0 = w, y0 = h, x1 = 0, y1 = 0;
       for (let i = 0, p = 0; i < base.length; i += 4, p++) if (Math.abs(lit[i + 1] - base[i + 1]) + Math.abs(lit[i] - base[i]) + Math.abs(lit[i + 2] - base[i + 2]) > 60) { const x = p % w, y = (p / w) | 0; n++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
       out[k] = n >= 14 ? [x0 / w, y0 / w, (x1 - x0 + 1) / w, (y1 - y0 + 1) / w, n] : null;

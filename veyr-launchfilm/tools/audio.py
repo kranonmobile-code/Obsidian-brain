@@ -134,15 +134,18 @@ def splash(d, n):
     for _ in range(n):
         a = R.uniform(0.0, d * 0.75); l = R.uniform(0.012, 0.04); f = R.uniform(500, 1900); t = tt(l); b = np.sin(TAU * (f * t + f * 9 * t * t)) * np.hanning(len(t)) * R.uniform(.15, .6); i = int(a * SR); b = b[: len(y) - i]; y[i:i + len(b)] += b
     return norm(y)
-for t, g in ((2.42, .30), (2.72, .36), (3.02, .34), (3.34, .26)): step(t, g, 0.18, -0.2)
-put(murmur(0.42, 150, 262), EV['headTilt'][0] + 0.08, 0.4, 0.25, c=0.25)
+GAIT = lambda shot: [k['t'] for k in C['steps'] if k['shot'] == shot] # when his paws really touch the ground
+for t, g in zip(GAIT('S2'), (.32, .36, .30)): step(t, g, 0.18, -0.2)
+put(filt(noise(0.4), 220, 1500) * np.sin(np.pi * tt(0.4) / 0.4) ** 2, 3.02, 0.05, np.linspace(-0.3, 0.2, int(0.4 * SR)), c=0.2) # his head comes round
+put(murmur(0.42, 150, 262), EV['headTilt'][0] + 0.03, 0.42, 0.2, c=0.25) # mrrp?
+put(murmur(0.2, 215, 330, 24), EV['headTilt'][1] - 0.13, 0.3, 0.2, c=0.25) # mrp? it did it again
 for t in C['cursor']:
     if 2.2 <= t < 5 or 15.9 <= t < 20.2: put(tap(1900, 0.05, 0.5), t, 0.2, -0.25, c=0.3)
     elif t > 25.5: put(tap(1900, 0.05, 0.5), t, 0.09, 0.2, r=0.4)
 
 # ------------------------------------------------------------------ 3. S3: dive under his belly, E
 put(sweep(1.5, lambda u: 380 + 2600 * np.exp(-((u - 0.62) / 0.2) ** 2), lambda u: np.sin(np.pi * u) ** 1.4), 4.62, 0.5, np.linspace(-0.5, 0.6, int(1.5 * SR)), c=0.2)
-for t, g, p in ((5.02, .30, -.6), (5.42, .42, .6), (5.78, .42, .5)): step(t, g, 0.6, p)
+for t, g, p in zip(GAIT('S3'), (.30, .40), (-.5, .5)): step(t, g, 0.6, p)
 put(sweep(0.46, lambda u: 1800 - 1300 * u, lambda u: u ** 2 * np.minimum(1, (1 - u) / 0.05)), P['E']['down'] - 0.5, 0.3, -0.2, c=0.08)
 put(thock(1.35, note(PITCH['E'] + 12), 1.2), P['E']['down'], 1.0, -0.12, c=0.32)
 put(splash(1.1, 90), P['E']['down'] + 0.02, 0.36, 0.1, c=0.3); put(splash(0.9, 60), P['E']['down'] + 0.12, 0.22, -0.5, c=0.3)
@@ -203,6 +206,8 @@ put2(pad(d, [12, 19, 24], 2400, 0.006, 3) * (np.maximum(0, q - 0.25) ** 1.5 * fa
 for t in EV['pawSteps']: put(modes(0.16, [310, 520], [.03, .015], [1, .4]), t + 0.1, 0.12, 0.05, c=0.2) # the joint creaks: closer, closer
 M = EV['tailMiss']; put(sweep(0.5, lambda u: 420 + 1500 * np.sin(np.pi * u), lambda u: np.sin(np.pi * u) ** 1.6), M - 0.22, 0.31, np.linspace(-0.35, 0.45, int(0.5 * SR)), c=0.2) # so close
 put(sweep(0.36, lambda u: 500 + 900 * u, lambda u: np.sin(np.pi * u) ** 1.5), EV['tailDrop'] - 0.33, 0.28, np.linspace(-0.2, 0.25, int(0.36 * SR)))
+for t in np.arange(18.72, EV['tailDrop'] - 0.1, 0.235): put(modes(0.3, [62, 97, 180, 420], [.07, .045, .025, .012], [1, .7, .4, .15]), t, 0.13 - 0.05 * (t - 18.72) / 1.4, -0.1 - 0.25 * (t - 18.72), c=0.3) # he strolls off, nothing happened
+put(murmur(0.17, 250, 390, 26), EV['tailDrop'] + 0.2, 0.55, -0.3, c=0.15) # mrp?!
 e = P['ENTER']['down'] # the clasp: two bright metal ticks, a few links settling
 for dt, g, k in ((0.0, .8, 1.0), (0.036, 1.0, 1.13)):
     c = modes(0.4, np.array([2350, 3718, 5140, 6893, 9120]) * k, [.055, .04, .03, .021, .013], [1, .8, .7, .5, .35]); c[:480] += filt(noise(0.01), 4000, 12000) * np.exp(-tt(0.01) / 0.001) * 1.4; put(norm(c), e + dt, 0.46 * g, 0.15, c=0.25)

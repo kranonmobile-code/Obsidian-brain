@@ -29,7 +29,7 @@ export const PRESS = {
 };
 
 export const EV = {
-  headTilt: [3.2, 4.3],
+  headTilt: [3.47, 4.66], // from the first blink he answers with his head to the last
   wiggle: [7.55, 8.5],
   leap: [8.8, 9.3],
   lieDown: [9.55, 10.3],

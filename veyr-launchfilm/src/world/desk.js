@@ -168,10 +168,11 @@ export function createDesk(ctx) {
     update(t) {
       const c = cityness(t), rm = roomness(t);
       room.visible = rm > 0;
+      mouse.visible = t < EV.cut7 || t > 21.3; // it would lie right in front of the lens that watches ENTER
       // jewels: only the cuff cheats its scale in city mode
       const s = 1 + (PLACES.cuff.big - 1) * c;
       cuff.scale.setScalar(s); cuff.position.set(PLACES.cuff.x, PLACES.shelf.top + PLACES.cuff.r * 0.76 * s - 0.4, lerp(PLACES.cuff.zDesk, PLACES.cuff.z, c));
-      for (const m of [M.slotA, M.slotC]) m.emissiveIntensity = 0.16 * (1 - c); // silver would mirror nothing but the dark room
+      for (const m of [M.slotA, M.slotC]) if (!m.userData.lit) m.emissiveIntensity = 0.16 * (1 - c); // silver would mirror nothing but the dark room. lit: tools/slots.mjs is measuring
       for (let i = 0; i < N; i++) {
         const u = (i + 0.5) / N; chainAt(u - 0.004, t, v0); chainAt(u + 0.004, t, v1); chainAt(u, t, v2);
         q0.setFromUnitVectors(AX, v1.sub(v0).normalize()); q1.setFromAxisAngle(AX, i % 2 ? Math.PI / 2 : 0); q0.multiply(q1);
@@ -195,6 +196,7 @@ export function createDesk(ctx) {
       const ms = mugState(t), over = Math.max(0, ms.lean), slip = Math.max(0, over - 0.75);
       mug.position.set(ms.x, S.top - slip * 3, ms.over ? ms.edge + slip * 5 : ms.z); mugIn.position.z = ms.over ? ms.z - ms.edge : 0; mug.rotation.set(ms.lean, 0, ms.roll);
       coffee.rotation.x = -clamp(over, 0, 0.45); coffee.rotation.z = -ms.roll;
+      emMat.opacity = ss(21.2, 21.7, t); em.visible = emMat.opacity > 0; // in the city there is one emblem: the one on ENTER
       M.glaze.color.lerpColors(GLAZE[0], GLAZE[1], ss(0.1, 0.8, 1 - c));
       M.glaze.roughness = lerp(0.3, 1, ss(0.2, 0.34, over)); // a tipping mug would mirror the sun straight into the desk
       const age = t - POUR; tongue.visible = drops.visible = age > 0;
