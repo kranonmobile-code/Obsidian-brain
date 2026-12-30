@@ -7,7 +7,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export async function bundle(entry = 'src/main.js', out = 'out/film.html', { minify = false, html } = {}) {
   const r = await build({
     entryPoints: [resolve(ROOT, entry)], bundle: true, write: false, format: html?.includes('type="module"') ? 'esm' : 'iife', target: 'es2022', minify,
-    loader: { '.jpg': 'dataurl', '.png': 'dataurl', '.woff2': 'dataurl', '.m4a': 'dataurl', '.glsl': 'text', '.css': 'text' }, logLevel: 'warning', legalComments: 'none',
+    loader: { '.jpg': 'dataurl', '.png': 'dataurl', '.woff2': 'dataurl', '.m4a': 'dataurl', '.glsl': 'text', '.css': 'text' }, logLevel: 'warning', legalComments: 'eof',
   });
   const js = r.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
   const page = (html || '<!doctype html><html><head><meta charset="utf-8"><title>ENTER</title><style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas></canvas><script>/*JS*/</script></body></html>').replace('/*JS*/', () => js);

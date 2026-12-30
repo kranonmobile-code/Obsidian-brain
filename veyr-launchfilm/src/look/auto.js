@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { FPS } from '../config.js';
 import { applyCamera } from '../director.js';
 import { poseAt } from '../acting.js';
+import { solve } from '../panther/rig.js';
 import { clamp } from '../util.js';
 
 const A = new THREE.PerspectiveCamera(50, 9 / 16, 0.4, 4000), B = A.clone();
@@ -20,6 +21,10 @@ export function motionPx(t, h = 1920, shutter = 0.5) {
   if (u?.pos && v?.pos && u.visible !== false) {
     m = Math.max(m, px(p.fromArray(u.pos), q.fromArray(v.pos), A, B));
     for (const k of ['FL', 'FR', 'HL', 'HR']) if (u.paws?.[k] && v.paws?.[k]) m = Math.max(m, 0.7 * px(p.fromArray(u.paws[k]), q.fromArray(v.paws[k]), A, B));
+    // nose and tail swing a lot while his body stands still
+    const r = solve(u, t), s = solve(v, t + shutter / FPS), at = (g, o = 0) => [0, 1, 2].map((i) => g[9 + i] + g[i] * o), on = (o, g, k, w = 0) => o.fromArray(at(g, w)).multiplyScalar(k);
+    m = Math.max(m, px(on(p, r.head, r.scale, 5.7), on(q, s.head, s.scale, 5.7), A, B));
+    for (const i of [4, 8, 12, 16]) m = Math.max(m, 0.8 * px(on(p, r.tail[i], r.scale), on(q, s.tail[i], s.scale), A, B));
   }
   return m;
 }
