@@ -2,12 +2,12 @@
 // Limbs, toes, ears, jaw and head are separate closed volumes that overlap: joints can never tear or wring.
 import { buildBody } from './body.js';
 import { mirrored } from './mesher.js';
-import { HEAD, JAW, EAR, EYE, HEAD_SCALE, buildHalf, orient } from './head.js';
+import { HEAD, JAW, EAR, EYE, HEAD_SCALE, WHISKERS, snout, buildHalf, orient } from './head.js';
 import { J, LEN, NECK_AXIS, SPINE_X, LEGS, TOES, TOE_SCALE, SOLE, BONE, HALVES, legBind, side } from './skeleton.js';
 import { BIND, TAIL_N } from './rig.js';
 import { add, sub, dot, mix, mad, length, point, compose, euler, ss, clamp, lerp } from './math.js';
 
-export const PAINT = { skin: 0, nose: 1, mouth: 2, inner: 3, pad: 4, claw: 5, tooth: 6, pupil: 7, lid: 8, tongue: 9 };
+export const PAINT = { skin: 0, nose: 1, mouth: 2, inner: 3, pad: 4, claw: 5, tooth: 6, pupil: 7, lid: 8, tongue: 9, whisker: 10 };
 
 const segDist = (p, a, b) => { const d = sub(b, a), t = clamp(dot(sub(p, a), d) / dot(d, d)); return length(sub(p, mad(a, d, t))); };
 
@@ -84,13 +84,14 @@ export function buildModel() {
     addMesh('ear', e.P.map((p) => inHead(side(p, s))), e.faces.map(flip), () => [[BONE['ear' + q], 1]]);
     // lids and pupils live in eye-local space (their bones have no bind frame)
     const fl = (t) => (s > 0 ? t : t.map(([a, b, c]) => [a, c, b])), fz = (p) => [p[0], p[1], p[2] * s];
-    const up = lid(EYE.r * 1.05, EYE.r * 0.98, 2.5), low = lid(EYE.r * 1.04, EYE.r * 0.98, -2.5), pu = pupil(EYE.r * 1.02, EYE.pupil);
+    const up = lid(EYE.r * 1.10, EYE.r * 0.98, 2.5), low = lid(EYE.r * 1.09, EYE.r * 0.98, -2.5), pu = pupil(EYE.r * 1.02, EYE.pupil);
     addMesh('lid', up.pts.map(fz), fl(up.tris), () => [[BONE['lidU' + q], 1]], PAINT.lid);
     addMesh('lid', low.pts.map(fz), fl(low.tris), () => [[BONE['lidD' + q], 1]], PAINT.lid);
     addMesh('pupil', pu.pts.map(fz), fl(pu.tris), () => [[BONE['pupil' + q], 1]], PAINT.pupil);
     // teeth: long canines, a few small ones between them
     const tooth = (at, h, r, bone) => { const t = spike(at, h, r); addMesh('teeth', t.pts.map((p) => inHead(fz(p))), fl(t.tris), () => [[BONE[bone], 1]], PAINT.tooth); };
-    const g = (p) => p.map((x) => x * HEAD_SCALE);
+    const g = (p) => snout(p).map((x) => x * HEAD_SCALE);
+    for (const w of WHISKERS) { const m = whisker(g(w.at), w.d, w.len * HEAD_SCALE); addMesh('whisker', m.pts.map((p) => inHead(fz(p))), fl(m.tris), () => [[BONE['whi' + q], 1]], PAINT.whisker); }
     tooth(g([4.5, -2.0, 1.02]), -1.5, 0.38, 'head'); tooth(g([4.8, -2.0, 0.55]), -0.6, 0.2, 'head'); tooth(g([4.88, -2.0, 0.18]), -0.55, 0.19, 'head'); tooth(g([3.2, -2.1, 1.6]), -0.7, 0.32, 'head');
     tooth(g([4.6, -2.5, 0.78]), 1.2, 0.32, 'jaw'); tooth(g([4.72, -2.45, 0.26]), 0.42, 0.18, 'jaw'); tooth(g([3.0, -2.5, 1.35]), 0.5, 0.28, 'jaw');
   }
@@ -120,9 +121,17 @@ function spike(at, h, r) {
   pts.push([at[0] - 0.1, at[1] + h, at[2]]); for (let i = 0; i < 4; i++) tris.push([i, (i + 1) % 4, 4]);
   return outwards({ pts, tris }, [at[0], at[1] + h * 0.3, at[2]]);
 }
+// a tapering, slightly drooping hair with three sides
+function whisker(at, d, len) {
+  const n = 6, pts = [], tris = [], c = (k) => [at[0] + d[0] * len * k - 1.5 * k * k, at[1] + d[1] * len * k - 1.15 * k * k, at[2] + d[2] * len * k];
+  for (let i = 0; i <= n; i++) { const k = i / n, o = c(k), r = 0.09 * (1 - 0.8 * k); for (let a = 0; a < 3; a++) { const q = (a / 3) * Math.PI * 2 + 0.5; pts.push([o[0] + Math.cos(q) * r, o[1] + Math.sin(q) * r, o[2]]); } }
+  for (let i = 0; i < n; i++) for (let a = 0; a < 3; a++) { const p = i * 3 + a, q = i * 3 + ((a + 1) % 3); tris.push([p, q, p + 3], [q, q + 3, p + 3]); }
+  const m = c(0.5);
+  return { pts, tris: tris.map((t) => { const [a, b, e] = t.map((i) => pts[i]), u = sub(b, a), v = sub(e, a), nx = u[1] * v[2] - u[2] * v[1], ny = u[2] * v[0] - u[0] * v[2], z = (a[2] + b[2] + e[2]) / 3, o = c((z - at[2]) / (d[2] * len)); return nx * ((a[0] + b[0] + e[0]) / 3 - o[0]) + ny * ((a[1] + b[1] + e[1]) / 3 - o[1]) >= 0 ? t : [t[0], t[2], t[1]]; }), m };
+}
 // half shell between the two corners of the eye, from its edge (angle 0) backwards over `sweep` radians
 function lid(R, r, sweep) {
-  const nt = 9, np = 4, pts = [], tris = [], P = (rad, th, ph) => [rad * Math.sin(th) * Math.cos(ph), rad * Math.sin(th) * Math.sin(ph), -rad * Math.cos(th)];
+  const nt = 9, np = 5, pts = [], tris = [], P = (rad, th, ph) => [rad * Math.sin(th) * Math.cos(ph), rad * Math.sin(th) * Math.sin(ph), -rad * Math.cos(th)];
   for (let j = 0; j <= np; j++) for (let i = 0; i <= nt; i++) pts.push(P(R, (i / nt) * Math.PI, (j / np) * sweep));
   for (let i = 0; i <= nt; i++) pts.push(P(r, (i / nt) * Math.PI, 0));
   const id = (j, i) => j * (nt + 1) + i, edge = (np + 1) * (nt + 1);

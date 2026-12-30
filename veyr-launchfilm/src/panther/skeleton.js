@@ -48,7 +48,7 @@ export const HALVES = [['j1', 'top', 'up'], ['j2', 'up', 'low'], ['j3', 'low', '
 export const SPINE_X = [-15, -7.5, 0, 7.5, 15];
 export const BONES = [
   'sp0', 'sp1', 'sp2', 'sp3', 'sp4', 'collar', 'neck2', 'head', 'jaw', 'earL', 'earR',
-  'eyeL', 'eyeR', 'lidUL', 'lidUR', 'lidDL', 'lidDR', 'pupilL', 'pupilR',
+  'whiL', 'whiR', 'eyeL', 'eyeR', 'lidUL', 'lidUR', 'lidDL', 'lidDR', 'pupilL', 'pupilR',
   ...LEGS.flatMap((l) => ['top', 'j1', 'up', 'j2', 'low', 'j3', 'hand', 'j4', 'paw', 't0', 't1', 't2', 't3'].map((b) => l + b)),
 ];
 export const BONE = Object.fromEntries(BONES.map((b, i) => [b, i]));

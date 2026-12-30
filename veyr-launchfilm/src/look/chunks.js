@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { GOBO } from './glsl.js';
 
-export const LK = 15; // vec4 count
+export const LK = 17; // vec4 count
 export const lk = new Float32Array(LK * 4);
 /* 0 sun direction (world), w clay
    1 rim colour, w rim self-occlusion skip (shadow map depth)
@@ -12,7 +12,8 @@ export const lk = new Float32Array(LK * 4);
    3 x reflection strength, y soft radius in shadow map uv, z number of extra taps switch, w tap rotation
    4..12 ambient spherical harmonics
    13 shadow map footprint: left, width, bottom, height in the plane of the light
-   14 x strength of the window pattern (room) */
+   14 x strength of the window pattern (room)
+   15 lamp: the glowing emblem on ENTER, position and squared reach   16 its colour */
 
 const C = THREE.ShaderChunk;
 const sub = (chunk, from, to) => {
@@ -75,6 +76,12 @@ PhysicalMaterial material;`);
   float lkSky = 1. - uLk[2].x * lkB.x * lkB.y * ( 1. - smoothstep( -2., uLk[2].w, lkP.y ) );
   // rough dark things stay dark in front light
   reflectedLight.directSpecular *= mix( 1., .3, smoothstep( .3, .7, material.roughness ) * ( 1. - metalnessFactor ) );
+  // the emblem on ENTER lights whatever hangs over it
+  if ( uLk[16].r > .001 ) {
+    vec3 lkL = uLk[15].xyz - lkP; float lkD = dot( lkL, lkL );
+    IncidentLight lamp; lamp.visible = true; lamp.direction = normalize( ( viewMatrix * vec4( lkL, 0. ) ).xyz ); lamp.color = uLk[16].rgb / ( 1. + lkD / uLk[15].w );
+    RE_Direct( lamp, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+  }
   // the sun wraps round silhouettes that stand in front of it
   float lkTo = max( - dot( lkV, uLk[0].xyz ), 0. );
   if ( lkTo > .02 ) {

@@ -1,8 +1,8 @@
 // The look: sky, sun, haze, wet streets, and an accumulation renderer. One frame = `sub` complete renders at
 // slightly different moments, pixel offsets, sun positions and noise seeds, averaged in linear HDR, then graded.
 import * as THREE from 'three';
-import { FPS, FRAMES, PAL, SUN_DIR, DESK_Y } from '../config.js';
-import { cityness, roomness, shotAt } from '../timeline.js';
+import { FPS, FRAMES, PAL, SUN_DIR, DESK_Y, KEY_BY_ID } from '../config.js';
+import { cityness, roomness, shotAt, emblemHeat, keyState } from '../timeline.js';
 import { clamp, lerp, ss } from '../util.js';
 import { LIGHT } from './palette.js';
 import { lk, setAmbient } from './chunks.js';
@@ -61,6 +61,7 @@ export function createLook({ renderer, scene: mainScene }) {
     const rim = lerp(4.2, 1.6, room); lk[4] = LIGHT.sun.x * rim; lk[5] = LIGHT.sun.y * rim; lk[6] = LIGHT.sun.z * rim;
     lk.set([0.80 * c, 79, 29, 17], 8);
     lk[12] = 1; lk[14 * 4] = room;
+    { const e = KEY_BY_ID.ENTER, q = ss(15.9, 16.0, t) * c * emblemHeat(t) ** 1.6 * 9; lk.set([e.x, keyState('ENTER', t).roof + 1.5, e.z, 60, q, q * 0.2, q * 0.1, 0], 60); }
     mainScene.environment = room < 0.5 ? sky.env.city : sky.env.room;
     // haze: thick and low in the city, almost clear in the room
     const k = settings.haze * g.haze;

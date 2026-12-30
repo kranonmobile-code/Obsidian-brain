@@ -4,7 +4,7 @@ import {
   clamp, lerp, ss, smoothMax, smoothMin, hermite, IDENT,
 } from './math.js';
 import { J, LEN, SOLE, TOES, TOE_SCALE, NECK_AXIS, SPINE_X, HALVES, LEGS, BONES, BONE, legBind, side } from './skeleton.js';
-import { EYE, EAR_AT, HINGE } from './head.js';
+import { EYE, EAR_AT, HINGE, WHISK_AT } from './head.js';
 import { KEYS } from '../config.js';
 import { keyState } from '../timeline.js';
 
@@ -19,6 +19,7 @@ BIND.collar = collarBind;
 BIND.neck2 = frame(mad(J.neck, NECK_AXIS, LEN.neck * 0.8), NECK_AXIS, [0, 0, 1]);
 BIND.head = headBind;
 BIND.jaw = at(headBind, add(J.head, HINGE));
+BIND.whiR = at(headBind, add(J.head, WHISK_AT)); BIND.whiL = at(headBind, add(J.head, side(WHISK_AT, -1)));
 BIND.earR = at(headBind, add(J.head, EAR_AT)); BIND.earL = at(headBind, add(J.head, side(EAR_AT, -1)));
 const legB = Object.fromEntries(LEGS.map((l) => [l, legBind(l)]));
 // toe frame inside the paw frame
@@ -116,7 +117,7 @@ export function solve(p, t = 0) {
     H = blend(H, compose(L, euler(0, 0, (h.roll || 0) * 1)), p.lookW, A);
   }
   // the skull is hard: it lands on a roof instead of sinking into it
-  { const probes = [[4.2, -2.6, 0], [0.5, -3.6, 0], [5.6, 0.2, 0], [3.2, 2.6, 0], [0, 4, 0]].map((v) => point(H, add(v, sub(J.head, J.atlas))));
+  { const probes = [[4.2, -2.6, 0], [0.5, -3.6, 0], [5.0, 0.2, 0], [3.2, 2.6, 0], [0, 4, 0]].map((v) => point(H, add(v, sub(J.head, J.atlas))));
     let push = 0; for (const q of probes) { const roof = support(q[0] * K, q[2] * K, t) / K; if (roof > 0) push = Math.max(push, roof + 0.25 - q[1]); }
     if (push > 0) { H = at(H, add(O(H), [0, push, 0])); A[1] += push; } }
   const headF = at(H, point(H, sub(J.head, J.atlas)));
@@ -136,6 +137,9 @@ export function solve(p, t = 0) {
     const r = compose(euler(s * (0.18 * fwd - 0.55 * back), 0, 0), euler(0, -0.1 * fwd + 1.05 * back, s * 0.35 * back));
     out[n] = compose(headF, at(r, side(EAR_AT, s)));
   }
+  // whiskers: 1 = fanned forward (curious, about to sneeze), -1 = flat along the cheeks
+  const wh = clamp(p.whisk || 0, -1, 1), tw = p.twitch || 0;
+  for (const [n, s] of [['whiR', 1], ['whiL', -1]]) out[n] = compose(headF, at(euler(s * (0.42 * wh + 0.10 * tw), 0, -s * (0.12 * wh + 0.09 * tw)), side(WHISK_AT, s)));
   // eyes: flattened balls with two lid shells turning around the corner-to-corner axis
   const open = clamp(p.eyes ?? 1), crossE = clamp(p.cross || 0), eyeOut = {};
   for (const [n, s] of [['R', 1], ['L', -1]]) {
@@ -146,11 +150,13 @@ export function solve(p, t = 0) {
     out['lidU' + n] = compose(flat, euler(0, up, 0)); out['lidD' + n] = compose(flat, euler(0, low, 0));
     // gaze in head space: ahead by default, at the target when staring, at the nose tip when cross-eyed
     let g = [1, -0.03, 0];
-    if (p.lookAt && p.lookW) g = norm(mix(g, dirLocal(headF, norm(sub(R(p.lookAt), O(base)))), p.lookW));
+    const gw = p.gazeW ?? p.lookW; // the eyes may go further than the head
+    if (p.lookAt && gw) g = norm(mix(g, dirLocal(headF, norm(sub(R(p.lookAt), O(base)))), gw));
     const nose = norm([0.80, -0.30, -0.62 * s]);
     g = norm(mix(g, nose, crossE * 0.42)); // any further and the pupils hide behind the inner corners
     const gl = dirLocal(E, g); // eye-local direction
-    out['pupil' + n] = scaled(compose(flat, frame([0, 0, 0], gl, [0, 0, 1])), 1, 1 + 0.3 * crossE, 1 + 0.3 * crossE); // and they grow, like a cat's
+    const big = 1 + 0.3 * Math.max(crossE, p.dilate || 0), slit = clamp(p.slit || 0) * (1 - crossE); // big when something moves, a slit when he is not impressed
+    out['pupil' + n] = scaled(compose(flat, frame([0, 0, 0], gl, [0, 0, 1])), 1, big * (1 + 0.12 * slit), big * (1 - 0.6 * slit));
     eyeOut[n] = base;
   }
 

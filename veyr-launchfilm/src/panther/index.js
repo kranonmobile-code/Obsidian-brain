@@ -4,12 +4,14 @@ import * as THREE from 'three';
 import { buildModel, PAINT, tailRadius } from './model.js';
 import { solve } from './rig.js';
 import { RING } from './skeleton.js';
+import { lineMask, lineUV } from './lines.js';
 import { point } from './math.js';
 import { hash1, ss } from '../util.js';
 
 const COLORS = {
-  skin: '#0e0e11', nose: '#1b171b', mouth: '#5a1219', inner: '#1c191d', pad: '#D9898A', claw: '#E6DDCB', tooth: '#F1EDE4', pupil: '#000000', lid: '#0c0c0e', tongue: '#7a2028',
+  skin: '#0e0e11', nose: '#56343a', mouth: '#5a1219', inner: '#3a2428', pad: '#D9898A', claw: '#E6DDCB', tooth: '#F1EDE4', pupil: '#000000', lid: '#0c0c0e', tongue: '#7a2028', whisker: '#d8cdb6',
 };
+const LINES = '#cfc3aa'; // the cream of the graffiti
 
 export function createPanther(ctx) {
   const L = ctx.look, model = buildModel(), { V, W, F, tail } = model;
@@ -30,12 +32,21 @@ export function createPanther(ctx) {
 
   const pos = new Float32Array((nv + nr) * 3), out = new Float32Array(nf * 9), nor = new Float32Array(nf * 9);
   const geo = new THREE.BufferGeometry(), aPos = new THREE.BufferAttribute(out, 3).setUsage(THREE.DynamicDrawUsage), aNor = new THREE.BufferAttribute(nor, 3).setUsage(THREE.DynamicDrawUsage);
-  geo.setAttribute('position', aPos); geo.setAttribute('normal', aNor); geo.setAttribute('color', new THREE.BufferAttribute(color, 3));
+  geo.setAttribute('position', aPos); geo.setAttribute('normal', aNor); geo.setAttribute('color', new THREE.BufferAttribute(color, 3)); geo.setAttribute('aLine', new THREE.BufferAttribute(lineUV(model, tail.tris.length), 2));
 
   const group = new THREE.Group(); group.name = 'panther';
   const coat = L.mat({ color: '#ffffff', roughness: 0.58, metalness: 0, vertexColors: true }); coat.vertexColors = true;
   // pupils are painted pure black and stay black, whatever the sun does
-  coat.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight *= smoothstep(0.0, 0.0015, max(vColor.r, max(vColor.g, vColor.b)));\n#include <opaque_fragment>'); };
+  const mask = { value: lineMask(THREE) }, cream = { value: new THREE.Color(LINES) };
+  coat.onBeforeCompile = (s) => {
+    s.uniforms.tLine = mask; s.uniforms.uLine = cream;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aLine; varying vec2 vLine;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLine = aLine;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tLine; uniform vec3 uLine; varying vec2 vLine;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        vec2 ln = texture2D(tLine, vLine).rg, lw = clamp(fwidth(ln) * 0.8, 0.02, 0.45); ln = smoothstep(0.5 - lw, 0.5 + lw, ln);
+        diffuseColor.rgb = mix(diffuseColor.rgb, uLine, ln.r) * (1.0 - 0.92 * ln.g);`)
+      .replace('#include <opaque_fragment>', 'outgoingLight *= smoothstep(0.0, 0.0015, max(vColor.r, max(vColor.g, vColor.b)));\n#include <opaque_fragment>');
+  };
   coat.customProgramCacheKey = () => 'panther-coat';
   const body = new THREE.Mesh(geo, coat); body.name = 'body'; body.castShadow = body.receiveShadow = true; body.frustumCulled = false;
   group.add(body);

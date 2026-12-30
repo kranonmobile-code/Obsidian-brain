@@ -6,7 +6,7 @@
 // Coordinates while modelling: y = height above the street, d = distance in front of the wall (0 = the keycap's own hull).
 import * as THREE from 'three';
 import { KEYS, KEY, KEY_BY_ID, BOARD, DESK_Y, PAL, ROW_Z, cityHeight } from '../config.js';
-import { keyState, cityness, PRESS, SHOCKS, SHOCK_SPEED, SHOTS, takeOf, EV, rippleHeight } from '../timeline.js';
+import { keyState, cityness, PRESS, SHOCKS, SHOCK_SPEED, SHOTS, takeOf, EV, rippleHeight, emblemHeat } from '../timeline.js';
 import { TAU, clamp, lerp, inv, ss, smooth, rng, hash1, noise1, ease } from '../util.js';
 import { poseAt } from '../acting.js';
 import { Hard, quadPatch, ngonProfile, rectProfile } from './hard.js';
@@ -743,7 +743,7 @@ export function createCity(ctx) {
       B.set([f, k.id === 'ENTER' ? U.uPulse.value : glow, own > 0.02 ? 1 : 0, jolt], i * 4);
     });
     U.uHit.value.set(...hit, 0);
-    U.uPulse.value = ss(15.7, 16.4, t) * (0.62 + 0.38 * sin((t - 15.8) * 2.6)) * lerp(1, 0.75, 1 - c) + flash(t - up) * 2.5;
+    U.uPulse.value = ss(15.7, 16.0, t) * emblemHeat(t) * (0.9 + 0.1 * sin(t * 8.5)) * lerp(1, 0.75, 1 - c) + flash(t - up) * 2.5;
 
     const E = by.ENTER, sE = keyState('ENTER', t), k = E.k, a = lerp(0, 1.19, c), size = lerp(8.7, 10.8, c); // turns upright for the camera of S7
     emblem.position.set(k.x + 1.25, lerp(HB - 0.36, E.deck + 0.03, (sE.h - HB) / (E.h - HB)) + sE.y, k.z + lerp(-1.6, 0.5, c));

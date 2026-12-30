@@ -12,7 +12,7 @@ const RAW_HEAD = {
     N3: [5.3, 0.1, 1.1], N4: [5.4, -0.7, 1.28], N5: [5.62, -1.32, 0.42], L1: [5.35, -2.85, 1.0],
     W1: [3.7, 2.15, 2.25], W2: [2.35, 2.35, 3.6],
     // muzzle
-    M1: [4.5, -0.3, 1.85], M2: [5.05, -1.6, 1.95], L2: [4.55, -2.95, 2.1], M3: [3.4, -0.75, 2.65], M4: [3.7, -1.9, 2.85], L3: [3.2, -2.8, 2.7],
+    M1: [4.5, -0.3, 1.85], M2: [5.05, -1.6, 1.95], L2: [4.55, -2.95, 2.1], M3: [3.4, -0.75, 2.52], M4: [3.7, -1.9, 2.66], L3: [3.2, -2.8, 2.5],
     // eye rim
     R1: [3.85, 0.3, 1.12], R2: [3.95, 1.05, 1.5], R3: [3.62, 1.62, 2.45], R4: [2.15, 1.6, 3.48], R5: [2.5, 0.42, 3.2], R6: [3.3, -0.05, 2.25],
     // cheek
@@ -50,19 +50,28 @@ const RAW_JAW = {
   },
 };
 export const HEAD_SCALE = 1.12;
-const grow = (d) => ({ V: Object.fromEntries(Object.entries(d.V).map(([k, v]) => [k, v.map((x) => x * HEAD_SCALE)])), F: d.F });
+// A cat has a short, narrow muzzle: everything in front of the eyes is pushed back and in. Teeth and whiskers use the same map.
+export const snout = ([x, y, z]) => { const f = Math.min(1, Math.max(0, (x - 4) / 0.6)) * (y < 0.3 ? 1 : 0.4); return [x > 4 ? 4 + (x - 4) * 0.62 : x, y, z * (1 - 0.15 * f)]; };
+const grow = (d) => ({ V: Object.fromEntries(Object.entries(d.V).map(([k, v]) => [k, snout(v).map((x) => x * HEAD_SCALE)])), F: d.F });
 export const HEAD = grow(RAW_HEAD), JAW = grow(RAW_JAW);
 export const HINGE = [-1.4, -1.5, 0].map((x) => x * HEAD_SCALE);
-// Small rounded ear: a shallow cup. Rim in the ear plane (u = outwards, v = up), base sunk into the skull at EAR_AT.
+// Rounded ear with a hint of a tip: a shallow cup. Rim in the ear plane (u = outwards, v = up), base sunk into the skull at EAR_AT.
 export const EAR_AT = [-1.75, 3.3, 2.75].map((x) => x * HEAD_SCALE);
 export const EAR = (() => {
   const v = norm([-0.3, 0.86, 0.42]), n = norm(mad([0.93, 0, 0.36], v, -dot([0.93, 0, 0.36], v))), u = cross(v, n).map((x) => -x), V = {};
   const P = (a, b, d) => [0, 1, 2].map((i) => EAR_AT[i] + u[i] * a + v[i] * b + n[i] * d);
-  [[-1.2, -0.9], [-1.32, 0.5], [-0.85, 1.6], [0.1, 2.05], [1.05, 1.6], [1.5, 0.55], [1.35, -0.8]].forEach(([a, b], i) => (V['r' + i] = P(a, b, 0.25 - 0.12 * Math.abs(i - 3))));
-  V.h = P(0.05, 0.1, -0.55); V.k = P(0.1, 1.1, -0.5);
-  V.b0 = P(-0.75, -0.9, -1.25); V.b1 = P(-0.45, 0.9, -1.05); V.b2 = P(0.7, 0.9, -1.0); V.b3 = P(0.95, -0.9, -1.2);
+  [[-1.5, -0.9], [-1.62, 0.7], [-0.95, 2.2], [0.22, 3.05], [1.35, 2.2], [1.86, 0.75], [1.65, -0.8]].forEach(([a, b], i) => (V['r' + i] = P(a, b, 0.25 - 0.12 * Math.abs(i - 3))));
+  V.h = P(0.05, 0.1, -0.65); V.k = P(0.14, 1.5, -0.55);
+  V.b0 = P(-0.95, -0.9, -1.35); V.b1 = P(-0.55, 1.2, -1.15); V.b2 = P(0.85, 1.2, -1.1); V.b3 = P(1.15, -0.9, -1.3);
   return { V, F: { inner: 'r0 r1 h / r1 r2 k h / r2 r3 k / r3 r4 k / r4 r5 h k / r5 r6 h / r6 r0 h', skin: 'r1 r0 b0 b1 / r2 r1 b1 / r3 r2 b1 b2 / r4 r3 b2 / r5 r4 b2 / r6 r5 b2 b3 / r0 r6 b3 b0 / b1 b0 b3 b2' } };
 })();
+
+// Whiskers: root, direction and length on the right side, fanned out from the lip. They turn around WHISK_AT.
+export const WHISK_AT = [3.6, -1.5, 1.7].map((x) => x * HEAD_SCALE);
+export const WHISKERS = [
+  { at: [4.12, -0.85, 1.84], d: [-0.10, 0.20, 1], len: 5.6 }, { at: [4.16, -1.3, 1.98], d: [-0.02, 0.06, 1], len: 6.9 },
+  { at: [4.1, -1.75, 2.06], d: [0.02, -0.10, 1], len: 6.6 }, { at: [3.95, -2.2, 2.1], d: [0.0, -0.27, 1], len: 5.2 },
+];
 
 // Eyes: a ball between the two corners of the eye, flattened along its view axis. Local frame: X = outwards, Y = up, Z = inner -> outer corner.
 // The lids are shells that turn around Z, so the opening is always a clean almond with sharp corners.

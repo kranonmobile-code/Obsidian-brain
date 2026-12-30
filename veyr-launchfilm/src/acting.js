@@ -79,30 +79,31 @@ const S = {
   },
   // the wiggle: anticipation, literally
   S4(t) {
-    const crouch = ss(7.2, 7.6, t), amp = ss(7.5, 7.9, t) * (1 - ss(8.45, 8.55, t));
+    const crouch = ss(7.2, 7.55, t), amp = ss(7.5, 7.85, t) * (1 - ss(8.42, 8.5, t));
     const sway = Math.sin((t - 7.55) * TAU * lerp(2.6, 4.6, inv(7.55, 8.5, t))) * amp;
     const coil = ss(8.5, 8.75, t);
     return {
-      pos: [42 + coil * 2.5, STAND - 6 * crouch - coil * 2, -9], yaw: WEST,
-      pitch: -0.1 * crouch, chestDrop: 6 * crouch, hipDrop: -2 * crouch + coil * 3, hipSway: sway * 3.4, roll: sway * 0.09, spineBend: sway * 0.16,
-      head: { pitch: -0.12, reach: 2 }, ears: -0.4 * crouch, eyes: 1,
-      paws: { FL: [25, 0, -1], FR: [25, 0, -17], HL: [57 + sway * 0.4, 0, -1], HR: [57 - sway * 0.4, 0, -17] },
-      tail: { root: 0.55, yaw: sway * 0.35, pitch: 0.75 - coil * 0.3, curl: 0.9, wave: 0.5 + amp * 0.4, phase: t * 7 },
+      pos: [50 + coil * 2.5, STAND - 5 * crouch - coil * 1.5, -5], yaw: WEST,
+      chestDrop: 10 * crouch, hipDrop: -3 * crouch + coil * 2, hipSway: sway * 3.8, roll: sway * 0.05, spineBend: sway * 0.16,
+      head: { pitch: 0.1, reach: 2 }, lookAt: [-42, 35, -4], lookW: 0.45 * crouch, gazeW: 1, dilate: ss(7.55, 7.85, t) * (1 - 0.5 * coil), whisk: 0.8 * crouch,
+      ears: lerp(0.9, -0.5, ss(8.42, 8.6, t)) * crouch, eyes: 1,
+      paws: { FL: [33, 0, 3], FR: [33, 0, -13], HL: [65 + sway * 0.4, 0, 3], HR: [65 - sway * 0.4, 0, -13] },
+      tail: { root: 0.5, yaw: sway * 0.42 - 0.36, pitch: 0.95 - coil * 0.35, curl: 0.6, wave: 0.35 + amp * 0.3, phase: t * 7 },
     };
   },
   // leap on Y, make yourself comfortable, butterfly on the nose
   S5(t) {
     const L = EV.leap, u = inv(L[0], L[1], t), y = roofPoint('Y', t)[1];
     if (t < L[1]) {
-      const x = lerp(42, 9, u), arc = Math.sin(u * PI);
+      const x = lerp(50, 9, u), z = lerp(-5, -10, u), arc = Math.sin(u * PI);
       return {
-        pos: [x, lerp(20, 24, u) + arc * 19, -10], yaw: WEST, pitch: lerp(0.36, -0.5, smooth(u)), arch: lerp(-0.6, 0.5, u),
-        head: { pitch: lerp(-0.35, 0.25, u), reach: 3 }, lookAt: [-62, 21, -5], lookW: 0.8 * (1 - ss(0.75, 1, u)), ears: -0.7, eyes: 1, jaw: 0.15,
+        pos: [x, lerp(20, 24, u) + arc * 19, z], yaw: WEST, pitch: lerp(0.2, -0.42, smooth(u)), arch: lerp(-0.7, 0.5, u),
+        head: { pitch: lerp(-0.35, 0.25, u), reach: 3 }, lookAt: [-62, 21, -5], lookW: 0.8 * (1 - ss(0.75, 1, u)), ears: -0.7, eyes: 1, jaw: 0.15, dilate: 1, whisk: -0.6,
         paws: {
-          FL: [x - 27 + 3 * u, lerp(24, y, ease.in3(u)) + arc * 15, -3.5 - u * 3.6], FR: [x - 26 + 2 * u, lerp(23, y, ease.in3(u)) + arc * 14, -16.5 + u * 3.6],
-          HL: [x + lerp(16, 24, arc), lerp(2, 14, u) + arc * 14, -5], HR: [x + lerp(17, 25, arc), lerp(2, 14, u) + arc * 13, -15],
+          FL: [Math.max(x - 34, -5), lerp(25, y, ease.in3(u)) + arc * 17, z + lerp(9, 3.4, smooth(u))], FR: [Math.max(x - 33, -5), lerp(23, y, ease.in3(u)) + arc * 15, z - lerp(9, 3, smooth(u))],
+          HL: [x + lerp(15, 36, arc), lerp(3, 14, u) + arc * 25, z + 5], HR: [x + lerp(16, 38, arc), lerp(3, 14, u) + arc * 23, z - 5],
         },
-        pawPitch: { FL: 0.4 * (1 - u), FR: 0.4 * (1 - u) },
+        pawPitch: { FL: 1.2 * (1 - ss(0.55, 0.95, u)), FR: 1.2 * (1 - ss(0.5, 0.9, u)) }, // toe beans first
         tail: { pitch: lerp(-0.4, 0.8, u), curl: 0.5, wave: 0.3, phase: t * 8 },
       };
     }
@@ -113,7 +114,7 @@ const S = {
     return {
       pos: [lerp(9, 11, lie), lerp(25 - squash, 15.5, lie) + pr, -10], yaw: WEST, pitch: lerp(-0.06, 0.05, lie), hipDrop: 2 * lie,
       head: { yaw: 0.1 * Math.sin(t * 0.8) * lie * (1 - cross), pitch: lerp(-0.2, 0.05, lie), reach: 1, roll: -0.16 * sleepy },
-      eyes: lerp(1, 0.28, sleepy) * blinkAt(t, [10.35, 13.35]), cross, ears: 0.2 - 0.3 * sleepy,
+      eyes: lerp(1, 0.28, sleepy) * blinkAt(t, [10.35, 13.35]), cross, ears: 0.2 - 0.3 * sleepy, whisk: 0.35 * cross, twitch: Math.sin(t * 31) * ss(12.45, 12.6, t) * (0.35 + 0.35 * Math.sin(t * 5.3)),
       paws: { FL: [lerp(-5, -12, lie), lerp(y, 8.2, lie), lerp(-6.5, -5.5, lie)], FR: [lerp(-5, -10, lie), lerp(y, 8.2, lie), lerp(-13, -14, lie)], HL: [lerp(24, 20, lie), lerp(0, 6, lie), -1], HR: [lerp(24, 20, lie), lerp(0, 6, lie), -19] },
       tail: { yaw: 0.6 * Math.sin(t * 1.4) * lie, pitch: 0.25, curl: 1.3, wave: 0.6, phase: t * 2.4 },
     };
@@ -129,33 +130,38 @@ const S = {
       head: { pitch: 0.05 + up * 0.75 * (1 - hit) - down * 0.95 + rec * 0.35, reach: 1 - up * 3 * (1 - hit) + down * 5, roll: rec * (0.12 + 0.09 * Math.sin((t - 15.5) * 11)) },
       jaw: up * 0.85 * (1 - hit) + (hit > 0 && t < 15.12 ? 0.5 : 0), eyes: (1 - 0.9 * ss(0.3, 0.9, up) * (1 - hit)) * (1 - down) * (1 - 0.75 * rec * (1 - ss(15.74, 15.86, t))),
       cross: 1 - ss(14.05, 14.2, t), ears: 0.2 * (1 - ss(14, 14.15, t)) - 0.8 * Math.max(up, down),
+      whisk: lerp(0.35, 1, up) * (1 - hit) - 0.5 * down + 0.2 * rec, twitch: Math.sin(t * 31) * (1 - hit) * lerp(0.4, 1, up),
       paws: { FL: [-12, 8.2, -5.5], FR: [-10, 8.2, -14], HL: [20, 6, -1], HR: [20, 6, -19] },
       tail: { yaw: lerp(0.6 * Math.sin(t * 1.4), 0.2, ss(14, 14.7, t)), pitch: 0.25 + up * 0.5, curl: 1.3 - down, wave: 0.6 + down, phase: 33.6 + (t - 14) * 3 + down * 4 },
     };
   },
-  // hover, stare, think better of it, turn away... the tail does it
+  // hover, stare, think better of it, stroll off... the tail does it
   S7(t) {
-    const e = KEY_BY_ID.ENTER, roof = keyState('ENTER', t).roof;
-    const raise = ss(16.0, 16.5, t), low = ss(17.6, 18.25, t), back = ss(18.35, 18.7, t);
-    const turn = smoother(inv(18.7, 19.75, t));
-    const stare = ss(EV.stare[0], EV.stare[0] + 0.18, t) * (1 - ss(18.45, 18.6, t));
-    const hoverY = lerp(24, 15.2, low) + fbm1(t * 1.3, 4) * 0.5;
+    const e = KEY_BY_ID.ENTER, roof = keyState('ENTER', t).roof, H = EV.hover, step = EV.pawSteps;
+    const raise = ss(H[0], H[0] + 0.45, t), back = ss(18.2, 18.42, t);
+    const low = 0.42 * ss(step[0], step[0] + 0.14, t) + 0.36 * ss(step[1], step[1] + 0.13, t) + 0.22 * ss(step[2], step[2] + 0.1, t);
+    const turn = smoother(inv(EV.turnAway[0], EV.turnAway[1], t)), off = Math.max(0, t - 18.75);
+    const stare = ss(EV.stare[0], EV.stare[0] + 0.16, t) * (1 - ss(EV.stare[1], EV.stare[1] + 0.12, t));
     const yaw = turn * WEST; // turns through north, the tail swings around over ENTER
-    const px = [e.x - 1.5, hoverY, e.z + 1];
-    const rest = [47, 0, 5];
-    const fr = turn > 0.02 ? null : [lerp(rest[0], px[0], raise * (1 - back)), lerp(lerp(0, 24, ss(16.0, 16.3, t)), px[1], ss(16.3, 16.6, t)) * (1 - back), lerp(rest[2], px[2], raise * (1 - back))];
-    const tailW = ss(19.35, 19.95, t), fall = ease.in3(inv(19.95, EV.tailDrop, t));
-    const tip = [e.x - 0.5, t < EV.tailDrop ? lerp(38 + 3 * Math.sin(t * 5), roof + 0.6, fall) : roof + 0.6, e.z + lerp(9 * Math.sin((t - 19.35) * 4.4), 0.5, fall)];
-    const c = [lerp(33, 36, turn), STAND + 1, lerp(-5, -6, turn)];
+    const x0 = lerp(33, 31, turn), walked = 5.5 * ss(0, 0.5, off) * off, c = [x0 - walked, STAND + 1 + 0.5 * Math.sin(walked / 20 * TAU * 2) * turn, lerp(-0.5, -5, turn)];
     const f = [Math.cos(yaw), -Math.sin(yaw)], r = [-f[1], f[0]];
     const at = (a, s) => [c[0] + f[0] * a + r[0] * s, turn > 0.02 && turn < 0.98 ? 1.5 * Math.abs(Math.sin(turn * PI * 3 + a + s)) : 0, c[2] + f[1] * a + r[1] * s];
+    const feet = { FL: at(15, -8), FR: at(15, 8), HL: at(-15, -8), HR: at(-15, 8) }, w = ss(19.0, 19.3, t);
+    if (w > 0) { const g = walkPaws(walked + 4, { origin: [27, 0, -5], yaw: WEST, snap: false }); for (const k in feet) feet[k] = feet[k].map((v, i) => lerp(v, g[k][i], w)); }
+    if (turn < 0.05) { // the left paw goes out over the key
+      const p = [e.x - 0.5, lerp(25, roof + 2.6, low) + fbm1(t * 1.3, 4) * 0.45, e.z - 0.5], o = raise * (1 - back);
+      feet.FL = [lerp(feet.FL[0], p[0], o), lerp(0, p[1], o) + 7 * Math.sin(PI * raise) * (1 - back), lerp(feet.FL[2], p[2], o)];
+    }
+    // tail: up like a question mark, one lazy sweep that just misses, up again, and down it comes
+    const w1 = ss(18.95, 19.25, t), M = EV.tailMiss, D = EV.tailDrop, top = [62, 45, -7], hit = [e.x - 0.5, roof + 0.6, e.z + 0.5];
+    const tip = t < 20.0 ? spline([[18.9, [56, 50, -12]], [19.24, [61, 40, 4]], [M, [66.5, roof + 2.9, 1.5]], [M + 0.13, [67, roof + 3.2, -8.5]], [M + 0.32, [63, 34, -14]], [20.0, top]], t)
+      : t < D ? top.map((v, i) => lerp(v, hit[i], ease.in(inv(20.0, D, t)))) : hit;
     return {
-      pos: c, yaw, pitch: 0.05 * raise * (1 - back), spineBend: Math.sin(turn * PI) * 0.6,
-      head: { yaw: -0.15 * raise, pitch: lerp(-0.45, -0.1, turn), reach: 1 - 1.5 * stare, roll: 0.12 * stare },
-      lookAt: [100, 38, 10.5], lookW: stare * 0.92, eyes: blinkAt(t, [16.75, 18.0]), ears: 0.5 * stare,
-      paws: { FL: at(15, -8), FR: fr || at(15, 8), HL: at(-15, -8), HR: at(-15, 8) },
-      pawPitch: { FR: -0.35 * raise * (1 - low) * (1 - back) },
-      tail: { yaw: 0.2 * Math.sin(t * 1.7), pitch: lerp(0.25, 0.55, turn), curl: 1.2 * (1 - tailW), wave: 0.4, phase: t * 2.5, target: tip, w: tailW },
+      pos: c, yaw, pitch: 0.05 * raise * (1 - back), spineBend: Math.sin(turn * PI) * 0.85,
+      head: { yaw: -0.12 * raise * (1 - turn), pitch: lerp(lerp(-0.62, -0.4, raise), 0.3, turn), reach: 1 - 1.5 * stare, roll: 0.14 * stare },
+      lookAt: [99, 37, 8.6], lookW: stare * 0.92, slit: stare, eyes: blinkAt(t, [16.75]) * (1 - 0.9 * ss(18.6, 18.8, t)), ears: 0.5 * stare + 0.4 * turn, whisk: 0.4 * raise * (1 - back),
+      paws: feet, pawPitch: { FL: -0.35 * raise * (1 - back) },
+      tail: { yaw: 0.2 * Math.sin(t * 1.7), pitch: lerp(0.25, 1.05, turn), curl: lerp(1.2, 0.8, turn), wave: 0.4, phase: t * 2.5, target: tip, w: w1 },
     };
   },
   // tiny now: hurries home over the keys

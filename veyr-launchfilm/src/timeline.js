@@ -1,6 +1,6 @@
 // The film as data. Everything on screen is a pure function of t (seconds).
 import { KEYS, KEY, KEY_BY_ID, cityHeight } from './config.js';
-import { clamp, inv, lerp, smooth, ss, ease, spring } from './util.js';
+import { clamp, inv, lerp, smooth, ss, ease, spring, track } from './util.js';
 
 export const SHOTS = [
   { id: 'S1', name: 'THOCK', start: 0.0, end: 2.2 },
@@ -39,9 +39,12 @@ export const EV = {
   ah1: 14.1,
   ah2: 14.5,
   sneeze: 14.95,
-  hover: [16.3, 18.5], // paw above ENTER
-  stare: [17.1, 18.4], // eyes into the lens
-  turnAway: [18.6, 19.7],
+  hover: [16.3, 18.3], // paw above ENTER
+  pawSteps: [17.25, 17.65, 18.0], // three times a little closer
+  stare: [16.95, 18.25], // eyes into the lens
+  turnAway: [18.25, 19.15],
+  cut7: 18.5, // from his face to the wide view, on the move
+  tailMiss: 19.5, // sweeps over the emblem, just misses
   tailDrop: 20.2,
   swarmErupt: 20.55, // megaswarm leaves the windows
   pullBack: [20.9, 23.9],
@@ -56,6 +59,10 @@ export const EV = {
   nudges: [[27.95, 28.2], [28.52, 28.8], [29.08, 29.72]],
   tip: 29.72,
 };
+
+// How hot the emblem on ENTER glows: the closer paw or tail gets, the brighter. Lights his face from below.
+const HEAT = [[15.9, 0.3], [16.5, 0.5], [17.25, 0.5], [17.42, 0.8], [17.65, 0.75], [17.82, 1.1], [18.0, 1.05], [18.14, 1.5], [18.24, 1.55], [18.45, 0.3], [19.28, 0.3], [19.5, 1.4], [19.72, 0.3], [20.08, 0.3], [20.2, 1.7], [20.9, 0.8], [23, 0.6]];
+export const emblemHeat = (t) => track(HEAT, t);
 
 // 1 = city, 0 = keyboard on a desk
 export const cityness = (t) => 1 - ss(EV.morph[0], EV.morph[1], t);
