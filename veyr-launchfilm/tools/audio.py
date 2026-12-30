@@ -148,6 +148,7 @@ put(thock(1.35, note(PITCH['E'] + 12), 1.2), P['E']['down'], 1.0, -0.12, c=0.32)
 put(splash(1.1, 90), P['E']['down'] + 0.02, 0.36, 0.1, c=0.3); put(splash(0.9, 60), P['E']['down'] + 0.12, 0.22, -0.5, c=0.3)
 put2(flutter(1.5, lambda u: np.exp(-u * 3) * np.minimum(1, u / 0.05)), P['E']['down'] + 0.08, 0.13, c=0.3)
 put(release(1.3), P['E']['up'], 0.26, -0.2, c=0.35)
+put(wing(1.58, 15, 3300) * env(1.58, [(0, 0), (.12, .8), (.9, 1), (1.35, .7), (1.58, 0)]), 5.62, 0.34, np.interp(tt(1.58), [0, .3, .7, 1.1, 1.58], [.05, -.55, .1, -.05, .1]), c=0.25) # the one butterfly that leads the lens through the street
 for k in range(9): put(np.sin(TAU * np.cumsum(R.uniform(900, 1700) * (1 + 6 * tt(0.045))) / SR) * np.hanning(int(0.045 * SR)), 5.0 + R.random() * 2.2, 0.03, R.uniform(-.8, .8), c=0.7)
 
 # ------------------------------------------------------------------ 4. S4: everything stops for the wiggle
