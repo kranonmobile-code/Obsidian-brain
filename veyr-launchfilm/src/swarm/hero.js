@@ -73,8 +73,8 @@ export function createHero(U) {
     const A = parts?.panther?.anchors, h = parts?.panther?.rig?.head;
     if (t < IN[0][0] || t > 15.75 || !A) return false;
     if (h) { X.set(h[0], h[1], h[2]); Y.set(h[3], h[4], h[5]); } else { X.copy(A.nose).sub(A.head).normalize(); Y.copy(UP).addScaledVector(X, -X.y).normalize(); }
-    const S = 1.65, sp = 5.6;
-    P.copy(A.nose).addScaledVector(X, 0.95).addScaledVector(Y, -0.35); // on the nose, head up, back to the lens
+    const S = 1.45, sp = 5.6;
+    P.copy(A.nose).addScaledVector(X, 1.0).addScaledVector(Y, -0.75); // on the nose, head up, back to the lens
     if (t < EV.noseLanding) {
       offset(t, q); offset(t - 0.02, vel).sub(q).multiplyScalar(-50); P.add(q);
       const land = ss(EV.noseLanding - 0.12, EV.noseLanding, t), x = beat(t, sp, 0.2);
@@ -93,9 +93,9 @@ export function createHero(U) {
       set(0, S, a, a * 0.9); return true;
     }
     // whipped off his nose, flat against the lens, a moment of thought, down it goes
-    const { x: tw, y: th } = U.uTan.value, z = 2.4, span = 0.6; // share of the frame width
+    const { x: tw, y: th } = U.uTan.value, z = 2.4, span = 0.4; // share of the frame width
     const slide = Math.max(0, t - LET_GO), k = clamp((t - EV.sneeze) / (HIT - EV.sneeze)), hit = Math.exp(-Math.max(0, t - HIT) * 16);
-    lens.copy(U.uCam.value).addScaledVector(U.uCamF.value, z).addScaledVector(U.uCamR.value, (0.34 + 0.02 * Math.sin(t * 50) * hit) * tw * z).addScaledVector(U.uCamU.value, (0.10 - slide * 0.35 - slide * slide * 17) * th * z);
+    lens.copy(U.uCam.value).addScaledVector(U.uCamF.value, z).addScaledVector(U.uCamR.value, (0.50 + 0.02 * Math.sin(t * 50) * hit) * tw * z).addScaledVector(U.uCamU.value, (0.47 - slide * 0.35 - slide * slide * 17) * th * z);
     const size = lerp(S, (span * tw * z) * (1 + 0.45 * hit), k * k), kk = k ** 1.7;
     P.lerp(RELEASE, ss(EV.sneeze + 0.005, EV.sneeze + 0.035, t)).lerp(lens, kk);
     if (k < 1) { // tumbling

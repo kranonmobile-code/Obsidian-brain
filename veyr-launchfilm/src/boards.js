@@ -5,11 +5,11 @@ import * as THREE from 'three';
 import { cameraFrame } from './director.js';
 
 const DEF = {
-  S1: { tRef: 2.15, dist: 95, x: -0.42, y: 0.3, hFrac: 0.2 },
-  S2: { tRef: 4.5, dist: 330, x: -0.72, y: 0.42, hFrac: 0.17 },
-  S3: { tRef: 7.1, dist: 110, x: -0.68, y: 0.3, hFrac: 0.19 },
-  S4: { tRef: 8.2, dist: 330, x: -0.7, y: 0.5, hFrac: 0.14 },
-  S5: { tRef: 10.6, dist: 210, x: -0.86, y: 0.52, hFrac: 0.13 },
+  S1: { tRef: 2.15, dist: 95, x: -0.3, y: 0.46, hFrac: 0.19 },
+  S2: { tRef: 4.5, dist: 330, x: -0.56, y: 0.42, hFrac: 0.17 },
+  S3: { tRef: 7.12, dist: 120, x: -0.62, y: 0.26, hFrac: 0.17 },
+  S4: { tRef: 8.2, dist: 190, x: -0.62, y: 0.5, hFrac: 0.15 },
+  S5: { tRef: 13.9, dist: 210, x: -0.9, y: 0.6, hFrac: 0.138 },
   S6: { tRef: 15.75, dist: 210, x: -0.86, y: 0.5, hFrac: 0.14 },
   S7: { tRef: 18.2, dist: 330, x: -0.8, y: 0.56, hFrac: 0.13 },
 };

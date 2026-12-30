@@ -6,7 +6,7 @@
 // Coordinates while modelling: y = height above the street, d = distance in front of the wall (0 = the keycap's own hull).
 import * as THREE from 'three';
 import { KEYS, KEY, KEY_BY_ID, BOARD, DESK_Y, PAL, ROW_Z, cityHeight } from '../config.js';
-import { keyState, cityness, PRESS, SHOCKS, SHOCK_SPEED, SHOTS, EV, rippleHeight } from '../timeline.js';
+import { keyState, cityness, PRESS, SHOCKS, SHOCK_SPEED, SHOTS, takeOf, EV, rippleHeight } from '../timeline.js';
 import { TAU, clamp, lerp, inv, ss, smooth, rng, hash1, noise1, ease } from '../util.js';
 import { poseAt } from '../acting.js';
 import { Hard, quadPatch, ngonProfile, rectProfile } from './hard.js';
@@ -556,12 +556,13 @@ function carGeometry() {
   }
   return g;
 }
-// Traffic is dealt anew for every shot: cuts hide it, and no car ends up under a paw that stands still
+// Traffic is dealt anew for every take: cuts hide it, and no car ends up under a paw that stands still
 function dealCars() {
   const lanes = [-15, -5, 5, 15];
-  return SHOTS.map((shot, si) => {
-    const r = rng(si * 131 + 17), mid = (shot.start + shot.end) / 2, half = (shot.end - shot.start) / 2, feet = [];
-    for (let t = shot.start; t < shot.end; t += 0.1) { const p = poseAt(t)?.paws || {}; for (const q of Object.values(p)) if (q && q[1] < 3) feet.push(q); }
+  return SHOTS.map((shot) => {
+    const take = SHOTS.filter((s) => takeOf(s.id) === takeOf(shot.id)), start = take[0].start, end = Math.min(take[take.length - 1].end, Math.max(23, take[0].end));
+    const r = rng(SHOTS.indexOf(take[0]) * 131 + 17), mid = (start + end) / 2, half = (end - start) / 2, feet = [];
+    for (let t = start; t < end; t += 0.1) { const p = poseAt(t)?.paws || {}; for (const q of Object.values(p)) if (q && q[1] < 3) feet.push(q); }
     const cars = [];
     for (let i = 0, guard = 0; i < CARS && guard < 2000; guard++) {
       const parked = r() < 0.4, z0 = lanes[floor(r() * 4)], dir = r() < 0.5 ? 1 : -1, x = lerp(-72, 72, r()), v = parked ? 0 : dir * lerp(1.6, 4.2, r()), z = z0 + dir * (parked ? 0.72 : 0.38);

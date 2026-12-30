@@ -5,10 +5,10 @@ import { buildModel, PAINT, tailRadius } from './model.js';
 import { solve } from './rig.js';
 import { RING } from './skeleton.js';
 import { point } from './math.js';
-import { hash1 } from '../util.js';
+import { hash1, ss } from '../util.js';
 
 const COLORS = {
-  skin: '#0e0e11', nose: '#1b171b', mouth: '#5a1219', inner: '#1c191d', pad: '#5A2F33', claw: '#E6DDCB', tooth: '#F1EDE4', pupil: '#040405', lid: '#0c0c0e', tongue: '#7a2028',
+  skin: '#0e0e11', nose: '#1b171b', mouth: '#5a1219', inner: '#1c191d', pad: '#D9898A', claw: '#E6DDCB', tooth: '#F1EDE4', pupil: '#000000', lid: '#0c0c0e', tongue: '#7a2028',
 };
 
 export function createPanther(ctx) {
@@ -34,6 +34,9 @@ export function createPanther(ctx) {
 
   const group = new THREE.Group(); group.name = 'panther';
   const coat = L.mat({ color: '#ffffff', roughness: 0.58, metalness: 0, vertexColors: true }); coat.vertexColors = true;
+  // pupils are painted pure black and stay black, whatever the sun does
+  coat.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight *= smoothstep(0.0, 0.0015, max(vColor.r, max(vColor.g, vColor.b)));\n#include <opaque_fragment>'); };
+  coat.customProgramCacheKey = () => 'panther-coat';
   const body = new THREE.Mesh(geo, coat); body.name = 'body'; body.castShadow = body.receiveShadow = true; body.frustumCulled = false;
   group.add(body);
 
@@ -81,11 +84,20 @@ export function createPanther(ctx) {
   }
   const chainStep = (A, C) => Math.hypot(A[9] - C[9], A[10] - C[10], A[11] - C[11]) * 0.5;
 
+  // a closed mouth is dark all the way: no red can shine through the slit at its corners
+  const red = []; F.forEach((f, i) => { if (f[3] === PAINT.mouth || f[3] === PAINT.tongue) red.push([i, pal[f[3]]]); });
+  let mouthOpen = 1;
+  function setMouth(k) {
+    if (k === mouthOpen) return; mouthOpen = k;
+    for (const [i, col] of red) { c.copy(pal[PAINT.lid]).lerp(col, k); for (let q = 0; q < 3; q++) color.set([c.r, c.g, c.b], i * 9 + q * 3); }
+    geo.attributes.color.needsUpdate = true;
+  }
+
   function setPose(p, t = 0) {
     group.visible = p.visible !== false;
     if (!group.visible && p.pos.every((v) => v === 0)) return;
     const rig = solve(p, t), S = rig.scale, flat = p.flat || 0, fz = 1 - 0.985 * flat;
-    deform(rig);
+    deform(rig); setMouth(ss(0.03, 0.2, p.jaw || 0));
     setM(eyes[0], rig.frames.eyeR); setM(eyes[1], rig.frames.eyeL); setM(collar, rig.collar);
     collar.visible = p.collar !== false;
     group.scale.set(S, S, S * fz); group.position.set(0, 0, flat ? (p.flatZ || 0) * (1 - fz) : 0);

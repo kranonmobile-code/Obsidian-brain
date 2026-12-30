@@ -148,9 +148,9 @@ export function solve(p, t = 0) {
     let g = [1, -0.03, 0];
     if (p.lookAt && p.lookW) g = norm(mix(g, dirLocal(headF, norm(sub(R(p.lookAt), O(base)))), p.lookW));
     const nose = norm([0.80, -0.30, -0.62 * s]);
-    g = norm(mix(g, nose, crossE));
+    g = norm(mix(g, nose, crossE * 0.42)); // any further and the pupils hide behind the inner corners
     const gl = dirLocal(E, g); // eye-local direction
-    out['pupil' + n] = compose(flat, frame([0, 0, 0], gl, [0, 0, 1]));
+    out['pupil' + n] = scaled(compose(flat, frame([0, 0, 0], gl, [0, 0, 1])), 1, 1 + 0.3 * crossE, 1 + 0.3 * crossE); // and they grow, like a cat's
     eyeOut[n] = base;
   }
 
@@ -273,8 +273,8 @@ function solveTail(p, t, P, K) {
   const bx = mul(X(P), -1), flatYaw = Math.atan2(-bx[2], bx[0]), rump = Math.asin(clamp(bx[1], -1, 1));
   const yaw = tl.yaw || 0, pit = tl.pitch ?? 0.2, curl = tl.curl ?? 1, wave = tl.wave || 0, ph = tl.phase || 0;
   const dirAt = (k) => {
-    const e = ss(0, 0.34, k), pt = lerp(rump - 0.42, pit + rump * 0.25, e) + curl * 2.35 * Math.pow(k, 1.75) + wave * 0.22 * k * Math.cos(ph * 0.8 - k * 3.4);
-    const yw = flatYaw + yaw * 1.1 * ss(0, 0.3, k) + Math.sin(ph - k * 4) * wave * k;
+    const e = ss(0.02, 0.5, k), pt = lerp(rump + (tl.root ?? -0.42), pit + rump * 0.25, e) + curl * 2.35 * Math.pow(k, 1.75) + wave * 0.22 * k * Math.cos(ph * 0.8 - k * 3.4);
+    const yw = flatYaw + yaw * 1.1 * ss(0.02, 0.5, k) + Math.sin(ph - k * 4) * wave * k;
     return [Math.cos(yw) * Math.cos(pt), Math.sin(pt), -Math.sin(yw) * Math.cos(pt)];
   };
   let dirs = []; for (let i = 0; i < n; i++) dirs.push(dirAt((i + 0.5) / n));

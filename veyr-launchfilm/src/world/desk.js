@@ -258,6 +258,7 @@ export function createDesk(ctx) {
       const ms = mugState(t), edge = S.z + S.d / 2, over = Math.max(0, ms.tilt);
       mug.position.set(ms.x, S.top, t > EV.tip ? edge : ms.z); mugIn.position.z = t > EV.tip ? ms.z - edge : 0; mug.rotation.x = ms.tilt;
       coffee.rotation.x = -clamp(over, 0, 0.45);
+      M.glaze.roughness = lerp(0.22, 1, ss(0, 0.12, over)); // a tipping mug would mirror the sun straight into the desk
       const sp = inv(EV.tip + 0.12, 30, t); spill.visible = sp > 0;
       if (sp > 0) { v0.set(1, H - 0.4, R + mugIn.position.z).applyEuler(mug.rotation).add(mug.position); spill.position.copy(v0).add(v1.set(0, -sp * sp * 7, sp * 2.4)); spill.scale.set(4.6 - sp * 1.4, 1.4 + sp * 6.5, 1.5); }
 

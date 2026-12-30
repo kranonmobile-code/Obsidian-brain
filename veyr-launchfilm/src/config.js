@@ -63,7 +63,7 @@ export const KEYS = [
 export const KEY_BY_ID = Object.fromEntries(KEYS.map((k) => [k.id, k]));
 export const HERO_KEYS = ['V', 'E', 'Y', 'R', 'ENTER'];
 // Skyline: in city mode heights vary around KEY.city.h, hero towers are exactly KEY.city.h
-const LOW = { B: -4, N: -4, M: -3, space: -5, C: -2.5, T: -3.5, F: -3, D: -2.5, W: -2, G: -3.5, hash: -4, quote: -3, rbr: -4, rshift: -4.5, back: -3, slash: -4 };
+const LOW = { B: -6.5, N: -6, M: -3, space: -5, C: -2.5, T: -3.5, F: -3, D: -2.5, W: -2, G: -3.5, hash: -4, quote: -3, rbr: -4, rshift: -4.5, back: -3, slash: -4 };
 export const cityHeight = (id) => {
   if (HERO_KEYS.includes(id)) return KEY.city.h;
   if (id in LOW) return KEY.city.h + LOW[id];

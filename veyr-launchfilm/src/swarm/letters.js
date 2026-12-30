@@ -222,7 +222,7 @@ export function createLetters(U) {
         EXTRA_Y.forEach((t0, j) => {
           if (t < t0 || gone) return;
           const m = extras[j], i = 3 + j, bb = s === 'S6' ? boardOf('S5') : b;
-          place(m, bb, i, { t0: s === 'S6' ? -100 : t0, dur: 0.74, key: 'Y', whirl: [-15, -10, 15.5, 30] });
+          place(m, bb, i, { t0, dur: 0.74, key: 'Y', whirl: [-15, -10, 15.5, 30] });
           const u = m.userData.u;
           if (ah > 0 && tb <= 0) pull(u, ah, i, headAt);
           if (tb > 0) {

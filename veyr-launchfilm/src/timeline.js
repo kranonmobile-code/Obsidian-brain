@@ -8,20 +8,22 @@ export const SHOTS = [
   { id: 'S3', name: 'UNDER', start: 4.7, end: 7.2 },
   { id: 'S4', name: 'WIGGLE', start: 7.2, end: 8.8 },
   { id: 'S5', name: 'YYYYY', start: 8.8, end: 14.0 },
-  { id: 'S6', name: 'SNEEZE', start: 14.0, end: 15.8 },
-  { id: 'S7', name: 'ENTER', start: 15.8, end: 20.7 },
+  { id: 'S6', name: 'SNEEZE', start: 14.0, end: 16.0 },
+  { id: 'S7', name: 'ENTER', start: 16.0, end: 20.7 },
   { id: 'S8', name: 'REVEAL', start: 20.7, end: 24.5 },
   { id: 'S9', name: 'HOME', start: 24.5, end: 27.0 },
   { id: 'S10', name: 'MUG', start: 27.0, end: 30.0 },
 ];
 export const shotAt = (t) => SHOTS.find((s) => t < s.end) || SHOTS[SHOTS.length - 1];
 export const shotIndex = (t) => SHOTS.indexOf(shotAt(t));
+// Shots that run on without a cut are one take: same camera drift, same traffic
+export const takeOf = (id) => ({ S6: 'S5', S8: 'S7', S9: 'S7', S10: 'S7' })[id] || id;
 
 // Key strikes: down = first contact, up = release starts
 export const PRESS = {
   V: { down: 0.47, up: 1.6, amp: 1.0 },
-  E: { down: 6.1, up: 7.1, amp: 1.0 },
-  Y: { down: 9.3, up: 15.9, amp: 1.5 },
+  E: { down: 5.6, up: 6.9, amp: 1.0 },
+  Y: { down: 9.3, up: 16.05, amp: 1.5 },
   R: { down: 15.05, up: 15.75, amp: 0.8 },
   ENTER: { down: 20.2, up: 99, amp: 2.2 },
 };
@@ -62,7 +64,7 @@ export const roomness = (t) => ss(22.0, 23.4, t);
 
 // Blocks that sag under his belly while he lies on Y (they do not type)
 const BELLY = { U: 0.95, I: 0.9, H: 0.8, J: 0.85, T: 0.35, 6: 0.5, 7: 0.7, 8: 0.6 };
-const belly = (id, t) => (id in BELLY ? BELLY[id] * ss(9.42, 10.2, t) * (1 - ss(15.6, 16.0, t)) : 0);
+const belly = (id, t) => (id in BELLY ? BELLY[id] * ss(9.42, 10.2, t) * (1 - ss(15.98, 16.3, t)) : 0);
 
 // ---- key travel, 0 = up, 1 = fully down (may overshoot a little)
 export function press(id, t) {

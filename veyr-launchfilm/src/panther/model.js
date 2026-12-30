@@ -151,12 +151,13 @@ function outwards({ pts, tris }, c) {
 }
 // Tail: rings of a tube, placed directly on the solved chain (no skinning needed). r = radius along k = 0..1
 export const tailRadius = (k) => {
-  const base = 2.05 + 0.75 * Math.pow(1 - Math.min(1, k / 0.16), 2), body = lerp(2.05, 1.38, ss(0.1, 0.8, k));
+  const base = 2.05 + 0.5 * Math.pow(1 - Math.min(1, k / 0.16), 2), body = lerp(2.05, 1.38, ss(0.1, 0.8, k));
   const r = k < 0.16 ? Math.max(base * 1.0, body) : body * (1 + 0.10 * Math.exp(-(((k - 0.9) / 0.08) ** 2)));
   return k > 0.93 ? r * Math.sqrt(Math.max(0, 1 - ((k - 0.93) / 0.075) ** 2)) : r;
 };
 function buildTail() {
-  const m = 23, n = 7, ks = Array.from({ length: m }, (_, i) => (i / (m - 1)) * 0.985), rings = [], tris = [];
+  // one long band at the root: small facets there glitter when the tail swings
+  const m = 21, n = 7, ks = Array.from({ length: m }, (_, i) => (i ? 0.12 + ((i - 1) / (m - 2)) * 0.865 : 0)), rings = [], tris = [];
   ks.forEach((k, i) => { for (let a = 0; a < n; a++) rings.push([k, ((a + (i % 2) * 0.5) / n) * Math.PI * 2]); });
   const tip = rings.push([1, 0]) - 1;
   for (let i = 0; i < m - 1; i++) for (let a = 0; a < n; a++) {
