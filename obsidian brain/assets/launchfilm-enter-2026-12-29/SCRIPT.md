@@ -55,6 +55,16 @@ Van 28,2 tot 29,2 rolt slot C als losse ring over de plank, ongeveer 85 px groot
 
 **Wat niemand hard kan maken.** Hoeveel mensen een video van 30 seconden uitkijken, of een loop helpt, wat het beste kniptempo is en hoe lang een URL moet blijven staan. Daar volg ik vakgewoonte: elke twee tot vijf seconden verandert er iets, en de URL staat vijf seconden stil terwijl de grap zich eronder afspeelt.
 
+## Wat testkijkers zagen
+
+Vier keer beoordeelde een nieuwe AI-agent zonder voorkennis een versie van de film, op stilstaande beelden en zonder geluid. Dat zijn geen echte mensen, dus zie het als een eerste zeef.
+
+- Alle vier begrepen de twist en lazen de URL goed.
+- Twee gokten al vroeg op mode of juwelen: één rond 3 seconden in een oude versie, één rond 7 seconden in de voorlaatste. De halsband, de ketting en de boog verraden het voor wie erop let. De andere twee zagen het pas bij de URL.
+- Eén kijker zag in het kleine embleem op de mok een cannabisblad. Het is jouw officiële embleem, dus het staat er ongewijzigd. Wil je dat vermijden, dan kan de mok effen rood.
+
+De laatste verbeteringen (vlinders in shot 1 en 5, de bek in shot 6, schaduwen op de plank) zijn van na de vierde test.
+
 ## Zelf aanpassen
 
 | Wat | Waar |

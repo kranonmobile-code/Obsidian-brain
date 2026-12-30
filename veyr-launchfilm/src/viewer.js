@@ -39,7 +39,10 @@ const S = film.look.settings || {};
 for (const [k, label, on] of [['clay', 'Kleimodus', false], ['haze', 'Mist en lichtbundels', true], ['reflections', 'Reflecties', true], ['bloom', 'Gloed', true], ['grain', 'Korrel', true]]) check('looks', label, on, (v) => (S[k] = v));
 let sharp = false; check('looks', 'Motion blur (trager)', false, (v) => (sharp = v));
 
-const orbit = new OrbitControls(film.camera, $('film')); orbit.enabled = false; orbit.addEventListener('change', () => (dirty = true));
+const orbit = new OrbitControls(film.camera, $('film')); orbit.enabled = false; orbit.addEventListener('change', () => {
+  const p = film.camera.position; if (p.y < 1.5) { p.y = 1.5; film.camera.lookAt(orbit.target); } // never under the streets
+  dirty = true;
+});
 const setFree = (v) => { free = v; $('free').checked = v; $('stage').classList.toggle('free', v); film.setFreeCamera(v); orbit.enabled = v; if (v) { orbit.target.set(...cameraAt(t).l); orbit.update(); } dirty = true; };
 $('free').onchange = (e) => setFree(e.target.checked); $('reset').onclick = () => setFree(false);
 $('play').onclick = () => play(!playing); $('scrub').oninput = (e) => go(+e.target.value / FPS);

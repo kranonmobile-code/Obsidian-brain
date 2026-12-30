@@ -13,7 +13,7 @@ npm install
 node tools/cues.mjs && python3 tools/audio.py        # geluid naar out/enter-audio.wav
 node tools/still.mjs --t 0.5,5.6,17.6 --w 540 --h 960 # losse beelden met overzichtsvel
 node tools/render.mjs --w 360 --h 640 --sub 2 --jobs 4 --frames out/draft --out out/draft.mp4   # snelle proef
-node tools/render.mjs --max 18 --jobs 4 --out out/enter.mp4                                      # eindversie
+node tools/render.mjs --min 6 --max 18 --jobs 4 --crf 25 --preset slower --out out/enter.mp4      # eindversie, zoals opgeleverd (20 MB)
 node tools/slots.mjs && node tools/overlay.mjs out/enter.mp4 out/enter-slots.mp4                 # versie met juweelmarkers
 node tools/viewer.mjs out/enter-scene.html            # de scene als één los bestand
 ```

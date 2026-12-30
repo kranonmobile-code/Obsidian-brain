@@ -4,7 +4,7 @@ project_id: serhat-second-brain
 knowledge_id: project-log
 type: log
 status: current
-updated: 2026-08-24
+updated: 2026-12-30
 owner: Serhat
 fact_carrier: false
 lookup: true
@@ -452,3 +452,7 @@ Op Serhats opdracht is de rechter visuele helft van een nieuwe horizontale produ
 ## [2026-08-24] send | AURELIS-overdrachtsbundel naar eigenaar gemaild
 
 Na expliciete opdracht is `aurelis-carousel-full-pack-v1.zip` naar Serhats eigen Gmail-adres verzonden met onderwerp `VEYR — AURELIS Ball Court keyframes + Seedance 2.5 prompt`. Gmail bevestigde bericht `1a0326006f9e78d5` in `SENT` én `INBOX`; de ontvangen MIME-structuur bevat de ZIP als `application/zip`-bijlage van exact 14.979.315 bytes. Dit is alleen overdracht aan de eigenaar: geen Seedance-video, storefrontwijziging of publicatie uitgevoerd.
+
+## [2026-12-30] build | Launchfilm "ENTER", 30 s als 3D-scene in code (`voorstel`)
+
+Op Serhats opdracht van 29-12 ("alles in code, niks van videogeneratie") is een verticale lanceerfilm van 30 seconden gebouwd in three.js, met geluid uit Python. Geen credits, geen samples, geen gedownloade modellen. Een reuzenpanter tikt `veyrjewelry.com` op een stad die een toetsenbord blijkt. Drie plaatshouders zonder logo (cuff, ketting, ring) tonen waar en wanneer het juweel in beeld is; de productfoto's volgen van Serhat. Vier kijkertests met telkens een nieuwe AI-agent: alle vier begrepen de twist en lazen de URL goed. Twee gokten al vroeg op mode of juwelen (rond 3 s in een oude versie, rond 7 s in de voorlaatste), de andere twee pas bij de URL. Daarna zijn vlinders, bek en schaduwen nog verbeterd, zonder nieuwe test. Niets gepubliceerd. Vóór posten eerst de site hermeten ([[veyr-launch-audit-2026-08-24]]). Script, video's en losse scene staan in `assets/launchfilm-enter-2026-12-29/`, de code in `veyr-launchfilm/`, het concept in [[veyr-concepten]].
