@@ -27,7 +27,15 @@ De hele film is code: een 3D-scene in three.js, zonder videogeneratie en zonder 
 
 De juwelen staan open en bloot in beeld, vermomd als stad. Je ziet dat pas als de camera achteruit gaat, of bij de tweede keer kijken. Het zijn simpele vormen op echte schaal, zonder logo. Ze houden alleen de plaats vrij voor jouw foto's.
 
-<!-- SLOTS -->
+| Slot | Lijkt op | Is eigenlijk | In beeld (seconden) | Het grootst in beeld |
+|---|---|---|---|---|
+| **A** | Stadsboog voor de zon | Cuff-armband, rechtop op de plank | 1,8 tot 6,0 en 16,5 tot 30,0 | Op 4,1 s, rechts, ongeveer 475 × 885 px |
+| **B** | Hangbrug | Ketting tussen twee verfstiften | 0,0 tot 7,2 en 18,5 tot 25,4, soms heel even achter iets | Op 7,1 s, in het midden, ongeveer 845 × 1215 px |
+| **C** | Halsband van de panter | Ring | 2,2 tot 5,9 en 7,2 tot 30,0 | Op 14,7 s, in het midden, ongeveer 895 × 495 px |
+
+Van 28,2 tot 29,2 rolt slot C als losse ring over de plank, ongeveer 85 px groot. De tijden zijn in de film zelf gemeten, om de twee beelden, dus op 0,07 s nauwkeurig. In `enter-30s-slots.mp4` zie je ze live meelopen, met een kader om elk juweel.
+
+**Voor je productfoto's** zijn dit de drie momenten waar het juweel het meest telt: 4,1 s (cuff), 7,1 s (ketting) en 14,7 s (ring).
 
 ## Waarom mensen blijven kijken
 
