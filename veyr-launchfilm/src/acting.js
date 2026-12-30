@@ -1,6 +1,8 @@
 // What the panther does, per shot. Returns a pose object (see CONTRACT.md), pure function of t.
 import { shotAt, EV, PRESS, keyState, purr } from './timeline.js';
 import { KEY_BY_ID, PLACES, SCREEN, GRAFFITI } from './config.js';
+import { mugState } from './props.js';
+import { cameraAt } from './director.js';
 import { track, spline, inv, ss, lerp, clamp, ease, smooth, smoother, fbm1, TAU, spring } from './util.js';
 
 const PI = Math.PI;
@@ -30,14 +32,18 @@ export function walkPaws(s, { origin, yaw, stride = 20, lift = 9, half = 8, fore
   }
   return out;
 }
-// Small and fast: feet run along under the body. s = strides so far.
-function scurry(c, yaw, s, floor) {
+// Small and fast: feet run along under the body. s = strides so far, K = size, floor(z) = what is under a paw
+function scurry(c, yaw, s, floor, K = 1) {
   const f = [Math.cos(yaw), -Math.sin(yaw)], r = [-f[1], f[0]], ph = s * TAU, paws = {};
   for (const [id, a, d, o] of [['FL', 15, -7, 0], ['FR', 15, 7, 0.9], ['HL', -15, -7, 2.7], ['HR', -15, 7, 3.4]]) {
-    const q = ph - o, x = a + 9 * Math.cos(q); paws[id] = [c[0] + f[0] * x + r[0] * d, floor + 6 * Math.max(0, Math.sin(q)), c[2] + f[1] * x + r[1] * d];
+    const q = ph - o, x = (a + 9 * Math.cos(q)) * K, z = c[2] + f[1] * x + r[1] * d * K; paws[id] = [c[0] + f[0] * x + r[0] * d * K, floor(z) + 6 * K * Math.max(0, Math.sin(q)), z];
   }
-  return { paws, up: 2.2 * Math.abs(Math.sin(ph / 2 + 0.4)), pitch: 0.09 * Math.sin(ph), arch: 0.3 * Math.sin(ph + 0.6) };
+  return { paws, up: 2.2 * K * Math.abs(Math.sin(ph / 2 + 0.4)), pitch: 0.09 * Math.sin(ph), arch: 0.3 * Math.sin(ph + 0.6) };
 }
+// On the desk he is a little larger than true to scale: he has to act on the screen of a phone
+const DESK = 1.4, LAIR = [-26, 14 + 10.5 * DESK, -39]; // his place on the shelf, next to the mug: like a sphinx
+const deskSize = (t) => lerp(1, DESK, ss(21.6, 23.2, t));
+const under = (z) => lerp(4, PLACES.shelf.top, ss(-27.5, -29.5, z)); // keycaps, then the shelf
 const roofPoint = (id, t, dy = 0) => { const k = KEY_BY_ID[id]; return [k.x, keyState(id, t).roof + dy, k.z]; };
 const blinkAt = (t, times) => 1 - times.reduce((m, b) => Math.max(m, Math.max(0, 1 - Math.abs(t - b) / 0.09)), 0);
 
@@ -172,45 +178,66 @@ const S = {
       tail: { yaw: 0.2 * Math.sin(t * 1.7), pitch: lerp(0.25, 1.05, turn), curl: lerp(1.2, 0.8, turn), wave: 0.4, phase: t * 2.5, target: tip, w: w1 },
     };
   },
-  // tiny now: hurries home over the keys
+  // tiny now: off the keys, up on the shelf, down next to the mug
   S8(t) {
-    const p = spline([[20.7, [36, -6]], [21.6, [36, -6]], [22.6, [18, -13]], [23.6, [-26, -22]], [24.5, [-62, -25]]], t);
-    const run = ss(21.7, 22.1, t), yaw = track([[21.6, WEST], [22.2, WEST - 0.3], [23.4, WEST - 0.15], [24.5, WEST - 0.1]], t);
-    const y = track([[20.7, STAND + 1], [21.7, STAND + 1], [22.9, STAND + 4]], t), g = scurry([p[0], y, p[1]], yaw, (36 - p[0]) / 26, 4);
+    const K = deskSize(t), p = spline([[20.7, [36, -6]], [21.7, [36, -6]], [22.3, [20, -8]], [22.85, [-6, -17]], [23.25, [-29, -30]], [23.6, [-36, -39]], [23.95, [-30, -39]], [24.25, [LAIR[0], LAIR[2]]]], t);
+    const run = ss(21.75, 22.1, t) * (1 - ss(24.1, 24.3, t)), yaw = track([[21.7, WEST], [22.3, WEST - 0.2], [22.85, WEST - 0.6], [23.25, NORTH + 0.1], [23.6, 0.5], [24.1, -0.1]], t);
+    const strides = track([[21.7, 0], [22.3, 0.7], [22.85, 1.9], [23.25, 3.0], [23.6, 3.6], [23.95, 4.0], [24.25, 4.2]], t), prowl = ss(23.2, 23.7, t);
+    const ground = track([[22.8, 4], [23.3, PLACES.shelf.top]], t), y = ground + (STAND * lerp(0.98, 0.8, prowl) + 0.5) * K, lie = ss(24.05, 24.48, t);
+    const g = scurry([p[0], y, p[1]], yaw, strides, under, K);
     return {
-      pos: [p[0], y + run * g.up, p[1]], yaw, floor: 4,
-      head: { pitch: 0.1, reach: 1 }, eyes: 1, pitch: run * g.pitch, arch: run * g.arch,
-      paws: run > 0 ? g.paws : undefined,
-      tail: { pitch: lerp(0.1, 0.7, run), curl: 1.0, wave: 0.4, phase: t * 6, target: [67, keyState('ENTER', t).roof + 0.6, -4.5], w: 1 - ss(21.2, 21.6, t) },
+      scale: K, pos: [p[0], lerp(y + run * g.up, LAIR[1], lie), p[1]], yaw, floor: ground,
+      head: { pitch: lerp(0.1, -0.1, prowl), reach: 1 }, eyes: 1, pitch: run * g.pitch + 0.2 * lie, arch: run * g.arch,
+      paws: run > 0 ? settle(g.paws, lie) : undefined,
+      tail: tailOnShelf(t, lerp(0.1, 0.7, run), { target: [67, keyState('ENTER', t).roof + 0.6, -4.5], w: 1 - ss(21.2, 21.6, t) }),
     };
   },
-  // up on the shelf, about turn, one long leap across the lit page into his own outline
+  // on the shelf: he studies the mug, he studies you, and pushes
   S9(t) {
-    const j = EV.jump, wall = wallSpot(), S0 = [-84, 34, -34];
-    if (t >= j[1]) return { visible: false, pos: wall, yaw: EAST };
-    const u = inv(j[0], j[1], t);
-    if (u <= 0) {
-      const c = spline([[24.5, [-62, 30, -25]], [24.7, [-75, 46, -30]], [24.88, [-84, 39, -34]], [j[0], S0]], t);
-      const yaw = track([[24.5, WEST - 0.1], [24.84, WEST - 0.25], [j[0] - 0.03, 0.25]], t), crouch = ss(24.92, j[0], t);
-      const g = scurry(c, yaw, (36 + 62 + (t - 24.5) * 46) / 26, lerp(4, 14, ss(24.55, 24.68, t)));
-      return {
-        pos: c, yaw, floor: 4, pitch: 0.35 * crouch, hipDrop: 3 * crouch, eyes: 1, head: { reach: 1, pitch: 0.35 * crouch }, lookAt: wall, lookW: crouch,
-        paws: g.paws, tail: { pitch: 0.4, curl: 1.0, wave: 0.4, phase: t * 6 },
-      };
-    }
-    const top = 0.82, k = ((1 - top) / top) ** 2, Y = (wall[1] - S0[1] * k) / (1 - k); // thrown, hangs just above the hole, drops in
-    const at = [lerp(S0[0], wall[0], u), Y - (Y - S0[1]) * ((top - u) / top) ** 2, lerp(S0[2], wall[2], ease.in(u))];
-    const th = track([[0, 0.55], [0.12, 0.95], [0.42, 0.8], [0.9, 0]], u), f = [Math.cos(th), Math.sin(th)], in_ = smooth(inv(0.55, 0.95, u));
-    const paw = (a, a1, h, h1, dz) => { const x = lerp(a, a1, in_), y = lerp(h, h1, in_); return [at[0] + f[0] * x - f[1] * y, at[1] + f[1] * x + f[0] * y, at[2] + dz]; };
+    const m = mugState(t), G = EV.glare, n = EV.nudges, lens = cameraAt(t).p, end = n[2][1];
+    const glare = ss(G[0], G[0] + 0.17, t) * (1 - ss(G[1], G[1] + 0.09, t)), last = ss(27.5, 27.57, t); // a look at what he has done, a look at you
+    const up = ss(25.46, 25.7, t) * (1 - ss(end + 0.1, end + 0.3, t)), shove = n.reduce((q, [a, b], i) => q + [1.2, 1.6, 3.2][i] * ss(a, b, t), 0);
+    const paws = settle(null, 1), rest = paws.FR, push = [m.x - PLACES.mug.r - 0.4, 14 + 20.5, m.z + 0.5], arc = Math.sin(PI * up) * 3;
+    paws.FR = rest.map((v, i) => lerp(v, push[i], up)); paws.FR[1] += arc;
+    const oops = ss(end + 0.02, end + 0.14, t);
     return {
-      pos: at, yaw: lerp(0.25, 0, smooth(u)), pitch: th, floor: -50, arch: lerp(-0.5, 0, in_),
-      flat: ease.in(clamp((u - 0.6) / 0.4)), flatZ: SCREEN.z + 0.6, eyes: 1, ears: -0.4 * (1 - in_), head: { reach: 2, pitch: 0.1 },
-      paws: { FL: paw(29, 20, -7, -20, -5), FR: paw(25, 13, -10, -20, 5), HL: paw(-25, -12, -13, -20, -5), HR: paw(-29, -19, -9, -20, 5) },
-      tail: { pitch: lerp(0.1, 0.5, in_), curl: lerp(0.3, 1.2, in_), wave: 0.4, phase: t * 9 },
+      scale: DESK, pos: [LAIR[0] + shove, LAIR[1] + 1.2 * up, LAIR[2]], yaw: -0.10, floor: 14, pitch: 0.2,
+      head: { reach: 1.5, pitch: 0.1, roll: 0.1 * glare }, lookAt: glare > 0.02 || last > 0 ? lerp3([m.x - 4, 46, m.z], lens, Math.max(glare, last)) : [m.x - 4, 46, m.z], lookW: lerp(0.62, 0.95, Math.max(glare, last)), gazeW: 1,
+      slit: glare * (1 - oops), dilate: oops, eyes: blinkAt(t, [25.2]) * (1 - 0.16 * glare), ears: lerp(0.5, 0.25, glare) - 0.9 * last, whisk: 0.3 * up + 0.4 * oops,
+      paws, pawPitch: { FR: 1.15 * ss(0.5, 1, up) },
+      tail: tailOnShelf(t, 0.3),
     };
   },
-  S10: () => ({ visible: false, pos: [0, 0, 0], yaw: 0 }),
+  // gone: startled straight up, backwards, into his own outline
+  S10(t) {
+    const j = EV.jump, wall = wallSpot(), a = S.S9(Math.min(t, j[0])), u = inv(j[0], j[1], t), S0 = a.pos;
+    if (t >= j[1]) return { visible: false, pos: wall, yaw: EAST };
+    if (u <= 0) { const c = ss(j[0] - 0.1, j[0], t); return { ...a, hipDrop: 1.5 * c, chestDrop: 3 * c, ears: a.ears - 0.4 * c }; }
+    const top = 0.82, k = ((1 - top) / top) ** 2, Y = (wall[1] - S0[1] * k) / (1 - k); // thrown, hangs just above the hole, drops in
+    const at = [lerp(S0[0], wall[0], ease.out(u)), Y - (Y - S0[1]) * ((top - u) / top) ** 2, lerp(S0[2], wall[2], ease.in(u))], K = lerp(DESK, 1, smooth(inv(0.1, 0.9, u)));
+    const th = track([[0, 0.2], [0.14, 0.85], [0.45, 0.75], [0.9, 0]], u), f = [Math.cos(th), Math.sin(th)], in_ = smooth(inv(0.55, 0.95, u)), wild = ss(0, 0.14, u) * (1 - in_);
+    const paw = (x0, x1, h, h1, dz, q) => { const x = lerp(x0, x1, in_) * K, y = (lerp(h, h1, in_) + 3 * Math.sin(u * 26 + q) * wild) * K; return [at[0] + f[0] * x - f[1] * y, at[1] + f[1] * x + f[0] * y, at[2] + dz * K]; };
+    return {
+      scale: K, pos: at, yaw: 0, pitch: th, floor: -50, arch: lerp(0.9, 0, in_),
+      flat: ease.in(clamp((u - 0.6) / 0.4)), flatZ: SCREEN.z + 0.6, eyes: 1, dilate: 1, ears: -0.6 * (1 - in_), jaw: 0.35 * wild, whisk: -0.6 * wild, head: { reach: 2, pitch: lerp(-0.35, 0.1, in_) },
+      paws: { FL: paw(27, 20, -9, -20, -6, 0), FR: paw(23, 13, -13, -20, 6, 1.6), HL: paw(-20, -12, -19, -20, -6, 3), HR: paw(-26, -19, -14, -20, 6, 4.5) },
+      tail: { pitch: lerp(0.7, 0.5, in_), curl: lerp(0.2, 1.2, in_), wave: lerp(0.9, 0.4, in_), phase: t * 22 },
+    };
+  },
 };
+const lerp3 = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
+// paws of the lying cat on the shelf; from = where they come from, k = 0..1
+function settle(from, k) {
+  const o = { FL: [21.5, 5.0], FR: [20, -4.4], HL: [-7, 7.6], HR: [-7, -5.6] }, out = {};
+  for (const id in o) { const q = [LAIR[0] + o[id][0] * DESK, 14, LAIR[2] - o[id][1] * DESK]; out[id] = from ? lerp3(from[id], q, k) : q; }
+  return out;
+}
+// his tail hangs over the edge of the shelf and taps on the keys
+function tailOnShelf(t, pitch, target) {
+  if (t < 23.9) return { pitch, curl: 1.0, wave: 0.4, phase: t * 6, ...target };
+  const swing = Math.sin(t * 2.6) + 0.35 * Math.sin(t * 6.1 + 1), flick = Math.max(0, Math.sin(t * 5.2 + 0.6)) ** 3;
+  return { root: 0, pitch: 0.2, curl: 0.4, wave: 0.2, phase: t * 3, target: [-57 + 5 * swing, 8 + 5 * flick, -23.5], w: ss(24.0, 24.6, t) };
+}
 // centre of the painted panther on the wall, world space
 export function wallSpot() {
   const cx = 260 / 1280 - 0.5, cy = 0.5 - 150 / 640; // art pixel (260,150) of 1280x640

@@ -1,4 +1,5 @@
-// The five butterflies that act alone: the one on his nose (S5, S6) and four stragglers in the room (S9, S10).
+// The butterflies that act alone: the one that leads the lens through the street (S3) and ends up on his nose (S5, S6),
+// and four stragglers in the room (S9, S10).
 // Few enough to be placed on the CPU, still a pure function of t.
 import * as THREE from 'three';
 import { EV, keyState } from '../timeline.js';
@@ -27,6 +28,9 @@ export function noseButterflyAt(t) {
   if (t < IN[0][0] || t > EV.sneeze) return null;
   const o = offset(t, V()); return [-23.8 + o.x, 25.6 + o.y, -10 + o.z];
 }
+
+// ---------------------------------------------------------------- the street: out of the windows of E, then just ahead of the lens
+const STREET = [[5.62, [-33, 11.5, -5.4]], [5.78, [-25, 13, -3.6]], [5.95, [-21.5, 9.6, -6.4]], [6.12, [-26.5, 7.2, -3.4]], [6.32, [-37, 6.0, -6.6]], [6.52, [-46.5, 7.4, -3.6]], [6.72, [-55, 9.0, -6.4]], [6.95, [-63.5, 13.2, -4.4]], [7.25, [-73, 20.5, -7.6]]];
 
 // ---------------------------------------------------------------- the room. Seats: [from, to, place]
 const TOP = [-58, SCREEN.y0 + SCREEN.h + SCREEN.bezel + 0.5, SCREEN.z + 1.6];
@@ -107,6 +111,13 @@ export function createHero(U) {
     const tw2 = t > HIT + 0.12 ? 0.05 * Math.sin(t * 70) : 0; set(0, size, -0.02 + tw2, 0.02 - tw2); return true;
   }
 
+  function street(t) {
+    if (t < STREET[0][0] || t > 7.2) return false;
+    P.fromArray(spline(STREET, t)); P1.fromArray(spline(STREET, t - 0.02)); vel.copy(P).sub(P1).multiplyScalar(50);
+    const sp = 6.4, x = beat(t, sp, 0.2); P.y += -Math.cos(x) * 0.42 + fbm1(t * 3.1, 3) * 0.6; P.z += fbm1(t * 2.7, 5) * 0.7;
+    fly(t, 0.2); const a = flap(t, sp, 0.2); set(1, 1.5 * ss(STREET[0][0], STREET[0][0] + 0.16, t), a, a * 0.92 - 0.04); return true;
+  }
+
   function room(r, i, t) {
     const path = typeof r.path === 'function' ? r.path(t) : r.path, t0 = path[0][0];
     if (t < t0 || t > path[path.length - 1][0]) return false;
@@ -125,6 +136,7 @@ export function createHero(U) {
     update(t, parts) {
       let any = nose(t, parts); if (!any) at[0].setW(0, 0);
       ROOM.forEach((r, i) => { const on = room(r, i + 1, t); if (!on) at[0].setW(i + 1, 0); any = any || on; });
+      if (street(t)) any = true;
       group.visible = any; if (any) for (const a of at) a.needsUpdate = true;
     },
     count: () => (group.visible ? N : 0),

@@ -200,7 +200,7 @@ h = filt(noise(0.42), 260, 1900) * np.exp(-tt(0.42) / 0.11) * np.minimum(1, tt(0
 d = 5.3; q = np.interp(tt(d) + 15.6, np.arange(len(C['heat'])) / 50 + C['heat0'], C['heat']) # the emblem hums louder the closer he gets
 put2(pad(d, [12, 19, 24], 2400, 0.006, 3) * (np.maximum(0, q - 0.25) ** 1.5 * fade(d, 0.2, 0.3) * (tt(d) + 15.6 < P['ENTER']['down']))[:, None], 15.6, 0.085, c=0.35)
 for t in EV['pawSteps']: put(modes(0.16, [310, 520], [.03, .015], [1, .4]), t + 0.1, 0.12, 0.05, c=0.2) # the joint creaks: closer, closer
-M = EV['tailMiss']; put(sweep(0.5, lambda u: 420 + 1500 * np.sin(np.pi * u), lambda u: np.sin(np.pi * u) ** 1.6), M - 0.22, 0.42, np.linspace(-0.35, 0.45, int(0.5 * SR)), c=0.2) # so close
+M = EV['tailMiss']; put(sweep(0.5, lambda u: 420 + 1500 * np.sin(np.pi * u), lambda u: np.sin(np.pi * u) ** 1.6), M - 0.22, 0.31, np.linspace(-0.35, 0.45, int(0.5 * SR)), c=0.2) # so close
 put(sweep(0.36, lambda u: 500 + 900 * u, lambda u: np.sin(np.pi * u) ** 1.5), EV['tailDrop'] - 0.33, 0.28, np.linspace(-0.2, 0.25, int(0.36 * SR)))
 e = P['ENTER']['down'] # the clasp: two bright metal ticks, a few links settling
 for dt, g, k in ((0.0, .8, 1.0), (0.036, 1.0, 1.13)):
@@ -219,7 +219,7 @@ for k in range(22): put(wing(0.35, R.uniform(17, 27), R.uniform(1600, 3600)) * n
 up = EV['emblemForm'][1] - 20.9; t = tt(up); u = t / up # rise: the unfinished chord climbs
 ri = sum(np.sin(TAU * np.cumsum(note(s) * 2 ** (u * 1.0)) / SR * k) / k for s in (0, 3, 7, 10) for k in range(1, 7)); put(norm(filt(ri, 120, 3200) * u ** 2.2 * np.minimum(1, (1 - u) / 0.02)), 20.9, 0.26, 0, c=0.25)
 B = EV['emblemForm'][1] # the emblem: D major, open
-put2(pad(4.2, [-12, 0, 7, 12, 16, 19, 24], 2600, 0.007, 5) * np.interp(tt(4.2), [0, .03, .5, 1.3, 4.2], [0, 1, .8, .30, 0])[:, None], B, 0.38, c=0.35)
+put2(pad(2.5, [-12, 0, 7, 12, 16, 19, 24], 2600, 0.007, 5) * np.interp(tt(2.5), [0, .03, .5, 1.3, 2.5], [0, 1, .8, .30, 0])[:, None], B, 0.38, c=0.35)
 put(modes(2.6, [note(12), note(24), note(28), note(31), note(36), note(40)], [1.1, .9, .7, .6, .4, .3], [1, .7, .5, .45, .3, .16]), B, 0.2, 0, c=0.5)
 put(np.sin(TAU * note(-12) * tt(2.2)) * np.exp(-tt(2.2) / 0.8), B, 0.32, 0)
 f0, f1 = EV['emblemHold'], EV['urlFill'][0] + 0.2 # red rain into the search field
@@ -228,35 +228,47 @@ put2(flutter(1.5, lambda u: np.sin(np.pi * u) ** 1.2, 48), f0, 0.13, r=0.2)
 a0, a1 = EV['urlFill']; scale = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24] # j e w e l r y . c o m
 for i in range(11):
     x = a0 + (i + 0.5) / 11 * (a1 - a0); put(tap(980 + 40 * i, 0.07, 0.6), x, 0.44, -0.45 + 0.08 * i, r=0.25); put(modes(0.7, [note(24 + scale[i]), note(36 + scale[i])], [.16, .07], [1, .35]), x, 0.17, -0.45 + 0.08 * i, r=0.5)
-for i, s in enumerate((24, 28, 31, 36)): put(modes(1.8, [note(s), note(s + 12), note(s + 12) * 1.503], [.6, .3, .12], [1, .4, .12]), a1 + 0.05 + i * 0.055, 0.15, -0.2 + i * 0.14, r=0.5) # the finished word
+for i, s in enumerate((24, 28, 31, 36)): put(modes(1.8, [note(s), note(s + 12), note(s + 12) * 1.503], [.26, .15, .08], [1, .4, .12]), a1 + 0.05 + i * 0.055, 0.17, -0.2 + i * 0.14, r=0.4) # the finished word
 
-# ------------------------------------------------------------------ 9. S9: small paws, a jump, wet paint, a ring
-for i, x in enumerate(np.arange(23.3, EV['jump'][0] - 0.2, 0.082)): put(tap(1500 + 260 * (i % 4), 0.04, 0.4), x, 0.055 + 0.03 * smooth(23.6, 24.6, x), np.interp(x, [21.9, 25], [.4, -.45]), r=0.3)
-j0, j1 = EV['jump']; put(sweep(j1 - j0, lambda u: 700 + 2200 * u, lambda u: np.sin(np.pi * u) ** 1.3), j0, 0.17, -0.4, r=0.2)
-sp = filt(noise(0.35), 260, 2600) * np.exp(-tt(0.35) / 0.03) + 0.9 * modes(0.35, [118, 205, 330], [.05, .035, .02], [1, .7, .4]); put(norm(sp), j1, 0.85, -0.42, r=0.45); put(splash(0.45, 22), j1 + 0.02, 0.2, -0.42, r=0.4)
-METAL = np.array([3140, 5230, 7890, 10400]); r0 = EV['ringSpin'][0]
-for dt, g in ((0.3, .42), (0.5, .26), (0.62, .2)): put(norm(modes(0.6, METAL, [.12, .09, .06, .03], [1, .8, .5, .3])), r0 + dt, g * 0.95, -0.12, r=0.45)
-s0 = r0 + 0.62; d = EV['ringSpin'][1] - s0; t = tt(d); u = t / d; rate = 9 + 34 * u ** 2.2; ph = np.cumsum(rate) / SR; k = np.flatnonzero(np.diff(np.floor(ph)))
-for i in k: put(modes(0.12, METAL * (1 + 0.1 * (i / len(t))), [.03, .02, .014, .008], [1, .7, .4, .2]), s0 + i / SR, 0.2 * (1 - 0.6 * i / len(t)), -0.12 + 0.05 * np.sin(i), r=0.35)
-
-# ------------------------------------------------------------------ 10. S10: a room, a mug, a cat
-h0, h1 = EV['hop']; put(sweep(h1 - h0, lambda u: 900 + 900 * np.sin(np.pi * u), lambda u: np.sin(np.pi * u) ** 1.5), h0, 0.10, np.linspace(-.4, .15, int((h1 - h0) * SR)), r=0.3)
-put(norm(modes(0.25, [150, 260, 480], [.04, .025, .012], [1, .6, .3])), h1, 0.3, 0.1, r=0.4)
-o0, o1 = EV['pawOut']; t = tt(0.16); put(np.sin(TAU * np.cumsum(170 + 420 * (t / 0.16) ** 2) / SR) * np.sin(np.pi * t / 0.16) ** 0.8, o0 + 0.03, 0.3, 0.3, r=0.4); put(splash(0.25, 10), o0 + 0.06, 0.06, 0.3, r=0.3)
-def scrape(d, f0, f1, seed):
+# ------------------------------------------------------------------ 9. S9: small paws, a mug, and the stare of S7 once more
+T = np.arange(21.7, 24.3, 1 / 1000); st = np.interp(T, [21.7, 22.3, 22.85, 23.25, 23.6, 23.95, 24.25], [0, .7, 1.9, 3, 3.6, 4, 4.2]) * 4 # four paws per stride
+for i in np.flatnonzero(np.diff(np.floor(st))):
+    x = T[i]; shelf = x > 23.2; put(tap((720 if shelf else 1500) + 160 * R.random(), 0.05, 0.25 if shelf else 0.45), x, 0.05 + 0.05 * smooth(22.8, 23.6, x), np.interp(x, [21.7, 23.4, 24.2], [.35, -.35, -.2]), r=0.3)
+put(norm(modes(0.3, [95, 160, 260], [.05, .035, .02], [1, .6, .3]) + filt(noise(0.3), 200, 1200) * np.exp(-tt(0.3) / 0.05) * 0.5), 24.42, 0.16, -0.2, r=0.4) # plop
+G = EV['glare']; d = G[1] - G[0]; put2(pad(d, [24, 31], 2600, 0.004, 3) * (np.linspace(0, 1, int(d * SR)) ** 1.4 * fade(d, 0.3, 0.02))[:, None], G[0], 0.032, r=0.5)
+put2(pad(d, [-12, -5], 200) * (np.linspace(0.3, 1, int(d * SR)) * fade(d, 0.3, 0.02))[:, None], G[0], 0.10)
+def scrape(d, f0, f1):
     """ceramic on wood: stick-slip pulses exciting the cup"""
     t = tt(d); u = t / d; v = np.sin(np.pi * np.clip(u, 0, 1)) ** 0.7; rate = 70 + 60 * v + 25 * np.interp(t, np.arange(0, d + .1, .03), R.random(len(np.arange(0, d + .1, .03))))
     ph = np.cumsum(rate) / SR; ex = np.zeros_like(t); k = np.flatnonzero(np.diff(np.floor(ph))); ex[k] = R.uniform(.5, 1, len(k))
-    y = sum(filt(ex, f * (1 + 0.0 * seed) / 1.07, f * 1.07, 3) * a for f, a in ((f0, 1), (f1, .8), (f0 * 2.76, .5), (f1 * 2.4, .3))); y = y / (np.std(y) + 1e-9) * 0.55
+    y = sum(filt(ex, f / 1.07, f * 1.07, 3) * a for f, a in ((f0, 1), (f1, .8), (f0 * 2.76, .5), (f1 * 2.4, .3))); y = y / (np.std(y) + 1e-9) * 0.55
     x = filt(noise(d), 350, 2400); return norm((y + x / np.std(x) * 0.42) * v)
+CUP = lambda k=1.0: modes(0.3, np.array([1410, 2320, 3650]) * k, [.05, .035, .015], [1, .6, .3])
+put(CUP(0.94), EV['nudges'][0][0] - 0.05, 0.10, 0.36, r=0.5) # paw against the mug
 for i, (a, b2) in enumerate(EV['nudges']):
-    put(scrape(b2 - a, 640 + 60 * i, 1180 + 90 * i, i), a, (0.5, 0.58, 0.66)[i], 0.42, r=0.35)
-    if i < 2: put(modes(0.3, [1410, 2320, 3650], [.05, .035, .015], [1, .6, .3]), b2 + 0.005, 0.2, 0.42, r=0.5)
-put(modes(0.3, [1290, 2140, 3320], [.06, .04, .02], [1, .7, .4]), EV['tip'], 0.2, 0.42, r=0.4) # rim leaves the shelf
-put(sweep(0.17, lambda u: 700 + 3200 * u, lambda u: np.sin(np.pi * u) ** 0.8), EV['tip'] + 0.04, 0.3, np.linspace(0.3, 0.0, int(0.17 * SR)), r=0.3) # the paw was never there
-d = DUR - EV['tip'] - 0.3; put(filt(noise(d), 300, 2600) * np.linspace(0.1, 1, int(d * SR)) ** 1.3 * 0.12, EV['tip'] + 0.3, 1.0, 0.42, r=0.3) # it pours
-for k in range(7): put(np.sin(TAU * np.cumsum(R.uniform(380, 760) * (1 + 5 * tt(0.05))) / SR) * np.hanning(int(0.05 * SR)), EV['tip'] + 0.32 + k * 0.055, 0.13, 0.42, r=0.4)
-put(sweep(DUR - EV['tip'] - 0.02 + 0.3, lambda u: fall(u * 0.35), lambda u: np.clip(u * 1.6, 0, 1) ** 1.5 * 0.55), EV['tip'] + 0.02, 0.42, 0.3) # falls into the next loop
+    put(scrape(b2 - a, 640 + 60 * i, 1180 + 90 * i), a, (0.5, 0.58, 0.7)[i], 0.4, r=0.35)
+    if i < 2: put(CUP(), b2 + 0.005, 0.2, 0.4, r=0.5)
+w, tip = 0.0, EV['tip']; e3 = EV['nudges'][2][1] # half over the edge: it rocks on its foot, every swing smaller and quicker (twin of mugState in src/props.js)
+for n in range(1, 40):
+    w = (-7.4 + np.sqrt(7.4 ** 2 + 4 * 0.9 * n * np.pi)) / 1.8
+    if e3 + w > tip - 0.02: break
+    A = (0.17 * np.exp(-0.75 * w) + 0.03) / 0.2; put(norm(CUP(0.86 + 0.05 * (n % 2)) + 0.9 * modes(0.3, [310, 520, 840], [.03, .02, .01], [1, .6, .4])), e3 + w, 0.34 * A ** 1.2, 0.42, r=0.45)
+
+# ------------------------------------------------------------------ 10. S10: he was never there. wet paint, a ring, and gravity
+j0, j1 = EV['jump']; put(murmur(0.24, 190, 345, 24), j0 - 0.23, 0.36, -0.1, r=0.35) # mrp!
+for k in range(6): put(tap(1900 + 300 * R.random(), 0.04, 0.6), j0 - 0.03 + k * 0.019, 0.12, -0.15, r=0.3) # claws on the shelf
+put(sweep(j1 - j0, lambda u: 700 + 2400 * u, lambda u: np.sin(np.pi * u) ** 1.1), j0, 0.30, np.linspace(-0.1, -0.42, int((j1 - j0) * SR)), r=0.2)
+sp = filt(noise(0.35), 260, 2600) * np.exp(-tt(0.35) / 0.03) + 0.9 * modes(0.35, [118, 205, 330], [.05, .035, .02], [1, .7, .4]); put(norm(sp), j1, 0.85, -0.42, r=0.45); put(splash(0.45, 22), j1 + 0.02, 0.2, -0.42, r=0.4)
+put(modes(1.8, [note(24), note(31), note(36), note(40)], [.7, .5, .35, .25], [1, .5, .35, .2]), j1 + 0.03, 0.14, -0.3, r=0.6) # the picture is complete
+METAL = np.array([3140, 5230, 7890, 10400]); tapT = EV['ringTap']
+for dt, g in ((0.27, .42), (0.48, .27), (0.59, .18)): put(norm(modes(0.6, METAL, [.12, .09, .06, .03], [1, .8, .5, .3])), j1 + dt, g * 0.95, -0.36, r=0.45)
+a0 = j1 + 0.59; d = tapT - a0; t = tt(d); rol = filt(noise(d), 700, 2600); rol = rol / np.std(rol) * (0.6 + 0.4 * np.sin(TAU * 4.6 * t)) + 0.5 * filt(noise(d), 2950, 3350, 3) / 0.12 * 0.35
+put(rol * fade(d, 0.08, 0.02), a0, 0.030, np.linspace(-0.32, 0.22, int(d * SR)), r=0.3) # rolls along the shelf
+put(norm(modes(0.7, METAL, [.16, .11, .07, .03], [1, .8, .5, .3])), tapT, 0.40, 0.3, r=0.5); put(CUP(), tapT, 0.30, 0.36, r=0.5) # ting
+put(modes(0.3, [1290, 2140, 3320], [.06, .04, .02], [1, .7, .4]), tip + 0.05, 0.2, 0.42, r=0.4) # the foot leaves the shelf
+d = DUR - tip - 0.3; put(filt(noise(d), 300, 2600) * np.linspace(0.1, 1, int(d * SR)) ** 1.3 * 0.12, tip + 0.3, 1.0, 0.42, r=0.3) # it pours
+for k in range(7): put(np.sin(TAU * np.cumsum(R.uniform(380, 760) * (1 + 5 * tt(0.05))) / SR) * np.hanning(int(0.05 * SR)), tip + 0.32 + k * 0.055, 0.13, 0.42, r=0.4)
+put(sweep(DUR - tip - 0.1 + 0.3, lambda u: fall(u * 0.4), lambda u: np.clip(u * 1.6, 0, 1) ** 1.5 * 0.55), tip + 0.1, 0.42, 0.3) # falls into the next loop
 
 # ------------------------------------------------------------------ spaces and master
 def conv(x, ir):
@@ -306,4 +318,4 @@ for s in C['shots']:
 
 m = filt(x.mean(1), 350, 14000); w = int(0.04 * SR); lv = lambda t: 20 * np.log10(np.sqrt((m[int(t * SR):int(t * SR) + w] ** 2).mean()) + 1e-9)
 print('phone band, level at the event / just before:')
-print('  '.join(f"{k} {lv(t + 0.004):.0f}/{lv(max(0, t - 0.06)):.0f}" for k, t in dict(V=P['V']['down'], tilt=EV['headTilt'][0] + .25, E=P['E']['down'], wiggle=w0 + hits[2], Y=P['Y']['down'], key8=C['extraY'][7], purr=11.0, sneeze=EV['sneeze'], R=P['R']['down'], cursor=17.0667, hmpf=EV["turnAway"][0] + .06, miss=EV["tailMiss"], clasp=P['ENTER']['down'], swarm=EV['swarmErupt'], emblem=B, type5=EV['urlFill'][0] + .41, splat=EV['jump'][1], ring=EV['ringSpin'][0] + .3, hop=EV['hop'][1], scrape=EV['nudges'][0][0] + .1, tip=EV['tip']).items()))
+print('  '.join(f"{k} {lv(t + 0.004):.0f}/{lv(max(0, t - 0.06)):.0f}" for k, t in dict(V=P['V']['down'], tilt=EV['headTilt'][0] + .25, E=P['E']['down'], wiggle=w0 + hits[2], Y=P['Y']['down'], key8=C['extraY'][7], purr=11.0, sneeze=EV['sneeze'], R=P['R']['down'], cursor=17.0667, hmpf=EV["turnAway"][0] + .06, miss=EV["tailMiss"], clasp=P['ENTER']['down'], swarm=EV['swarmErupt'], emblem=B, type5=EV['urlFill'][0] + .41, scrape=EV['nudges'][0][0] + .1, wobble=e3 + 0.41, mrp=j0 - .13, splat=j1, ring=j1 + .27, ting=tapT).items()))

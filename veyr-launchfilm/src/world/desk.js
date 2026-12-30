@@ -3,13 +3,13 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { SCREEN, SEARCH, PLACES, PAL, DESK_Y, GRAFFITI } from '../config.js';
+import { SCREEN, SEARCH, PLACES, PAL, DESK_Y } from '../config.js';
 import { cityness, roomness, searchText, cursorOn, pageDark, EV } from '../timeline.js';
-import { clamp, lerp, inv, ss, smooth, smoother, ease, hash1, noise1, TAU, track } from '../util.js';
-import { createScreen, HOLE_PATCH, CAT_PATCH, artToPanel } from './screen.js';
+import { mugState, ringState, RING } from '../props.js';
+import { clamp, lerp, ss, hash1, noise1, TAU } from '../util.js';
+import { createScreen, HOLE_PATCH, artToPanel } from './screen.js';
 
 const PCY = SCREEN.y0 + SCREEN.h / 2; // world y of the panel centre
-const panel = (u, v, dz = 0) => new THREE.Vector3(SCREEN.x + u, PCY + v, SCREEN.z + dz);
 
 // Flat metal band around an axis (Z): cuff and ring. Cross-section = chamfered rectangle.
 export function bandGeometry({ r, t, w, a0 = 0, a1 = TAU, seg = 40, ch = 0.28 }) {
@@ -31,34 +31,7 @@ export function bandGeometry({ r, t, w, a0 = 0, a1 = TAU, seg = 40, ch = 0.28 })
   return g;
 }
 
-// ---------------------------------------------------------------- pure motion of the props
-const MUG_DIR = [0.13, 0.99];
-export function mugState(t) {
-  const n = EV.nudges, d = 3.4 * smooth(inv(...n[0], t)) + 5 * smooth(inv(...n[1], t)) + 8.6 * ease.out(inv(...n[2], t));
-  const tip = Math.max(0, t - EV.tip), a = 1.7 * tip * tip + 0.42 * tip; // over the edge, a little slower than life
-  // little wobble after each push
-  let wob = 0;
-  for (const [, e] of n.slice(0, 2)) if (t > e) wob += Math.exp(-(t - e) * 11) * Math.sin((t - e) * 44) * 0.03;
-  return { x: PLACES.mug.x + MUG_DIR[0] * d, z: PLACES.mug.z + MUG_DIR[1] * d, tilt: a + wob, d };
-}
-// Ring (slot C) after he has jumped into the wall: falls, bounces, spins out like a coin
-export function ringState(t) {
-  const t0 = EV.ringSpin[0], a = t - t0;
-  if (a < 0) return null;
-  const [cx, cy] = artToPanel(330, 130), p0 = [SCREEN.x + cx, PCY + cy, SCREEN.z + 3], R = PLACES.ringRest, r = 5.7;
-  const f1 = 0.3, f2 = 0.2, f3 = 0.12; // fall, first bounce, second bounce
-  const k = clamp(a / (f1 + f2 + f3));
-  const x = lerp(p0[0], R.x, 1 - (1 - k) ** 1.6), z = lerp(p0[2], R.z, 1 - (1 - k) ** 1.4);
-  let y;
-  if (a < f1) y = lerp(p0[1], R.y + r, ease.in(a / f1));
-  else if (a < f1 + f2) y = R.y + r + Math.sin(((a - f1) / f2) * Math.PI) * 13;
-  else if (a < f1 + f2 + f3) y = R.y + r + Math.sin(((a - f1 - f2) / f3) * Math.PI) * 3.4;
-  else y = null; // spinning phase: height follows from the tilt
-  const s = Math.max(0, a - f1 - f2 - f3), end = EV.ringSpin[1] - t0 - f1 - f2 - f3;
-  const u = clamp(s / end), lean = lerp(0.12, Math.PI / 2, ease.in(u)); // 0 = upright, PI/2 = flat
-  const phase = a < f1 + f2 + f3 ? a * 21 : 21 * (f1 + f2 + f3) + 30 * s + 26 * s * s * s;
-  return { x, z, y: y ?? R.y + Math.cos(lean) * r + Math.sin(lean) * 1.7, lean: y === null ? lean : 0.12 + 0.5 * Math.sin(a * 19), phase: u >= 1 ? 21 * (f1 + f2 + f3) + 30 * end + 26 * end ** 3 : phase, u };
-}
+const RING_FROM = (() => { const [x, y] = artToPanel(330, 130); return [SCREEN.x + x, PCY + y, SCREEN.z + 3]; })(); // the neck of the painted panther
 
 export function createDesk(ctx) {
   const group = new THREE.Group(), L = ctx.look;
@@ -67,9 +40,9 @@ export function createDesk(ctx) {
     case: L.mat({ color: '#17181B', roughness: 0.55, metalness: 0.25 }),
     dark: L.mat({ color: '#0E0E10', roughness: 0.5 }),
     wood: L.mat({ color: '#2E1D15', roughness: 0.62 }),
-    slotA: L.mat({ color: PAL.silver, metalness: 1, roughness: 0.24 }),
+    slotA: L.mat({ color: PAL.silver, metalness: 1, roughness: 0.24, emissive: PAL.silver, emissiveIntensity: 0 }),
     slotB: L.mat({ color: PAL.silver, metalness: 1, roughness: 0.24 }),
-    slotC: L.mat({ color: PAL.silver, metalness: 1, roughness: 0.24 }),
+    slotC: L.mat({ color: PAL.silver, metalness: 1, roughness: 0.24, emissive: PAL.silver, emissiveIntensity: 0 }),
     glaze: L.mat({ color: '#101012', roughness: 0.22, metalness: 0.1 }),
     paint: L.mat({ color: '#0A0A0B', roughness: 0.38 }),
     ivory: L.mat({ color: PAL.ivory, roughness: 0.7 }),
@@ -112,14 +85,6 @@ export function createDesk(ctx) {
   const caretMat = L.mat({ color: PAL.scarlet, emissive: PAL.scarlet, emissiveIntensity: 1.6 });
   const caret = add(new THREE.BoxGeometry(1.5, 15.5, 0.6), caretMat, [0, PCY + SEARCH.cy, SCREEN.z + 0.35]); caret.castShadow = false;
 
-  // the painted panther as a loose piece of paint (S10): original pixels on a bendable card
-  const CP = CAT_PATCH, [cx0, cy1] = artToPanel(CP.u0, CP.v0), [cx1, cy0] = artToPanel(CP.u1, CP.v1);
-  const catTex = new THREE.CanvasTexture(scr.art.panther); catTex.colorSpace = THREE.SRGBColorSpace; catTex.anisotropy = 8;
-  const cw = cx1 - cx0, chh = cy1 - cy0, catGeo = new THREE.PlaneGeometry(cw, chh, 30, 10), catBase = catGeo.attributes.position.array.slice();
-  { const uv = catGeo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, lerp(CP.u0, CP.u1, uv.getX(i)) / 1280, 1 - lerp(CP.v1, CP.v0, uv.getY(i)) / 640); }
-  const cat = add(catGeo, L.mat({ color: '#ffffff', map: catTex, transparent: true, alphaTest: 0.35, roughness: 0.6 }), [0, 0, 0]); cat.castShadow = false;
-  const catHome = panel((cx0 + cx1) / 2, (cy0 + cy1) / 2, 0.3), CAT_SPOT = panel(-13, -SCREEN.h / 2 + 15.5, 0.5), CAT_SCALE = 1.22;
-
   // ------------------------------------------------------------ shelf (monitor riser)
   const S = PLACES.shelf;
   add(new RoundedBoxGeometry(S.w, 3, S.d, 1, 0.6), M.wood, [S.x, S.top - 1.5, S.z]);
@@ -131,18 +96,18 @@ export function createDesk(ctx) {
       const a0 = i / 90 * TAU; g.strokeStyle = `rgba(16,7,3,${al * (0.35 + 0.65 * hash1(i + x))})`; g.lineWidth = 7 + 6 * noise1(i * 0.3, x); g.beginPath(); g.arc(x, y, r0 + noise1(i * 0.21, y) * 3, a0, a0 + TAU / 88); g.stroke();
     }
     const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
-    const d = add(new THREE.PlaneGeometry(42, 42).rotateX(-Math.PI / 2), L.mat({ map: tx, transparent: true, roughness: 0.3, polygonOffset: true, polygonOffsetFactor: -2 }), [PLACES.mug.x + 1, S.top + 0.05, -50 + 0.5]); d.castShadow = false;
-    for (let i = 0; i < 6; i++) { const l = 3 + hash1(i * 7 + 2) * 9; const q = add(new THREE.BoxGeometry(0.7 + hash1(i), l, 0.3), L.mat({ color: '#120805', roughness: 0.25 }), [PLACES.mug.x - 9 + i * 3.7 + hash1(i + 3) * 2, S.top - l / 2 - 0.2, S.z + S.d / 2 + 0.1]); q.castShadow = false; }
+    const d = add(new THREE.PlaneGeometry(42, 42).rotateX(-Math.PI / 2), L.mat({ map: tx, transparent: true, roughness: 0.3, polygonOffset: true, polygonOffsetFactor: -2 }), [PLACES.mug.x + 4, S.top + 0.05, -50 + 0.5]); d.castShadow = false;
+    for (let i = 0; i < 6; i++) { const l = 3 + hash1(i * 7 + 2) * 9; const q = add(new THREE.BoxGeometry(0.7 + hash1(i), l, 0.3), L.mat({ color: '#120805', roughness: 0.25 }), [PLACES.mug.x - 2 + i * 3.7 + hash1(i + 3) * 2, S.top - l / 2 - 0.2, S.z + S.d / 2 + 0.1]); q.castShadow = false; }
   }
 
   // ------------------------------------------------------------ mug with the official emblem (texture, never redrawn)
-  const mug = new THREE.Group(), mugIn = new THREE.Group(); group.add(mug); mug.add(mugIn);
+  const GLAZE = [new THREE.Color('#101012'), new THREE.Color('#A3101B')], mug = new THREE.Group(), mugIn = new THREE.Group(); group.add(mug); mug.add(mugIn);
   const R = PLACES.mug.r, H = PLACES.mug.h;
   add(new THREE.LatheGeometry([[0, 0.6], [R * 0.74, 0.6], [R * 0.78, 0], [R * 0.86, 0.6], [R * 0.95, 5], [R, 12], [R, H - 1], [R - 0.5, H], [R - 1.5, H], [R - 1.9, H - 1], [R - 1.9, 12], [0, 10]].map(([x, y]) => new THREE.Vector2(x, y)), 22), M.glaze, [0, 0, 0], mugIn);
   const handle = add(new THREE.TorusGeometry(7.6, 1.9, 6, 14, Math.PI * 1.1).rotateZ(-Math.PI * 0.55), M.glaze, [R - 0.6, H * 0.53, 0], mugIn); handle.scale.set(0.95, 1.15, 1.25);
   const emTex = new THREE.Texture(ctx.assets.emblem); emTex.colorSpace = THREE.SRGBColorSpace; emTex.anisotropy = 8; emTex.needsUpdate = true;
-  const ew = 21, eh = ew * ctx.assets.emblem.height / ctx.assets.emblem.width, arc = ew / (R + 0.12);
-  const emMat = L.mat({ color: '#ffffff', map: emTex, transparent: true, alphaTest: 0.08, metalness: 0.35, roughness: 0.35, emissive: '#ffffff', emissiveMap: emTex, emissiveIntensity: 0.35, flat: false });
+  const ew = 24, eh = ew * ctx.assets.emblem.height / ctx.assets.emblem.width, arc = ew / (R + 0.12);
+  const emMat = L.mat({ color: '#ffffff', map: emTex, transparent: true, alphaTest: 0.08, metalness: 0, roughness: 0.5, emissive: '#ffffff', emissiveMap: emTex, emissiveIntensity: 0.8, flat: false });
   const em = add(new THREE.CylinderGeometry(R + 0.12, R + 0.12, eh, 22, 1, true, -arc / 2, arc), emMat, [0, H * 0.55, 0], mugIn); em.castShadow = false;
   const coffee = add(new THREE.CircleGeometry(R - 2, 22).rotateX(-Math.PI / 2), L.mat({ color: '#1C0C05', roughness: 0.12 }), [0, H - 4.2, 0], mugIn); coffee.castShadow = false;
   // the coffee: one low-poly tongue that keeps leaving the lip, and the drops it throws ahead
@@ -152,35 +117,10 @@ export function createDesk(ctx) {
   for (let i = 0; i < TS; i++) for (let j = 0; j < TR; j++) { const p = i * TR + j, q = i * TR + ((j + 1) % TR); ti.push(p, q, p + TR, q, q + TR, p + TR); }
   tongueGeo.setAttribute('position', new THREE.BufferAttribute(tp, 3)); tongueGeo.setIndex(ti);
   const tongue = add(tongueGeo, coffeeMat); tongue.frustumCulled = false;
-  // y, z of the front lip of the tipping mug at time t
-  const lip = (t) => { const m = mugState(t), edge = PLACES.shelf.z + PLACES.shelf.d / 2, sl = Math.max(0, m.tilt - 0.75), c = Math.cos(m.tilt), s = Math.sin(m.tilt), r = R - 1 + m.z - edge; return [PLACES.shelf.top - sl * 3 + (H - 0.8) * c - r * s, edge + sl * 5 + (H - 0.8) * s + r * c, m.x]; };
+  // y, z, x of the front lip of the tipping mug at time t
+  const lip = (t) => { const m = mugState(t), sl = Math.max(0, m.lean - 0.75), c = Math.cos(m.lean), s = Math.sin(m.lean), r = R - 1 + m.z - m.edge; return [PLACES.shelf.top - sl * 3 + (H - 0.8) * c - r * s, m.edge + sl * 5 + (H - 0.8) * s + r * c, m.x - (H - 0.8) * Math.sin(m.roll)]; };
 
-  // ------------------------------------------------------------ the paw that comes out of the screen
-  const arm = new THREE.Group(); group.add(arm);
-  const limb = (r0, r1) => { // unit length along +Z, tapered, two ivory brush strokes like the drawing
-    const g = new THREE.CylinderGeometry(r1, r0, 1, 9, 4).rotateX(Math.PI / 2).translate(0, 0, 0.5).toNonIndexed(), n = g.attributes.position.count, col = new Float32Array(n * 3), p = g.attributes.position;
-    const K = new THREE.Color(PAL.black), I = new THREE.Color(PAL.ivory);
-    for (let f = 0; f < n; f += 3) {
-      const x = (p.getX(f) + p.getX(f + 1) + p.getX(f + 2)) / 3, y = (p.getY(f) + p.getY(f + 1) + p.getY(f + 2)) / 3, z = (p.getZ(f) + p.getZ(f + 1) + p.getZ(f + 2)) / 3, a = Math.atan2(y, x);
-      const on = (a > 1.0 && a < 1.7 && z > 0.2 && z < 0.8) || (a > -0.35 && a < 0.35 && z > 0.45 && z < 0.98);
-      for (let k = 0; k < 3; k++) (on ? I : K).toArray(col, (f + k) * 3);
-    }
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); return g;
-  };
-  const armMat = L.mat({ color: '#ffffff', vertexColors: true, roughness: 0.4 });
-  const upper = add(limb(5.2, 4.1), armMat, [0, 0, 0], arm), fore = add(limb(4.3, 3.2), armMat, [0, 0, 0], arm);
-  const elbow = add(new THREE.IcosahedronGeometry(4.25, 1), M.paint, [0, 0, 0], arm);
-  const hand = new THREE.Group(); arm.add(hand);
-  add(new THREE.IcosahedronGeometry(1, 1).scale(4.7, 3.1, 4.6), M.paint, [0, 0, 0], hand);
-  for (let i = 0; i < 4; i++) {
-    const a = (i - 1.5) * 0.42, x = Math.sin(a) * 4.9, z = Math.cos(a) * 4.6;
-    add(new THREE.IcosahedronGeometry(1, 1).scale(1.45, 1.75, 2.3), M.paint, [x, -0.6, z], hand);
-    if (i < 3) { const s = add(new THREE.BoxGeometry(0.42, 0.5, 2.6), M.ivory, [Math.sin(a + 0.21) * 4.6, 1.15, Math.cos(a + 0.21) * 4.7], hand); s.rotation.y = a + 0.21; s.castShadow = false; }
-  }
-  // splash ring where the paint bulges out of the glass
-  const bulge = add(new THREE.CylinderGeometry(5.6, 8.6, 2.2, 11).rotateX(Math.PI / 2), M.paint, [0, 0, 0], arm);
   const v0 = new THREE.Vector3(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3();
-  const link = (o, a, c, over = 0.6) => { o.position.copy(a); o.lookAt(c); o.scale.set(1, 1, a.distanceTo(c) + over); };
 
   // ------------------------------------------------------------ SLOT A: cuff, reads as a city arch
   const cuff = add(bandGeometry({ r: PLACES.cuff.r, t: 1.5, w: 7.5, a0: -Math.PI * 0.275, a1: Math.PI * 1.275, seg: 40 }), M.slotA);
@@ -197,7 +137,7 @@ export function createDesk(ctx) {
   chain.castShadow = chain.receiveShadow = true; chain.frustumCulled = false; group.add(chain);
   const m4 = new THREE.Matrix4(), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(), sc = new THREE.Vector3(1.45, 1, 1), AX = new THREE.Vector3(1, 0, 0);
   const chainAt = (u, t, out) => { const a = PLACES.pylonA, c = PLACES.pylonB, sway = Math.sin(t * 1.3 + u * 3) * 0.5 * Math.sin(u * Math.PI); return out.set(lerp(a.x, c.x, u) + sway, 69 - 39 * 4 * u * (1 - u), lerp(a.z, c.z, u) + sway); };
-  // ------------------------------------------------------------ SLOT C: ring after S9 (before that he wears it)
+  // ------------------------------------------------------------ SLOT C: the ring he loses in S10 (before that he wears it)
   const ring = add(bandGeometry({ r: 5.2, t: 1, w: 3.4, seg: 36 }), M.slotC);
 
   // ------------------------------------------------------------ mouse
@@ -230,46 +170,33 @@ export function createDesk(ctx) {
       room.visible = rm > 0;
       // jewels: only the cuff cheats its scale in city mode
       const s = 1 + (PLACES.cuff.big - 1) * c;
-      cuff.scale.setScalar(s); cuff.position.set(PLACES.cuff.x, PLACES.shelf.top + PLACES.cuff.r * 0.76 * s - 0.4, PLACES.cuff.z);
+      cuff.scale.setScalar(s); cuff.position.set(PLACES.cuff.x, PLACES.shelf.top + PLACES.cuff.r * 0.76 * s - 0.4, lerp(PLACES.cuff.zDesk, PLACES.cuff.z, c));
+      for (const m of [M.slotA, M.slotC]) m.emissiveIntensity = 0.16 * (1 - c); // silver would mirror nothing but the dark room
       for (let i = 0; i < N; i++) {
         const u = (i + 0.5) / N; chainAt(u - 0.004, t, v0); chainAt(u + 0.004, t, v1); chainAt(u, t, v2);
         q0.setFromUnitVectors(AX, v1.sub(v0).normalize()); q1.setFromAxisAngle(AX, i % 2 ? Math.PI / 2 : 0); q0.multiply(q1);
         chain.setMatrixAt(i, m4.compose(v2, q0, sc));
       }
       chain.instanceMatrix.needsUpdate = true;
-      const rs = ringState(t); ring.visible = !!rs;
-      if (rs) { ring.position.set(rs.x, rs.y, rs.z); ring.rotation.set(0, 0, 0); ring.rotation.order = 'YXZ'; ring.rotation.y = rs.phase; ring.rotation.x = -rs.lean; ring.rotation.z = rs.phase * 0.7; }
+      const rs = ringState(t, RING_FROM); ring.visible = !!rs;
+      if (rs) { ring.position.set(rs.x, rs.y, rs.z); ring.scale.setScalar(RING.scale); ring.rotation.set(rs.lean, rs.yaw, rs.spin, 'YXZ'); }
 
       // screen content
-      const hopped = t >= EV.hop[0], missing = t < EV.jump[1] || hopped, text = searchText(t);
+      const missing = t < EV.jump[1], text = searchText(t);
       const dark = pageDark(t), off = EV.pageOff, field = c >= 1 ? 0 : ss(21.75, 22.35, t) * (1 - ss(off[0], off[1] - 0.1, t)) + ss(EV.emblemHold + 0.05, EV.urlFill[0], t);
       glow.material.emissiveIntensity = 1.5 * (1 - ss(off[0], off[1] - 0.1, t) * (1 - ss(EV.urlFill[1] - 0.4, EV.urlFill[1], t)));
       const shut = dark >= 1 && t < EV.urlFill[1] - 0.4, open = missing && !shut; // nothing but the emblem on the black page
       scr.draw({ missing: open, field, text, dark, splash: missing ? 0 : clamp(1 - (t - EV.jump[1]) / 0.3) });
-      hole.scale.z = open ? (hopped ? smooth(inv(EV.hop[0], EV.hop[0] + 0.12, t)) : 1) + 0.001 : 0.001;
+      hole.scale.z = open ? 1 : 0.001;
       screenMat.emissiveIntensity = holeMat.emissiveIntensity = lerp(0.3, 0.92, rm);
       caret.visible = field > 0.5 && cursorOn(t); caret.position.x = scr.caret(text) + 0.8;
 
-      // painted panther hops next to the mug, tail keeps swinging
-      cat.visible = hopped;
-      if (hopped) {
-        const u = inv(EV.hop[0], EV.hop[1], t), land = Math.max(0, t - EV.hop[1]), sq = Math.exp(-land * 12) * Math.cos(land * 30) * 0.16 * (u >= 1 ? 1 : 0);
-        cat.position.lerpVectors(catHome, CAT_SPOT, smooth(u)); cat.position.y = lerp(catHome.y, CAT_SPOT.y, ease.in(u)) + Math.sin(u * Math.PI) * 9;
-        const k = lerp(1, CAT_SCALE, u); cat.scale.set(k * (1 + sq * 0.5), k * (1 - sq), 1); cat.rotation.z = -0.3 * Math.sin(u * Math.PI);
-        const p = catGeo.attributes.position, tw = Math.min(t, EV.tip + 0.1); // the tail stops dead when the mug goes: it was not him
-        for (let i = 0; i < p.count; i++) {
-          const x = catBase[i * 3], y = catBase[i * 3 + 1], f = clamp(1 - (x + cw / 2) / (cw * 0.3)), hd = clamp((x - cw * 0.26) / (cw * 0.2));
-          p.setXYZ(i, x, y + f * f * (2.6 * Math.sin(tw * 5.2) + 0.8 * Math.sin(tw * 11)) + hd * 0.9 * Math.sin(t * 1.7) + 0.25 * Math.sin(t * 3) * clamp(0.5 + y / chh), 0);
-        }
-        p.needsUpdate = true;
-      }
-
-      // mug: nudge, nudge, slow final push, over the edge
-      const ms = mugState(t), edge = S.z + S.d / 2, over = Math.max(0, ms.tilt);
-      const slip = Math.max(0, over - 0.75);
-      mug.position.set(ms.x, S.top - slip * 3, t > EV.tip ? edge + slip * 5 : ms.z); mugIn.position.z = t > EV.tip ? ms.z - edge : 0; mug.rotation.x = ms.tilt;
-      coffee.rotation.x = -clamp(over, 0, 0.45);
-      M.glaze.roughness = lerp(0.22, 1, ss(0, 0.12, over)); // a tipping mug would mirror the sun straight into the desk
+      // mug: nudge, nudge, nudge, wobble, over the edge. In the city it is a dark tower, on the desk the scarlet one
+      const ms = mugState(t), over = Math.max(0, ms.lean), slip = Math.max(0, over - 0.75);
+      mug.position.set(ms.x, S.top - slip * 3, ms.over ? ms.edge + slip * 5 : ms.z); mugIn.position.z = ms.over ? ms.z - ms.edge : 0; mug.rotation.set(ms.lean, 0, ms.roll);
+      coffee.rotation.x = -clamp(over, 0, 0.45); coffee.rotation.z = -ms.roll;
+      M.glaze.color.lerpColors(GLAZE[0], GLAZE[1], ss(0.1, 0.8, 1 - c));
+      M.glaze.roughness = lerp(0.3, 1, ss(0.2, 0.34, over)); // a tipping mug would mirror the sun straight into the desk
       const age = t - POUR; tongue.visible = drops.visible = age > 0;
       if (age > 0) {
         coffee.position.y = H - 4.2 - 7 * ss(0, 0.45, age);
@@ -289,20 +216,6 @@ export function createDesk(ctx) {
         }
         drops.instanceMatrix.needsUpdate = true;
       } else coffee.position.y = H - 4.2;
-
-      // real paw out of the glass
-      const out = ss(EV.pawOut[0], EV.pawOut[1], t) * (1 - ss(EV.tip + 0.05, EV.tip + 0.2, t)); arm.visible = out > 0;
-      if (arm.visible) {
-        const root = v0.copy(CAT_SPOT).add(v1.set(19, 1.5, 0.2));
-        const touching = EV.nudges.reduce((m, [a, e]) => Math.max(m, ss(a - 0.14, a, t) * (1 - ss(e + 0.04, e + 0.2, t))), t > EV.nudges[2][0] - 0.14 ? 1 : 0);
-        const local = new THREE.Vector3(-R * 0.72, H - 1.6, -R * 0.62 + mugIn.position.z).applyEuler(mug.rotation).add(mug.position);
-        const wait = new THREE.Vector3(local.x - 4.5, local.y + 6 + Math.sin(t * 4) * 0.7, local.z - 2.5);
-        const tip = wait.lerp(local, touching); tip.lerpVectors(v2.copy(root).add(v1.set(1, 0, 0.5)), tip, out);
-        const mid = new THREE.Vector3().lerpVectors(root, tip, 0.5).add(v1.set(-1.5, 5.2 * out, 3.4 * out));
-        link(upper, root, mid); link(fore, mid, tip, -1.2); elbow.position.copy(mid); elbow.scale.setScalar(clamp(out * 1.4));
-        hand.position.copy(tip); hand.lookAt(v1.set(ms.x + 2, tip.y - 7 - 3 * touching, ms.z + 1)); hand.scale.setScalar(clamp(out * 1.5));
-        bulge.position.copy(root).setZ(SCREEN.z + 1.2); bulge.scale.set(out, out, 1);
-      }
     },
   };
 }

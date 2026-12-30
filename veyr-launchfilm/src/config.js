@@ -92,12 +92,13 @@ export const URL_TEXT = 'veyrjewelry.com';
 // `big` = scale factor in city mode (cheated back to 1 during the pull-back).
 export const PLACES = {
   shelf: { x: 0, z: -52, w: 214, d: 46, top: 14 }, // monitor riser, front edge at z = -29
-  mug: { x: 52, z: -45, r: 13.5, h: 30 }, // espresso mug on the shelf, emblem facing south
-  cuff: { x: -66, z: -46, r: 17, big: 2.2 }, // SLOT A on the shelf, upright C-shape, opening down
+  mug: { x: 37, z: -41.5, r: 15, h: 34 }, // mug on the shelf, close to the front edge, emblem facing south
+  cuff: { x: -66, z: -46, zDesk: -54, r: 17, big: 2.2 }, // SLOT A on the shelf, upright C-shape, opening down
   pylonA: { x: -150, z: -26, h: 74 }, // SLOT B: chain hangs between two paint markers
   pylonB: { x: -96, z: 14, h: 74 },
   mouse: { x: 112, z: 14 },
-  ringRest: { x: -12, y: 14, z: -37 }, // SLOT C comes to rest here in S9
+  ringRoll: { y: 14, z: -35 }, // SLOT C rolls along the shelf on this line in S10
 };
-// The megaswarm forms the official emblem here (centre, width), just in front of the dark page on the monitor
-export const EMBLEM_AIR = { x: 0, y: 107, z: -44, w: 118 };
+// The megaswarm forms the official emblem here (centre, width), just in front of the dark page on the monitor:
+// above the search field, where the graffiti will be
+export const EMBLEM_AIR = { x: 0, y: 125, z: -44, w: 90 };

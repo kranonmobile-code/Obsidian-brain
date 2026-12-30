@@ -27,6 +27,7 @@ Zonder videokaart duurt de eindversie ongeveer anderhalf uur op vier processorke
 | `src/timeline.js` | Wanneer alles gebeurt: shots, toetsen, nies, onthulling |
 | `src/director.js` | Camera per shot: positie, kijkpunt, beeldhoek |
 | `src/acting.js` | Wat de panter doet, per shot |
+| `src/props.js` | Hoe de mok wiebelt en de ring rolt |
 | `src/boards.js` | Waar de letters in de lucht hangen |
 | `src/config.js` | Schaal, toetsenbord, plaats van de juwelen, kleuren |
 | `src/world/` | Stad, toetsen, bureau, monitor, mok en de drie juweelvormen |

@@ -11,7 +11,7 @@ const $ = (id) => document.getElementById(id), el = (tag, props = {}, ...kids) =
 const NL = {
   S1: 'Een reuzenpoot landt op een wolkenkrabber. De toren zakt weg als een toets.', S2: 'Hij wordt zichtbaar, tegen de zon in.', S3: 'Duik de natte straat in, onder zijn buik door. De E.',
   S4: 'Jij bent de prooi. Zijn kont wiebelt.', S5: 'Hij landt op de Y en gaat erop liggen.', S6: 'Ah… ah… nies. Zijn kop bonkt op de R.', S7: 'De laatste toren heeft een embleem. Hij twijfelt, zijn staart niet.',
-  S8: 'De stad blijkt een toetsenbord. Het scherm wordt zwart: het embleem.', S9: 'Het embleem regent de URL in, hij springt in zijn eigen silhouet.', S10: 'De mok. Hij was het niet.',
+  S8: 'De stad blijkt een toetsenbord. Het scherm wordt zwart: het embleem.', S9: 'De URL is compleet. Hij kijkt je aan en duwt toch.', S10: 'Hij was het niet. Zijn ring wel.',
 };
 const film = await createFilm($('film'));
 window.__film = film;

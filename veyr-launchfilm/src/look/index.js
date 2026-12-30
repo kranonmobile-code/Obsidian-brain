@@ -2,7 +2,7 @@
 // slightly different moments, pixel offsets, sun positions and noise seeds, averaged in linear HDR, then graded.
 import * as THREE from 'three';
 import { FPS, FRAMES, PAL, SUN_DIR, DESK_Y, KEY_BY_ID } from '../config.js';
-import { cityness, roomness, shotAt, emblemHeat, keyState } from '../timeline.js';
+import { cityness, roomness, shotAt, emblemHeat, keyState, pageDark, EV } from '../timeline.js';
 import { clamp, lerp, ss } from '../util.js';
 import { LIGHT } from './palette.js';
 import { lk, setAmbient } from './chunks.js';
@@ -56,12 +56,17 @@ export function createLook({ renderer, scene: mainScene }) {
     const g = gradeAt(t), c = g.city, room = g.room;
     shared.uTime.value = t;
     setShocks(U, t);
-    setAmbient(sky.sh.city, sky.sh.room, ss(0, 1, room), lerp(1, 1.15, room));
+    const page = 1 - pageDark(t); // the monitor is the big lamp above the desk
+    setAmbient(sky.sh.city, sky.sh.room, ss(0, 1, room), lerp(1, 1.15 + 0.4 * page, room));
     lk[0] = SUN_DIR.x; lk[1] = SUN_DIR.y; lk[2] = SUN_DIR.z; lk[3] = settings.clay ? 1 : 0;
     const rim = lerp(4.2, 1.6, room); lk[4] = LIGHT.sun.x * rim; lk[5] = LIGHT.sun.y * rim; lk[6] = LIGHT.sun.z * rim;
     lk.set([0.80 * c, 79, 29, 17], 8);
     lk[12] = 1; lk[14 * 4] = room;
-    { const e = KEY_BY_ID.ENTER, q = ss(15.9, 16.0, t) * c * emblemHeat(t) ** 1.6 * 9; lk.set([e.x, keyState('ENTER', t).roof + 1.5, e.z, 60, q, q * 0.2, q * 0.1, 0], 60); }
+    if (c > 0.9) { const e = KEY_BY_ID.ENTER, q = ss(15.9, 16.0, t) * ss(0.9, 1, c) * emblemHeat(t) ** 1.6 * 9; lk.set([e.x, keyState('ENTER', t).roof + 1.5, e.z, 60, q, q * 0.2, q * 0.1, 0], 60); }
+    else { // on the desk the same lamp is the page: bright when it is on, red from the emblem when it is dark
+      const on = ss(0.9, 0.35, c), w = 3.4 * page * on, r = 2.6 * (1 - page) * on * ss(EV.emblemForm[0], EV.emblemForm[1], t) * (1 - 0.75 * ss(EV.emblemHold, EV.urlFill[1], t));
+      lk.set([0, 80, -48, 130 ** 2, w + r, w * 0.90 + r * 0.05, w * 0.74 + r * 0.05, 0], 60);
+    }
     mainScene.environment = room < 0.5 ? sky.env.city : sky.env.room;
     // haze: thick and low in the city, almost clear in the room
     const k = settings.haze * g.haze;
@@ -71,7 +76,7 @@ export function createLook({ renderer, scene: mainScene }) {
     haze.own.uMarch.value = lerp(330, 900, 1 - c);
     haze.own.uAO.value.set(lerp(3.2, 9, 1 - c), settings.ao, 0, 0);
     water.uniforms.uT.value = t; water.uniforms.uCity.value = c; water.uniforms.uClay.value = settings.clay ? 1 : 0;
-    const am = water.uniforms.uAmbW.value; am.set(lk[16] + lk[20], lk[17] + lk[21], lk[18] + lk[22]).multiplyScalar(0.3183);
+    const am = water.uniforms.uAmbW.value; am.set(lk[16] + lk[20] + 0.35 * lk[64] * (1 - c), lk[17] + lk[21] + 0.35 * lk[65] * (1 - c), lk[18] + lk[22] + 0.35 * lk[66] * (1 - c)).multiplyScalar(0.3183);
     haze.comp.uClay.value = settings.clay ? 1 : 0;
     const p = post.uniforms;
     p.uExposure.value = g.exposure; p.uVig.value = g.vignette; p.uBloom.value = settings.bloom * lerp(0.075, 0.05, room);

@@ -13,7 +13,7 @@ export const lk = new Float32Array(LK * 4);
    4..12 ambient spherical harmonics
    13 shadow map footprint: left, width, bottom, height in the plane of the light
    14 x strength of the window pattern (room)
-   15 lamp: the glowing emblem on ENTER, position and squared reach   16 its colour */
+   15 lamp: the glowing emblem on ENTER, on the desk the page of the monitor: position and squared reach   16 its colour */
 
 const C = THREE.ShaderChunk;
 const sub = (chunk, from, to) => {
@@ -76,7 +76,7 @@ PhysicalMaterial material;`);
   float lkSky = 1. - uLk[2].x * lkB.x * lkB.y * ( 1. - smoothstep( -2., uLk[2].w, lkP.y ) );
   // rough dark things stay dark in front light
   reflectedLight.directSpecular *= mix( 1., .3, smoothstep( .3, .7, material.roughness ) * ( 1. - metalnessFactor ) );
-  // the emblem on ENTER lights whatever hangs over it
+  // the emblem on ENTER lights whatever hangs over it, the page lights the desk
   if ( uLk[16].r > .001 ) {
     vec3 lkL = uLk[15].xyz - lkP; float lkD = dot( lkL, lkL );
     IncidentLight lamp; lamp.visible = true; lamp.direction = normalize( ( viewMatrix * vec4( lkL, 0. ) ).xyz ); lamp.color = uLk[16].rgb / ( 1. + lkD / uLk[15].w );

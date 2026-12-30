@@ -211,7 +211,7 @@ export function createLetters(U) {
         typed = i + 1;
         const m = main[ch][dens], start = SHOTS.find((q) => q.id === s).start, old = t0 < start - 0.8;
         const whirl = { V: [KEY_BY_ID.V.x, KEY_BY_ID.V.z, 8.5, 34], E: [KEY_BY_ID.E.x + 1, KEY_BY_ID.E.z - 1, 7.5, 30], Y: [-14, -10, 14, 30], R: [-24, -10, 11, 22] }[ch];
-        place(m, b, i, { t0: old ? -100 : t0, dur: { V: 1.25, E: 1.08, Y: 1.08, R: 0.72 }[ch], key, whirl });
+        place(m, b, i, { t0: old ? -100 : t0, dur: { V: 1.25, E: 1.08, Y: 1.08, R: 0.46 }[ch], key, whirl });
         const u = m.userData.u;
         if (ah > 0) pull(u, ah, i, headAt);
         if (s === 'S6' && tb > 0 && i < 3) u.uAir.value.y = b.h * 0.9 * Math.exp(-tb * 5.5) * Math.min(1, tb / 0.05);

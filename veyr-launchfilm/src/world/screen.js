@@ -82,7 +82,6 @@ function plaster() {
 }
 
 export const HOLE_PATCH = { u0: 40, u1: 480, v0: 52, v1: 232 }; // art pixels covered by the relief patch
-export const CAT_PATCH = { u0: 60, u1: 462, v0: 66, v1: 222 }; // art pixels of the painted panther itself
 export const TEXT = { size: 176, x: 232, base: 172 }; // lettering in the search field, canvas pixels
 
 export function createScreen(ctx) {

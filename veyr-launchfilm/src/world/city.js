@@ -583,8 +583,13 @@ const joke = (t) => {
 };
 
 // ---------------------------------------------------------------- shader
+// On the desk the same skin wears other colours: ivory caps, taupe modifiers, a scarlet ENTER, dark legends
+const lin = (hex) => { const c = new THREE.Color(hex); return `vec3(${c.r.toFixed(4)}, ${c.g.toFixed(4)}, ${c.b.toFixed(4)})`; };
+const MODS = ['tick', 'back', 'tab', 'caps', 'lshift', 'rshift', 'lctrl', 'lwin', 'lalt', 'ralt', 'rwin', 'menu', 'rctrl'];
 const GLSL = /* glsl */`
 #define SCARLET vec3(.533, .006, .0137)
+const float MOD[64] = float[64](${[...Array(64)].map((_, i) => (KEYS[i] && MODS.includes(KEYS[i].id) ? '1.' : '0.')).join(',')});
+vec3 capColor(int k) { return k == ${IDX.ENTER} ? ${lin('#B3121D')} : mix(${lin('#E9DFCD')}, ${lin('#A3937F')}, MOD[k]); }
 float h12(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }`;
 const VPARS = /* glsl */`
 attribute vec3 aMorph, aWin; attribute vec4 aTag; attribute vec4 aCar;
@@ -614,7 +619,8 @@ const FPARS = GLSL + /* glsl */`
 flat varying vec4 vTag, vKB; varying vec3 vWin, vW; uniform float uC, uT; uniform vec4 uHit;`;
 const FCOLOR = /* glsl */`
 int kind = int(vTag.y + .5); vec3 cEmit = vec3(0.); float cRough = .86, cMetal = 0., cTilt = 0.; vec2 cSeed = vec2(0.);
-if (kind == ${BODY}) { diffuseColor.rgb *= mix(1., vTag.z / 128., uC); if (vTag.w > 0.) cRough = vTag.w / 255.; }
+int key = int(vTag.x + .5); float desk = key < 64 ? 1. - smoothstep(.35, .92, uC) : 0., night = smoothstep(.5, .96, uC); // the lights go out before the towers are gone
+if (kind == ${BODY}) { diffuseColor.rgb *= mix(1., vTag.z / 128., uC); if (vTag.w > 0.) cRough = vTag.w / 255.; diffuseColor.rgb = mix(diffuseColor.rgb, capColor(key & 63), desk); cRough = mix(cRough, .55, desk); }
 else if (kind == ${GLASS}) {
   float cols = vTag.z, u = vWin.x / vWin.y + cols * .5, v = vWin.z, edge = floor((v + 8.) / 64.); v -= edge * 64.;
   vec2 cell = floor(vec2(u, v)), f = vec2(u, v) - cell; cSeed = cell + vec2(vTag.x * 7.3 + edge * 31., vTag.x * 3.1);
@@ -623,16 +629,16 @@ else if (kind == ${GLASS}) {
   if (d > .7) level *= mix(1., .16, step(mix(.25, .8, b), f.y)); // a blind, half drawn
   vec3 warm = mix(vec3(1., .40, .10), vec3(1., .70, .36), b);
   if (v < 0.) { on = 1.; level = 1.5 * mix(1.1, .35, smoothstep(-2.4, 0., v)); warm = vec3(1., .56, .22); } // lobby
-  cEmit = warm * level * on * uC;
+  cEmit = warm * level * on * night;
   cEmit = mix(cEmit, SCARLET * mix(2.5, 9., c), clamp(vKB.x, 0., 1.) * uC);
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.010, .009, .010), smoothstep(0., .5, uC)); cRough = mix(.86, .2, uC); cTilt = uC;
+  diffuseColor.rgb = mix(mix(diffuseColor.rgb, capColor(key & 63), desk), vec3(.010, .009, .010), smoothstep(.35, .8, uC)); cRough = mix(.55, .2, night); cTilt = night;
 }
-else if (kind == ${LEGEND}) { cEmit = diffuseColor.rgb * mix(.10, .05, uC) * (1. - smoothstep(.04, .12, vKB.y)) + SCARLET * vKB.y * 5.; diffuseColor.rgb = mix(diffuseColor.rgb * .8, SCARLET * .6, smoothstep(.04, .12, vKB.y)); cRough = .6; }
-else if (kind == ${LAMP}) { diffuseColor.rgb = vec3(.02); cEmit = (vTag.z < .5 ? vec3(1., .50, .17) : vec3(1., .74, .44)) * vTag.w / 24. * uC; }
-else if (kind == ${BEACON}) { diffuseColor.rgb = vec3(.05, .003, .004); cEmit = SCARLET * (.6 + 11. * pow(.5 + .5 * sin(uT * 3.4 + vTag.z * .0246), 6.)) * uC; }
+else if (kind == ${LEGEND}) { cEmit = diffuseColor.rgb * .05 * uC * (1. - smoothstep(.04, .12, vKB.y)) + SCARLET * vKB.y * mix(1.6, 5., uC); diffuseColor.rgb = mix(mix(diffuseColor.rgb * .8, vec3(.012, .010, .010), desk), SCARLET * mix(1., .6, uC), smoothstep(.04, .12, vKB.y)); cRough = .6; }
+else if (kind == ${LAMP}) { diffuseColor.rgb = vec3(.02); cEmit = (vTag.z < .5 ? vec3(1., .50, .17) : vec3(1., .74, .44)) * vTag.w / 24. * night; }
+else if (kind == ${BEACON}) { diffuseColor.rgb = vec3(.05, .003, .004); cEmit = SCARLET * (.6 + 11. * pow(.5 + .5 * sin(uT * 3.4 + vTag.z * .0246), 6.)) * night; }
 else if (kind == ${PAINT}) { cRough = .14; }
-else if (kind == ${SEAM}) { diffuseColor.rgb = vec3(.004); cEmit = SCARLET * (vKB.x * 14. + vKB.y * .7) * uC; }
-else if (kind == ${WIRE}) { cRough = .7; if (vTag.w > 0.) cEmit = vec3(1., .52, .17) * 2.4 * uC; }
+else if (kind == ${SEAM}) { diffuseColor.rgb = mix(vec3(.004), capColor(key & 63), desk); cEmit = SCARLET * (vKB.x * 14. + vKB.y * .7) * night; }
+else if (kind == ${WIRE}) { cRough = .7; if (vTag.w > 0.) cEmit = vec3(1., .52, .17) * 2.4 * night; }
 else if (kind == ${VOID}) { diffuseColor.rgb = vec3(.002); cRough = 1.; }
 else if (kind == ${HEAD}) { diffuseColor.rgb = vec3(.1); cEmit = vec3(1., .80, .55) * 5. * vKB.x; }
 else if (kind == ${TAIL}) { diffuseColor.rgb = vec3(.05, .004, .004); cEmit = SCARLET * (.8 + 9. * vKB.y) * vKB.x + vec3(1., .9, .75) * vKB.z * 1.6; }`;

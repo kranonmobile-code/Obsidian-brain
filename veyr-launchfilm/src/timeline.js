@@ -11,8 +11,8 @@ export const SHOTS = [
   { id: 'S6', name: 'SNEEZE', start: 14.0, end: 16.0 },
   { id: 'S7', name: 'ENTER', start: 16.0, end: 20.7 },
   { id: 'S8', name: 'REVEAL', start: 20.7, end: 24.5 },
-  { id: 'S9', name: 'HOME', start: 24.5, end: 27.0 },
-  { id: 'S10', name: 'MUG', start: 27.0, end: 30.0 },
+  { id: 'S9', name: 'MUG', start: 24.5, end: 27.6 },
+  { id: 'S10', name: 'HOME', start: 27.6, end: 30.0 },
 ];
 export const shotAt = (t) => SHOTS.find((s) => t < s.end) || SHOTS[SHOTS.length - 1];
 export const shotIndex = (t) => SHOTS.indexOf(shotAt(t));
@@ -49,17 +49,16 @@ export const EV = {
   swarmErupt: 20.55, // megaswarm leaves the windows
   pullBack: [20.9, 23.9],
   morph: [21.7, 22.9], // cityness 1 -> 0
-  pageOff: [22.55, 22.9], // the page goes dark, like a site that is loading
+  pageOff: [22.7, 23.02], // the page goes dark, like a site that is loading
   emblemForm: [22.6, 23.2], // megaswarm condenses into the VEYR emblem on the dark page
   emblemHold: 23.7, // ... then rains down, left to right, into the search field
   urlFill: [24.15, 25.0], // "jewelry.com" completes
   pageOn: [25.0, 25.2], // loaded: the lights come on
-  jump: [25.15, 25.72], // panther leaves the shelf, hits the wall at jump[1]
-  ringSpin: [25.72, 27.1],
-  hop: [27.0, 27.34], // painted panther leaves the V again and lands next to the mug (still flat)
-  pawOut: [27.42, 27.7], // one real paw comes out of the screen
-  nudges: [[27.8, 28.04], [28.3, 28.56], [28.84, 29.26]],
-  tip: 29.26, // over the edge; the paw was never there
+  glare: [25.42, 27.24], // eyes into the lens, the whole time he pushes
+  nudges: [[25.75, 26.0], [26.3, 26.55], [26.9, 27.2]], // three times a little further
+  jump: [27.7, 28.24], // leaves the scene of the crime: straight up, into his own outline
+  ringTap: 29.18, // the ring he lost on the way rolls against the mug
+  tip: 29.2, // and over it goes
 };
 // 1 = the page on the monitor is dark
 export const pageDark = (t) => ss(...EV.pageOff, t) * (1 - ss(...EV.pageOn, t));
@@ -89,7 +88,7 @@ export function press(id, t) {
 export const purr = (t) => ss(10.4, 11.0, t) * (1 - ss(13.7, 14.0, t)) * Math.sin(t * 2 * Math.PI * 13);
 
 // ENTER's ring wave pushes every other key down once, outwards from ENTER
-export const SHOCK_SPEED = 95; // units per second
+export const SHOCK_SPEED = 150; // units per second
 function shockPress(id, t) {
   const k = KEY_BY_ID[id], e = KEY_BY_ID.ENTER;
   if (!k || id === 'ENTER') return 0;
