@@ -7,7 +7,7 @@ project_id: serhat-second-brain
 knowledge_id: veyr-concepts
 type: conceptenbank
 status: current
-updated: 2026-08-22
+updated: 2026-12-30
 fact_carrier: false
 lookup: true
 owner: Serhat
@@ -67,6 +67,20 @@ Elke snede landt op exact dezelfde crop (kin-tot-borst, gezichtloos — de merkc
 - **Formaat:** standaard **14 s** (vijf beats van gemiddeld 2,8 s) — blijft onder de gemeten Unlimited-grens van 15 s. Exacte eligibility altijd in de Higgsfield-web-UI controleren; keyframes eerst met GPT Image 2 in de bestaande on-body-stijl.
 - 🔑 **Strategische ontgrendeling:** dit is een brand film waarvoor geen keuze tussen de twee oude fictieve herokettingen nodig is. Maak de held één **geïdentificeerd product dat we echt verkopen**, met actuele SKU en referentiebeelden, en herschrijf alle productshots daarnaar. Zo blijft elke kijker het getoonde product werkelijk kunnen kopen.
 - **Productlock-moment:** alle vijf de crops, want de ketting is doorlopend in beeld. Dit is het meest veeleisende concept qua consistentie — één SKU, één lengte, één kant.
+
+---
+
+## 6. "ENTER" — de stad is een toetsenbord · `voorstel`
+
+**Mechanisme:** *een reuzenpanter laat torens als toetsen zakken; de camera gaat achteruit en de stad blijkt een toetsenbord.*
+
+Hij tikt V, E, Y en R. Voor ENTER bedenkt hij zich, draait zich om en laat zijn staart erop vallen. Een zwerm vlinders maakt de zoekbalk af: `veyrjewelry.com`. Dan duwt hij een mok naar de rand terwijl hij de kijker aankijkt, en vlucht hij de graffiti van Serhat in. Zijn ring blijft buiten, rolt over de plank en geeft de mok het laatste tikje.
+
+- **Waarom het werkt:** iedereen kent de kat op het toetsenbord, en je kunt de film in één zin navertellen. De merknaam is het raadsel en de URL het antwoord, dus de onthulling is de ontknoping en geen eindkaart. ENTER is tegelijk de drempel uit [[veyr-merkkern]]: nieuwsgierigheid, spanning, keuze, rust.
+- **Formaat:** 30 s, 9:16, zonder gesproken woord. De mok die valt sluit in beeld en geluid aan op de natte straten van het begin, dus de film loopt door.
+- **Techniek:** volledig in code met three.js en Python, zonder videogeneratie en zonder credits (opdracht van Serhat, 29-12-2026). Code in `veyr-launchfilm/`, video's, script en losse scene in `assets/launchfilm-enter-2026-12-29/`.
+- **Productlock-moment:** nog niet ingevuld. Drie plaatshouders zonder logo tonen waar en wanneer het juweel in beeld is: cuff als stadsboog, ketting als hangbrug, ring als halsband. De gemeten tijden staan in `SCRIPT.md`; de echte productfoto's volgen van Serhat.
+- **Risico:** de film stuurt mensen naar de site, en die had bij de laatste meting acht zichtbare fouten ([[veyr-launch-audit-2026-08-24]]). Eerst opnieuw meten, dan posten. Niets is gepubliceerd.
 
 ---
 

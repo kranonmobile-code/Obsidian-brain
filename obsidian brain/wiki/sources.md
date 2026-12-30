@@ -4,7 +4,7 @@ project_id: serhat-second-brain
 knowledge_id: core-sources
 type: source-register
 status: current
-updated: 2026-08-24
+updated: 2026-12-30
 fact_carrier: false
 lookup: true
 owner: Serhat
@@ -27,6 +27,7 @@ owner: Serhat
 | `sources/veyr-feeling-first-brief-2026-08-22.jpg` · source-ID `veyr-feeling-first-brief-2026-08-22` | Door Serhat gedeelde productiekaart: audience, story, length, format en vooral feeling; gevoel bestuurt editritme, geluid, kleur/stijl, energie en momenten om op te blijven. Ruw beeld blijft immutable | [[merkbinding]] · [[veyr-merkkern]] · [[creatieve-regie]] |
 | `assets/veyr-intro-zaevr-2026-08-22/` · source-ID `veyr-intro-zaevr-keyframes-2026-08-22` | Productiepakket voor de door Serhat op 22-08 gekozen 15s-site-intro: Foto 3–7 als eigenaarreferenties, 8 nieuwe afgeleide keyframes, chronologische 1080×1920-set, zwart aansluitframe, contactsheet en Seedance 2.5-regie. Afbeeldingen blijven versieerbaar als productie-output; de originele aangeleverde chatbestanden zijn niet overschreven | [[veyr-visuals]] · [[decisions]] · [[hot]] |
 | `assets/visuals/aurelis-carousel/references/` · source-ID `veyr-aurelis-ball-court-references-2026-08-24` | Tien ongewijzigde door Serhat aangeleverde beelden voor de AURELIS “Ball Court”-selector: één drape-inspiratie, zeven product-/kleurvarianten, één logo-intentiereferentie en één theater-/spotlightreferentie. De stabiel hernoemde JPG's zijn de immutable receipts; keyframes, prompt en contact sheet ernaast zijn afgeleide productie-output | [[veyr-visuals]] · [[decisions]] · `assets/visuals/aurelis-carousel/README.md` |
+| `veyr-launchfilm/assets/graffiti-veyr-jewelry.jpg` (buiten de vault, zelfde repository) · source-ID `veyr-graffiti-panter-2026-12-29` | Door Serhat aangeleverd graffitibeeld met de opdracht voor de launchfilm: `VEYR jewelry` in graffitiletters met een zwarte panter met crèmekleurige lijnen. Ruw beeld blijft immutable; de film maakt de panter alleen los met een masker | [[veyr-concepten]] · `assets/launchfilm-enter-2026-12-29/SCRIPT.md` |
 
 ## Op schijf (buiten de vault)
 
