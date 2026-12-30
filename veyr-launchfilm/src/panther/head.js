@@ -29,9 +29,9 @@ const RAW_HEAD = {
       B1 M1 R1 / N3 M1 B1 / N3 N4 M1 / R1 M1 R6 / R6 M1 M3 / R6 C1 R5 / R6 M3 C1 / R5 C2 R4 / R5 C1 C2 / R4 C2 W2 / W2 C2 S1 / S1 C2 C3 / S1 C3 S2 / S2 C3 O2
       C1 C4 C2 / C1 M3 C4 / M3 M4 C4 / M4 C6 C4 / M4 L3 C6 / C2 C4 C5 C3 / C4 C7 C5 / C4 C6 C7 / C3 C5 O3 O2 / C5 C7 O3 / O3 C7 O4
       M1 M4 M3 / M1 M2 M4 / M1 N4 M2 / N4 N5 M2 / N5 L1 M2 / N5 N2 L0 L1 / M2 L1 L2 / M2 L2 M4 / M4 L2 L3
-      C7 U1 O4 / U1 U0 O5 O4 / C6 U1 C7`,
+      C7 U1 O4 / U1 U0 O5 O4 / C6 U1 C7 / L3 P2 C6 / C6 P2 P3 U1`,
     nose: 'N0 N1 N3 / N1 N4 N3 / N1 N5 N4 / N1 N2 N5',
-    mouth: 'L0 P0 P1 L1 / L1 P1 L2 / L2 P1 P2 L3 / L3 P2 C6 / C6 P2 P3 U1 / P0 P4 P3 P2 P1 / P4 U0 U1 P3',
+    mouth: 'L0 P0 P1 L1 / L1 P1 L2 / L2 P1 P2 L3 / P0 P4 P3 P2 P1 / P4 U0 U1 P3',
     back: 'O0 O1 O2 O3 O4 O5',
     socket: 'R1 R2 R3 R4 R5 R6',
   },

@@ -29,6 +29,7 @@ export const PRESS = {
 };
 
 export const EV = {
+  toe: [1.2, 1.55], // one butterfly sits on his toe (the one that will find his nose later on)
   headTilt: [3.47, 4.66], // from the first blink he answers with his head to the last
   wiggle: [7.55, 8.5],
   leap: [8.8, 9.3],

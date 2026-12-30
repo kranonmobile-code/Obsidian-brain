@@ -276,6 +276,13 @@ d = DUR - tip - 0.3; put(filt(noise(d), 300, 2600) * np.linspace(0.1, 1, int(d *
 for k in range(7): put(np.sin(TAU * np.cumsum(R.uniform(380, 760) * (1 + 5 * tt(0.05))) / SR) * np.hanning(int(0.05 * SR)), tip + 0.32 + k * 0.055, 0.13, 0.42, r=0.4)
 put(sweep(DUR - tip - 0.1 + 0.3, lambda u: fall(u * 0.4), lambda u: np.clip(u * 1.6, 0, 1) ** 1.5 * 0.55), tip + 0.1, 0.42, 0.3) # falls into the next loop
 
+# ------------------------------------------------------------------ 11. S1 again: the butterfly on his toe lands with the same ping as on his nose in S5
+keep = R.bit_generator.state # everything after this keeps its own noise
+s0, s1 = EV['toe']; d = s0 - 0.55; put(wing(d, 13, 3600) * env(d, [(0, .2), (d * .5, 1), (d, .6)]), 0.55, 0.16, np.linspace(-0.5, -0.15, int(d * SR)), c=0.2)
+put(modes(0.5, [2637, 5274, 7400], [.12, .06, .03], [1, .4, .2]), s0, 0.06, -0.12, c=0.5)
+d = 2.2 - s1; put(wing(d, 14, 3400) * env(d, [(0, .3), (d * .8, 1), (d, .9)]), s1, 0.26, np.linspace(-0.1, 0.25, int(d * SR)), c=0.15) # off, past the lens, into the cut
+R.bit_generator.state = keep
+
 # ------------------------------------------------------------------ spaces and master
 def conv(x, ir):
     n = len(x) + len(ir); m = 1 << (n - 1).bit_length(); return np.fft.irfft(np.fft.rfft(x, m) * np.fft.rfft(ir, m), m)[: len(x)]

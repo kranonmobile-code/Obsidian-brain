@@ -22,6 +22,7 @@ uniform vec4 uWhirl;  // column axis x, z, radius, rise
 uniform vec3 uO, uR, uU, uN; // letter frame: origin, right and up scaled to glyph units, normal
 uniform vec4 uTime;   // t0 strike, duration, size factor, start size (world units)
 uniform vec4 uSeed;   // letter random numbers
+uniform vec2 uHook;   // shot 1. x: they burst out together instead of in pen order, y: pace of the whirl
 uniform vec4 uAir;    // x: loosening, y: shake, z: blow time (<0 = calm), w: release time (<0 = calm)
 uniform vec3 uPull, uTarget, uAxis;
 
@@ -39,16 +40,16 @@ vec3 window(){
 // u = 0 at the window, 1 in the seat
 vec3 flight(float t, out float u){
   float late = ss(.84, 1., aRnd.x), arr = uTime.x + uTime.y * (.56 + .36 * aSlot.w + .08 * aRnd.x + .22 * late), T = uTime.y * (.5 + .14 * aRnd.y);
-  float tau = t - arr + T; u = clamp(tau / T, 0., 1.);
+  float tau = t - mix(arr - T, uTime.x + .02 + .6 * aSlot.w * aSlot.w + .12 * aRnd.x, uHook.x), tw = tau * uHook.y; u = clamp(tau / T, 0., 1.);
   vec3 E = seat(t, 0.);
   if (u >= 1.) return E;
   vec3 S = window();
   if (u <= 0.) return S;
   vec2 d = S.xz - uWhirl.xy;
   float strand = aRnd.w < .5 ? 0. : 1.;
-  float a = atan(d.y, d.x) + tau * (9.5 + aRnd.y) - tau * tau * 1.5;
-  float lift = 1. - exp(-tau * 4.2);
-  float rad = mix(length(d), uWhirl.z * (.82 + .3 * aRnd.x * aRnd.x), ss(.03, .22, tau));
+  float a = atan(d.y, d.x) + tw * (9.5 + aRnd.y) - tw * tw * 1.5;
+  float lift = 1. - exp(-tw * 4.2);
+  float rad = mix(length(d), uWhirl.z * (.82 + .3 * aRnd.x * aRnd.x), ss(.03, .22, tw));
   vec3 W = vec3(uWhirl.x + cos(a) * rad, S.y + uWhirl.w * lift * (.88 + .24 * aRnd.z), uWhirl.y + sin(a) * rad);
   float k = ss5(.2, 1., u);
   vec3 L = E - W, side = safeN(cross(L, vec3(0., 1., 0.)), vec3(1., 0., 0.));
@@ -147,7 +148,7 @@ export function createLetters(U) {
     g.instanceCount = n;
     const extra = {
       uTow: { value: new THREE.Vector4() }, uWhirl: { value: new THREE.Vector4() }, uTime: { value: new THREE.Vector4() },
-      uSeed: { value: new THREE.Vector4() }, uAir: { value: new THREE.Vector4() },
+      uSeed: { value: new THREE.Vector4() }, uHook: { value: new THREE.Vector2(0, 1) }, uAir: { value: new THREE.Vector4() },
       uO: { value: new THREE.Vector3() }, uR: { value: new THREE.Vector3() }, uU: { value: new THREE.Vector3() }, uN: { value: new THREE.Vector3() },
       uPull: { value: new THREE.Vector3() }, uTarget: { value: new THREE.Vector3() }, uAxis: { value: new THREE.Vector3(0, 1, 0) },
     };
@@ -182,14 +183,14 @@ export function createLetters(U) {
   const lens = cameraFrame(EV.sneeze + 0.22); // where the camera is when the text flies past
   const nose = new THREE.Vector3(-26, 21, -10);
 
-  function place(m, b, i, { t0, dur, key, whirl }) {
+  function place(m, b, i, { t0, dur, key, whirl, hook = false }) {
     const u = m.userData.u, cap = b.h * CAP, w = m.userData.width * SQUEEZE * CAP; // ink width / h
     cellPos(b, i, u.uO.value).addScaledVector(b.right, (b.advance / b.h - w) * 0.5 * b.h + KERN[m.userData.ch] * b.h);
     u.uR.value.copy(b.right).multiplyScalar(cap * SQUEEZE); u.uU.value.copy(b.up).multiplyScalar(cap); u.uN.value.copy(b.normal).normalize();
     const k = KEY_BY_ID[key];
     u.uTow.value.set(k.x, k.z, (KEY.city.base * 0.47), 1.05);
     u.uWhirl.value.set(...whirl);
-    u.uTime.value.set(t0, dur, 1, 0.95);
+    u.uTime.value.set(t0, dur, 1, hook ? 1.2 : 0.95); u.uHook.value.set(hook ? 1 : 0, hook ? 0.62 : 1);
     u.uSeed.value.set(1, 1, 0, 0); u.uAir.value.set(0, 0, -1, -1); u.uPull.value.set(0, 0, 0);
     m.visible = true;
   }
@@ -210,8 +211,8 @@ export function createLetters(U) {
         if (t < t0) return;
         typed = i + 1;
         const m = main[ch][dens], start = SHOTS.find((q) => q.id === s).start, old = t0 < start - 0.8;
-        const whirl = { V: [KEY_BY_ID.V.x, KEY_BY_ID.V.z, 8.5, 34], E: [KEY_BY_ID.E.x + 1, KEY_BY_ID.E.z - 1, 7.5, 30], Y: [-14, -10, 14, 30], R: [-24, -10, 11, 22] }[ch];
-        place(m, b, i, { t0: old ? -100 : t0, dur: { V: 1.25, E: 1.08, Y: 1.08, R: 0.46 }[ch], key, whirl });
+        const hook = s === 'S1', whirl = { V: [KEY_BY_ID.V.x, KEY_BY_ID.V.z, 8.5, 26], E: [KEY_BY_ID.E.x + 1, KEY_BY_ID.E.z - 1, 7.5, 30], Y: [-14, -10, 14, 30], R: [-24, -10, 11, 22] }[ch];
+        place(m, b, i, { t0: old ? -100 : t0, dur: { V: 1.7, E: 1.08, Y: 1.08, R: 0.46 }[ch], key, whirl, hook });
         const u = m.userData.u;
         if (ah > 0) pull(u, ah, i, headAt);
         if (s === 'S6' && tb > 0 && i < 3) u.uAir.value.y = b.h * 0.9 * Math.exp(-tb * 5.5) * Math.min(1, tb / 0.05);

@@ -6,7 +6,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { SCREEN, SEARCH, PLACES, PAL, DESK_Y } from '../config.js';
 import { cityness, roomness, searchText, cursorOn, pageDark, EV } from '../timeline.js';
 import { mugState, ringState, RING } from '../props.js';
-import { clamp, lerp, ss, hash1, noise1, TAU } from '../util.js';
+import { clamp, lerp, ss, smooth, hash1, noise1, TAU } from '../util.js';
 import { createScreen, HOLE_PATCH, artToPanel } from './screen.js';
 
 const PCY = SCREEN.y0 + SCREEN.h / 2; // world y of the panel centre
@@ -99,6 +99,16 @@ export function createDesk(ctx) {
     const d = add(new THREE.PlaneGeometry(42, 42).rotateX(-Math.PI / 2), L.mat({ map: tx, transparent: true, roughness: 0.3, polygonOffset: true, polygonOffsetFactor: -2 }), [PLACES.mug.x + 4, S.top + 0.05, -50 + 0.5]); d.castShadow = false;
     for (let i = 0; i < 6; i++) { const l = 3 + hash1(i * 7 + 2) * 9; const q = add(new THREE.BoxGeometry(0.7 + hash1(i), l, 0.3), L.mat({ color: '#120805', roughness: 0.25 }), [PLACES.mug.x - 2 + i * 3.7 + hash1(i + 3) * 2, S.top - l / 2 - 0.2, S.z + S.d / 2 + 0.1]); q.castShadow = false; }
   }
+
+  // contact shadows, or everything on the shelf seems to float in front of it. Each one is the whole shelf top with a soft
+  // spot on it, so nothing can stick out over the edge.
+  const soft = document.createElement('canvas'); soft.width = soft.height = 128;
+  { const g = soft.getContext('2d'), q = g.createRadialGradient(64, 64, 0, 64, 64, 62); for (let i = 0; i <= 12; i++) q.addColorStop(i / 12, `rgba(0,0,0,${(1 - smooth(clamp((i / 12 - 0.42) / 0.58))).toFixed(3)})`); g.fillStyle = q; g.fillRect(0, 0, 128, 128); }
+  const spots = [0, 1, 2].map((i) => {
+    const map = new THREE.CanvasTexture(soft), m = add(new THREE.PlaneGeometry(S.w, S.d).rotateX(-Math.PI / 2), L.mat({ color: '#000000', map, transparent: true, roughness: 1, polygonOffset: true, polygonOffsetFactor: -3 - i }), [S.x, S.top + 0.08 + i * 0.03, S.z]);
+    m.castShadow = false; m.renderOrder = 1 + i;
+    return (x, z, w, d, k) => { m.visible = k > 0.01; m.material.opacity = k; map.repeat.set(S.w / w, S.d / d); map.offset.set((S.x - S.w / 2 - x) / w + 0.5, (z - S.z - S.d / 2) / d + 0.5); };
+  });
 
   // ------------------------------------------------------------ mug with the official emblem (texture, never redrawn)
   const GLAZE = [new THREE.Color('#101012'), new THREE.Color('#A3101B')], mug = new THREE.Group(), mugIn = new THREE.Group(); group.add(mug); mug.add(mugIn);
@@ -196,6 +206,10 @@ export function createDesk(ctx) {
       const ms = mugState(t), over = Math.max(0, ms.lean), slip = Math.max(0, over - 0.75);
       mug.position.set(ms.x, S.top - slip * 3, ms.over ? ms.edge + slip * 5 : ms.z); mugIn.position.z = ms.over ? ms.z - ms.edge : 0; mug.rotation.set(ms.lean, 0, ms.roll);
       coffee.rotation.x = -clamp(over, 0, 0.45); coffee.rotation.z = -ms.roll;
+      const desk = ss(0.6, 0, c);
+      spots[0](ms.x + 3, ms.z, R * 3.5, R * 2.7, 0.9 * desk * (1 - ss(0.12, 0.5, over)));
+      spots[1](-24, -41, 104, 38, 0.85 * desk * ss(23.75, 24.25, t) * (1 - ss(EV.jump[0], EV.jump[0] + 0.12, t)));
+      spots[2](rs ? rs.x : 0, rs ? rs.z : 0, 20, 11, rs ? 0.85 * Math.exp(-(rs.y - S.top - RING.r) * 0.25) : 0);
       emMat.opacity = ss(21.2, 21.7, t); em.visible = emMat.opacity > 0; // in the city there is one emblem: the one on ENTER
       M.glaze.color.lerpColors(GLAZE[0], GLAZE[1], ss(0.1, 0.8, 1 - c));
       M.glaze.roughness = lerp(0.3, 1, ss(0.2, 0.34, over)); // a tipping mug would mirror the sun straight into the desk
