@@ -24,7 +24,7 @@ const play = (on) => { playing = on; $('play').textContent = on ? '❚❚' : '�
 
 // timeline: shots on top, jewel slots under it
 for (const s of SHOTS) {
-  const part = el('div', { textContent: s.name }); part.style.flex = String(s.end - s.start); part.dataset.id = s.id; $('segs').append(part);
+  const part = el('div', { textContent: s.name }); part.style.flex = String(s.end - s.start); part.dataset.id = s.id; part.dataset.n = s.id.slice(1); $('segs').append(part);
   const b = el('button', { type: 'button', onclick: () => go(s.start) }, el('span', { textContent: s.start.toFixed(1).replace('.', ',') }), el('span', { textContent: s.name })); b.dataset.id = s.id; $('shots').append(b);
 }
 for (const s of slots.slots) {

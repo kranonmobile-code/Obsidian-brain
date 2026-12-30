@@ -24,10 +24,11 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--silver); ou
 footer { grid-column: 1; display: grid; grid-template-columns: 48px 74px 1fr; align-items: center; gap: 12px 70px; column-gap: 12px; padding: 12px 18px 16px; background: var(--panel); border-top: 1px solid var(--line); }
 #play { width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--ivory); color: var(--black); font-size: 16px; cursor: pointer; }
 #time { font-variant-numeric: tabular-nums; }
-#line { position: relative; margin-left: 50px; } #segs { display: flex; height: 22px; gap: 1px; } #segs div { background: #212326; color: var(--dim); font-size: 10px; line-height: 22px; padding-left: 5px; min-width: 0; overflow: hidden; white-space: nowrap; } #segs div.on { background: #34373b; color: var(--ivory); }
+#line { position: relative; margin-left: 50px; } #segs { display: flex; height: 22px; gap: 1px; } #segs div { background: #212326; color: var(--dim); font-size: 9.5px; line-height: 22px; text-align: center; min-width: 0; overflow: hidden; white-space: nowrap; } #segs div.on { background: #34373b; color: var(--ivory); }
 #slots { display: grid; gap: 3px; margin-top: 6px; } #slots > div { position: relative; height: 12px; background: #191a1c; } #slots b { position: absolute; top: 0; bottom: 0; background: var(--silver); } #slots { padding-left: 58px; margin-left: -58px; } #slots span { position: absolute; right: 100%; margin-right: 6px; top: 0; font-size: 10px; line-height: 12px; color: var(--dim); white-space: nowrap; }
 #scrub { display: block; margin: 8px 0 0; }
 @media (max-width: 800px) {
   html, body { height: auto; } main { display: block; height: auto; }
   #stage { height: 72dvh; } aside { border-left: 0; border-top: 1px solid var(--line); } footer { position: sticky; bottom: 0; grid-template-columns: 44px minmax(0, 1fr); padding: 10px 12px; } #time { display: none; } #play { width: 44px; height: 44px; }
+  #segs div { font-size: 0; } #segs div::before { content: attr(data-n); font-size: 11px; } /* no room for the names */
 }
