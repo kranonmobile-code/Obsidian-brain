@@ -1,6 +1,6 @@
 // Renders the film: frames, then a video with sound. Can be stopped and started again: finished frames are skipped.
 // node tools/render.mjs [--w 1080 --h 1920] [--from 0 --to 900] [--step 1] [--sub auto|N] [--min 6 --max 16] [--scale 1]
-//                       [--jobs 3] [--frames out/frames] [--out out/enter.mp4] [--crf 18] [--plan 1] [--minutes 110]
+//                       [--jobs 3] [--frames out/frames] [--out out/enter.mp4] [--crf 18] [--preset slow] [--plan 1] [--minutes 110]
 import { open } from './browser.mjs';
 import { bundle } from './build.mjs';
 import { mkdirSync, writeFileSync, renameSync, existsSync, readdirSync, copyFileSync } from 'node:fs';
@@ -59,7 +59,7 @@ if (a.out) {
   const list = `${dir}/list.txt`, files = []; for (let f = from; f < to; f += step) files.push(`file '${name(f)}'\nduration ${1 / fps}`);
   writeFileSync(list, files.join('\n') + '\n');
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-r', String(fps), '-f', 'concat', '-safe', '0', '-i', list, '-ss', String(from / 30), '-t', String((to - from) / 30), '-i', `${ROOT}/out/enter-audio.wav`,
-    '-map', '0:v', '-map', '1:a', '-r', String(fps), '-c:v', 'libx264', '-preset', 'slow', '-crf', crf, '-pix_fmt', 'yuv420p', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',
+    '-map', '0:v', '-map', '1:a', '-r', String(fps), '-c:v', 'libx264', '-preset', a.preset || 'slow', '-crf', crf, '-pix_fmt', 'yuv420p', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',
     '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-movflags', '+faststart', '-frames:v', String(files.length), out], { stdio: 'inherit' });
   console.log(out, execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_type,width,height,r_frame_rate,nb_frames,duration', '-show_entries', 'format=duration,size', '-of', 'compact', out]).toString());
 }
