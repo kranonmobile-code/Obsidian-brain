@@ -196,7 +196,11 @@ put2(pad(4.5, [24, 31], 2600, 0.004, 3) * (np.linspace(0, 1, int(4.5 * SR)) ** 1
 put2(pad(4.4, [-12, -5], 200) * (np.linspace(0.3, 1, int(4.4 * SR)) * fade(4.4, 0.6, 0.04))[:, None], 15.8, 0.12, c=0.1)
 for t in np.arange(16.0, 18.4, 0.8): # his heart, or yours
     put(modes(0.4, [48, 71, 140], [.09, .06, .03], [1, .6, .35]), t, 0.17, 0); put(modes(0.4, [44, 66, 130], [.08, .05, .025], [1, .6, .3]), t + 0.21, 0.11, 0)
-h = filt(noise(0.42), 260, 1900) * np.exp(-tt(0.42) / 0.11) * np.minimum(1, tt(0.42) / 0.012); put(norm(h), 18.52, 0.26, 0.05, c=0.15) # hmpf
+h = filt(noise(0.42), 260, 1900) * np.exp(-tt(0.42) / 0.11) * np.minimum(1, tt(0.42) / 0.012); put(norm(h), EV['turnAway'][0] + 0.04, 0.3, 0.05, c=0.15) # hmpf
+d = 5.3; q = np.interp(tt(d) + 15.6, np.arange(len(C['heat'])) / 50 + C['heat0'], C['heat']) # the emblem hums louder the closer he gets
+put2(pad(d, [12, 19, 24], 2400, 0.006, 3) * (np.maximum(0, q - 0.25) ** 1.5 * fade(d, 0.2, 0.3) * (tt(d) + 15.6 < P['ENTER']['down']))[:, None], 15.6, 0.085, c=0.35)
+for t in EV['pawSteps']: put(modes(0.16, [310, 520], [.03, .015], [1, .4]), t + 0.1, 0.12, 0.05, c=0.2) # the joint creaks: closer, closer
+M = EV['tailMiss']; put(sweep(0.5, lambda u: 420 + 1500 * np.sin(np.pi * u), lambda u: np.sin(np.pi * u) ** 1.6), M - 0.22, 0.42, np.linspace(-0.35, 0.45, int(0.5 * SR)), c=0.2) # so close
 put(sweep(0.36, lambda u: 500 + 900 * u, lambda u: np.sin(np.pi * u) ** 1.5), EV['tailDrop'] - 0.33, 0.28, np.linspace(-0.2, 0.25, int(0.36 * SR)))
 e = P['ENTER']['down'] # the clasp: two bright metal ticks, a few links settling
 for dt, g, k in ((0.0, .8, 1.0), (0.036, 1.0, 1.13)):
@@ -218,7 +222,7 @@ B = EV['emblemForm'][1] # the emblem: D major, open
 put2(pad(4.2, [-12, 0, 7, 12, 16, 19, 24], 2600, 0.007, 5) * np.interp(tt(4.2), [0, .03, .5, 1.3, 4.2], [0, 1, .8, .30, 0])[:, None], B, 0.38, c=0.35)
 put(modes(2.6, [note(12), note(24), note(28), note(31), note(36), note(40)], [1.1, .9, .7, .6, .4, .3], [1, .7, .5, .45, .3, .16]), B, 0.2, 0, c=0.5)
 put(np.sin(TAU * note(-12) * tt(2.2)) * np.exp(-tt(2.2) / 0.8), B, 0.32, 0)
-f0, f1 = EV['emblemHold'], EV['urlFill'][0] + 0.2 # red river into the search field
+f0, f1 = EV['emblemHold'], EV['urlFill'][0] + 0.2 # red rain into the search field
 put(sweep(f1 - f0, lambda u: 3600 * (1 - u) ** 1.2 + 420, lambda u: np.sin(np.pi * u) ** 1.1), f0, 0.42, np.linspace(0.2, -0.35, int((f1 - f0) * SR)), r=0.2)
 put2(flutter(1.5, lambda u: np.sin(np.pi * u) ** 1.2, 48), f0, 0.13, r=0.2)
 a0, a1 = EV['urlFill']; scale = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24] # j e w e l r y . c o m
@@ -227,7 +231,7 @@ for i in range(11):
 for i, s in enumerate((24, 28, 31, 36)): put(modes(1.8, [note(s), note(s + 12), note(s + 12) * 1.503], [.6, .3, .12], [1, .4, .12]), a1 + 0.05 + i * 0.055, 0.15, -0.2 + i * 0.14, r=0.5) # the finished word
 
 # ------------------------------------------------------------------ 9. S9: small paws, a jump, wet paint, a ring
-for i, x in enumerate(np.arange(23.5, 25.05, 0.082)): put(tap(1500 + 260 * (i % 4), 0.04, 0.4), x, 0.055 + 0.03 * smooth(23.6, 24.6, x), np.interp(x, [21.9, 25], [.4, -.45]), r=0.3)
+for i, x in enumerate(np.arange(23.3, EV['jump'][0] - 0.2, 0.082)): put(tap(1500 + 260 * (i % 4), 0.04, 0.4), x, 0.055 + 0.03 * smooth(23.6, 24.6, x), np.interp(x, [21.9, 25], [.4, -.45]), r=0.3)
 j0, j1 = EV['jump']; put(sweep(j1 - j0, lambda u: 700 + 2200 * u, lambda u: np.sin(np.pi * u) ** 1.3), j0, 0.17, -0.4, r=0.2)
 sp = filt(noise(0.35), 260, 2600) * np.exp(-tt(0.35) / 0.03) + 0.9 * modes(0.35, [118, 205, 330], [.05, .035, .02], [1, .7, .4]); put(norm(sp), j1, 0.85, -0.42, r=0.45); put(splash(0.45, 22), j1 + 0.02, 0.2, -0.42, r=0.4)
 METAL = np.array([3140, 5230, 7890, 10400]); r0 = EV['ringSpin'][0]
@@ -249,6 +253,9 @@ for i, (a, b2) in enumerate(EV['nudges']):
     put(scrape(b2 - a, 640 + 60 * i, 1180 + 90 * i, i), a, (0.5, 0.58, 0.66)[i], 0.42, r=0.35)
     if i < 2: put(modes(0.3, [1410, 2320, 3650], [.05, .035, .015], [1, .6, .3]), b2 + 0.005, 0.2, 0.42, r=0.5)
 put(modes(0.3, [1290, 2140, 3320], [.06, .04, .02], [1, .7, .4]), EV['tip'], 0.2, 0.42, r=0.4) # rim leaves the shelf
+put(sweep(0.17, lambda u: 700 + 3200 * u, lambda u: np.sin(np.pi * u) ** 0.8), EV['tip'] + 0.04, 0.3, np.linspace(0.3, 0.0, int(0.17 * SR)), r=0.3) # the paw was never there
+d = DUR - EV['tip'] - 0.3; put(filt(noise(d), 300, 2600) * np.linspace(0.1, 1, int(d * SR)) ** 1.3 * 0.12, EV['tip'] + 0.3, 1.0, 0.42, r=0.3) # it pours
+for k in range(7): put(np.sin(TAU * np.cumsum(R.uniform(380, 760) * (1 + 5 * tt(0.05))) / SR) * np.hanning(int(0.05 * SR)), EV['tip'] + 0.32 + k * 0.055, 0.13, 0.42, r=0.4)
 put(sweep(DUR - EV['tip'] - 0.02 + 0.3, lambda u: fall(u * 0.35), lambda u: np.clip(u * 1.6, 0, 1) ** 1.5 * 0.55), EV['tip'] + 0.02, 0.42, 0.3) # falls into the next loop
 
 # ------------------------------------------------------------------ spaces and master
@@ -299,4 +306,4 @@ for s in C['shots']:
 
 m = filt(x.mean(1), 350, 14000); w = int(0.04 * SR); lv = lambda t: 20 * np.log10(np.sqrt((m[int(t * SR):int(t * SR) + w] ** 2).mean()) + 1e-9)
 print('phone band, level at the event / just before:')
-print('  '.join(f"{k} {lv(t + 0.004):.0f}/{lv(max(0, t - 0.06)):.0f}" for k, t in dict(V=P['V']['down'], tilt=EV['headTilt'][0] + .25, E=P['E']['down'], wiggle=w0 + hits[2], Y=P['Y']['down'], key8=C['extraY'][7], purr=11.0, sneeze=EV['sneeze'], R=P['R']['down'], cursor=17.0667, hmpf=18.53, clasp=P['ENTER']['down'], swarm=EV['swarmErupt'], emblem=B, type5=EV['urlFill'][0] + .41, splat=EV['jump'][1], ring=EV['ringSpin'][0] + .3, hop=EV['hop'][1], scrape=EV['nudges'][0][0] + .1, tip=EV['tip']).items()))
+print('  '.join(f"{k} {lv(t + 0.004):.0f}/{lv(max(0, t - 0.06)):.0f}" for k, t in dict(V=P['V']['down'], tilt=EV['headTilt'][0] + .25, E=P['E']['down'], wiggle=w0 + hits[2], Y=P['Y']['down'], key8=C['extraY'][7], purr=11.0, sneeze=EV['sneeze'], R=P['R']['down'], cursor=17.0667, hmpf=EV["turnAway"][0] + .06, miss=EV["tailMiss"], clasp=P['ENTER']['down'], swarm=EV['swarmErupt'], emblem=B, type5=EV['urlFill'][0] + .41, splat=EV['jump'][1], ring=EV['ringSpin'][0] + .3, hop=EV['hop'][1], scrape=EV['nudges'][0][0] + .1, tip=EV['tip']).items()))

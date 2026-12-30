@@ -10,8 +10,8 @@ import audioUrl from '../out/enter-audio.m4a';
 const $ = (id) => document.getElementById(id), el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const NL = {
   S1: 'Een reuzenpoot landt op een wolkenkrabber. De toren zakt weg als een toets.', S2: 'Hij wordt zichtbaar, tegen de zon in.', S3: 'Duik de natte straat in, onder zijn buik door. De E.',
-  S4: 'Zijn kont wiebelt. Aanloop.', S5: 'Hij landt op de Y en gaat erop liggen.', S6: 'Ah… ah… nies. Zijn kop bonkt op de R.', S7: 'De laatste toren heeft een embleem. Zijn staart valt erop.',
-  S8: 'De stad blijkt een toetsenbord.', S9: 'De zwerm typt de URL af, hij springt terug in de graffiti.', S10: 'De mok. Heel langzaam.',
+  S4: 'Jij bent de prooi. Zijn kont wiebelt.', S5: 'Hij landt op de Y en gaat erop liggen.', S6: 'Ah… ah… nies. Zijn kop bonkt op de R.', S7: 'De laatste toren heeft een embleem. Hij twijfelt, zijn staart niet.',
+  S8: 'De stad blijkt een toetsenbord. Het scherm wordt zwart: het embleem.', S9: 'Het embleem regent de URL in, hij springt in zijn eigen silhouet.', S10: 'De mok. Hij was het niet.',
 };
 const film = await createFilm($('film'));
 window.__film = film;

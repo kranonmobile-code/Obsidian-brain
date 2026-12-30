@@ -99,5 +99,5 @@ export const PLACES = {
   mouse: { x: 112, z: 14 },
   ringRest: { x: -12, y: 14, z: -37 }, // SLOT C comes to rest here in S9
 };
-// The megaswarm forms the official emblem here (centre, width), facing the wide camera
-export const EMBLEM_AIR = { x: 0, y: 118, z: 30, w: 176 };
+// The megaswarm forms the official emblem here (centre, width), just in front of the dark page on the monitor
+export const EMBLEM_AIR = { x: 0, y: 107, z: -44, w: 118 };

@@ -30,6 +30,14 @@ export function walkPaws(s, { origin, yaw, stride = 20, lift = 9, half = 8, fore
   }
   return out;
 }
+// Small and fast: feet run along under the body. s = strides so far.
+function scurry(c, yaw, s, floor) {
+  const f = [Math.cos(yaw), -Math.sin(yaw)], r = [-f[1], f[0]], ph = s * TAU, paws = {};
+  for (const [id, a, d, o] of [['FL', 15, -7, 0], ['FR', 15, 7, 0.9], ['HL', -15, -7, 2.7], ['HR', -15, 7, 3.4]]) {
+    const q = ph - o, x = a + 9 * Math.cos(q); paws[id] = [c[0] + f[0] * x + r[0] * d, floor + 6 * Math.max(0, Math.sin(q)), c[2] + f[1] * x + r[1] * d];
+  }
+  return { paws, up: 2.2 * Math.abs(Math.sin(ph / 2 + 0.4)), pitch: 0.09 * Math.sin(ph), arch: 0.3 * Math.sin(ph + 0.6) };
+}
 const roofPoint = (id, t, dy = 0) => { const k = KEY_BY_ID[id]; return [k.x, keyState(id, t).roof + dy, k.z]; };
 const blinkAt = (t, times) => 1 - times.reduce((m, b) => Math.max(m, Math.max(0, 1 - Math.abs(t - b) / 0.09)), 0);
 
@@ -88,7 +96,7 @@ const S = {
       head: { pitch: 0.1, reach: 2 }, lookAt: [-42, 35, -4], lookW: 0.45 * crouch, gazeW: 1, dilate: ss(7.55, 7.85, t) * (1 - 0.5 * coil), whisk: 0.8 * crouch,
       ears: lerp(0.9, -0.5, ss(8.42, 8.6, t)) * crouch, eyes: 1,
       paws: { FL: [33, 0, 3], FR: [33, 0, -13], HL: [65 + sway * 0.4, 0, 3], HR: [65 - sway * 0.4, 0, -13] },
-      tail: { root: 0.5, yaw: sway * 0.42 - 0.36, pitch: 0.95 - coil * 0.35, curl: 0.6, wave: 0.35 + amp * 0.3, phase: t * 7 },
+      tail: { root: 0.1, wave: 0.3, phase: t * 7, target: [82, 27 + 3 * Math.sin(t * 9) * amp, 17 - sway * 7], w: 1 }, // hangs over to the right, the letters stay free
     };
   },
   // leap on Y, make yourself comfortable, butterfly on the nose
@@ -166,29 +174,39 @@ const S = {
   },
   // tiny now: hurries home over the keys
   S8(t) {
-    const p = spline([[20.7, [36, -6]], [21.6, [36, -6]], [22.6, [22, -14]], [24.5, [-26, -24]]], t);
-    const run = ss(21.7, 22.1, t), yaw = track([[21.6, WEST], [22.4, WEST - 0.35]], t);
-    const s = (36 - p[0]) * 1.15, y = track([[20.7, STAND + 1], [21.7, STAND + 1], [22.9, STAND + 4]], t);
+    const p = spline([[20.7, [36, -6]], [21.6, [36, -6]], [22.6, [18, -13]], [23.6, [-26, -22]], [24.5, [-62, -25]]], t);
+    const run = ss(21.7, 22.1, t), yaw = track([[21.6, WEST], [22.2, WEST - 0.3], [23.4, WEST - 0.15], [24.5, WEST - 0.1]], t);
+    const y = track([[20.7, STAND + 1], [21.7, STAND + 1], [22.9, STAND + 4]], t), g = scurry([p[0], y, p[1]], yaw, (36 - p[0]) / 26, 4);
     return {
-      pos: [p[0], y + run * Math.abs(Math.sin(s / 16 * PI)) * 3, p[1]], yaw, floor: 4,
-      head: { pitch: 0.1, reach: 1 }, eyes: 1, pitch: run * 0.08 * Math.sin(s / 16 * TAU),
-      paws: run > 0 ? walkPaws(s, { origin: [36, 0, -6], yaw, stride: 26, snap: false }) : undefined,
+      pos: [p[0], y + run * g.up, p[1]], yaw, floor: 4,
+      head: { pitch: 0.1, reach: 1 }, eyes: 1, pitch: run * g.pitch, arch: run * g.arch,
+      paws: run > 0 ? g.paws : undefined,
       tail: { pitch: lerp(0.1, 0.7, run), curl: 1.0, wave: 0.4, phase: t * 6, target: [67, keyState('ENTER', t).roof + 0.6, -4.5], w: 1 - ss(21.2, 21.6, t) },
     };
   },
+  // up on the shelf, about turn, one long leap across the lit page into his own outline
   S9(t) {
-    const j = EV.jump, wall = wallSpot();
-    const p = spline([[24.5, [-26, 30, -24]], [24.85, [-37, 40, -36]], [25.05, [-42, 38, -41]], [25.25, [-44, 36, -41]]], t);
-    const u = inv(j[0], j[1], t);
+    const j = EV.jump, wall = wallSpot(), S0 = [-84, 34, -34];
     if (t >= j[1]) return { visible: false, pos: wall, yaw: EAST };
-    const at = u > 0 ? [lerp(-44, wall[0], ease.out(u)), lerp(36, wall[1], ease.out(u)) + Math.sin(u * PI) * 6, lerp(-41, wall[2], ease.in(u))] : p;
-    const s = (t - 24.5) * 60;
+    const u = inv(j[0], j[1], t);
+    if (u <= 0) {
+      const c = spline([[24.5, [-62, 30, -25]], [24.7, [-75, 46, -30]], [24.88, [-84, 39, -34]], [j[0], S0]], t);
+      const yaw = track([[24.5, WEST - 0.1], [24.84, WEST - 0.25], [j[0] - 0.03, 0.25]], t), crouch = ss(24.92, j[0], t);
+      const g = scurry(c, yaw, (36 + 62 + (t - 24.5) * 46) / 26, lerp(4, 14, ss(24.55, 24.68, t)));
+      return {
+        pos: c, yaw, floor: 4, pitch: 0.35 * crouch, hipDrop: 3 * crouch, eyes: 1, head: { reach: 1, pitch: 0.35 * crouch }, lookAt: wall, lookW: crouch,
+        paws: g.paws, tail: { pitch: 0.4, curl: 1.0, wave: 0.4, phase: t * 6 },
+      };
+    }
+    const top = 0.82, k = ((1 - top) / top) ** 2, Y = (wall[1] - S0[1] * k) / (1 - k); // thrown, hangs just above the hole, drops in
+    const at = [lerp(S0[0], wall[0], u), Y - (Y - S0[1]) * ((top - u) / top) ** 2, lerp(S0[2], wall[2], ease.in(u))];
+    const th = track([[0, 0.55], [0.12, 0.95], [0.42, 0.8], [0.9, 0]], u), f = [Math.cos(th), Math.sin(th)], in_ = smooth(inv(0.55, 0.95, u));
+    const paw = (a, a1, h, h1, dz) => { const x = lerp(a, a1, in_), y = lerp(h, h1, in_); return [at[0] + f[0] * x - f[1] * y, at[1] + f[1] * x + f[0] * y, at[2] + dz]; };
     return {
-      pos: at, yaw: lerp(WEST - 0.6, 0, u > 0 ? smooth(u) : 0) * (u > 0 ? 1 : 1), pitch: u > 0 ? lerp(1.0, 0, smooth(u)) : 0, floor: 14,
-      flat: ease.in(clamp((u - 0.55) / 0.45)), flatZ: SCREEN.z + 0.6, eyes: 1, head: { reach: 2 },
-      paws: u > 0 ? { FL: [at[0] + 22, at[1] - 12, at[2] - 3], FR: [at[0] + 26, at[1] - 9, at[2] + 3], HL: [at[0] - 20, at[1] - 20, at[2] - 3], HR: [at[0] - 24, at[1] - 17, at[2] + 3] }
-        : walkPaws(s, { origin: [-20, 14, -20], yaw: WEST - 0.6, stride: 26, snap: false }),
-      tail: { pitch: 0.4, curl: 1.2, wave: 0.3, phase: t * 6 },
+      pos: at, yaw: lerp(0.25, 0, smooth(u)), pitch: th, floor: -50, arch: lerp(-0.5, 0, in_),
+      flat: ease.in(clamp((u - 0.6) / 0.4)), flatZ: SCREEN.z + 0.6, eyes: 1, ears: -0.4 * (1 - in_), head: { reach: 2, pitch: 0.1 },
+      paws: { FL: paw(29, 20, -7, -20, -5), FR: paw(25, 13, -10, -20, 5), HL: paw(-25, -12, -13, -20, -5), HR: paw(-29, -19, -9, -20, 5) },
+      tail: { pitch: lerp(0.1, 0.5, in_), curl: lerp(0.3, 1.2, in_), wave: 0.4, phase: t * 9 },
     };
   },
   S10: () => ({ visible: false, pos: [0, 0, 0], yaw: 0 }),

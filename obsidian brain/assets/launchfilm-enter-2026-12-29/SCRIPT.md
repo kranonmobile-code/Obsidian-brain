@@ -11,13 +11,13 @@ De hele film is code: een 3D-scene in three.js, zonder videogeneratie en zonder 
 | 1 THOCK | 0,0 tot 2,2 | **Hook.** De zool van een gigantische zwarte poot valt op een wolkenkrabber. De ramen worden rood, de toren zakt weg als een toets en rode vlinders barsten eruit. Dan veert hij weer omhoog. | Laag over de daken, klap en schok | Suizen, THOCK, diepe bas |
 | 2 HIM | 2,2 tot 4,7 | De panter in silhouet tegen de lage zon. In de lucht hangt een **V** met een knipperende cursor. Hij houdt zijn kop scheef. | Kraan achteruit en omhoog | Wind, tik, tik |
 | 3 UNDER | 4,7 tot 7,2 | Een muur met graffiti en een gat in de vorm van een panter. Van bovenaf zie je zijn poot de **E** indrukken. Dan duik je de natte straat in, onder zijn buik door, en weer omhoog: boven de hangbrug staat **VE** met een cursor. | Vliegend, vlak boven het water | Thock, plons, wind |
-| 4 WIGGLE | 7,2 tot 8,8 | Van achteren gezien: hij zakt door zijn poten en zijn kont wiebelt. | Stil | Bijna niets |
-| 5 YYYYY | 8,8 tot 14,0 | Hij springt recht op de camera af, landt op de **Y** en gaat erop liggen. De lucht loopt vol: VEYYYYYYYY. Een vlinder landt op zijn neus, hij kijkt scheel. | Trage push-in op zijn kop | Klap, spinnen, toets blijft herhalen |
+| 4 WIGGLE | 7,2 tot 8,8 | Hij kijkt jou recht aan, en jij bent de prooi. Hij zakt achter de daken, zijn pupillen worden groot en achter zijn kop wiebelt zijn kont. | Lange lens, kruipt dichterbij | Bijna niets |
+| 5 YYYYY | 8,8 tot 14,0 | Hij springt recht op de camera af, landt op de **Y** en gaat erop liggen. De lucht loopt vol: VEYYYYYYYY. Een vlinder landt op zijn neus, hij kijkt scheel. | Achteruit terwijl de lens inzoomt: de lucht sluit zich om zijn kop | Klap, spinnen, toets blijft herhalen |
 | 6 SNEEZE | 14,0 tot 16,0 | Ah, ah, nies. De extra Y's waaien weg, zijn kop bonkt op de **R** en de vlinder plakt op de lens. Hij kijkt op: boven hem staat **VEYR**. | Schok achteruit | Nies, thock |
-| 7 ENTER | 16,0 tot 20,7 | De laatste toren draagt het VEYR-embleem. Zijn poot zweeft erboven. Hij kijkt jou aan, bedenkt zich, draait weg. Zijn staart valt erop. | Bijna stil | Alleen de cursor, dan een metalen klik |
-| 8 REVEAL | 20,7 tot 24,5 | Een golf door de hele stad en uit alle ramen barst de zwerm los. In één beweging achteruit: de stad is een toetsenbord op een bureau. De zwerm vormt even het embleem. | Eén doorlopende pull-back | Aanzwellen, dan het volle akkoord |
-| 9 HOME | 24,5 tot 27,0 | De zwerm typt de zoekbalk af: **veyrjewelry.com**. De panter springt terug in het gat en de graffiti is compleet. Zijn halsband past niet mee en tolt uit op de plank. | Remt af | Vleugels, ring op hout |
-| 10 MUG | 27,0 tot 30,0 | De URL blijft staan. De geschilderde panter sluipt naar de mok met het embleem, steekt één echte poot uit het scherm en duwt hem heel langzaam over de rand. Cut net vóór de klap. | Vast | Schurend keramiek, cut |
+| 7 ENTER | 16,0 tot 20,7 | De laatste toren draagt het **VEYR-embleem**. Zijn poot zakt in drie stapjes, het embleem gloeit steeds feller en verlicht zijn gezicht. Hij kijkt jou aan, bedenkt zich en wandelt weg. Zijn staart zwaait er net naast. En valt er dan op. | Van embleem naar gezicht, snit naar wijd op 18,5, dan traag naar de toets | Het embleem zoemt, hmpf, stilte, metalen klik |
+| 8 REVEAL | 20,7 tot 24,5 | Een golf door de hele stad en uit alle ramen barst de zwerm los. In één beweging achteruit: de stad is een toetsenbord op een bureau. Het scherm wordt zwart, zoals een site die laadt, en de zwerm vormt daar het embleem. | Eén doorlopende pull-back | Aanzwellen, dan het volle akkoord |
+| 9 HOME | 24,5 tot 27,0 | Het embleem regent van links naar rechts de zoekbalk in: **veyrjewelry.com**. Het licht gaat aan, de panter springt in zijn eigen silhouet en de graffiti is compleet. Zijn halsband past niet mee en tolt uit op de plank. | Remt af | Vleugels, toetsen, ring op hout |
+| 10 MUG | 27,0 tot 30,0 | De URL blijft staan. De geschilderde panter sluipt naar de mok met het embleem, steekt één echte poot uit het scherm en duwt hem over de rand. Poot weg: hij was het niet. De koffie giet naar het toetsenbord. Cut net vóór de plons. | Kruipt traag dichterbij | Schurend keramiek, koffie, cut |
 
 **De loop.** De straten in shot 1 zijn nat: dat is de koffie van de vorige keer. Het vallen van de mok loopt in het geluid door over de start heen.
 
@@ -33,7 +33,7 @@ De juwelen staan open en bloot in beeld, vermomd als stad. Je ziet dat pas als d
 
 | Wat onderzoek laat zien | Wat de film ermee doet | Hoe zeker |
 |---|---|---|
-| De meeste kijkers verlaten een TikTok-advertentie in het eerste kwart ([ACM 2024](https://doi.org/10.1145/3648188.3677048)). | De klap valt na een halve seconde, de eerste lach vóór seconde 8. | Middel |
+| De meeste kijkers verlaten een TikTok-advertentie in het eerste kwart ([ACM 2024](https://doi.org/10.1145/3648188.3677048)). | De klap valt na een halve seconde, de eerste lach rond seconde 8. | Middel |
 | Nieuwsgierigheid heeft een concrete vraag nodig. Te vaag of te duidelijk werkt minder ([Loewenstein 1994](https://doi.org/10.1037/0033-2909.116.1.75), [Scientific Reports 2025](https://doi.org/10.1038/s41598-024-81575-9)). | Eerste beeld, eerste vraag: waarom drukt een kat een wolkenkrabber in? | Middel |
 | Spanning houdt kijkers langer vast. Alleen verrassen doet weinig ([JMR 2023](https://doi.org/10.1177/00222437221108653)). | V, E, Y: je wilt het woord af zien. Bij ENTER laat hij je vier seconden wachten. | Middel |
 | Een patroon herhalen en dan breken boeit meer ([Journal of Marketing 2011](https://doi.org/10.1509/jmkg.75.5.105)). | Twee letters gaan goed. Bij de derde gaat hij liggen. | Middel |

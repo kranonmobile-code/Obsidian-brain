@@ -92,9 +92,9 @@ export function createScreen(ctx) {
   const ax = toX(GRAFFITI.cx - GRAFFITI.w / 2), ay = toY(GRAFFITI.cy + GRAFFITI.h / 2), aw = GRAFFITI.w * PX, ah = GRAFFITI.h * PX;
   const r = rng(5), drips = [112, 126, 141, 232, 246, 292, 303, 398, 414].map((x) => ({ x, len: 14 + r() * 46, w: 2.6 + r() * 3 }));
   let key = '';
-  // missing = panther-shaped hole, field = opacity of the search field, splash 1..0 = wet paint thrown out
-  const draw = ({ missing, field, text, splash = 0 }) => {
-    const k = [missing, field.toFixed(2), text, splash.toFixed(2)].join('|');
+  // missing = panther-shaped hole, field = opacity of the search field, splash 1..0 = wet paint thrown out, dark = page still loading
+  const draw = ({ missing, field, text, splash = 0, dark = 0 }) => {
+    const k = [missing, field.toFixed(2), text, splash.toFixed(2), dark.toFixed(2)].join('|');
     if (k === key) return; key = k;
     const s = aw / 1280;
     g.globalAlpha = 1; g.clearRect(0, 0, CW, CH); g.drawImage(wall, 0, 0);
@@ -115,10 +115,11 @@ export function createScreen(ctx) {
         for (let i = 0; i < 70; i++) { const a = q() * 6.28, d = (60 + q() * 300) * (1 - splash * 0.55), z = (2 + q() * 11) * splash; g.beginPath(); g.ellipse(cx + Math.cos(a) * d * 1.5, cy + Math.sin(a) * d, z * 1.6, z * 0.7, a, 0, 7); g.fill(); }
       }
     }
+    if (dark > 0.004) { g.globalCompositeOperation = 'source-atop'; g.globalAlpha = dark; g.fillStyle = '#060507'; g.fillRect(0, 0, CW, CH); g.globalCompositeOperation = 'source-over'; } // the hole stays open
     if (field > 0.01) {
       const x = toX(SEARCH.cx - SEARCH.w / 2), y = toY(SEARCH.cy + SEARCH.h / 2), w = SEARCH.w * PX, h = SEARCH.h * PX;
       g.globalAlpha = field; g.fillStyle = '#0D0D0F'; g.beginPath(); g.roundRect(x, y, w, h, h / 2); g.fill();
-      g.strokeStyle = 'rgba(241,237,228,.22)'; g.lineWidth = 4; g.stroke();
+      g.strokeStyle = `rgba(241,237,228,${lerp(0.22, 0.6, dark)})`; g.lineWidth = lerp(4, 6, dark); g.stroke();
       const mx = x + 118, my = y + h / 2 - 6; g.strokeStyle = PAL.ivory; g.lineWidth = 12; g.lineCap = 'round';
       g.beginPath(); g.arc(mx, my, 33, 0, 7); g.stroke(); g.beginPath(); g.moveTo(mx + 25, my + 25); g.lineTo(mx + 50, my + 50); g.stroke();
       g.fillStyle = '#FBF8F1'; g.font = `600 ${TEXT.size}px "Archivo"`; g.textBaseline = 'alphabetic'; g.fillText(text, x + TEXT.x, y + TEXT.base);

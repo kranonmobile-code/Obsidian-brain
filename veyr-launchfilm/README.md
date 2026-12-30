@@ -30,7 +30,7 @@ Zonder videokaart duurt de eindversie ongeveer anderhalf uur op vier processorke
 | `src/boards.js` | Waar de letters in de lucht hangen |
 | `src/config.js` | Schaal, toetsenbord, plaats van de juwelen, kleuren |
 | `src/world/` | Stad, toetsen, bureau, monitor, mok en de drie juweelvormen |
-| `src/panther/` | Model en skelet van de panter |
+| `src/panther/` | Model en skelet van de panter; `lines.js` bevat de crème lijnen uit de graffiti |
 | `src/swarm/` | Vlinders, letters, embleem, URL en stof |
 | `src/look/` | Zon, mist, reflecties, bewegingsonscherpte, kleur |
 | `tools/audio.py` | Al het geluid, berekend uit dezelfde tijdlijn |

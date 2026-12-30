@@ -49,16 +49,20 @@ export const EV = {
   swarmErupt: 20.55, // megaswarm leaves the windows
   pullBack: [20.9, 23.9],
   morph: [21.7, 22.9], // cityness 1 -> 0
-  emblemForm: [22.6, 23.25], // megaswarm condenses into the VEYR emblem in front of the monitor
-  emblemHold: 23.8, // ... then pours down into the search field
-  urlFill: [24.3, 25.2], // "jewelry.com" completes
-  jump: [25.25, 25.7], // panther leaves the desk, hits the wall at jump[1]
-  ringSpin: [25.7, 27.3],
-  hop: [27.0, 27.38], // painted panther leaves the V again and lands next to the mug (still flat)
-  pawOut: [27.5, 27.86], // one real paw comes out of the screen
-  nudges: [[27.95, 28.2], [28.52, 28.8], [29.08, 29.72]],
-  tip: 29.72,
+  pageOff: [22.55, 22.9], // the page goes dark, like a site that is loading
+  emblemForm: [22.6, 23.2], // megaswarm condenses into the VEYR emblem on the dark page
+  emblemHold: 23.7, // ... then rains down, left to right, into the search field
+  urlFill: [24.15, 25.0], // "jewelry.com" completes
+  pageOn: [25.0, 25.2], // loaded: the lights come on
+  jump: [25.15, 25.72], // panther leaves the shelf, hits the wall at jump[1]
+  ringSpin: [25.72, 27.1],
+  hop: [27.0, 27.34], // painted panther leaves the V again and lands next to the mug (still flat)
+  pawOut: [27.42, 27.7], // one real paw comes out of the screen
+  nudges: [[27.8, 28.04], [28.3, 28.56], [28.84, 29.26]],
+  tip: 29.26, // over the edge; the paw was never there
 };
+// 1 = the page on the monitor is dark
+export const pageDark = (t) => ss(...EV.pageOff, t) * (1 - ss(...EV.pageOn, t));
 
 // How hot the emblem on ENTER glows: the closer paw or tail gets, the brighter. Lights his face from below.
 const HEAT = [[15.9, 0.3], [16.5, 0.5], [17.25, 0.5], [17.42, 0.8], [17.65, 0.75], [17.82, 1.1], [18.0, 1.05], [18.14, 1.5], [18.24, 1.55], [18.45, 0.3], [19.28, 0.3], [19.5, 1.4], [19.72, 0.3], [20.08, 0.3], [20.2, 1.7], [20.9, 0.8], [23, 0.6]];

@@ -44,6 +44,8 @@ spineBend (+ left), arch (+ hunched, - stretched)
 head { yaw, pitch, roll, reach }   relative to the body; reach = neck extension in units
 lookAt [x,y,z], lookW 0..1         aims the face at a world point
 jaw 0..1, eyes 0..1 (0 = closed), cross 0..1 (cross-eyed at the nose), ears -1 (flat back) .. 1 (forward)
+gazeW 0..1    the eyes follow lookAt further than the head (default = lookW); dilate 0..1 big pupils, slit 0..1 narrow pupils
+whisk -1 (flat along the cheeks) .. 1 (fanned forward), twitch   whiskers
 paws { FL, FR, HL, HR: [x,y,z] }   world position of the sole; missing = under the joint on `floor`
 pawPitch { FL, ... }               toes down (-) / up (+)
 tail { yaw, pitch, curl, wave, phase, target [x,y,z], w }   w blends the tip to the world target
