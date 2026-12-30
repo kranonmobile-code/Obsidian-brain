@@ -1,15 +1,16 @@
 // Measures where and when each jewel placeholder is really visible: renders every step with and without
 // a glowing jewel and compares the pixels, so occlusion and haze are included. Writes out/slots.json.
-// node tools/slots.mjs [--step 3]
+// node tools/slots.mjs [--step 3] [--jobs 3]
 import { writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundle } from './build.mjs';
 import { open } from './browser.mjs';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const step = +(process.argv[process.argv.indexOf('--step') + 1] || 3) || 3, W = 216, H = 384, FRAMES = 900, FPS = 30;
-const { browser, page } = await open(await bundle('src/main.js', 'out/slots/page.html'));
-await page.evaluate(([w, h]) => {
+const opt = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : +process.argv[i + 1]; };
+const step = opt('step', 3), jobs = opt('jobs', 3), W = 216, H = 384, FRAMES = 900, FPS = 30;
+const file = await bundle('src/main.js', 'out/slots/page.html');
+const setup = (page) => page.evaluate(([w, h]) => {
   const f = window.__film; f.resize(w, h);
   Object.assign(f.look.settings || {}, { bloom: false, grain: false, reflections: false });
   const M = f.parts.desk.M, mats = { A: [M.slotA], B: [M.slotB], C: [M.slotC] };
@@ -28,17 +29,20 @@ await page.evaluate(([w, h]) => {
     return out;
   };
 }, [W, H]);
-const res = { A: {}, B: {}, C: {} }, t0 = Date.now();
-for (let f = 0; f < FRAMES; f += step) {
-  const m = await page.evaluate((t) => window.__measure(t), f / FPS);
-  for (const k in m) if (m[k]) res[k][f] = m[k].map((v) => +v.toFixed(4));
-  if (f % 90 === 0) console.log(`${f}/${FRAMES}  ${((Date.now() - t0) / 1000).toFixed(0)}s`);
-}
-await browser.close();
+const res = { A: {}, B: {}, C: {} }, queue = Array.from({ length: Math.ceil(FRAMES / step) }, (_, i) => i * step);
+await Promise.all(Array.from({ length: jobs }, async () => {
+  const { browser, page } = await open(file);
+  await setup(page);
+  while (queue.length) {
+    const f = queue.shift(), m = await page.evaluate((t) => window.__measure(t), f / FPS);
+    for (const k in m) if (m[k]) res[k][f] = m[k].map((v) => +v.toFixed(4));
+  }
+  await browser.close();
+}));
 const LABEL = { A: 'cuff', B: 'ketting', C: 'ring' };
 const slots = Object.entries(res).map(([id, boxes]) => {
   const spans = [];
-  for (const f of Object.keys(boxes).map(Number)) { const l = spans.at(-1); if (l && f - l[1] <= step * 2) l[1] = f; else spans.push([f, f]); }
+  for (const f of Object.keys(boxes).map(Number).sort((a, b) => a - b)) { const l = spans.at(-1); if (l && f - l[1] <= step * 2) l[1] = f; else spans.push([f, f]); }
   return { id, label: LABEL[id], spans: spans.filter(([a, b]) => b - a >= 6).map(([a, b]) => [+(a / FPS).toFixed(2), +((b + step) / FPS).toFixed(2)]), boxes };
 });
 writeFileSync(resolve(ROOT, 'out/slots.json'), JSON.stringify({ step, slots }));
